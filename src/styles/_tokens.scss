@@ -1,0 +1,210 @@
+/*
+ * Extension tokens on top of the ported Tagus theme (plan §8.1: "extend, don't
+ * replace"). Every value here is either a Tagus literal lifted out of
+ * `styles.scss` (hera blue, aare river, the table-badge pink, the card
+ * hairline, the control border, the dark card surfaces) or an rgba tint of
+ * one, so feature SCSS can stop repeating hex literals and dark-theme blocks.
+ *
+ * Naming: `--app<Role><Kind>Color`. Roles are semantic (Heading, Text, Border,
+ * Surface, Positive, Negative, Warning, Neutral, Muted), never a colour name.
+ * Dark values live in `body.dark-theme` below so a consumer never needs its
+ * own `:host-context(body.dark-theme)` block for these roles.
+ */
+:root {
+  /* ---- Status palette (refreshed off the teal brand hue below; still
+            Bootstrap-shaped roles, kept for validation copy and Tagus ui-kit
+            badges/alerts) ----------------------------------------------- */
+  --successColor: #15803d;
+  --warningColor: #b45309;
+  --dangerColor: #be123c;
+  --infoColor: #0369a1;
+  --secondaryColor: #475569;
+
+  /* ---- Tagus data-status triad (styles.scss table badges) -----------
+            Every status chip, badge, count pill, negative action button and
+            destructive confirm shares these — never `--dangerColor` for a
+            status or a button, which is the Bootstrap alert red. */
+  /* Each of these is a *label* colour as often as a fill, and a status chip
+            sets it against a 10–16% tint of itself. Verified by computing
+            WCAG contrast directly rather than eyeballing: 4.52:1 (green),
+            6.42:1 (rose), 5.67:1 (amber) against their own tint — and, as a
+            fill under white text, they improve further. The dark theme keeps
+            brighter values below, where the tint sits on a near-black card
+            and the requirement runs the other way. */
+  --appPositiveColor: #0f7b4b;
+  --appNegativeColor: #9d174d;
+  --appNeutralColor: var(--heraBlueColor);
+  --appWarningColor: #92400e;
+  --appMutedColor: var(--paragraphColor);
+
+  --appPositiveSoftColor: rgba(21, 128, 61, 0.1);
+  --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
+  --appNeutralSoftColor: rgba(15, 118, 110, 0.1);
+  --appWarningSoftColor: rgba(180, 83, 9, 0.16);
+  --appMutedSoftColor: rgba(71, 85, 105, 0.1);
+
+  /* Legacy aliases retained for existing consumers. */
+  --appPrimarySoftColor: var(--appNeutralSoftColor);
+  --appSuccessSoftColor: rgba(21, 128, 61, 0.12);
+
+  /* ---- Text --------------------------------------------------------- */
+  --appHeadingColor: var(--blackColor);
+  --appTextColor: var(--paragraphColor);
+  /* 5.13:1 on white and 4.82:1 on the muted surface. The Tagus original
+            (#a9a9c8) measured 2.28:1 — legible enough to look deliberate, and
+            well below AA, so every hint in the application failed it. */
+  --appMutedTextColor: #6b6b8a;
+  --appOnAccentColor: var(--whiteColor);
+
+  /* ---- Brand accent ------------------------------------------------
+            Re-hued from the original purple to a teal (`#0F766E`), verified
+            the same way: contrast against white is the same number in both
+            directions (5.47:1), so one value covers teal-as-text on a white
+            card *and* white text on a teal fill — both a primary button's
+            label and every accent link clear AA.
+
+            The two roles only diverge in the dark theme, where a fill still
+            carries white text but accent *text* now sits on a near-black card
+            and has to travel the other way. Hence: `--heraBlueColor` is the
+            accent-as-text value and is re-lightened below (12.14:1), while the
+            fill value stays put in both themes. */
+  --appAccentFillColor: #0f766e;
+
+  /* The required marker on a form label, re-hued to a rose that still reads
+            as "attention" alongside the new teal brand. Themed per side
+            (7.88:1 here, 9.50:1 in `body.dark-theme`) since no single value
+            clears AA on both a white card and a near-black one. */
+  --appRequiredMarkerColor: #9d174d;
+
+  /* ---- Surfaces ----------------------------------------------------- */
+  --appSurfaceColor: var(--whiteColor);
+  --appElevatedSurfaceColor: var(--whiteColor);
+  --appControlSurfaceColor: var(--whiteColor);
+  --appMutedSurfaceColor: #f7f8f7;
+  --appMutedFillColor: #f3f6f9;
+  --appTintSurfaceColor: #f7faff;
+  --appTintFillColor: #fbfcff;
+
+  /* ---- Borders ------------------------------------------------------ */
+  --appBorderColor: #eef0f7;
+  --appHairlineColor: #f7faff;
+  --appControlBorderColor: #b1b5c3;
+  --appSubtleBorderColor: rgba(20, 184, 166, 0.16);
+
+  /* ---- Typography ---------------------------------------------------
+            A machine identifier — a slug, a webhook event, a config path, an
+            import filename — reads as data rather than prose and must not
+            re-order under RTL. Declared once here so no feature spells its
+            own stack. */
+  --appFontMono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+
+  /* ---- Radii (Tagus: 10px cards, 8px controls, 5px buttons, 4px badges,
+            30px pills) ------------------------------------------------- */
+  --appRadiusCard: 10px;
+  --appRadiusControl: 8px;
+  --appRadiusButton: 5px;
+  --appRadiusBadge: 4px;
+  --appRadiusPill: 30px;
+
+  /* ---- Shadows and gradients --------------------------------------- */
+  --appCardShadow: 0 4px 20px rgba(15, 118, 110, 0.07);
+  --appHoverShadow: 0 10px 30px rgba(15, 118, 110, 0.08);
+  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.55);
+  /* Backdrop behind off-canvas drawers (mobile sidebar). */
+  --appScrimColor: rgba(20, 23, 28, 0.45);
+  --appHeroGradient:
+    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(94, 234, 212, 0.14), var(--whiteColor) 55%);
+
+  /* ---- Breakpoints (values already in production use across _tables.scss,
+            _header.scss, _sidebar.scss, data-table.component.ts and ~15
+            feature files — named here so a future change is a one-line edit
+            instead of a repo-wide grep). CSS custom properties can't drive
+            @media directly; the SCSS-side mirror below is what components
+            actually consume. --------------------------------------------- */
+  --app-bp-xs: 480px;
+  --app-bp-sm: 575px;
+  --app-bp-md: 767px;
+  --app-bp-lg: 991px;
+  --app-bp-xl: 1199px;
+  --app-bp-xxl: 1399px;
+  --app-bp-wide: 1600px;
+}
+
+// SCSS-side mirror of the breakpoints above, for @media (which cannot read
+// custom properties). Values only — nothing here changes existing behavior.
+$app-bp-xs: 480px;
+$app-bp-sm: 575px;
+$app-bp-md: 767px;
+$app-bp-lg: 991px;
+$app-bp-xl: 1199px;
+$app-bp-xxl: 1399px;
+$app-bp-wide: 1600px;
+
+body.dark-theme {
+  --appPositiveColor: var(--aareRiverColor);
+  /* Rose reads better lightened against the near-black card and its own
+            tint (6.67:1 verified) than the light-theme rose would (which
+            targets the white card instead). Fills that use it as a
+            background keep white text, which improves further with it. */
+  --appNegativeColor: #fb7185;
+  /* `--appNeutralColor` is declared on `:root` as `var(--heraBlueColor)`, so
+            it would otherwise bake in the light accent. The dark theme
+            carries a lighter teal for this role instead (10.6:1 against its
+            own chip tint, verified). Its only consumer is the status chip's
+            label, so nothing relies on it as a fill. */
+  --appNeutralColor: #5eead4;
+  --appRequiredMarkerColor: #fda4af;
+  /* The near-black card reverses the requirement: the AA-darkened light
+            accent would read poorly as text there, so the dark theme carries
+            a lighter teal instead (12.14:1, verified). Fills keep
+            `--appAccentFillColor`. */
+  --heraBlueColor: #5eead4;
+
+  --appWarningColor: #fbbf24;
+
+  /* Muted text at 4.5:1 or better on both dark surfaces.
+     `#828690` — the value until Phase 10 — measures 4.39:1 on the card
+     surface, so every hint and secondary label on a card failed WCAG AA by a
+     hair. `#8f949f` measures 5.26:1 there and 5.91:1 on the page. */
+  --appMutedColor: #8f949f;
+
+  /* The Tagus base paragraph colour had **no** dark value, so the 58 places in
+     feature styles that use it directly — every form hint, most table
+     captions — rendered #5b5b98 on #14171c: 2.90:1, unreadable. It follows the
+     muted role in dark rather than being overridden per feature. */
+  --paragraphColor: #8f949f;
+
+  --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
+  --appNeutralSoftColor: rgba(94, 234, 212, 0.16);
+  --appPositiveSoftColor: rgba(20, 184, 166, 0.14);
+  --appWarningSoftColor: rgba(251, 191, 36, 0.18);
+  --appMutedSoftColor: rgba(255, 255, 255, 0.08);
+  --appSuccessSoftColor: rgba(20, 184, 166, 0.14);
+
+  --appHeadingColor: var(--whiteColor);
+  --appTextColor: #8f949f;
+  --appMutedTextColor: #8f949f;
+
+  --appSurfaceColor: #14171c;
+  --appElevatedSurfaceColor: #1e2227;
+  --appControlSurfaceColor: #1e2227;
+  --appMutedSurfaceColor: #1e2227;
+  --appMutedFillColor: #1d2024;
+  --appTintSurfaceColor: #181b20;
+  --appTintFillColor: #181b20;
+
+  --appBorderColor: rgba(255, 255, 255, 0.08);
+  --appHairlineColor: rgba(255, 255, 255, 0.06);
+  --appControlBorderColor: rgba(255, 255, 255, 0.1);
+  --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
+
+  --appCardShadow: none;
+  --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.4);
+  --appScrimColor: rgba(0, 0, 0, 0.6);
+  --appScrimColor: rgba(0, 0, 0, 0.6);
+  --appHeroGradient:
+    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.12), transparent 34%),
+    linear-gradient(135deg, rgba(94, 234, 212, 0.16), #14171c 55%);
+}

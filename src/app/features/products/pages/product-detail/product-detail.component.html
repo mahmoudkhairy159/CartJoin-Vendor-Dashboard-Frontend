@@ -1,0 +1,199 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'products.detail.loading' | translate"
+  [notFoundTitle]="'products.detail.notFound.title' | translate"
+  [notFoundDescription]="'products.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'products.actions.backToList' | translate"
+  [errorTitle]="'products.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name ?? ('products.emptyValue' | translate)"
+      [subtitle]="current.sku"
+      [imageUrl]="current.image_url"
+      icon="ri-shopping-bag-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status)"
+        />
+        @if (current.is_featured) {
+          <app-status-chip
+            value="featured"
+            [labelMap]="{ featured: ('products.detail.featured' | translate) }"
+            variant="neutral"
+            [outline]="true"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        @if (canSubmit(current.status)) {
+          <app-action-button
+            *appHasPermission="permissions.submit"
+            variant="primary"
+            icon="ri-send-plane-line"
+            [testId]="'product-submit-' + current.id"
+            (clicked)="confirmSubmitForReview(current)"
+          >
+            {{ 'products.actions.submit' | translate }}
+          </app-action-button>
+        }
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'product-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'products.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'product-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'products.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+  @if (record(); as current) {
+    <div class="product-detail__content">
+      <app-entity-card [title]="'products.detail.overview' | translate">
+        <dl class="entity-detail__facts product-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+              {{ 'products.columns.brand' | translate }}
+            </dt>
+            <dd>{{ current.brand?.name ?? dash() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-folder-3-line" aria-hidden="true"></i>
+              {{ 'products.columns.category' | translate }}
+            </dt>
+            <dd>{{ categoryNames(current) }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-shape-line" aria-hidden="true"></i>
+              {{ 'products.form.fields.type' | translate }}
+            </dt>
+            <dd>{{ typeLabels()[current.type] ?? dash() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-barcode-line" aria-hidden="true"></i>
+              {{ 'products.form.fields.sku' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ current.sku ?? dash() }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-link" aria-hidden="true"></i>
+              {{ 'products.form.fields.slug' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ current.slug ?? dash() }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-file-text-line" aria-hidden="true"></i>
+              {{ 'products.form.fields.description' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
+            </dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'products.detail.dimensions' | translate">
+        <dl class="entity-detail__facts product-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-scales-3-line" aria-hidden="true"></i>
+              {{ 'products.form.fields.weight' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ current.weight ?? dash() }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-ruler-line" aria-hidden="true"></i>
+              {{ 'products.form.dimensions.title' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr"
+                >{{ current.width ?? dash() }} x {{ current.height ?? dash() }} x
+                {{ current.depth ?? dash() }}
+                {{ current.dimension_unit ?? '' }}</bdi
+              >
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-sort-asc" aria-hidden="true"></i>
+              {{ 'products.form.fields.sortOrder' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ current.sort_order ?? dash() }}</bdi>
+            </dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      @if (current.variants && current.variants.length > 0) {
+        <app-entity-card [title]="'products.detail.variants' | translate">
+          <p class="muted-color mb-15">{{ 'products.detail.variantsHint' | translate }}</p>
+          <ul class="product-detail__variant-list">
+            @for (variant of current.variants; track variant.id) {
+              <li class="product-detail__variant">
+                <bdi dir="auto">{{ variant.name ?? variant.sku ?? ('#' + variant.id) }}</bdi>
+                <bdi dir="ltr">{{ variant.price }}</bdi>
+              </li>
+            }
+          </ul>
+        </app-entity-card>
+      }
+
+      <app-entity-card [title]="'products.detail.timestamps' | translate">
+        <dl class="entity-detail__facts product-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-line" aria-hidden="true"></i>
+              {{ 'products.detail.createdAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-refresh-line" aria-hidden="true"></i>
+              {{ 'products.detail.updatedAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+            </dd>
+          </div>
+        </dl>
+      </app-entity-card>
+    </div>
+  }
+</app-detail-page>

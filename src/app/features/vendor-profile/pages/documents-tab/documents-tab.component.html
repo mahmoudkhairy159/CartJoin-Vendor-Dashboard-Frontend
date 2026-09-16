@@ -1,0 +1,65 @@
+<div class="d-flex justify-content-space-between align-items-center flex-wrap gap-2 mb-15">
+  <h5 class="mb-0">{{ 'vendorProfile.documents.title' | translate }}</h5>
+
+  <app-action-button
+    *appHasPermission="permissionKeys.documentsCreate"
+    variant="primary"
+    icon="ri-upload-2-line"
+    testId="upload-vendor-document"
+    (clicked)="upload()"
+  >
+    {{ 'vendorProfile.documents.actions.upload' | translate }}
+  </app-action-button>
+</div>
+
+<app-list-page
+  [status]="status()"
+  [hasData]="!!page()"
+  [hasItems]="hasItems()"
+  [isFiltered]="false"
+  [loadingLabel]="'vendorProfile.documents.loading' | translate"
+  [errorTitle]="'vendorProfile.documents.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  [filteredEmptyTitle]="'vendorProfile.documents.empty.title' | translate"
+  [filteredEmptyDescription]="'vendorProfile.documents.empty.description' | translate"
+  [filteredEmptyActionLabel]="'vendorProfile.documents.actions.upload' | translate"
+  emptyIcon="ri-file-list-3-line"
+  emptyTestId="vendor-documents-empty"
+  [emptyTitle]="'vendorProfile.documents.empty.title' | translate"
+  [emptyDescription]="'vendorProfile.documents.empty.description' | translate"
+  [emptyActionLabel]="'vendorProfile.documents.actions.upload' | translate"
+  (retry)="reload()"
+  (emptyAction)="upload()"
+>
+  @if (page(); as current) {
+    <app-data-table
+      [columns]="columns()"
+      [data]="current"
+      [tableLabel]="'vendorProfile.documents.title' | translate"
+      (pageChange)="applyPage($event)"
+    >
+      <ng-template appDataTableCell="type" let-row>
+        {{ typeLabels()[row.type] ?? row.type }}
+      </ng-template>
+
+      <ng-template appDataTableCell="status" let-row>
+        <app-status-chip
+          [value]="row.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariants[row.status] ?? 'neutral'"
+        />
+      </ng-template>
+
+      <ng-template appDataTableCell="file" let-row>
+        <a [href]="row.url" target="_blank" rel="noopener noreferrer" dir="ltr">
+          {{ 'vendorProfile.documents.viewFile' | translate }}
+        </a>
+      </ng-template>
+
+      <ng-template appDataTableCell="created_at" let-row>
+        {{ row.created_at }}
+      </ng-template>
+    </app-data-table>
+  }
+</app-list-page>

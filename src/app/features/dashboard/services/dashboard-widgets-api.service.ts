@@ -1,0 +1,122 @@
+import { HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, map, of } from 'rxjs';
+
+import { ApiClient } from '@core/api/api-client.service';
+import { toQueryParams } from '@core/api/query-params.util';
+import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
+import { ApiError } from '@core/models/api-error.model';
+import {
+  DEFAULT_DASHBOARD_PERIOD,
+  DashboardPeriod,
+  DashboardVendorSummary,
+  DashboardWidgetDataByKey,
+  DashboardWidgetEnvelope,
+  DashboardWidgetKey,
+} from '../models/dashboard-widget.model';
+
+/** Per-call knobs. Only the background flag varies in practice. */
+export interface DashboardOverviewRequestOptions {
+  /** Opt the request out of the global loading bar for a manual refresh. */
+  readonly background?: boolean;
+}
+
+/** Per-widget outcome — a widget failing must never blank the other four tiles. */
+export type DashboardWidgetLoadStatus = 'ready' | 'unavailable' | 'error';
+
+export interface DashboardWidgetSlice<K extends DashboardWidgetKey> {
+  readonly status: DashboardWidgetLoadStatus;
+  readonly data: DashboardWidgetDataByKey[K] | null;
+  readonly errorMessage: string | null;
+}
+
+/** The whole screen's payload: one slice per vendor widget key. */
+export interface DashboardOverviewResult {
+  readonly overview: DashboardWidgetSlice<'overview'>;
+  readonly sales: DashboardWidgetSlice<'sales'>;
+  readonly openOrders: DashboardWidgetSlice<'open_orders'>;
+  readonly lowStock: DashboardWidgetSlice<'low_stock'>;
+  readonly productReview: DashboardWidgetSlice<'product_review'>;
+}
+
+/** A `data: null` slice for `status`, typed to whichever key the call site names. */
+function errorSlice<K extends DashboardWidgetKey>(
+  status: DashboardWidgetLoadStatus,
+  message: string,
+): DashboardWidgetSlice<K> {
+  return { status, data: null, errorMessage: message };
+}
+
+/**
+ * The vendor Dashboard surface — `Modules/Dashboard/routes/vendor-api.php`:
+ * `GET dashboard/widgets/{key}?period=…` (granular) and
+ * `GET dashboard/summary?period=…` (aggregate), both gated by
+ * `vendorPermission:dashboard.show`.
+ *
+ * **One public method, `loadOverview()`.** Now that the aggregate endpoint has
+ * landed, this issues a single `GET dashboard/summary` call rather than five
+ * parallel per-key calls — the per-key endpoint remains available (and this
+ * service still exposes the same per-widget slice shape) for a future
+ * granular-refresh use case, but the landing screen no longer needs five
+ * round trips for numbers `vendorSummary()` already returns together.
+ *
+ * **A widget's own `available: false` — or an entry missing from the
+ * response — never blanks the others.** Each of the five keys is turned into
+ * its own {@link DashboardWidgetSlice} independently.
+ */
+@Injectable({ providedIn: 'root' })
+export class DashboardWidgetsApiService {
+  private readonly api = inject(ApiClient);
+
+  loadOverview(
+    period: DashboardPeriod = DEFAULT_DASHBOARD_PERIOD,
+    options: DashboardOverviewRequestOptions = {},
+  ): Observable<DashboardOverviewResult> {
+    return this.api
+      .get<DashboardVendorSummary>('dashboard/summary', {
+        params: toQueryParams({ period }),
+        ...(options.background
+          ? { context: new HttpContext().set(SKIP_GLOBAL_LOADING, true) }
+          : {}),
+      })
+      .pipe(
+        map(
+          (summary): DashboardOverviewResult => ({
+            overview: this.toSlice(summary?.overview),
+            sales: this.toSlice(summary?.sales),
+            openOrders: this.toSlice(summary?.open_orders),
+            lowStock: this.toSlice(summary?.low_stock),
+            productReview: this.toSlice(summary?.product_review),
+          }),
+        ),
+        catchError((error: ApiError) => {
+          // One request backs the whole screen now, so a failure here is
+          // shared by every tile — mirrored onto all five slices rather than
+          // rendering a single top-level error with four blank cards. Built
+          // per-key (rather than one shared literal reused five times) so
+          // each slice keeps its own `K`, matching `DashboardOverviewResult`'s
+          // per-key shape.
+          const status: DashboardWidgetLoadStatus = error?.statusCode === 404 ? 'unavailable' : 'error';
+          const message = error?.message || 'errors.generic';
+          return of<DashboardOverviewResult>({
+            overview: errorSlice<'overview'>(status, message),
+            sales: errorSlice<'sales'>(status, message),
+            openOrders: errorSlice<'open_orders'>(status, message),
+            lowStock: errorSlice<'low_stock'>(status, message),
+            productReview: errorSlice<'product_review'>(status, message),
+          });
+        }),
+      );
+  }
+
+  /** An envelope's `available` flag drives the in-band "unavailable" state; a missing entry does too. */
+  private toSlice<K extends DashboardWidgetKey>(
+    envelope: DashboardWidgetEnvelope<K> | undefined,
+  ): DashboardWidgetSlice<K> {
+    if (!envelope || !envelope.available) {
+      return { status: 'unavailable', data: null, errorMessage: null };
+    }
+
+    return { status: 'ready', data: envelope.data, errorMessage: null };
+  }
+}

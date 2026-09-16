@@ -1,0 +1,248 @@
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { NavItem } from '@core/models/nav-item.model';
+import { SidebarCollapseService } from './sidebar-collapse.service';
+import { SidebarComponent } from './sidebar.component';
+import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import {
+  signInAsOwner,
+  vendorAdminWithPermissions,
+  vendorAdminWithUnknownPermissions,
+} from '../../../testing/session.stub';
+
+@Component({
+  standalone: true,
+  template: '',
+})
+class SidebarRouteStubComponent {}
+
+const DASHBOARD_SHOW = 'dashboard.show' satisfies PermissionKey;
+const ORDERS_SHOW = 'orders.show' satisfies PermissionKey;
+const SETTINGS_MANAGE = 'my-vendor.update' satisfies PermissionKey;
+
+describe('SidebarComponent', () => {
+  const items: readonly NavItem[] = [
+    {
+      label: 'Dashboard',
+      icon: 'ri-dashboard-line',
+      route: '/dashboard',
+      permission: DASHBOARD_SHOW,
+    },
+    {
+      label: 'My Store',
+      icon: 'ri-store-2-line',
+      children: [
+        {
+          label: 'Store settings',
+          icon: 'ri-tools-line',
+          route: '/settings',
+          permission: SETTINGS_MANAGE,
+        },
+        {
+          label: 'Orders',
+          icon: 'ri-shopping-bag-line',
+          route: '/orders',
+          permission: ORDERS_SHOW,
+        },
+      ],
+    },
+  ];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SidebarComponent],
+      providers: [
+        provideRouter([
+          { path: 'dashboard', component: SidebarRouteStubComponent },
+          { path: 'orders', component: SidebarRouteStubComponent },
+          { path: 'settings', component: SidebarRouteStubComponent },
+        ]),
+        {
+          provide: TranslateService,
+          useValue: {
+            translate: (key: string) => () => key,
+            instant: (key: string) => key,
+            onTranslationRefresh: of(undefined),
+          },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  function mount(items: readonly NavItem[]): ComponentFixture<SidebarComponent> {
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.componentRef.setInput('items', items);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function render(items: readonly NavItem[]): string {
+    return mount(items).nativeElement.textContent as string;
+  }
+
+  it('filters items by role and hides a group whose children are all denied', () => {
+    TestBed.inject(SessionStore).setVendorAdmin(vendorAdminWithPermissions([DASHBOARD_SHOW]));
+
+    const text = render(items);
+
+    expect(text).toContain('Dashboard');
+    expect(text).not.toContain('My Store');
+    expect(text).not.toContain('Store settings');
+  });
+
+  it('keeps a group when one child is permitted, and drops only the denied child', () => {
+    TestBed.inject(SessionStore).setVendorAdmin(vendorAdminWithPermissions([ORDERS_SHOW]));
+
+    const text = render(items);
+
+    expect(text).toContain('My Store');
+    expect(text).toContain('Orders');
+    expect(text).not.toContain('Store settings');
+  });
+
+  it('shows every item for a role granting all permissions', () => {
+    signInAsOwner();
+
+    expect(render(items)).toContain('Store settings');
+  });
+
+  it('renders nothing at all without a session', () => {
+    const text = render(items);
+
+    expect(text).not.toContain('Dashboard');
+    expect(text).not.toContain('My Store');
+  });
+
+  /**
+   * A CUSTOM role whose permission list never arrived must not blank the
+   * sidebar — `PermissionService` runs permissively until the list is hydrated,
+   * and the server still refuses anything the operator may not do.
+   */
+  it('stays usable when the permission list is unknown', () => {
+    TestBed.inject(SessionStore).setVendorAdmin(vendorAdminWithUnknownPermissions());
+
+    const text = render(items);
+
+    expect(text).toContain('Dashboard');
+    expect(text).toContain('Orders');
+  });
+
+  it('renders the real navigation for an owner', () => {
+    signInAsOwner();
+
+    expect(render(NAV_ITEMS)).toContain('nav.dashboard');
+  });
+
+  describe('collapsed rail', () => {
+    it('names every link and group header for assistive technology', () => {
+      signInAsOwner();
+
+      const host: HTMLElement = mount(items).nativeElement;
+      const leaf = host.querySelector('a.sidebar-menu-link');
+      const header = host.querySelector('mat-expansion-panel-header');
+
+      expect(leaf?.getAttribute('aria-label')).toBe('Dashboard');
+      expect(header?.getAttribute('aria-label')).toBe('My Store');
+    });
+  });
+
+  describe('mobile drawer', () => {
+    let listeners: ((event: { matches: boolean }) => void)[];
+
+    function stubMatchMedia(matches: boolean): void {
+      listeners = [];
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: (query: string) => ({
+          matches: query === '(max-width: 1199px)' ? matches : false,
+          media: query,
+          addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) =>
+            listeners.push(listener),
+          removeEventListener: () => undefined,
+          // The CDK BreakpointObserver behind matTooltip still uses the legacy pair.
+          addListener: () => undefined,
+          removeListener: () => undefined,
+        }),
+      });
+    }
+
+    afterEach(() => {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    });
+
+    it('closes after navigating below 1200px', async () => {
+      stubMatchMedia(true);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      collapse.toggle();
+      mount(items);
+      expect(collapse.collapsed()).toBe(true);
+
+      await TestBed.inject(Router).navigateByUrl('/orders');
+
+      expect(collapse.collapsed()).toBe(false);
+    });
+
+    it('stays collapsed after navigating on desktop', async () => {
+      stubMatchMedia(false);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      collapse.toggle();
+      mount(items);
+
+      await TestBed.inject(Router).navigateByUrl('/orders');
+
+      expect(collapse.collapsed()).toBe(true);
+    });
+
+    it('is inert while off-canvas and shows a scrim while open', () => {
+      stubMatchMedia(true);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      const fixture = mount(items);
+      const host: HTMLElement = fixture.nativeElement;
+
+      expect(host.hasAttribute('inert')).toBe(true);
+      expect(host.querySelector('.sidebar-scrim')).toBeNull();
+
+      collapse.toggle();
+      fixture.detectChanges();
+
+      expect(host.hasAttribute('inert')).toBe(false);
+      expect(host.querySelector('.sidebar-scrim')).not.toBeNull();
+
+      (host.querySelector('.sidebar-scrim') as HTMLElement).click();
+      fixture.detectChanges();
+
+      expect(collapse.collapsed()).toBe(false);
+    });
+
+    it('closes on Escape', () => {
+      stubMatchMedia(true);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      collapse.toggle();
+      const fixture = mount(items);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(collapse.collapsed()).toBe(false);
+    });
+
+    it('never marks the desktop rail inert', () => {
+      stubMatchMedia(false);
+      signInAsOwner();
+      const host: HTMLElement = mount(items).nativeElement;
+
+      expect(host.hasAttribute('inert')).toBe(false);
+    });
+  });
+});

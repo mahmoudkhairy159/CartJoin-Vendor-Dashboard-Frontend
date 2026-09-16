@@ -1,0 +1,169 @@
+<!--
+  The vendor dashboard: a period filter, then one tile per widget key. Each
+  tile owns its own loading/ready/unavailable/error state (see
+  `DashboardTileComponent`); `overview` renders all four figures from its own
+  envelope alone (see the class doc), the other four exist for independent
+  retry.
+-->
+<header class="dashboard-header mb-25">
+  <div class="dashboard-header__copy">
+    <h2 class="mb-0" id="dashboard-title">{{ 'dashboard.title' | translate }}</h2>
+  </div>
+
+  <div class="dashboard-header__controls">
+    <mat-button-toggle-group
+      class="dashboard-header__period"
+      data-testid="dashboard-period"
+      [attr.aria-label]="'dashboard.period.label' | translate"
+      [value]="period()"
+      (change)="selectPeriod($event.value)"
+    >
+      @for (option of periods; track option) {
+        <mat-button-toggle [attr.data-testid]="'dashboard-period-' + option" [value]="option">
+          {{ 'dashboard.period.' + option | translate }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <button
+      class="dashboard-header__refresh"
+      data-testid="dashboard-refresh"
+      type="button"
+      [disabled]="isLoading()"
+      (click)="refresh()"
+    >
+      <i class="ri-refresh-line" aria-hidden="true"></i>
+      {{ 'dashboard.refresh' | translate }}
+    </button>
+  </div>
+</header>
+
+<!-- ------------------------------------------------------------- Overview -->
+<div class="row">
+  <div class="col-12">
+    <app-dashboard-tile
+      widgetKey="overview"
+      [status]="overviewStatus()"
+      [title]="'dashboard.widgets.overview.title' | translate"
+      [subtitle]="'dashboard.period.' + period() | translate"
+      [skeletonRows]="2"
+      [errorMessage]="overviewErrorMessage()"
+      (retry)="retry()"
+    >
+      <div class="dashboard-stat-grid">
+        <app-stat-card
+          data-testid="dashboard-metric-sales"
+          icon="ri-money-dollar-circle-line"
+          tone="success"
+          [label]="'dashboard.widgets.sales.title' | translate"
+          [value]="money(overviewData()?.sales)"
+        />
+        <app-stat-card
+          data-testid="dashboard-metric-open_orders"
+          icon="ri-time-line"
+          tone="warning"
+          [label]="'dashboard.widgets.openOrders.count' | translate"
+          [value]="counter(overviewData()?.open_orders)"
+        />
+        <app-stat-card
+          data-testid="dashboard-metric-low_stock"
+          icon="ri-alert-line"
+          [tone]="(overviewData()?.low_stock ?? 0) > 0 ? 'danger' : 'neutral'"
+          [label]="'dashboard.widgets.lowStock.count' | translate"
+          [value]="counter(overviewData()?.low_stock)"
+        />
+        <app-stat-card
+          data-testid="dashboard-metric-product_review"
+          icon="ri-chat-3-line"
+          [label]="'dashboard.widgets.productReview.count' | translate"
+          [value]="counter(overviewData()?.product_review)"
+        />
+      </div>
+    </app-dashboard-tile>
+  </div>
+</div>
+
+<div class="row">
+  <!-- -------------------------------------------------------------- Sales -->
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="sales"
+      [status]="salesStatus()"
+      [title]="'dashboard.widgets.sales.title' | translate"
+      [subtitle]="'dashboard.period.' + period() | translate"
+      [skeletonRows]="2"
+      [errorMessage]="salesErrorMessage()"
+      (retry)="retry()"
+    >
+      <app-stat-card
+        data-testid="dashboard-metric-sales-tile"
+        icon="ri-money-dollar-circle-line"
+        tone="success"
+        [label]="'dashboard.widgets.sales.title' | translate"
+        [value]="money(salesData()?.sales)"
+      />
+    </app-dashboard-tile>
+  </div>
+
+  <!-- --------------------------------------------------------- Open orders -->
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="open_orders"
+      [status]="openOrdersStatus()"
+      [title]="'dashboard.widgets.openOrders.title' | translate"
+      [subtitle]="'dashboard.widgets.currentState' | translate"
+      [skeletonRows]="2"
+      [errorMessage]="openOrdersErrorMessage()"
+      (retry)="retry()"
+    >
+      <app-stat-card
+        data-testid="dashboard-metric-open_orders-tile"
+        icon="ri-time-line"
+        tone="warning"
+        [label]="'dashboard.widgets.openOrders.count' | translate"
+        [value]="counter(openOrdersData()?.open_orders)"
+      />
+    </app-dashboard-tile>
+  </div>
+
+  <!-- ----------------------------------------------------------- Low stock -->
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="low_stock"
+      [status]="lowStockStatus()"
+      [title]="'dashboard.widgets.lowStock.title' | translate"
+      [subtitle]="'dashboard.widgets.currentState' | translate"
+      [skeletonRows]="2"
+      [errorMessage]="lowStockErrorMessage()"
+      (retry)="retry()"
+    >
+      <app-stat-card
+        data-testid="dashboard-metric-low_stock-tile"
+        icon="ri-alert-line"
+        [tone]="(lowStockData()?.low_stock ?? 0) > 0 ? 'danger' : 'neutral'"
+        [label]="'dashboard.widgets.lowStock.count' | translate"
+        [value]="counter(lowStockData()?.low_stock)"
+      />
+    </app-dashboard-tile>
+  </div>
+
+  <!-- ------------------------------------------------------ Product review -->
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="product_review"
+      [status]="productReviewStatus()"
+      [title]="'dashboard.widgets.productReview.title' | translate"
+      [subtitle]="'dashboard.widgets.currentState' | translate"
+      [skeletonRows]="2"
+      [errorMessage]="productReviewErrorMessage()"
+      (retry)="retry()"
+    >
+      <app-stat-card
+        data-testid="dashboard-metric-product_review-tile"
+        icon="ri-chat-3-line"
+        [label]="'dashboard.widgets.productReview.count' | translate"
+        [value]="counter(productReviewData()?.product_review)"
+      />
+    </app-dashboard-tile>
+  </div>
+</div>

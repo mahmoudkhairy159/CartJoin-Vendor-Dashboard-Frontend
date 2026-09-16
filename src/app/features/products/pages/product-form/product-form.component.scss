@@ -1,0 +1,28 @@
+.product-form__image-preview {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.product-form__image-input {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.app-link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--appPrimaryColor, var(--blackColor));
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--dangerColor);
+  }
+}

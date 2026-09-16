@@ -1,0 +1,321 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'products.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'products.detail.notFound.title' | translate"
+        [message]="'products.detail.notFound.description' | translate"
+        [retryLabel]="'products.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'products.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="product-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        @if (!isCreateMode()) {
+          <app-alert tone="info" data-testid="product-form__no-status-hint">
+            {{ 'products.form.noStatusHint' | translate }}
+          </app-alert>
+        }
+
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <div class="row mt-25">
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-slug">
+                {{ 'products.form.fields.slug' | translate }}
+              </label>
+              <input
+                id="product-slug"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                formControlName="slug"
+                data-testid="product-slug"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.slug' | translate }}</p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-sku">
+                {{ 'products.form.fields.sku' | translate }}
+              </label>
+              <input
+                id="product-sku"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                formControlName="sku"
+                data-testid="product-sku"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-type">
+                {{ 'products.form.fields.type' | translate }}
+              </label>
+              <mat-select
+                id="product-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="product-type"
+              >
+                @for (type of types; track type) {
+                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+        </div>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'products.form.classification.title' | translate }}</h6>
+          <div class="row">
+            <div class="col-lg-6">
+              <app-entity-select
+                formControlName="brand_id"
+                [label]="'products.form.fields.brand' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="brandSource"
+              />
+            </div>
+
+            <div class="col-lg-6">
+              <app-entity-multi-picker
+                formControlName="categories"
+                (selectedOptionChange)="onCategoriesChanged()"
+                [label]="'products.form.fields.categories' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [hint]="'products.form.hints.categories' | translate"
+                [source]="categorySource"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'products.form.image.title' | translate }}</h6>
+          <div class="d-flex align-items-start flex-wrap gap-3">
+            @if (selectedImagePreview(); as preview) {
+              <img [src]="preview" alt="" class="product-form__image-preview" />
+            } @else if (currentImageUrl(); as url) {
+              <img [src]="url" alt="" class="product-form__image-preview" />
+            }
+            <div>
+              <input
+                #imageInput
+                type="file"
+                accept="image/*"
+                class="product-form__image-input"
+                id="product-image"
+                data-testid="product-image"
+                (change)="onImageSelected($event)"
+              />
+              <label for="product-image" class="d-block mb-12 fw-semibold gray-color">
+                {{ 'products.form.fields.image' | translate }}
+              </label>
+              @if (selectedImagePreview()) {
+                <button
+                  type="button"
+                  class="app-link-button"
+                  data-testid="product-image-clear"
+                  (click)="clearSelectedImage(imageInput)"
+                >
+                  {{ 'products.form.image.remove' | translate }}
+                </button>
+              }
+              <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.image' | translate }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'products.form.dimensions.title' | translate }}</h6>
+          <div class="row">
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-weight">
+                  {{ 'products.form.fields.weight' | translate }}
+                </label>
+                <input
+                  id="product-weight"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="weight"
+                  data-testid="product-weight"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-weight-unit">
+                  {{ 'products.form.fields.weightUnit' | translate }}
+                </label>
+                <mat-select
+                  id="product-weight-unit"
+                  class="input-control"
+                  formControlName="weight_unit"
+                  data-testid="product-weight-unit"
+                >
+                  @for (option of weightUnitOptions(); track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-sort-order">
+                  {{ 'products.form.fields.sortOrder' | translate }}
+                </label>
+                <input
+                  id="product-sort-order"
+                  class="input-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  dir="ltr"
+                  formControlName="sort_order"
+                  data-testid="product-sort-order"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group d-flex align-items-end">
+                <mat-checkbox formControlName="is_featured" data-testid="product-is-featured">
+                  {{ 'products.form.fields.isFeatured' | translate }}
+                </mat-checkbox>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-width">
+                  {{ 'products.form.fields.width' | translate }}
+                </label>
+                <input
+                  id="product-width"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="width"
+                  data-testid="product-width"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-height">
+                  {{ 'products.form.fields.height' | translate }}
+                </label>
+                <input
+                  id="product-height"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="height"
+                  data-testid="product-height"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-depth">
+                  {{ 'products.form.fields.depth' | translate }}
+                </label>
+                <input
+                  id="product-depth"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="depth"
+                  data-testid="product-depth"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-dimension-unit">
+                  {{ 'products.form.fields.dimensionUnit' | translate }}
+                </label>
+                <input
+                  id="product-dimension-unit"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  maxlength="10"
+                  formControlName="dimension_unit"
+                  data-testid="product-dimension-unit"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-product"
+            [loading]="busy()"
+          >
+            {{ 'products.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-product"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

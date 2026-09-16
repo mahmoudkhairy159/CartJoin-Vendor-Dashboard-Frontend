@@ -1,0 +1,374 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Observable, catchError, of, tap } from 'rxjs';
+
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { ProductType, ProductTypeValues } from '@domain/enums/product-type';
+import { WeightUnit } from '@domain/enums/weight-unit';
+import { Product, ProductCreatePayload } from '@domain/models/product.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
+import { EntityMultiPickerComponent } from '@shared/components/entity-multi-picker/entity-multi-picker.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import {
+  TranslatableInputComponent,
+  TranslatableInputField,
+  TranslatableLocale,
+} from '@shared/components/translatable-input/translatable-input.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { translationField } from '@shared/utils/translations';
+import { BrandsReferenceApiService } from '../../services/brands-reference-api.service';
+import { CategoriesReferenceApiService } from '../../services/categories-reference-api.service';
+import { ProductsApiService } from '../../services/products-api.service';
+import { PRODUCT_PERMISSIONS } from '../../products.permissions';
+import { productTypeLabels, weightUnitOptions } from '../product-views';
+
+/** `decimal` numeric fields — server validates `numeric|min:0`, sent as strings so no float is invented. */
+const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
+
+/**
+ * Create or edit a vendor-owned product draft.
+ *
+ * **No `status` field anywhere on this form.** `StoreProductRequest` and
+ * `UpdateProductRequest` both mark `status` `['prohibited']` — a vendor can
+ * only ever produce a `DRAFT`; moving it to `UNDER_REVIEW` is the detail
+ * page's "Submit for review" button, calling
+ * `ProductsApiService.submitForReview()`, never a value this form writes.
+ *
+ * **No pricing, tax or currency fields either.** Neither request validates
+ * `tax_class_id` or anything price-shaped; pricing lives on `variants`, which
+ * has no vendor-api write route in Phase 1 (out of scope, confirmed against
+ * the routes file rather than assumed).
+ *
+ * **Categories replace wholesale.** `categories` is `sometimes|array` on
+ * update — an untouched edit omits the key entirely so the stored set is left
+ * alone, mirroring the coupon form's restriction-picker convention.
+ *
+ * **The image is a direct multipart upload, not a presigned-upload flow.**
+ * `image` is validated with Laravel's `image` rule on both requests — an
+ * actual uploaded file, not an S3 key — so this form sends it exactly like
+ * every other single-image field in this codebase (`toRequestBody` already
+ * knows to switch the whole payload to `multipart/form-data` when `image` is
+ * a `File`), and `ProductsApiService.updateRecord()` routes a multipart save
+ * through `_method=PUT` spoofing (PHP does not populate `$_FILES` for a real
+ * `PUT`). The Core module's `presigned-upload` endpoint is not used here.
+ */
+@Component({
+  selector: 'app-product-form',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatCheckboxModule,
+    MatSelectModule,
+    ActionButtonComponent,
+    AlertComponent,
+    EntityMultiPickerComponent,
+    EntitySelectComponent,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+    TranslatableInputComponent,
+  ],
+  templateUrl: './product-form.component.html',
+  styleUrl: './product-form.component.scss',
+})
+export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(ProductsApiService);
+  private readonly brandsApi = inject(BrandsReferenceApiService);
+  private readonly categoriesApi = inject(CategoriesReferenceApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly submitState = createAsyncFormSubmit();
+
+  readonly permissionsMap = PRODUCT_PERMISSIONS;
+  readonly types = ProductTypeValues;
+
+  readonly status = signal<PageStatus>('ready');
+  readonly loadError = signal('errors.generic');
+  readonly productId = signal<number | null>(null);
+  readonly busy = this.submitState.busy;
+  readonly formError = this.submitState.formError;
+
+  /** Current image, shown until a new one is picked; `null` once cleared/replaced. */
+  readonly currentImageUrl = signal<string | null>(null);
+  readonly selectedImagePreview = signal<string | null>(null);
+  private selectedImageFile: File | null = null;
+
+  /** Stays false until the picker is touched, so an untouched edit omits `categories`. */
+  private readonly categoriesTouched = signal(false);
+
+  readonly isCreateMode = computed(() => this.productId() === null);
+  readonly titleKey = computed(() =>
+    this.isCreateMode() ? 'products.form.createTitle' : 'products.form.editTitle',
+  );
+
+  readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
+  readonly weightUnitOptions = translatedComputed(() => weightUnitOptions(this.i18n));
+
+  readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
+    { code: 'en', label: this.i18n.instant('products.form.locales.en'), dir: 'ltr' },
+    { code: 'ar', label: this.i18n.instant('products.form.locales.ar'), dir: 'rtl' },
+  ]);
+
+  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+    { controlName: 'name', label: this.i18n.instant('products.form.fields.name'), required: true },
+    { controlName: 'slug', label: this.i18n.instant('products.form.fields.localeSlug') },
+    {
+      controlName: 'description',
+      label: this.i18n.instant('products.form.fields.description'),
+      multiline: true,
+      rows: 4,
+    },
+  ]);
+
+  readonly brandSource: EntitySelectSource = (query) => this.brandsApi.list(query);
+  readonly categorySource: EntitySelectSource = (query) => this.categoriesApi.list(query);
+
+  readonly form = this.fb.group({
+    en: this.fb.group({
+      name: ['', [Validators.required, Validators.maxLength(255)]],
+      slug: this.fb.control<string>(''),
+      description: this.fb.control<string>(''),
+    }),
+    ar: this.fb.group({
+      name: ['', [Validators.required, Validators.maxLength(255)]],
+      slug: this.fb.control<string>(''),
+      description: this.fb.control<string>(''),
+    }),
+    type: this.fb.control<ProductType>(ProductType.SIMPLE, Validators.required),
+    sku: this.fb.control<string>(''),
+    slug: this.fb.control<string>(''),
+    brand_id: this.fb.control<number | null>(null),
+    categories: this.fb.control<number[]>([]),
+    weight: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
+    weight_unit: this.fb.control<WeightUnit | null>(null),
+    width: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
+    height: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
+    depth: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
+    dimension_unit: this.fb.control<string>(''),
+    sort_order: this.fb.control<number | null>(null, Validators.min(1)),
+    is_featured: this.fb.control(false),
+  });
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.productId.set(id);
+      if (id === null) {
+        this.status.set('ready');
+        return;
+      }
+      this.load(id);
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty || this.categoriesTouched() || this.selectedImageFile !== null;
+  }
+
+  onCategoriesChanged(): void {
+    this.categoriesTouched.set(true);
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.selectedImageFile = file;
+
+    if (this.selectedImagePreview()) {
+      URL.revokeObjectURL(this.selectedImagePreview() as string);
+    }
+    this.selectedImagePreview.set(file ? URL.createObjectURL(file) : null);
+    this.form.markAsDirty();
+  }
+
+  clearSelectedImage(input: HTMLInputElement): void {
+    input.value = '';
+    this.selectedImageFile = null;
+    if (this.selectedImagePreview()) {
+      URL.revokeObjectURL(this.selectedImagePreview() as string);
+    }
+    this.selectedImagePreview.set(null);
+    this.form.markAsDirty();
+  }
+
+  reload(): void {
+    const id = this.productId();
+    if (id !== null) {
+      this.load(id);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/products']);
+  }
+
+  submit(): void {
+    if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+    const id = this.productId();
+    const includeCategories = id === null || this.categoriesTouched();
+
+    const payload: ProductCreatePayload = {
+      en: {
+        name: raw.en.name,
+        slug: blankToNull(raw.en.slug),
+        description: blankToNull(raw.en.description),
+      },
+      ar: {
+        name: raw.ar.name,
+        slug: blankToNull(raw.ar.slug),
+        description: blankToNull(raw.ar.description),
+      },
+      type: raw.type,
+      sku: blankToNull(raw.sku),
+      slug: blankToNull(raw.slug),
+      brand_id: raw.brand_id,
+      weight: blankToNull(raw.weight),
+      weight_unit: raw.weight_unit,
+      width: blankToNull(raw.width),
+      height: blankToNull(raw.height),
+      depth: blankToNull(raw.depth),
+      dimension_unit: blankToNull(raw.dimension_unit),
+      sort_order: raw.sort_order,
+      is_featured: raw.is_featured ? 1 : 0,
+      ...(includeCategories ? { categories: raw.categories } : {}),
+      ...(this.selectedImageFile ? { image: this.selectedImageFile } : {}),
+    };
+
+    const request: Observable<unknown> =
+      id === null
+        ? this.api.createRecord(payload, formWriteOptions())
+        : this.api.updateRecord(id, payload, formWriteOptions());
+
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.submitState.finish();
+        this.form.markAsPristine();
+        this.categoriesTouched.set(false);
+        this.selectedImageFile = null;
+        this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
+        this.backToList();
+      },
+      error: (error: ApiError) => {
+        if (error.statusCode === 404) {
+          this.status.set('not-found');
+          this.submitState.finish();
+          return;
+        }
+        this.submitState.fail(error, {
+          form: this.form,
+          defaultMessage: 'errors.generic',
+        });
+      },
+    });
+  }
+
+  private load(id: number): void {
+    this.status.set('loading');
+
+    this.api
+      .showRecord(id)
+      .pipe(
+        tap((product) => {
+          if (!product) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patch(product);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return of(undefined);
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+
+  private patch(product: Product): void {
+    this.form.patchValue({
+      en: {
+        name: translationField(product.translations, 'en', 'name'),
+        slug: translationField(product.translations, 'en', 'slug'),
+        description: translationField(product.translations, 'en', 'description'),
+      },
+      ar: {
+        name: translationField(product.translations, 'ar', 'name'),
+        slug: translationField(product.translations, 'ar', 'slug'),
+        description: translationField(product.translations, 'ar', 'description'),
+      },
+      type: product.type,
+      sku: product.sku ?? '',
+      slug: product.slug ?? '',
+      brand_id: product.brand_id,
+      categories: (product.categories ?? []).map((category) => category.id),
+      weight: product.weight !== null ? String(product.weight) : '',
+      weight_unit: product.weight_unit,
+      width: product.width !== null ? String(product.width) : '',
+      height: product.height !== null ? String(product.height) : '',
+      depth: product.depth !== null ? String(product.depth) : '',
+      dimension_unit: product.dimension_unit ?? '',
+      sort_order: product.sort_order,
+      is_featured: product.is_featured,
+    });
+
+    this.currentImageUrl.set(product.image_url);
+    this.categoriesTouched.set(false);
+    this.selectedImageFile = null;
+    this.selectedImagePreview.set(null);
+    this.form.markAsPristine();
+  }
+}
+
+/** An empty optional field is `null`, which is what "unset" means server-side. */
+function blankToNull(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}

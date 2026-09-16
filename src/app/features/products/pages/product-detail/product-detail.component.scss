@@ -1,0 +1,27 @@
+.product-detail__content {
+  display: grid;
+  gap: 20px;
+}
+
+.product-detail__facts {
+  display: grid;
+  gap: 12px;
+}
+
+.product-detail__variant-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-detail__variant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+}

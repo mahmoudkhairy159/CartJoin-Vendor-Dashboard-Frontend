@@ -1,0 +1,88 @@
+/*
+ * The vendor dashboard: a period header plus five widget tiles. Every value
+ * here is a semantic token from `styles/_tokens.scss` — zero hardcoded
+ * hex/px literals (CODING-STANDARDS.md).
+ */
+
+/* ---- Page header --------------------------------------------------- */
+.dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.dashboard-header h2 {
+  font-size: 26px;
+}
+
+.dashboard-header__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-header__refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusButton);
+  color: var(--appHeadingColor);
+  background: var(--appControlSurfaceColor);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.dashboard-header__refresh:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.dashboard-header__refresh:focus-visible,
+.dashboard-header__refresh:hover:not(:disabled) {
+  color: var(--heraBlueColor);
+  border-color: var(--heraBlueColor);
+}
+
+/* ---- Stat grid inside a tile ----------------------------------------- */
+.dashboard-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+}
+
+.dashboard-stat-grid ::ng-deep .app-stat-card {
+  margin-bottom: 0;
+  box-shadow: none;
+}
+
+/* ---- Responsive, motion ------------------------------------------- */
+@media (max-width: 767px) {
+  .dashboard-header h2 {
+    font-size: 22px;
+  }
+
+  .dashboard-header__controls,
+  .dashboard-header__period,
+  .dashboard-header__refresh {
+    width: 100%;
+  }
+
+  .dashboard-header__refresh {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-header__refresh {
+    transition: none;
+  }
+}

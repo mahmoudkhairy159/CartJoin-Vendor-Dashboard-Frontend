@@ -1,0 +1,163 @@
+.order-detail__content {
+  display: grid;
+  gap: 25px;
+}
+
+.order-detail__facts {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.order-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--appBorderColor);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 13px;
+    color: var(--appMutedColor);
+    font-weight: 600;
+  }
+
+  .text-end {
+    text-align: end;
+  }
+}
+
+.order-detail__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.order-detail__totals {
+  margin: 20px 0 0;
+  margin-inline-start: auto;
+  max-width: 360px;
+
+  :first-child {
+    margin-top: 0;
+  }
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 6px 0;
+  }
+
+  dt {
+    color: var(--appMutedColor);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.order-detail__total--emphasis {
+  border-top: 1px solid var(--appBorderColor);
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: 700;
+
+  dt {
+    color: inherit;
+  }
+}
+
+.order-detail__status-form {
+  display: grid;
+  gap: 15px;
+  max-width: 420px;
+}
+
+.order-detail__history {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid var(--appBorderColor);
+
+  h6 {
+    margin-bottom: 12px;
+  }
+}
+
+/*
+ * A connector-line timeline (dot per entry, a joining line between them)
+ * instead of a flat list separated by dashes — status history is
+ * chronological and reads better as a real timeline than as stacked rows.
+ */
+.order-detail__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.order-detail__timeline-entry {
+  position: relative;
+  padding-inline-start: 24px;
+  padding-block-end: 18px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 5px;
+    top: 14px;
+    bottom: 0;
+    width: 2px;
+    background: var(--appBorderColor);
+  }
+
+  &:last-child {
+    padding-block-end: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.order-detail__timeline-dot {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--appControlSurfaceColor);
+  border: 2px solid var(--appBorderColor);
+}
+
+.order-detail__timeline-entry:first-child .order-detail__timeline-dot {
+  border-color: var(--heraBlueColor);
+  background: var(--heraBlueColor);
+}
+
+.order-detail__timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.order-detail__timeline-time {
+  color: var(--appMutedColor);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.order-detail__timeline-comment {
+  margin-top: 6px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}

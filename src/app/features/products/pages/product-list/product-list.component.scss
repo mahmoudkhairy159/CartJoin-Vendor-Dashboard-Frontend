@@ -1,0 +1,21 @@
+.product-list__toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.product-list__filters {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.product-list__body.is-refreshing {
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-list__body.is-refreshing {
+    transition: none;
+  }
+}

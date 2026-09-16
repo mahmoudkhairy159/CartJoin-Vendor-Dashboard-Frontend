@@ -1,0 +1,1331 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "retry": "Try again",
+    "skipToContent": "Skip to main content",
+    "save": "Save",
+    "close": "Close",
+    "remove": "Remove"
+  },
+  "app": {
+    "title": "CartJoin Store"
+  },
+  "auth": {
+    "backToLogin": "Back to sign in",
+    "logout": "Sign out",
+    "signedOut": "You are signed out",
+    "signedOutCopy": "You have been signed out. Sign in again to return to the dashboard.",
+    "signingOut": "Signing out…",
+    "signingOutCopy": "Signing you out securely. You can return to sign in if this takes too long.",
+    "login": {
+      "title": "Sign in to your vendor account",
+      "subtitle": "Use the email, username or phone your vendor account was created with.",
+      "identity": "Identity",
+      "password": "Password",
+      "placeholders": {
+        "identity": "Enter your email, username or phone",
+        "password": "Enter your password"
+      },
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "cooldown": "Try again in {{seconds}}s",
+      "resetDone": "Password reset. Sign in with your new password.",
+      "attemptWarning": "One more failed attempt can block this account. Contact your vendor owner if you need help.",
+      "errors": {
+        "invalid": "The identity or password is incorrect.",
+        "blocked": "This account is blocked. Contact your vendor owner to restore access.",
+        "inactive": "This account is inactive. Contact your vendor owner.",
+        "throttled": "Too many attempts. Wait for the countdown before trying again."
+      }
+    },
+    "recovery": {
+      "email": "Email",
+      "code": "Code",
+      "placeholders": {
+        "email": "Enter email address",
+        "code": "Enter the code you received"
+      },
+      "throttled": "Too many attempts. Try again in {{seconds}}s",
+      "request": {
+        "title": "Recover password",
+        "copy": "Enter the email for the account. If it can receive a reset code, the next step will be available.",
+        "submit": "Send code"
+      },
+      "verify": {
+        "title": "Verify code",
+        "copy": "Enter the code you received.",
+        "codeFormat": "Enter the code exactly as it was sent.",
+        "invalid": "The code is invalid or expired.",
+        "resend": "Resend code",
+        "resent": "A new code was sent if the address can receive one.",
+        "submit": "Verify",
+        "submitting": "Verifying…"
+      },
+      "reset": {
+        "title": "Set new password",
+        "copy": "Your new password must be different from any you have used before.",
+        "password": "New password",
+        "confirmation": "Confirm new password",
+        "placeholders": {
+          "password": "Enter a new password",
+          "confirmation": "Re-enter the new password"
+        },
+        "submit": "Reset password",
+        "submitting": "Resetting password…",
+        "codeRejected": "That code is no longer valid. Request a new one.",
+        "policyRejected": "That password does not meet the policy.",
+        "restart": "Start over"
+      }
+    },
+    "selectWorkspace": {
+      "title": "Choose a marketplace",
+      "subtitle": "Your account is approved to operate on more than one marketplace. Choose which one to work in.",
+      "listTitle": "Approved marketplaces",
+      "signOut": "Sign out"
+    },
+    "noWorkspace": {
+      "title": "No marketplace yet",
+      "heading": "You are not approved on any marketplace yet",
+      "body": "Your account is signed in, but no marketplace has approved you to sell there yet. Contact the marketplace you applied to, or wait for approval.",
+      "signOut": "Sign out"
+    }
+  },
+  "accountSettings": {
+    "title": "Account settings",
+    "changePassword": {
+      "title": "Change password",
+      "current": "Current password",
+      "next": "New password",
+      "confirmation": "Confirm new password",
+      "placeholders": {
+        "current": "Enter your current password",
+        "next": "Enter a new password",
+        "confirmation": "Re-enter the new password"
+      },
+      "submit": "Change password",
+      "submitting": "Updating password…",
+      "changed": "Password changed.",
+      "currentIncorrect": "Current password is incorrect."
+    },
+    "dangerZone": {
+      "title": "Danger zone",
+      "body": "Deleting your account is permanent and cannot be undone.",
+      "deleteAccount": "Delete account",
+      "confirmTitle": "Delete account",
+      "confirmPrompt": "This is not reversible. Type your email exactly to continue."
+    }
+  },
+  "appearance": {
+    "cardBorder": "Card borders",
+    "cardRounded": "Rounded cards",
+    "headerDark": "Dark header",
+    "languageArabic": "العربية",
+    "languageEnglish": "English",
+    "sidebarDark": "Dark sidebar",
+    "sidebarHidden": "Hide sidebar",
+    "sidebarRight": "Sidebar on the opposite side",
+    "useDark": "Use dark appearance",
+    "useLight": "Use light appearance"
+  },
+  "contentViewer": {
+    "empty": "This version has no content.",
+    "notes": {
+      "html": "Markup saved with this record. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
+      "text": "Plain text, shown exactly as stored.",
+      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
+    },
+    "modes": {
+      "label": "Content view",
+      "source": "Source",
+      "rendered": "Preview"
+    }
+  },
+  "dialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "unsavedChanges": {
+      "body": "Your changes to this page have not been saved.",
+      "discard": "Discard changes",
+      "stay": "Keep editing",
+      "title": "Discard unsaved changes?"
+    },
+    "close": "Close dialog"
+  },
+  "entitySelect": {
+    "noMatches": "No matches"
+  },
+  "errors": {
+    "forbidden": {
+      "message": "You do not have permission to view this page.",
+      "title": "Not permitted",
+      "toast": "You do not have permission to do that."
+    },
+    "generic": "Something went wrong.",
+    "notFound": {
+      "message": "The page or record could not be found.",
+      "title": "Not found"
+    },
+    "offline": "Cannot reach the server. Check your connection and try again.",
+    "server": "The server could not complete the request. Try again shortly.",
+    "backToDashboard": "Back to dashboard",
+    "throttled": "Too many attempts. Please try again in a moment."
+  },
+  "export": {
+    "actions": {
+      "download": "Download",
+      "export": "Export",
+      "import": "Import",
+      "reRun": "Run export again",
+      "recheck": "Check status",
+      "retry": "Try again"
+    },
+    "cooldown": {
+      "message": "Too many export requests. Wait a moment and try again.",
+      "remaining": "Try again in {{seconds}}s."
+    },
+    "phase": {
+      "expired": "This export expired. Run it again for a fresh file.",
+      "failed": "Export failed.",
+      "polling": "Preparing your file",
+      "ready": "Your file is ready",
+      "starting": "Starting export…",
+      "timeout": "This export is taking longer than expected. Check its status in a moment."
+    },
+    "status": {
+      "COMPLETED": "Completed",
+      "EXPIRED": "Expired",
+      "FAILED": "Failed",
+      "PROCESSING": "Processing",
+      "QUEUED": "Queued"
+    },
+    "import": {
+      "actions": {
+        "close": "Close",
+        "import": "Import",
+        "validate": "Validate file"
+      },
+      "dispatched": {
+        "message": "The import was accepted and continues in the background. It may take a few minutes to finish."
+      },
+      "errors": {
+        "chunkSize": "Chunk size must be a whole number between 10 and 1000.",
+        "invalidExtension": "The file must be xlsx, xls or csv.",
+        "tooLarge": "The file must be 10 MB or smaller."
+      },
+      "fields": {
+        "chunkSize": "Chunk size (10–1000)",
+        "override": "Update existing staff"
+      },
+      "file": {
+        "hint": "XLSX, XLS or CSV, up to 10 MB",
+        "label": "File",
+        "prompt": "Drop a spreadsheet here, or click to browse",
+        "remove": "Remove"
+      },
+      "phase": {
+        "expired": "This validation expired. Run it again.",
+        "failed": "Validation failed.",
+        "polling": "Checking the file",
+        "ready": "Validation finished",
+        "starting": "Validating file…",
+        "timeout": "This validation is taking longer than expected. Check its status in a moment."
+      },
+      "preview": {
+        "empty": "The preview returned no details.",
+        "title": "Dry-run preview"
+      },
+      "template": {
+        "action": "Download template",
+        "downloading": "Preparing…",
+        "hint": "New to this import? Start from the spreadsheet template.",
+        "missing": "The template file is not available on the server. Ask an operator to publish it."
+      },
+      "title": "Import staff"
+    },
+    "empty": {
+      "message": "Nothing matches these filters, so there is no file to download."
+    }
+  },
+  "filters": {
+    "all": "All",
+    "clearAll": "Clear all filters",
+    "search": "Search",
+    "selectPlaceholder": "Select value",
+    "typeValue": "Type a value",
+    "title": "Filters",
+    "viewOptions": "View Options",
+    "active": "Active filters",
+    "clearChip": "Clear {{label}}",
+    "titleWithCount": "Filters ({{count}} active)",
+    "sort": {
+      "field": "Sort by",
+      "direction": "Direction",
+      "none": "Default order",
+      "ascending": "Ascending",
+      "descending": "Descending"
+    },
+    "status": "Status"
+  },
+  "loading": {
+    "skeleton": "Loading"
+  },
+  "locationPicker": {
+    "clickToSelect": "Click on the map to select a location.",
+    "confirm": "Confirm location",
+    "empty": "Select location",
+    "keyMissing": "Map preview is off until a Google Maps key is configured — you can still set the coordinates.",
+    "keyMissingLong": "No Google Maps key is configured, so the map cannot be shown. Enter the coordinates below, or add googleMapsApiKey to the environment file to enable the map.",
+    "latitude": "Latitude",
+    "loading": "Loading map…",
+    "longitude": "Longitude",
+    "noMatches": "No places match that search.",
+    "resolving": "Looking up the address…",
+    "searchLabel": "Search for a place",
+    "searchPlaceholder": "Search for a place…",
+    "title": "Select location",
+    "unavailable": "The map could not be loaded. Enter the coordinates manually, or check the Google Maps key."
+  },
+  "morphActor": {
+    "chooseTypeFirst": "Choose a type first."
+  },
+  "nav": {
+    "account": "Account",
+    "appearance": "Appearance settings",
+    "brand": "CartJoin Store",
+    "dashboard": "Dashboard",
+    "branches": "Branches",
+    "tenantRoles": "Roles",
+    "tenantAdmins": "Staff",
+    "footer": "CartJoin Store",
+    "language": "Language",
+    "search": "Search",
+    "searchPlaceholder": "Search here..",
+    "jumpTo": "Jump to a page…",
+    "noJumpResults": "No pages match",
+    "apps": "Web Apps",
+    "notifications": "Notifications",
+    "notificationsWithCount": "Notifications, {{count}} unread",
+    "noNotifications": "No notifications yet",
+    "viewAll": "View All",
+    "searchAllPages": "Find a page",
+    "breadcrumb": "Breadcrumb",
+    "languageWithCurrent": "Language: {{language}}",
+    "primary": "Primary navigation",
+    "toggleSidebar": "Toggle sidebar",
+    "sections": {
+      "main": "Main"
+    },
+    "support": "Support",
+    "faqs": "FAQs",
+    "faqCategories": "FAQ categories",
+    "taxes": "Taxes",
+    "marketplace": "Marketplace",
+    "catalog": "Catalog",
+    "categories": "Categories",
+    "brands": "Brands",
+    "products": "Products",
+    "banners": "Banners",
+    "flashSales": "Flash sales",
+    "coupons": "Coupons",
+    "commerce": "Commerce",
+    "finance": "Finance",
+    "commissions": "Commissions",
+    "commissionAdjustments": "Commission adjustments",
+    "settlements": "Settlements",
+    "payouts": "Payouts",
+    "priceLists": "Price lists",
+    "userGroups": "Customer groups",
+    "orders": "Orders",
+    "invoices": "Invoices",
+    "payments": "Payments",
+    "refunds": "Refunds",
+    "returns": "Returns",
+    "shipments": "Shipments",
+    "shippingProviders": "Carriers",
+    "inventoryBalances": "Stock levels",
+    "operations": "Operations",
+    "auditLogs": "Audit log",
+    "reports": "Reports",
+    "webhooks": "Webhooks",
+    "searchQueryLog": "Search queries",
+    "supportTickets": "Support tickets",
+    "cmsPages": "Pages",
+    "navigationMenus": "Navigation menus",
+    "contentBlocks": "Content blocks",
+    "reviews": "Reviews",
+    "seo": "SEO",
+    "seoRedirects": "Redirects",
+    "seoMeta": "Meta overrides",
+    "storefrontSettings": "Storefront settings",
+    "myStore": "My store",
+    "storeProfile": "Store profile",
+    "workingHours": "Working hours",
+    "storeOwners": "Owners",
+    "team": "Team",
+    "attributes": "Attributes",
+    "inventory": "Inventory",
+    "inventoryLocations": "Locations",
+    "inventoryAdjustments": "Adjustments",
+    "inventoryMovements": "Movements",
+    "pricing": "Pricing",
+    "productPrices": "Price rules",
+    "customers": "Customers",
+    "vendors": "Vendors",
+    "vendorAddresses": "Vendor addresses",
+    "vendorPayoutAccounts": "Payout accounts",
+    "paymentGateways": "Payment methods",
+    "creditNotes": "Credit notes",
+    "invoiceSettings": "Invoice settings",
+    "shipping": "Shipping",
+    "shippingZones": "Zones",
+    "shippingMethods": "Methods",
+    "shippingRates": "Rates",
+    "shippingRateQuotes": "Rate quotes",
+    "marketing": "Marketing",
+    "promotions": "Promotions",
+    "recommendations": "Recommendations",
+    "giftCards": "Gift cards",
+    "giftCardLiability": "Gift card liability",
+    "giftCardPolicies": "Gift card rules",
+    "loyaltyProgram": "Loyalty programme",
+    "loyaltyTiers": "Loyalty tiers",
+    "loyaltyAccounts": "Loyalty accounts",
+    "loyaltyAdjustments": "Points adjustments",
+    "loyaltyReports": "Loyalty reports",
+    "walletAccounts": "Wallet accounts",
+    "walletAdjustments": "Wallet adjustments",
+    "walletCases": "Reconciliation cases",
+    "walletReports": "Wallet liability",
+    "commissionRules": "Commission rules",
+    "settlementSettings": "Settlement schedules",
+    "content": "Content",
+    "seoSettings": "SEO settings",
+    "storefrontHome": "Home layout",
+    "questions": "Product questions",
+    "reviewSettings": "Review settings",
+    "notificationsInbox": "My notifications",
+    "notificationPreferences": "Notification preferences",
+    "storeSettings": "Store settings",
+    "referenceData": "Reference data",
+    "allProducts": "All products"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "emptyValue": "—",
+    "list": {
+      "title": "Platform notifications",
+      "loading": "Loading notifications…",
+      "channelNote": "This list covers in-app notifications only. Email, SMS and push deliveries of the same message are not browsable here.",
+      "viewNotification": "View notification #{{id}}",
+      "rowActions": "More actions for notification #{{id}}",
+      "error": {
+        "title": "Notifications could not be loaded"
+      },
+      "empty": {
+        "title": "No notifications yet",
+        "description": "Notifications appear here once the platform sends or queues one."
+      },
+      "filteredEmpty": {
+        "title": "No notifications match these filters",
+        "description": "Try widening the date range or clearing a filter.",
+        "action": "Clear all filters"
+      }
+    },
+    "columns": {
+      "title": "Title",
+      "message": "Message",
+      "status": "Delivery status",
+      "readState": "Read",
+      "channel": "Channel",
+      "sentAt": "Sent at",
+      "createdAt": "Created at"
+    },
+    "filters": {
+      "search": "Search title, message or type",
+      "status": "Delivery status",
+      "readState": "Read state",
+      "createdAtRange": "Created between",
+      "createdAtRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD",
+      "channel": "Channel"
+    },
+    "readState": {
+      "read": "Read",
+      "unread": "Unread"
+    },
+    "status": {
+      "pending": "Queued",
+      "sent": "Delivered",
+      "failed": "Failed"
+    },
+    "channel": {
+      "database": "In-app",
+      "email": "Email",
+      "sms": "SMS",
+      "fcm": "Push"
+    },
+    "detail": {
+      "title": "Notification",
+      "loading": "Loading the notification…",
+      "summary": "Delivery",
+      "topic": "Topic",
+      "notFound": {
+        "title": "Notification not found",
+        "description": "This notification does not exist, or it was addressed to someone else."
+      },
+      "error": {
+        "title": "Notification unavailable"
+      },
+      "tabs": {
+        "translations": "Translations",
+        "recipients": "Recipients"
+      },
+      "translations": {
+        "locale": "Language",
+        "empty": "No translations were stored for this notification."
+      },
+      "recipients": {
+        "empty": "No recipient records were returned for this broadcast."
+      },
+      "message": "Message",
+      "backToInbox": "Back to my notifications"
+    },
+    "inbox": {
+      "title": "My notifications",
+      "loading": "Loading your notifications…",
+      "markAllAsRead": "Mark all as read",
+      "allMarkedAsRead": "All your notifications are marked as read.",
+      "payload": "Payload",
+      "viewAll": "View all",
+      "error": {
+        "title": "Your notifications could not be loaded"
+      },
+      "empty": {
+        "title": "Nothing here yet",
+        "description": "Messages addressed to your account show up here — order alerts, payout notices, platform announcements."
+      },
+      "markAsRead": "Mark as read",
+      "open": "View"
+    },
+    "preferences": {
+      "title": "Notification preferences",
+      "loading": "Loading your preferences…",
+      "error": {
+        "title": "Preferences unavailable"
+      },
+      "description": "Choose which topics you hear about, and how. These settings are yours alone — they do not affect anyone else on the team.",
+      "subscribe": "Turn on",
+      "unsubscribe": "Turn off",
+      "subscribed": "You will now hear about this topic.",
+      "unsubscribed": "You will no longer hear about this topic.",
+      "channelsSaved": "Channels updated.",
+      "defaultChannels": "Default channels:",
+      "channelNote": "This dashboard can only show in-app messages. Email, SMS and push copies are delivered but cannot be browsed here.",
+      "errors": {
+        "noChannels": "Keep at least one channel, or turn the topic off entirely."
+      },
+      "empty": {
+        "title": "No topics available",
+        "description": "The platform has not published any notification topics yet."
+      }
+    }
+  },
+  "page": {
+    "dashboard": {
+      "title": "Dashboard",
+      "header": {
+        "greeting": "Good to see you, {{name}}",
+        "generatedAt": "Figures generated {{timestamp}} · cached for five minutes"
+      },
+      "jump": {
+        "title": "Jump to"
+      },
+      "attention": {
+        "title": "Needs attention",
+        "subtitle": "Queues waiting on your team right now",
+        "productsUnderReview": "Products under review",
+        "pendingReviews": "Reviews awaiting moderation",
+        "empty": {
+          "title": "Nothing is waiting",
+          "description": "No open orders, no low stock, no pending returns and no open tickets."
+        }
+      },
+      "widgets": {
+        "refresh": "Refresh",
+        "emptyValue": "—",
+        "unavailable": "This widget is not available right now.",
+        "currentState": "Right now",
+        "period": {
+          "label": "Reporting period",
+          "today": "Today",
+          "7d": "7 days",
+          "30d": "30 days"
+        },
+        "error": {
+          "title": "This could not load"
+        },
+        "metrics": {
+          "revenue": "Paid revenue",
+          "orders": "Orders placed",
+          "open_support_tickets": "Open support tickets",
+          "open_orders": "Open orders",
+          "low_stock": "Low stock",
+          "products": "Products",
+          "aov": "Average order value",
+          "new_customers": "New customers",
+          "customers": "Customers",
+          "paid_orders": "Paid orders",
+          "pending_returns": "Returns to review",
+          "failed_payments": "Failed payments"
+        }
+      },
+      "chart": {
+        "title": "Revenue and orders",
+        "revenue": "Paid revenue",
+        "orders": "Orders",
+        "totalOrders": "Orders",
+        "empty": {
+          "title": "Nothing sold in this period",
+          "description": "Once an order is paid it appears here, day by day."
+        }
+      },
+      "pipeline": {
+        "title": "Order pipeline",
+        "empty": {
+          "title": "No orders in this period",
+          "description": "Orders placed in the selected period are grouped here by status."
+        }
+      },
+      "topProducts": {
+        "title": "Best sellers",
+        "product": "Product",
+        "units": "Units",
+        "revenue": "Revenue",
+        "empty": {
+          "title": "No sales yet",
+          "description": "Products appear here once they sell, ranked by units."
+        }
+      },
+      "recentOrders": {
+        "title": "Latest orders",
+        "order": "Order",
+        "customer": "Customer",
+        "status": "Status",
+        "total": "Total",
+        "empty": {
+          "title": "No orders yet",
+          "description": "New orders appear here as customers place them."
+        }
+      },
+      "lowStock": {
+        "title": "Running out",
+        "threshold": "of {{count}}",
+        "empty": {
+          "title": "Stock is healthy",
+          "description": "Nothing is at or below its low-stock threshold."
+        }
+      }
+    }
+  },
+  "paginator": {
+    "firstPage": "First page",
+    "itemsPerPage": "Items per page:",
+    "lastPage": "Last page",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "range": "{{start}} – {{end}} of {{total}}"
+  },
+  "passwordPolicy": {
+    "digit": "One digit",
+    "hide": "Hide password",
+    "lowercase": "One lowercase letter",
+    "matchesConfirmation": "Passwords match",
+    "maxLength": "No more than 256 characters",
+    "minLength": "At least 8 characters",
+    "show": "Show password",
+    "symbol": "One symbol",
+    "uppercase": "One uppercase letter"
+  },
+  "pickers": {
+    "calendarLabel": "Calendar",
+    "openDate": "Open calendar",
+    "closeDate": "Close calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "previousYears": "Previous 24 years",
+    "nextYears": "Next 24 years",
+    "switchToMonth": "Switch to month view",
+    "switchToYear": "Switch to year view",
+    "openTime": "Open time list",
+    "timeListLabel": "Time list",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "period": "AM/PM",
+    "now": "Now",
+    "clear": "Clear",
+    "removeSelected": "Remove {{name}}",
+    "variant": {
+      "product": "Product",
+      "variant": "Variant",
+      "loading": "Loading variants…",
+      "none": "This product has no variants.",
+      "pickProduct": "Pick a product to choose one of its variants.",
+      "unresolved": "Currently variant #{{id}}. Pick a product to change it."
+    }
+  },
+  "profile": {
+    "actions": {
+      "closeAccount": "Close account",
+      "save": "Save profile"
+    },
+    "avatar": {
+      "copy": "This will be displayed on your profile.",
+      "hint": "JPG, PNG or SVG, up to 5 MB",
+      "invalidType": "Avatar must be jpeg, png, jpg or svg.",
+      "prompt": "Drop an image here, or click to browse",
+      "remove": "Remove",
+      "title": "Your photo",
+      "tooLarge": "Avatar must be 5 MB or smaller.",
+      "upload": "Upload image"
+    },
+    "changePassword": {
+      "changed": "Password changed.",
+      "confirmation": "Confirm new password",
+      "current": "Current password",
+      "currentIncorrect": "Current password is incorrect.",
+      "next": "New password",
+      "placeholders": {
+        "confirmation": "Re-enter the new password",
+        "current": "Enter your current password",
+        "next": "Enter a new password"
+      },
+      "submit": "Change password",
+      "title": "Change password",
+      "submitting": "Updating password…"
+    },
+    "closure": {
+      "prompt": "This is not self-reversible. Type your username exactly to continue.",
+      "title": "Close account"
+    },
+    "copy": "Update your own details and avatar.",
+    "devices": {
+      "count": "{{count}} registered browsers",
+      "currentMissing": "This browser is not registered.",
+      "currentRegistered": "This browser is registered.",
+      "emptyDescription": "Register this browser to receive notifications.",
+      "emptyTitle": "No devices registered",
+      "loadFailed": "Unable to load registered devices.",
+      "register": "Register browser",
+      "registerFailed": "Unable to register this browser.",
+      "registered": "This browser is now registered.",
+      "title": "Notification devices",
+      "loading": "Loading devices…",
+      "tokenLabel": "Device token",
+      "currentBadge": "This browser"
+    },
+    "fallbackName": "Your account",
+    "fields": {
+      "avatar": "Avatar",
+      "birthDate": "Birth date",
+      "email": "Email",
+      "name": "Name",
+      "phone": "Phone",
+      "username": "Username"
+    },
+    "placeholders": {
+      "birthDate": "Select a date",
+      "email": "Enter email address",
+      "name": "Enter your full name",
+      "phone": "Enter phone with country code",
+      "username": "Enter your username"
+    },
+    "saved": "Profile updated.",
+    "settings": "Settings",
+    "title": "Profile"
+  },
+  "relationships": {
+    "overview": "Overview",
+    "children": "Child categories",
+    "loading": "Loading related records…",
+    "empty": "No related records",
+    "variant": "Variant ID",
+    "salePrice": "Sale price",
+    "stockLimit": "Stock limit",
+    "soldCount": "Sold"
+  },
+  "settingsForm": {
+    "actions": {
+      "reset": "Reset changes",
+      "save": "Save changes",
+      "saving": "Saving..."
+    },
+    "boolean": {
+      "disabled": "Disabled",
+      "enabled": "Enabled"
+    },
+    "file": {
+      "empty": "No file set",
+      "readOnly": "File settings are read-only until the API exposes an upload flow."
+    },
+    "locales": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "editor": {
+      "placeholder": "Write and format terms, policy, or rich content…",
+      "placeholderAr": "اكتب ونسّق المحتوى العربي…"
+    }
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "table": {
+    "empty": "No data.",
+    "columns": {
+      "id": "ID",
+      "actions": "Actions"
+    }
+  },
+  "uploads": {
+    "errors": {
+      "model": "This record type does not support direct file uploads.",
+      "empty": "Choose at least one file to upload.",
+      "batchSize": "You can upload at most 10 files at a time.",
+      "fileName": "The file name must be 255 characters or fewer.",
+      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded.",
+      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB.",
+      "expired": "The upload link expired before the file finished. Retry to get a new one.",
+      "cancelled": "Upload cancelled.",
+      "storage": "The file could not be sent to storage. Please try again."
+    },
+    "phases": {
+      "idle": "Waiting",
+      "validating": "Checking",
+      "minting": "Preparing",
+      "uploading": "Uploading",
+      "done": "Uploaded",
+      "error": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "actions": {
+      "cancel": "Cancel upload",
+      "retry": "Retry upload",
+      "retryFailed": "Retry failed uploads"
+    }
+  },
+  "validation": {
+    "moneyFormat": "Amount with up to two decimal places, e.g. 25.00.",
+    "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00.",
+    "moneyZero": "Enter a non-zero amount.",
+    "beforeToday": "Enter a date before today.",
+    "e164": "Use + followed by 10 to 15 digits.",
+    "email": "Enter a valid email.",
+    "invalid": "Invalid value.",
+    "maxLength": "Use no more than the allowed number of characters.",
+    "minLength": "Use at least 6 characters.",
+    "passwordPolicy": "Use a password that meets every rule.",
+    "pattern": "Use the required format.",
+    "required": "Required.",
+    "min": "Value is below the allowed minimum.",
+    "max": "Value is above the allowed maximum.",
+    "latLngRange": "Coordinates are outside the valid range.",
+    "timezone": "Enter a valid IANA timezone.",
+    "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab."
+  },
+  "workingHoursEditor": {
+    "open": "Open",
+    "closed": "Closed",
+    "addSlot": "Add time range",
+    "removeSlot": "Remove range",
+    "start": "Opens",
+    "end": "Closes",
+    "slotRequired": "An open day needs at least one time range.",
+    "rangeInvalid": "Opening time must be before closing time.",
+    "days": {
+      "1": "Sunday",
+      "2": "Monday",
+      "3": "Tuesday",
+      "4": "Wednesday",
+      "5": "Thursday",
+      "6": "Friday",
+      "7": "Saturday"
+    },
+    "rangeOverlap": "Time ranges on the same day cannot overlap.",
+    "applyToOtherDays": "Apply these hours to other open days",
+    "removeSlotFor": "Remove slot {{index}} for {{day}}",
+    "startFor": "{{day}}, range {{index}}: opens at",
+    "endFor": "{{day}}, range {{index}}: closes at",
+    "toggleFor": "Open on {{day}}"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "refresh": "Refresh",
+    "period": {
+      "label": "Reporting period",
+      "today": "Today",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "widgets": {
+      "currentState": "Right now",
+      "retry": "Retry",
+      "unavailable": "This widget is not available right now.",
+      "error": {
+        "title": "This could not load"
+      },
+      "overview": {
+        "title": "Store overview"
+      },
+      "sales": {
+        "title": "Sales"
+      },
+      "openOrders": {
+        "title": "Open orders",
+        "count": "Open orders"
+      },
+      "lowStock": {
+        "title": "Low stock",
+        "count": "Low stock items"
+      },
+      "productReview": {
+        "title": "Product reviews",
+        "count": "Reviews"
+      }
+    }
+  },
+  "orders": {
+    "title": "Orders",
+    "emptyValue": "—",
+    "statuses": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "refund_requested": "Refund requested",
+      "refunded": "Refunded"
+    },
+    "paymentStatuses": {
+      "pending": "Payment pending",
+      "awaiting_confirmation": "Awaiting confirmation",
+      "pending_approval": "Awaiting approval",
+      "paid": "Paid",
+      "failed": "Payment failed",
+      "refunded": "Refunded",
+      "partial_refund": "Partly refunded"
+    },
+    "shippingStatuses": {
+      "pending": "Not shipped",
+      "processing": "Being packed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "returned": "Returned"
+    },
+    "list": {
+      "title": "Orders",
+      "loading": "Loading orders…",
+      "error": {
+        "title": "Orders could not be loaded"
+      },
+      "empty": {
+        "title": "No orders yet",
+        "description": "Orders containing your products appear here once customers place them."
+      },
+      "filteredEmpty": {
+        "title": "No orders match these filters",
+        "description": "Try a different status, or clear the filters to see everything."
+      }
+    },
+    "columns": {
+      "number": "Order",
+      "buyer": "Buyer",
+      "items": "Items",
+      "status": "Status",
+      "placedAt": "Placed"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Searches order numbers and buyer names."
+    },
+    "detail": {
+      "title": "Order",
+      "loading": "Loading order…",
+      "error": {
+        "title": "Order could not be loaded"
+      },
+      "notFound": {
+        "title": "Order not found",
+        "description": "It may have been removed, or none of its items belong to your store."
+      },
+      "backToList": "Back to orders",
+      "summary": "Summary",
+      "items": "Items",
+      "noItems": "This order has no items of yours.",
+      "shippingAddress": "Shipping address",
+      "noShippingAddress": "No shipping address on file for this order.",
+      "lifecycle": "Status",
+      "history": "History",
+      "noHistory": "No status changes recorded yet.",
+      "fields": {
+        "buyer": "Buyer",
+        "placedAt": "Placed",
+        "coupon": "Coupon"
+      }
+    },
+    "items": {
+      "product": "Product",
+      "sku": "SKU",
+      "unitPrice": "Unit price",
+      "quantity": "Qty",
+      "lineTotal": "Line total"
+    },
+    "totals": {
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "couponDiscount": "Coupon",
+      "tax": "Tax",
+      "shipping": "Shipping",
+      "grandTotal": "Order total"
+    },
+    "transitions": {
+      "title": "Change status",
+      "prompt": "Move order {{number}} to {{status}}?",
+      "confirm": "Change status",
+      "selectLabel": "New status",
+      "selectPlaceholder": "Choose a status",
+      "commentLabel": "Comment (optional)",
+      "commentPlaceholder": "Add a note about this change…",
+      "success": "Order status updated.",
+      "illegal": "That change is no longer possible from the order's current status.",
+      "none": "There is nothing to change from this status with your permissions.",
+      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again."
+    },
+    "actions": {
+      "view": "View"
+    }
+  },
+  "products": {
+    "title": "Products",
+    "emptyValue": "—",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived",
+      "underReview": "Under review"
+    },
+    "type": {
+      "simple": "Simple",
+      "variable": "Variable"
+    },
+    "weightUnit": {
+      "g": "Grams (g)",
+      "kg": "Kilograms (kg)",
+      "lb": "Pounds (lb)"
+    },
+    "list": {
+      "title": "Products",
+      "loading": "Loading products...",
+      "error": {
+        "title": "Products could not load"
+      },
+      "empty": {
+        "title": "No products yet",
+        "description": "Create your first product to start building your catalog."
+      },
+      "filteredEmpty": {
+        "title": "No products match these filters",
+        "description": "Try clearing the filters to see every product."
+      },
+      "actionsFor": "Actions for {{name}}"
+    },
+    "columns": {
+      "name": "Name",
+      "category": "Category",
+      "brand": "Brand",
+      "status": "Status",
+      "sku": "SKU",
+      "updatedAt": "Updated",
+      "type": "Type"
+    },
+    "filters": {
+      "searchHint": "Search by name or SKU",
+      "brand": "Brand",
+      "category": "Category",
+      "status": "Status",
+      "type": "Type"
+    },
+    "actions": {
+      "create": "Add product",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "submit": "Submit for review",
+      "backToList": "Back to products"
+    },
+    "submit": {
+      "title": "Submit for review",
+      "prompt": "Send \"{{name}}\" to your marketplace for review? You will not be able to edit it while it is under review.",
+      "success": "Product submitted for review."
+    },
+    "delete": {
+      "title": "Delete product",
+      "prompt": "Delete \"{{name}}\"? This cannot be undone.",
+      "success": "Product deleted.",
+      "notFound": "This product was already deleted."
+    },
+    "form": {
+      "createTitle": "Add product",
+      "editTitle": "Edit product",
+      "loading": "Loading product...",
+      "save": "Save",
+      "created": "Product created.",
+      "updated": "Product updated.",
+      "noStatusHint": "This form only saves a draft. Use \"Submit for review\" on the product page to send it to your marketplace.",
+      "error": {
+        "title": "The product could not load"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "localeSlug": "Slug (this language)",
+        "description": "Description",
+        "slug": "Slug",
+        "sku": "SKU",
+        "type": "Type",
+        "brand": "Brand",
+        "categories": "Categories",
+        "image": "Product image",
+        "weight": "Weight",
+        "weightUnit": "Weight unit",
+        "width": "Width",
+        "height": "Height",
+        "depth": "Depth",
+        "dimensionUnit": "Dimension unit",
+        "sortOrder": "Sort order",
+        "isFeatured": "Featured product"
+      },
+      "hints": {
+        "slug": "Leave blank to generate one from the name.",
+        "categories": "The first category you add becomes the primary category.",
+        "image": "PNG or JPG. Replaces the current image on save."
+      },
+      "classification": {
+        "title": "Classification"
+      },
+      "image": {
+        "title": "Image",
+        "remove": "Remove selected image"
+      },
+      "dimensions": {
+        "title": "Dimensions"
+      }
+    },
+    "detail": {
+      "loading": "Loading product...",
+      "notFound": {
+        "title": "Product not found",
+        "description": "This product does not exist or you do not have access to it."
+      },
+      "error": {
+        "title": "The product could not load"
+      },
+      "overview": "Overview",
+      "dimensions": "Dimensions",
+      "timestamps": "History",
+      "variants": "Variants",
+      "variantsHint": "Variants are managed by your marketplace and shown here for reference only.",
+      "featured": "Featured",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "title": "Product details"
+    }
+  },
+  "vendorProfile": {
+    "title": "My Store",
+    "tabs": {
+      "profile": "Profile",
+      "addresses": "Addresses",
+      "documents": "Documents",
+      "payoutAccounts": "Payout accounts"
+    },
+    "form": {
+      "loading": "Loading your profile…",
+      "error": {
+        "title": "Your profile could not be loaded"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Store name",
+        "description": "Description",
+        "phone": "Phone",
+        "website": "Website",
+        "logo": "Logo"
+      },
+      "logoHint": "JPG, PNG, SVG or WebP, up to 15 MB.",
+      "actions": {
+        "save": "Save changes"
+      },
+      "updated": "Profile updated."
+    },
+    "addresses": {
+      "title": "Addresses",
+      "loading": "Loading addresses…",
+      "error": {
+        "title": "Addresses could not be loaded"
+      },
+      "empty": {
+        "title": "No addresses yet",
+        "description": "Add a legal, warehouse, office or returns address for your store."
+      },
+      "columns": {
+        "type": "Type",
+        "address": "Address",
+        "postalCode": "Postal code",
+        "phone": "Phone"
+      },
+      "types": {
+        "legal": "Legal",
+        "warehouse": "Warehouse",
+        "office": "Office",
+        "returns": "Returns"
+      },
+      "actions": {
+        "add": "Add address",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete address",
+        "body": "This address will be removed from your store. This cannot be undone.",
+        "success": "Address deleted."
+      },
+      "form": {
+        "createTitle": "Add address",
+        "editTitle": "Edit address",
+        "fields": {
+          "type": "Type",
+          "countryId": "Country ID",
+          "stateId": "State ID",
+          "cityId": "City ID",
+          "line1": "Address line 1",
+          "line2": "Address line 2",
+          "postalCode": "Postal code",
+          "phone": "Phone"
+        },
+        "actions": {
+          "save": "Save address"
+        }
+      }
+    },
+    "documents": {
+      "title": "Documents",
+      "loading": "Loading documents…",
+      "error": {
+        "title": "Documents could not be loaded"
+      },
+      "empty": {
+        "title": "No documents yet",
+        "description": "Upload a trade license, tax certificate or other verification document."
+      },
+      "columns": {
+        "type": "Type",
+        "status": "Status",
+        "file": "File",
+        "uploadedAt": "Uploaded"
+      },
+      "types": {
+        "tradeLicense": "Trade license",
+        "taxCertificate": "Tax certificate",
+        "bankStatement": "Bank statement",
+        "identityDocument": "Identity document",
+        "other": "Other"
+      },
+      "statuses": {
+        "pending": "Pending review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "viewFile": "View file",
+      "actions": {
+        "upload": "Upload document"
+      },
+      "form": {
+        "title": "Upload document",
+        "fields": {
+          "type": "Document type",
+          "file": "File"
+        },
+        "errors": {
+          "fileRequired": "Choose a file to upload.",
+          "invalidType": "Only PDF, JPG, PNG or WebP files are accepted.",
+          "tooLarge": "This file is larger than 15 MB."
+        }
+      }
+    },
+    "payoutAccounts": {
+      "title": "Payout accounts",
+      "loading": "Loading payout accounts…",
+      "error": {
+        "title": "Payout accounts could not be loaded"
+      },
+      "empty": {
+        "title": "No payout accounts yet",
+        "description": "Add a payout account so this marketplace can pay out your earnings."
+      },
+      "columns": {
+        "provider": "Provider",
+        "reference": "Account reference",
+        "verified": "Verified"
+      },
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "actions": {
+        "add": "Add payout account",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete payout account",
+        "body": "The {{provider}} payout account will be removed. This cannot be undone.",
+        "success": "Payout account deleted."
+      },
+      "form": {
+        "createTitle": "Add payout account",
+        "editTitle": "Edit payout account",
+        "fields": {
+          "provider": "Provider",
+          "externalAccountReference": "Account reference",
+          "verified": "Verification status"
+        },
+        "verifiedHint": "Verification is reviewed and set by the marketplace — it cannot be changed here.",
+        "actions": {
+          "save": "Save payout account"
+        }
+      }
+    }
+  },
+  "geo": {
+    "cascade": {
+      "country": "Country",
+      "countryPlaceholder": "Select a country",
+      "state": "State",
+      "statePlaceholder": "Select a state",
+      "city": "City",
+      "cityPlaceholder": "Select a city",
+      "chooseCountryFirst": "Choose a country first"
+    }
+  }
+}

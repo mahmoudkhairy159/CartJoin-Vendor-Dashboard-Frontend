@@ -1,0 +1,15 @@
+.order-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.order-list__filters {
+  min-width: 0;
+}
+
+.order-list__body {
+  position: relative;
+}

@@ -1,0 +1,74 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ 'vendorProfile.documents.form.title' | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div mat-dialog-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <p class="app-field-error" role="alert" data-testid="document-form__summary">
+          {{ summary | translate }}
+        </p>
+      }
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="document-type">
+          {{ 'vendorProfile.documents.form.fields.type' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'vendorProfile.documents.form.fields.type' | translate }}</mat-label>
+          <mat-select id="document-type" formControlName="type">
+            @for (option of documentTypes; track option.value) {
+              <mat-option [value]="option.value">{{ option.labelKey | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="document-file">
+          {{ 'vendorProfile.documents.form.fields.file' | translate }}
+        </label>
+        <input
+          id="document-file"
+          type="file"
+          class="input-control"
+          [accept]="accept"
+          [attr.aria-describedby]="fileError() ? 'document-file-error' : null"
+          data-testid="document-file-input"
+          (change)="onFileChange($event)"
+        />
+        @if (fileError(); as message) {
+          <p class="app-field-error" role="alert" id="document-file-error">
+            {{ message | translate }}
+          </p>
+        }
+      </div>
+    </form>
+  </div>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button class="gray" type="button" (click)="close()">
+      {{ 'dialog.cancel' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      class="tagus"
+      type="button"
+      data-testid="document-form-save"
+      [disabled]="busy()"
+      (click)="submit()"
+    >
+      <i class="ri-upload-2-line" aria-hidden="true"></i>
+      {{ 'vendorProfile.documents.actions.upload' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

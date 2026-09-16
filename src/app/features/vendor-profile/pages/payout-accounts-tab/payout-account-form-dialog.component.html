@@ -1,0 +1,86 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">
+      {{ (isEdit ? 'vendorProfile.payoutAccounts.form.editTitle' : 'vendorProfile.payoutAccounts.form.createTitle') | translate }}
+    </h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div mat-dialog-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <p class="app-field-error" role="alert" data-testid="payout-account-form__summary">
+          {{ summary | translate }}
+        </p>
+      }
+
+      @if (isEdit) {
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color">
+            {{ 'vendorProfile.payoutAccounts.form.fields.verified' | translate }}
+          </label>
+          <app-status-chip
+            [value]="data.account!.is_verified ? 1 : 0"
+            [variant]="verifiedVariant"
+            [labelMap]="verifiedLabelMap"
+          />
+          <p class="muted-color mt-8 mb-0">
+            {{ 'vendorProfile.payoutAccounts.form.verifiedHint' | translate }}
+          </p>
+        </div>
+      }
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="payout-provider">
+          {{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}</mat-label>
+          <input id="payout-provider" matInput formControlName="provider" />
+          @if (error('provider'); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="payout-reference">
+          {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>
+            {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}
+          </mat-label>
+          <input id="payout-reference" matInput dir="ltr" formControlName="external_account_reference" />
+          @if (error('external_account_reference'); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </form>
+  </div>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button class="gray" type="button" (click)="close()">
+      {{ 'dialog.cancel' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      class="tagus"
+      type="button"
+      data-testid="payout-account-form-save"
+      [disabled]="busy()"
+      (click)="submit()"
+    >
+      <i class="ri-save-line" aria-hidden="true"></i>
+      {{ 'vendorProfile.payoutAccounts.form.actions.save' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

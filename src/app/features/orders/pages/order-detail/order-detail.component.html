@@ -1,0 +1,302 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'orders.detail.loading' | translate"
+  [notFoundTitle]="'orders.detail.notFound.title' | translate"
+  [notFoundDescription]="'orders.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'orders.detail.backToList' | translate"
+  [errorTitle]="'orders.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (order(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.order_number"
+      [subtitle]="record.buyer_name"
+      icon="ri-shopping-cart-2-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+        @if (record.payment_status) {
+          <app-status-chip
+            [value]="record.payment_status"
+            [labelMap]="paymentLabels()"
+            [variant]="paymentVariant(record.payment_status)"
+          />
+        }
+        @if (record.shipping_status) {
+          <app-status-chip
+            [value]="record.shipping_status"
+            [labelMap]="shippingLabels()"
+            [variant]="shippingVariant(record.shipping_status)"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'orders.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+  @if (order(); as record) {
+    <div class="order-detail__content">
+      <app-entity-card [title]="'orders.detail.summary' | translate">
+        <dl class="entity-detail__facts order-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-file-list-3-line" aria-hidden="true"></i>
+              {{ 'orders.columns.number' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.order_number }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-user-line" aria-hidden="true"></i>
+              {{ 'orders.detail.fields.buyer' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="auto">{{ record.buyer_name ?? dash() }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'orders.detail.fields.placedAt' | translate }}
+            </dt>
+            <dd>{{ placedAt() }}</dd>
+          </div>
+          @if (record.coupon_code) {
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-coupon-line" aria-hidden="true"></i>
+                {{ 'orders.detail.fields.coupon' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ record.coupon_code }}</bdi>
+              </dd>
+            </div>
+          }
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'orders.detail.items' | translate" [count]="items().length">
+        @if (items().length === 0) {
+          <p class="muted-color mb-0" data-testid="order-items-empty">
+            {{ 'orders.detail.noItems' | translate }}
+          </p>
+        } @else {
+          <table class="order-detail__table">
+            <caption class="visually-hidden">
+              {{
+                'orders.detail.items' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'orders.items.product' | translate }}</th>
+                <th scope="col">{{ 'orders.items.sku' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'orders.items.unitPrice' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'orders.items.quantity' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'orders.items.lineTotal' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr [attr.data-testid]="'order-item-' + item.id">
+                  <td>
+                    <!--
+                      A snapshot taken at checkout. The product may since have
+                      been renamed or removed, so this is not linked to a
+                      catalog page that might show something different.
+                    -->
+                    <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
+                    @if (item.variant_name) {
+                      <span class="muted-color">
+                        — <bdi dir="auto">{{ item.variant_name }}</bdi>
+                      </span>
+                    }
+                  </td>
+                  <td>
+                    <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr" class="order-detail__numeric">{{ item.unit_price | money }}</bdi>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr" class="order-detail__numeric">{{ item.quantity }}</bdi>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr" class="order-detail__numeric">{{ item.line_total | money }}</bdi>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
+        <!--
+          Every figure is the decimal string the API sent. Nothing here is
+          summed or reformatted client-side. `grand_total` is the whole
+          order's total, not just this vendor's items — see order-views.ts.
+        -->
+        <dl class="order-detail__totals">
+          @for (row of totals(); track row.labelKey) {
+            <div [class.order-detail__total--emphasis]="row.emphasis">
+              <dt>{{ row.labelKey | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="order-detail__numeric">{{ row.value | money }}</bdi>
+              </dd>
+            </div>
+          }
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'orders.detail.shippingAddress' | translate">
+        @if (shippingAddress(); as address) {
+          <address class="mb-0" [attr.data-testid]="'order-address-' + address.id">
+            <bdi dir="auto">
+              {{ address.first_name }} {{ address.last_name }}<br />
+              {{ address.address_line_1 }}<br />
+              @if (address.address_line_2) {
+                {{ address.address_line_2 }}<br />
+              }
+              {{ address.city }} {{ address.state }} {{ address.postal_code }}<br />
+              {{ address.country }}
+            </bdi>
+          </address>
+        } @else {
+          <p class="muted-color mb-0" data-testid="order-address-empty">
+            {{ 'orders.detail.noShippingAddress' | translate }}
+          </p>
+        }
+      </app-entity-card>
+
+      <mat-card class="tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'orders.detail.lifecycle' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          @if (isTerminal()) {
+            <app-alert tone="info" data-testid="order-terminal-notice">
+              {{ 'orders.transitions.terminal' | translate: { status: statusText(record.status) } }}
+            </app-alert>
+          } @else if (availableTransitions().length === 0) {
+            <p class="muted-color" data-testid="order-no-actions">
+              {{ 'orders.transitions.none' | translate }}
+            </p>
+          } @else {
+            <form
+              class="order-detail__status-form"
+              [formGroup]="statusForm"
+              (ngSubmit)="submitStatusChange()"
+            >
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="order-status-target">
+                  {{ 'orders.transitions.selectLabel' | translate }}
+                </label>
+                <mat-form-field appearance="fill">
+                  <mat-select
+                    id="order-status-target"
+                    formControlName="target"
+                    data-testid="order-status-target"
+                    [placeholder]="'orders.transitions.selectPlaceholder' | translate"
+                  >
+                    @for (target of availableTransitions(); track target) {
+                      <mat-option [value]="target">{{ statusText(target) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="order-status-comment">
+                  {{ 'orders.transitions.commentLabel' | translate }}
+                </label>
+                <textarea
+                  id="order-status-comment"
+                  class="input-control"
+                  rows="3"
+                  dir="auto"
+                  maxlength="500"
+                  formControlName="comment"
+                  data-testid="order-status-comment"
+                  [placeholder]="'orders.transitions.commentPlaceholder' | translate"
+                ></textarea>
+              </div>
+
+              <div class="mt-15">
+                <app-action-button
+                  type="submit"
+                  variant="primary"
+                  icon="ri-arrow-right-line"
+                  testId="order-status-submit"
+                  [disabled]="statusForm.controls.target.invalid"
+                >
+                  {{ 'orders.transitions.confirm' | translate }}
+                </app-action-button>
+              </div>
+            </form>
+          }
+
+          <section class="order-detail__history">
+            <h6>{{ 'orders.detail.history' | translate }}</h6>
+            @if (history().length === 0) {
+              <p class="muted-color mb-0" data-testid="order-history-empty">
+                {{ 'orders.detail.noHistory' | translate }}
+              </p>
+            } @else {
+              <ol class="order-detail__timeline">
+                @for (entry of history(); track entry.id) {
+                  <li
+                    class="order-detail__timeline-entry"
+                    [attr.data-testid]="'order-history-' + entry.id"
+                  >
+                    <span class="order-detail__timeline-dot" aria-hidden="true"></span>
+                    <div class="order-detail__timeline-head">
+                      <span class="d-flex align-items-center gap-2 flex-wrap">
+                        @if (entry.from_status) {
+                          <bdi dir="auto" class="muted-color">{{
+                            statusText(entry.from_status)
+                          }}</bdi>
+                          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                        }
+                        <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
+                      </span>
+                      <bdi dir="ltr" class="order-detail__timeline-time">{{
+                        formatDate(entry.created_at)
+                      }}</bdi>
+                    </div>
+                    @if (entry.comment) {
+                      <p class="order-detail__timeline-comment mb-0">
+                        <bdi dir="auto">{{ entry.comment }}</bdi>
+                      </p>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          </section>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</app-detail-page>

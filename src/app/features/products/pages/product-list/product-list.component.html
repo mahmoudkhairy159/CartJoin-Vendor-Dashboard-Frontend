@@ -1,0 +1,135 @@
+<app-entity-card
+  [title]="'products.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center product-list__toolbar">
+    <app-filter-bar
+      class="product-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'products.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="permissionsMap.create"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-product"
+      (clicked)="create()"
+    >
+      {{ 'products.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'products.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'products.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as productPage) {
+    <div
+      class="product-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (productPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="productPage"
+          [tableLabel]="'products.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <!-- The `name` column's `reference` (see product-views.ts) already
+                 wraps this cell in the app-entity-link anchor; this template
+                 only supplies the projected label. -->
+            <bdi dir="auto" class="fw-semibold">{{
+              row.name ?? ('products.emptyValue' | translate)
+            }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'product-row-menu-' + row.id"
+                [attr.aria-label]="'products.list.actionsFor' | translate: { name: row.name ?? row.id }"
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a mat-menu-item class="position-relative" [routerLink]="detailLink(row)">
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'products.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'products.actions.edit' | translate }}</span>
+                </a>
+                @if (canSubmitRow(row.status)) {
+                  <button
+                    *appHasPermission="permissionsMap.submit"
+                    mat-menu-item
+                    class="position-relative"
+                    type="button"
+                    (click)="confirmSubmitForReview(row)"
+                  >
+                    <i class="ri-send-plane-line" aria-hidden="true"></i>
+                    <span>{{ 'products.actions.submit' | translate }}</span>
+                  </button>
+                }
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'products.list.filteredEmpty.title' | translate"
+          [description]="'products.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-shopping-bag-3-line"
+          [title]="'products.list.empty.title' | translate"
+          [description]="'products.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

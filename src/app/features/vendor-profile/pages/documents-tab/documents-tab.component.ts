@@ -1,0 +1,143 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
+import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, of, tap } from 'rxjs';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { ListStatus } from '@shared/utils/list-page';
+import { VendorDocument } from '../../models/vendor-document.model';
+import { VendorDocumentsApiService } from '../../services/vendor-documents-api.service';
+import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
+import { DocumentUploadDialogComponent } from './document-upload-dialog.component';
+
+const STATUS_VARIANTS: Readonly<Record<number, StatusChipVariant>> = {
+  1: 'warning',
+  2: 'success',
+  3: 'danger',
+};
+
+/**
+ * Upload-only sub-resource — no edit/delete row action exists because the
+ * backend has no `update`/`destroy` route for `vendor-documents`
+ * (`VendorDocumentController` declares only `index`/`store`/`show`).
+ * Correcting a rejected upload means uploading a new document, not editing
+ * the old row, so the only action here is "Upload document".
+ */
+@Component({
+  selector: 'app-vendor-documents-tab',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TranslatePipe,
+    HasPermissionDirective,
+    ActionButtonComponent,
+    DataTableComponent,
+    DataTableCellDirective,
+    ListPageComponent,
+    StatusChipComponent,
+  ],
+  templateUrl: './documents-tab.component.html',
+})
+export class DocumentsTabComponent {
+  private readonly api = inject(VendorDocumentsApiService);
+  private readonly dialog = inject(MatDialog);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly permissionKeys = VENDOR_PROFILE_PERMISSIONS;
+
+  readonly status = signal<ListStatus>('loading');
+  readonly page = signal<Paginated<VendorDocument> | null>(null);
+  readonly errorMessage = signal('errors.generic');
+  private readonly pageIndex = signal(1);
+  private readonly perPage = signal(10);
+
+  readonly hasItems = computed(() => (this.page()?.items.length ?? 0) > 0);
+
+  readonly typeLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
+    1: this.i18n.instant('vendorProfile.documents.types.tradeLicense'),
+    2: this.i18n.instant('vendorProfile.documents.types.taxCertificate'),
+    3: this.i18n.instant('vendorProfile.documents.types.bankStatement'),
+    4: this.i18n.instant('vendorProfile.documents.types.identityDocument'),
+    5: this.i18n.instant('vendorProfile.documents.types.other'),
+  }));
+
+  readonly statusLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
+    1: this.i18n.instant('vendorProfile.documents.statuses.pending'),
+    2: this.i18n.instant('vendorProfile.documents.statuses.approved'),
+    3: this.i18n.instant('vendorProfile.documents.statuses.rejected'),
+  }));
+
+  readonly statusVariants = STATUS_VARIANTS;
+
+  readonly columns = translatedComputed(() => [
+    { key: 'type', header: this.i18n.instant('vendorProfile.documents.columns.type') },
+    { key: 'status', header: this.i18n.instant('vendorProfile.documents.columns.status') },
+    { key: 'file', header: this.i18n.instant('vendorProfile.documents.columns.file') },
+    {
+      key: 'created_at',
+      header: this.i18n.instant('vendorProfile.documents.columns.uploadedAt'),
+    },
+  ]);
+
+  constructor() {
+    this.load();
+  }
+
+  reload(): void {
+    this.load();
+  }
+
+  applyPage(event: { page: number; per_page: number }): void {
+    this.pageIndex.set(event.page);
+    this.perPage.set(event.per_page);
+    this.load();
+  }
+
+  upload(): void {
+    this.dialog
+      .open<DocumentUploadDialogComponent, undefined, boolean>(DocumentUploadDialogComponent)
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((uploaded) => {
+        if (uploaded) {
+          this.reload();
+        }
+      });
+  }
+
+  private load(): void {
+    this.status.set('loading');
+
+    this.api
+      .list({ page: this.pageIndex(), per_page: this.perPage() })
+      .pipe(
+        tap((page) => {
+          if (!page) {
+            this.errorMessage.set('errors.generic');
+            this.status.set('error');
+            return;
+          }
+          this.page.set(page);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+}
