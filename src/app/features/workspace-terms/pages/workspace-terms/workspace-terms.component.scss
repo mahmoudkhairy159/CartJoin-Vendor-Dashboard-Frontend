@@ -1,0 +1,12 @@
+.workspace-terms__content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.workspace-terms__section-title {
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--appHeadingColor);
+}

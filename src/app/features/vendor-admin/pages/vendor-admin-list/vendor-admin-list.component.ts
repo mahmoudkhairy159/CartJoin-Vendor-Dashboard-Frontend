@@ -43,6 +43,7 @@ import {
   VENDOR_ADMIN_SORTABLE_COLUMNS,
   VendorAdminFilters,
 } from '../../models/vendor-admin-filters.model';
+import { vendorAdminListParams } from '../../services/vendor-admin-query.util';
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
 import { VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
@@ -98,6 +99,7 @@ import {
         <app-export-button
           *appHasPermission="permissionsMap.export"
           [api]="exportApi"
+          mode="sync"
           filenamePrefix="vendor-staff"
           resourceKey="vendorStaff"
         />
@@ -293,10 +295,18 @@ export class VendorAdminListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => activeStatusLabels(this.i18n));
   readonly statusVariant = activeStatusVariant;
 
+  /**
+   * `VendorAdminController::exportVendorAdmins` calls `handleExport()`, which
+   * streams the workbook straight back (`JsonResponse|BinaryFileResponse`) —
+   * there is no `job_id`/status polling and no `export/{job}/status` or
+   * `export/{job}/download` route on `Modules/VendorAdmin/routes/vendor-api.php`.
+   * This is the platform's **synchronous** export pattern (see
+   * `SyncExportButtonApi`), not the async job-dispatch one; wiring it through
+   * `start`/`status`/`download` would throw when the response is parsed as a
+   * job dispatch.
+   */
   readonly exportApi = {
-    start: () => this.api.startExport(),
-    status: (jobId: string) => this.api.exportStatus(jobId),
-    download: (jobId: string) => this.api.downloadExport(jobId),
+    download: () => this.api.downloadSyncExport(vendorAdminListParams(this.list.query())),
   };
 
   readonly emptyActionLabel = computed(() =>
@@ -361,6 +371,9 @@ export class VendorAdminListComponent implements OnInit {
         api: this.api,
         titleKey: 'vendorStaff.import.title',
         resourceKey: 'vendorStaff',
+        // `VendorAdminService::validateImport()` runs synchronously and never
+        // returns a job to poll — see `VendorAdminsApiService`'s doc comment.
+        hideValidate: true,
       },
       autoFocus: false,
     });

@@ -87,6 +87,19 @@ export interface ImportDialogData {
    * offering a link that would 404.
    */
   templateKey?: string;
+  /**
+   * Hides the "Validate" (dry-run preview) action.
+   *
+   * Set this when the host resource's `import/validate` route does not follow
+   * the platform's async job-dispatch contract (a `job_id` + a companion
+   * `GET .../import/validate/{job}/status` route to poll) — e.g. a resource
+   * whose backend runs the dry-run inline and returns the preview stats
+   * synchronously. Wiring `startImportValidation`/`importValidationStatus`
+   * against such a resource throws when the response is parsed as a job
+   * dispatch, so the affordance is hidden instead of offering a guaranteed
+   * crash. The real import (`startImport`) is unaffected.
+   */
+  hideValidate?: boolean;
 }
 
 const IMPORT_CHUNK_SIZE_DEFAULT = 500;
@@ -309,17 +322,19 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
         <button mat-flat-button class="gray" type="button" (click)="close()">
           {{ 'export.import.actions.close' | translate }}
         </button>
-        <button
-          mat-flat-button
-          class="gray"
-          type="button"
-          data-testid="import-validate"
-          [disabled]="!canSubmit() || validationBusy()"
-          (click)="validateFile()"
-        >
-          <i class="ri-file-search-line" aria-hidden="true"></i>
-          {{ 'export.import.actions.validate' | translate }}
-        </button>
+        @if (!data.hideValidate) {
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            data-testid="import-validate"
+            [disabled]="!canSubmit() || validationBusy()"
+            (click)="validateFile()"
+          >
+            <i class="ri-file-search-line" aria-hidden="true"></i>
+            {{ 'export.import.actions.validate' | translate }}
+          </button>
+        }
         <button
           mat-flat-button
           class="tagus"

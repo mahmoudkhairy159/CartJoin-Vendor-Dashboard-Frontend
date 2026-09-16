@@ -1,0 +1,112 @@
+<app-entity-card [title]="'workspaceTerms.title' | translate">
+  @if (status() === 'loading') {
+    <app-loading-block [label]="'workspaceTerms.loading' | translate" />
+  } @else if (status() === 'not-found') {
+    <app-not-found-state
+      [title]="'workspaceTerms.notFound.title' | translate"
+      [description]="'workspaceTerms.notFound.description' | translate"
+    />
+  } @else if (status() === 'error') {
+    <app-error-state
+      [title]="'workspaceTerms.error.title' | translate"
+      [message]="loadError() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="reload()"
+    />
+  } @else if (terms(); as record) {
+    <div class="workspace-terms__content">
+      <dl class="entity-detail__facts">
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-shield-check-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.fields.status' | translate }}
+          </dt>
+          <dd>{{ record.status_label || record.status || dash() }}</dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-percent-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.fields.commission' | translate }}
+          </dt>
+          <dd><bdi dir="ltr">{{ record.commission_percentage ?? dash() }}</bdi></dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-calendar-check-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.fields.approvedAt' | translate }}
+          </dt>
+          <dd>{{ record.approved_at || dash() }}</dd>
+        </div>
+      </dl>
+
+      <h6 class="workspace-terms__section-title">{{ 'workspaceTerms.tenantTerms.title' | translate }}</h6>
+      <dl class="entity-detail__facts">
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.tenantTerms.fields.currency' | translate }}
+          </dt>
+          <dd>{{ record.tenant_terms.currency_id ?? dash() }}</dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-time-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.tenantTerms.fields.timezone' | translate }}
+          </dt>
+          <dd>{{ record.tenant_terms.timezone || dash() }}</dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-percent-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.tenantTerms.fields.taxRate' | translate }}
+          </dt>
+          <dd>{{ record.tenant_terms.tax_rate ?? dash() }}</dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-store-2-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.tenantTerms.fields.marketplaceEnabled' | translate }}
+          </dt>
+          <dd>
+            {{
+              (record.tenant_terms.vendor_marketplace_enabled ? 'workspaceTerms.yes' : 'workspaceTerms.no')
+                | translate
+            }}
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-rocket-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.tenantTerms.fields.autoPublish' | translate }}
+          </dt>
+          <dd>
+            {{
+              (record.tenant_terms.vendor_product_auto_publish ? 'workspaceTerms.yes' : 'workspaceTerms.no')
+                | translate
+            }}
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>
+            <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
+            {{ 'workspaceTerms.tenantTerms.fields.returnWindowDays' | translate }}
+          </dt>
+          <dd>{{ record.tenant_terms.return_window_days ?? dash() }}</dd>
+        </div>
+      </dl>
+
+      <h6 class="workspace-terms__section-title">
+        {{ 'workspaceTerms.payoutAccounts.title' | translate }}
+      </h6>
+      @if (payoutAccounts().length > 0) {
+        <app-data-table
+          [columns]="payoutColumns()"
+          [rows]="payoutAccounts()"
+          [tableLabel]="'workspaceTerms.payoutAccounts.title' | translate"
+        />
+      } @else {
+        <p class="muted-color mb-0">{{ 'workspaceTerms.payoutAccounts.empty' | translate }}</p>
+      }
+    </div>
+  }
+</app-entity-card>

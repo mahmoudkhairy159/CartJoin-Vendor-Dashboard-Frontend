@@ -52,8 +52,8 @@ describe('PresignedUploadService', () => {
   // Contract
   // ---------------------------------------------------------------------------
 
-  it('references the generated uploads.generate permission key', () => {
-    expect(PRESIGNED_UPLOAD_PERMISSION).toBe('uploads.generate');
+  it('references the generated vendor.uploads.generate permission key', () => {
+    expect(PRESIGNED_UPLOAD_PERMISSION).toBe('vendor.uploads.generate');
   });
 
   it('pins the admin model allow-list to the eight models the FormRequest names', () => {

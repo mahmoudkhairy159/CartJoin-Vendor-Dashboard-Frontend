@@ -2,39 +2,42 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 import { ApiError } from '@core/models/api-error.model';
 
 /**
- * Contract types for `POST /api/tenant/v1/presigned-upload`.
+ * Contract types for `POST /api/vendor/v1/presigned-upload`.
  *
  * Every value here was read off backend source, never off prose docs:
  *
- * - route + verb            `Modules/Core/routes/tenant-api.php:53-59`
- * - permission middleware   `Modules/Core/App/Http/Controllers/Admin/PresignedUploadController.php:23`
+ * - route + verb            `Modules/Core/routes/vendor-api.php:46-51`
+ * - permission middleware   `Modules/Core/App/Http/Controllers/Vendor/PresignedUploadController.php:36`
  * - request shapes          `Modules/Core/App/Http/Requests/PresignedUpload/BaseGeneratePresignedUploadRequest.php:15-68`
- * - admin model allow-list  `Modules/Core/App/Http/Requests/Admin/PresignedUpload/GeneratePresignedUploadRequest.php:11-14`
  * - limits                  `Modules/Core/App/Constants/PresignedUploadConstants.php:9-16`
  * - MIME allow-list         `Modules/Core/App/Services/PresignedUpload/ModelRegistry.php:75-78`
  * - response payload        `Modules/Core/App/DTOs/PresignedUpload/PresignedUrlResult.php:25-52`
  * - batch envelope          `PresignedUploadController.php:38-44`
  */
 
-/** Path relative to `environment.apiBaseUrl`. Verified: `tenant-api.php:58`. */
+/** Path relative to `environment.apiBaseUrl`. Verified: `vendor-api.php:49`. */
 export const PRESIGNED_UPLOAD_PATH = 'presigned-upload';
 
 /**
  * Generated key, never hand-written (hard rule 7). The controller applies
- * `permission:uploads.generate` to `generate`
- * (`PresignedUploadController.php:23`).
+ * `vendorPermission:vendor.uploads.generate` to `generate`
+ * (`Vendor/PresignedUploadController.php:36`).
  */
-export const PRESIGNED_UPLOAD_PERMISSION: PermissionKey = 'uploads.generate';
+export const PRESIGNED_UPLOAD_PERMISSION: PermissionKey = 'vendor.uploads.generate';
 
 /**
- * The admin surface's model allow-list, verbatim from
- * `GeneratePresignedUploadRequest::allowedModels()` (`:13`).
+ * A superset of every surface's model allow-list (kept broad rather than
+ * pinned to `Vendor\GeneratePresignedUploadRequest::allowedModels()` —
+ * `['Vendor', 'VendorDocument', 'SupportTicket']` — so this constant does not
+ * have to be re-narrowed if the vendor surface ever grows one).
  *
- * The request intersects this with `ModelRegistry::getSupportedModels()`
+ * The request intersects the submitted model with
+ * `ModelRegistry::getSupportedModels()`
  * (`BaseGeneratePresignedUploadRequest.php:76-79`), so a model listed here
- * still 422s if its Eloquent class has no `FILES_DIRECTORY` constant. That
- * intersection is a server-side detail we cannot observe, which is one more
- * reason client validation is UX only.
+ * still 422s if its Eloquent class has no `FILES_DIRECTORY` constant, or if
+ * this surface's `allowedModels()` doesn't include it. That intersection is a
+ * server-side detail we cannot observe, which is one more reason client
+ * validation is UX only.
  */
 export const PRESIGNED_UPLOAD_MODELS = [
   'Admin',

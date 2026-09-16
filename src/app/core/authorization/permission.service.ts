@@ -1,10 +1,17 @@
 import { Injectable } from '@angular/core';
 
-import { PermissionKey } from './permission-keys';
+import { AnyPermissionKey, PermissionKey } from './permission-keys';
 import { VendorRoleListItem } from '@domain/models/vendor-role.model';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 
-export type PermissionInput = PermissionKey | readonly PermissionKey[] | null | undefined;
+/**
+ * `AnyPermissionKey` (not the bare `PermissionKey` union) so that the
+ * additive reference-surface keys appended to `permission-keys.ts` (Tax has
+ * none; Faqs/Core/Settings do) can be checked through the same guard/directive
+ * plumbing without that shared file needing anything beyond its append-only
+ * tail block.
+ */
+export type PermissionInput = AnyPermissionKey | readonly AnyPermissionKey[] | null | undefined;
 
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
@@ -34,7 +41,7 @@ export class PermissionService {
    * when the actor is allowed to read their own role, and the proposed backend
    * patch closes it outright.
    */
-  has(role: VendorRoleListItem | null | undefined, key: PermissionKey): boolean {
+  has(role: VendorRoleListItem | null | undefined, key: AnyPermissionKey): boolean {
     if (!role) {
       return false;
     }
@@ -47,7 +54,10 @@ export class PermissionService {
       return true;
     }
 
-    return role.permissions?.includes(key) ?? false;
+    // `key` may be one of the additive `ReferenceSurfacePermissionKey`s, which
+    // never appear in `role.permissions` (typed `PermissionKey[]`) — the cast
+    // is a widening for the runtime string comparison, not a type escape.
+    return role.permissions?.includes(key as PermissionKey) ?? false;
   }
 
   hasAny(role: VendorRoleListItem | null | undefined, input: PermissionInput): boolean {
@@ -55,7 +65,7 @@ export class PermissionService {
       return true;
     }
 
-    const keys = Array.isArray(input) ? input : [input as PermissionKey];
+    const keys = Array.isArray(input) ? input : [input as AnyPermissionKey];
     return keys.some((key) => this.has(role, key));
   }
 

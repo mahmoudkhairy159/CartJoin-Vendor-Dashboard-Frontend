@@ -5,7 +5,9 @@ import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { workspaceGuard } from '@core/guards/workspace.guard';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import { CORE_CONFIG_PERMISSIONS } from '@features/core-config/core-config.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
+import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
@@ -24,6 +26,7 @@ import {
   VENDOR_STAFF_PERMISSIONS,
 } from '@features/vendor-admin/vendor-admin.permissions';
 import { VENDOR_PROFILE_PERMISSIONS } from '@features/vendor-profile/vendor-profile.permissions';
+import { WORKSPACE_TERMS_PERMISSIONS } from '@features/workspace-terms/workspace-terms.permissions';
 
 /**
  * Application routes.
@@ -227,6 +230,51 @@ export const routes: Routes = [
           permission: REVIEW_PERMISSIONS.show,
           title: 'reviews.questions.title',
           breadcrumb: 'reviews.questions.title',
+        },
+      },
+      {
+        // `Modules/Tax/routes/vendor-api.php` ships no `config/vendor_acl.php`
+        // — no permission key exists to gate on, so (like `/profile` and
+        // `/notifications`) this route carries no `canMatch`/`data.permission`.
+        path: 'taxes',
+        loadChildren: () =>
+          import('@features/taxes/taxes.routes').then((module) => module.taxesRoutes),
+        data: { title: 'taxes.title', breadcrumb: 'taxes.title' },
+      },
+      {
+        path: 'faqs',
+        canMatch: [permissionGuard],
+        loadChildren: () => import('@features/faqs/faqs.routes').then((module) => module.faqsRoutes),
+        data: {
+          permission: FAQ_PERMISSIONS.show,
+          title: 'faqs.title',
+          breadcrumb: 'faqs.title',
+        },
+      },
+      {
+        path: 'store-configuration',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/core-config/core-config.routes').then(
+            (module) => module.coreConfigRoutes,
+          ),
+        data: {
+          permission: CORE_CONFIG_PERMISSIONS.configsShow,
+          title: 'coreConfig.title',
+          breadcrumb: 'coreConfig.title',
+        },
+      },
+      {
+        path: 'workspace-terms',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/workspace-terms/workspace-terms.routes').then(
+            (module) => module.workspaceTermsRoutes,
+          ),
+        data: {
+          permission: WORKSPACE_TERMS_PERMISSIONS.show,
+          title: 'workspaceTerms.title',
+          breadcrumb: 'workspaceTerms.title',
         },
       },
       {

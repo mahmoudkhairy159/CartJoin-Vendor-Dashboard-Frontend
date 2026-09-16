@@ -1,0 +1,16 @@
+.faq-list__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.faq-list__group-title {
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: var(--appHeadingColor);
+}
+
+.faq-list__answer {
+  white-space: pre-wrap;
+  color: var(--appTextColor);
+}

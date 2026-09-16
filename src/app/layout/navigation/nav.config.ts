@@ -1,6 +1,8 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import { CORE_CONFIG_PERMISSIONS } from '@features/core-config/core-config.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
+import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
@@ -19,6 +21,7 @@ import {
   VENDOR_STAFF_PERMISSIONS,
 } from '@features/vendor-admin/vendor-admin.permissions';
 import { VENDOR_PROFILE_PERMISSIONS } from '@features/vendor-profile/vendor-profile.permissions';
+import { WORKSPACE_TERMS_PERMISSIONS } from '@features/workspace-terms/workspace-terms.permissions';
 
 /**
  * Single source of truth for the sidebar, driven entirely by what Phase 1
@@ -177,5 +180,42 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: VENDOR_ROLE_PERMISSIONS.show,
       },
     ],
+  },
+  {
+    // Read-only reference/configuration surfaces added once each backend
+    // module got vendor-api coverage: tax rates, the platform-wide storefront
+    // config (+ colors/tags reference tables), and this workspace's
+    // commercial terms.
+    label: 'nav.reference',
+    icon: 'ri-database-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.taxes',
+        icon: 'ri-price-tag-3-line',
+        route: '/taxes',
+      },
+      {
+        label: 'nav.storeConfiguration',
+        icon: 'ri-settings-3-line',
+        route: '/store-configuration',
+        permission: CORE_CONFIG_PERMISSIONS.configsShow,
+      },
+      {
+        label: 'nav.workspaceTerms',
+        icon: 'ri-file-list-3-line',
+        route: '/workspace-terms',
+        permission: WORKSPACE_TERMS_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    // Help/support, kept last — no header/footer help menu exists in this
+    // app to project it into instead (header is out of scope for this pass).
+    label: 'nav.faqs',
+    icon: 'ri-question-answer-line',
+    route: '/faqs',
+    permission: FAQ_PERMISSIONS.show,
+    section: MAIN_SECTION,
   },
 ];
