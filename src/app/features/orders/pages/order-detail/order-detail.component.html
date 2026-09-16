@@ -40,6 +40,15 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="shippingPermissions.create"
+          variant="secondary"
+          icon="ri-truck-line"
+          testId="create-shipment-button"
+          (clicked)="createShipment()"
+        >
+          {{ 'orders.detail.createShipment.action' | translate }}
+        </app-action-button>
         <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
           {{ 'orders.detail.backToList' | translate }}
         </app-action-button>

@@ -1,0 +1,208 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'settlements.detail.loading' | translate"
+  [notFoundTitle]="'settlements.detail.notFound.title' | translate"
+  [notFoundDescription]="'settlements.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'settlements.detail.backToList' | translate"
+  [errorTitle]="'settlements.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (settlement(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.settlement_number"
+      [subtitle]="'settlements.detail.periodSubtitle' | translate: { period: periodLabel() }"
+      icon="ri-bill-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'settlements.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (settlement(); as record) {
+    <div class="settlement-detail__content">
+      <app-entity-card [title]="'settlements.detail.summary' | translate">
+        <dl class="entity-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-2-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.period' | translate }}
+            </dt>
+            <dd>{{ periodLabel() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.grossAmount' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.gross_amount | money }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-percent-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.commissionAmount' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.commission_amount | money }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-wallet-3-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.netAmount' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr" class="settlement-detail__net-amount">{{
+                record.net_amount | money
+              }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-arrow-go-forward-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.carryForwardAmount' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.carry_forward_amount | money }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-lock-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.closedAt' | translate }}
+            </dt>
+            <dd>{{ closedAt() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.approvedAt' | translate }}
+            </dt>
+            <dd>{{ approvedAt() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-check-double-line" aria-hidden="true"></i>
+              {{ 'settlements.detail.fields.paidAt' | translate }}
+            </dt>
+            <dd>{{ paidAt() }}</dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'settlements.detail.lines' | translate" [count]="lines().length">
+        @if (lines().length === 0) {
+          <app-empty-state
+            icon="ri-file-list-3-line"
+            [title]="'settlements.detail.noLines.title' | translate"
+            [description]="'settlements.detail.noLines.description' | translate"
+          />
+        } @else {
+          <table class="settlement-detail__table">
+            <caption class="visually-hidden">
+              {{
+                'settlements.detail.lines' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'settlements.lines.type' | translate }}</th>
+                <th scope="col">{{ 'settlements.lines.description' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'settlements.lines.amount' | translate }}</th>
+                <th scope="col">{{ 'settlements.lines.effectiveAt' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of lines(); track line.id) {
+                <tr [attr.data-testid]="'settlement-line-' + line.id">
+                  <td>{{ line.line_type_label ?? dash() }}</td>
+                  <td>{{ line.description ?? dash() }}</td>
+                  <td class="text-end">
+                    <bdi dir="ltr">{{ line.amount | money }}</bdi>
+                  </td>
+                  <td>{{ lineEffectiveAt(line) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </app-entity-card>
+
+      <app-entity-card
+        [title]="'settlements.detail.payouts' | translate"
+        [count]="payouts().length"
+      >
+        @if (payouts().length === 0) {
+          <app-empty-state
+            icon="ri-bank-card-line"
+            [title]="'settlements.detail.noPayouts.title' | translate"
+            [description]="'settlements.detail.noPayouts.description' | translate"
+          />
+        } @else {
+          <table class="settlement-detail__table">
+            <caption class="visually-hidden">
+              {{
+                'settlements.detail.payouts' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'settlements.payouts.columns.payoutNumber' | translate }}</th>
+                <th scope="col">{{ 'settlements.payouts.columns.status' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'settlements.payouts.columns.amount' | translate }}</th>
+                <th scope="col">{{ 'settlements.payouts.columns.provider' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (payout of payouts(); track payout.id) {
+                <tr [attr.data-testid]="'settlement-payout-' + payout.id">
+                  <td>
+                    <app-entity-link type="payout" [id]="payout.id">
+                      <bdi dir="ltr">{{ payout.payout_number }}</bdi>
+                    </app-entity-link>
+                  </td>
+                  <td>
+                    <app-status-chip
+                      [value]="payout.status"
+                      [labelMap]="payoutStatusLabels()"
+                      [variant]="payoutStatusVariant(payout.status)"
+                    />
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr">{{ payout.amount | money }}</bdi>
+                  </td>
+                  <td>{{ payout.provider ?? dash() }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </app-entity-card>
+    </div>
+  }
+</app-detail-page>

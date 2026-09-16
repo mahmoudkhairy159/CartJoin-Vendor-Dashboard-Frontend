@@ -1,0 +1,212 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { VendorRoleDetail } from '../../models/vendor-role-form.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
+import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-admin.permissions';
+import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-views';
+
+@Component({
+  selector: 'app-vendor-role-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    EntityCardComponent,
+    HasPermissionDirective,
+    StatusChipComponent,
+  ],
+  template: `
+    <app-detail-page
+      [status]="status()"
+      [loadingLabel]="'vendorRoles.detail.loading' | translate"
+      [notFoundTitle]="'vendorRoles.detail.notFound.title' | translate"
+      [notFoundDescription]="'vendorRoles.detail.notFound.description' | translate"
+      [notFoundActionLabel]="'vendorRoles.actions.backToList' | translate"
+      [errorTitle]="'vendorRoles.detail.error.title' | translate"
+      [errorMessage]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="reload()"
+      (notFoundAction)="backToList()"
+    >
+      @if (record(); as current) {
+        <app-detail-header detailPageHeader [title]="current.name" icon="ri-shield-user-line">
+          <ng-container detailHeaderChips>
+            <app-status-chip
+              [value]="current.permission_type"
+              [labelMap]="permissionLabels()"
+              [variant]="permissionVariant(current.permission_type)"
+            />
+          </ng-container>
+
+          <ng-container detailHeaderActions>
+            <app-action-button
+              *appHasPermission="permissions.update"
+              variant="secondary"
+              icon="ri-pencil-line"
+              [testId]="'vendor-role-edit-' + current.id"
+              [routerLink]="editLink(current)"
+            >
+              {{ 'vendorRoles.actions.edit' | translate }}
+            </app-action-button>
+            <app-action-button
+              *appHasPermission="permissions.destroy"
+              variant="danger"
+              icon="ri-delete-bin-line"
+              [testId]="'vendor-role-delete-' + current.id"
+              (clicked)="confirmDelete(current)"
+            >
+              {{ 'vendorRoles.actions.delete' | translate }}
+            </app-action-button>
+          </ng-container>
+        </app-detail-header>
+      }
+      @if (record(); as current) {
+        <app-entity-card [title]="'vendorRoles.detail.overview' | translate">
+          <dl class="entity-detail__facts">
+            <div class="entity-detail__fact">
+              <dt><i class="ri-file-text-line" aria-hidden="true"></i>{{ 'vendorRoles.form.fields.description' | translate }}</dt>
+              <dd><bdi dir="auto">{{ current.description ?? ('vendorRoles.emptyValue' | translate) }}</bdi></dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt><i class="ri-team-line" aria-hidden="true"></i>{{ 'vendorRoles.columns.staffCount' | translate }}</dt>
+              <dd>{{ current.admins_count ?? 0 }}</dd>
+            </div>
+          </dl>
+
+          @if (current.permission_type === 'custom' && current.permissions?.length) {
+            <h6 class="mt-25 mb-15">{{ 'vendorRoles.detail.permissions' | translate }}</h6>
+            <ul class="vendor-role-detail__permissions">
+              @for (key of current.permissions; track key) {
+                <li><bdi dir="ltr">{{ key }}</bdi></li>
+              }
+            </ul>
+          }
+        </app-entity-card>
+      }
+    </app-detail-page>
+  `,
+})
+export class VendorRoleDetailComponent {
+  private readonly api = inject(VendorRolesApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = createConfirmAction();
+
+  readonly permissions = VENDOR_ROLE_PERMISSIONS;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly errorMessage = signal('errors.generic');
+  readonly record = signal<VendorRoleDetail | null>(null);
+  readonly roleId = signal<number | null>(null);
+
+  readonly permissionLabels = translatedComputed(() => permissionTypeLabels(this.i18n));
+  readonly permissionVariant = permissionTypeVariant;
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.roleId.set(id);
+      if (id === null) {
+        this.status.set('not-found');
+        return;
+      }
+      this.load(id);
+    });
+  }
+
+  reload(): void {
+    const id = this.roleId();
+    if (id !== null) {
+      this.load(id);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/vendor-roles']);
+  }
+
+  editLink(record: VendorRoleDetail): (string | number)[] {
+    return ['/vendor-roles', record.id, 'edit'];
+  }
+
+  confirmDelete(record: VendorRoleDetail): void {
+    this.confirm.run(
+      {
+        title: 'vendorRoles.delete.title',
+        body: 'vendorRoles.delete.prompt',
+        bodyParams: { name: record.name },
+        confirmLabel: 'vendorRoles.actions.delete',
+        destructive: true,
+      },
+      () => this.api.destroy(record.id),
+      {
+        success: 'vendorRoles.delete.success',
+        onSuccess: () => this.backToList(),
+        onError: (error) => {
+          if (error.statusCode === 404) {
+            this.toast.info('vendorRoles.delete.notFound');
+            this.status.set('not-found');
+            this.record.set(null);
+            return true;
+          }
+          if (error.statusCode === 422 && (record.admins_count ?? 0) > 0) {
+            this.toast.error('vendorRoles.delete.errors.hasAssignedStaff');
+            return true;
+          }
+          return false;
+        },
+      },
+    );
+  }
+
+  private load(id: number): void {
+    this.status.set('loading');
+
+    this.api
+      .showRecord(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (role) => {
+          if (!role) {
+            this.status.set('not-found');
+            this.record.set(null);
+            return;
+          }
+          this.record.set(role);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            this.record.set(null);
+            return;
+          }
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+}

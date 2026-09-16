@@ -1,0 +1,244 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'returns.detail.loading' | translate"
+  [notFoundTitle]="'returns.detail.notFound.title' | translate"
+  [notFoundDescription]="'returns.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'returns.detail.backToList' | translate"
+  [errorTitle]="'returns.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (orderReturn(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.return_number"
+      [subtitleReference]="orderReference()"
+      [subtitle]="'returns.detail.orderSubtitle' | translate: { orderId: record.order_id }"
+      icon="ri-arrow-go-back-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'returns.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (orderReturn(); as record) {
+    <div class="return-detail__content">
+      <app-alert tone="info" data-testid="return-advisory-notice">
+        {{ 'returns.inspect.advisoryHint' | translate }}
+      </app-alert>
+
+      <app-entity-card [title]="'returns.detail.summary' | translate">
+        <dl class="entity-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-file-list-3-line" aria-hidden="true"></i>
+              {{ 'returns.columns.number' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.return_number }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
+              {{ 'returns.columns.order' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="order" [id]="record.order_id">
+                <bdi dir="ltr">#{{ record.order_id }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'returns.detail.fields.createdAt' | translate }}
+            </dt>
+            <dd>{{ createdAt() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-check-double-line" aria-hidden="true"></i>
+              {{ 'returns.detail.fields.approvedAt' | translate }}
+            </dt>
+            <dd>{{ approvedAt() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-inbox-archive-line" aria-hidden="true"></i>
+              {{ 'returns.detail.fields.receivedAt' | translate }}
+            </dt>
+            <dd>{{ receivedAt() }}</dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <mat-card class="tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'returns.inspect.title' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="muted-color">{{ 'returns.inspect.description' | translate }}</p>
+
+          @if (items().length === 0) {
+            <p class="muted-color mb-0" data-testid="return-items-empty">
+              {{ 'returns.detail.noItems' | translate }}
+            </p>
+          } @else if (!canInspect()) {
+            <table class="return-detail__table">
+              <caption class="visually-hidden">
+                {{
+                  'returns.detail.items' | translate
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'returns.items.line' | translate }}</th>
+                  <th scope="col" class="text-end">{{ 'returns.items.requested' | translate }}</th>
+                  <th scope="col" class="text-end">{{ 'returns.items.received' | translate }}</th>
+                  <th scope="col">{{ 'returns.items.condition' | translate }}</th>
+                  <th scope="col">{{ 'returns.items.recommendation' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items(); track item.id) {
+                  <tr [attr.data-testid]="'return-item-' + item.id">
+                    <td>{{ itemLabel(item) }}</td>
+                    <td class="text-end">{{ item.quantity_requested }}</td>
+                    <td class="text-end">{{ item.quantity_received ?? dash() }}</td>
+                    <td>{{ item.condition_label ?? dash() }}</td>
+                    <td>{{ item.vendor_recommendation_label ?? dash() }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <form [formGroup]="inspectForm" (ngSubmit)="submitInspection()">
+              <table class="return-detail__table">
+                <caption class="visually-hidden">
+                  {{
+                    'returns.inspect.title' | translate
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'returns.items.line' | translate }}</th>
+                    <th scope="col" class="text-end">{{ 'returns.items.requested' | translate }}</th>
+                    <th scope="col">{{ 'returns.inspect.fields.condition' | translate }}</th>
+                    <th scope="col">{{ 'returns.inspect.fields.restock' | translate }}</th>
+                    <th scope="col">{{ 'returns.inspect.fields.recommendation' | translate }}</th>
+                    <th scope="col">{{ 'returns.inspect.fields.notes' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody formArrayName="items">
+                  @for (item of items(); track item.id; let i = $index) {
+                    <tr [formGroupName]="i" [attr.data-testid]="'return-item-' + item.id">
+                      <td>{{ itemLabel(item) }}</td>
+                      <td class="text-end">{{ item.quantity_requested }}</td>
+                      <td>
+                        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                          <mat-select
+                            formControlName="condition"
+                            [attr.data-testid]="'return-item-' + item.id + '-condition'"
+                            [placeholder]="'returns.inspect.fields.unset' | translate"
+                          >
+                            <mat-option value="">{{
+                              'returns.inspect.fields.unset' | translate
+                            }}</mat-option>
+                            @for (option of conditionOptions(); track option.value) {
+                              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                      </td>
+                      <td>
+                        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                          <mat-select
+                            formControlName="restock"
+                            [attr.data-testid]="'return-item-' + item.id + '-restock'"
+                          >
+                            <mat-option value="">{{
+                              'returns.inspect.fields.unset' | translate
+                            }}</mat-option>
+                            <mat-option value="true">{{
+                              'returns.inspect.fields.restockYes' | translate
+                            }}</mat-option>
+                            <mat-option value="false">{{
+                              'returns.inspect.fields.restockNo' | translate
+                            }}</mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </td>
+                      <td>
+                        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                          <mat-select
+                            formControlName="vendor_recommendation"
+                            [attr.data-testid]="'return-item-' + item.id + '-recommendation'"
+                          >
+                            <mat-option value="">{{
+                              'returns.inspect.fields.unset' | translate
+                            }}</mat-option>
+                            @for (option of recommendationOptions(); track option.value) {
+                              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                            }
+                          </mat-select>
+                        </mat-form-field>
+                      </td>
+                      <td>
+                        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                          <input
+                            matInput
+                            type="text"
+                            dir="auto"
+                            maxlength="2000"
+                            formControlName="inspection_notes"
+                            class="return-detail__notes"
+                            [attr.data-testid]="'return-item-' + item.id + '-notes'"
+                            [placeholder]="'returns.inspect.fields.notesPlaceholder' | translate"
+                          />
+                        </mat-form-field>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+
+              <div class="return-detail__actions">
+                <app-action-button
+                  type="submit"
+                  variant="primary"
+                  icon="ri-clipboard-line"
+                  testId="return-inspect-submit"
+                >
+                  {{ 'returns.inspect.confirm' | translate }}
+                </app-action-button>
+              </div>
+            </form>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</app-detail-page>

@@ -28,6 +28,10 @@ const TENANT_SCOPE_EXEMPT_PATHS = [
   '/verify-otp-code',
   '/reset-password',
   '/tenant-workspaces',
+  // Public, unauthenticated accept-invite: the invitee has no session and
+  // therefore no active tenant workspace to attach — see
+  // `features/vendor-admin/pages/accept-invite/`.
+  '/vendor-staff/invites/accept',
 ] as const;
 
 export function isTenantScopeExemptPath(url: string): boolean {

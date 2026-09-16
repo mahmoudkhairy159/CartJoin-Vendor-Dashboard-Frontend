@@ -1,0 +1,147 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'refunds.detail.loading' | translate"
+  [notFoundTitle]="'refunds.detail.notFound.title' | translate"
+  [notFoundDescription]="'refunds.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'refunds.detail.backToList' | translate"
+  [errorTitle]="'refunds.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (refund(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="'refunds.detail.titleWithId' | translate: { id: record.id }"
+      [subtitleReference]="orderReference()"
+      [subtitle]="'refunds.detail.orderSubtitle' | translate: { orderId: record.order_id }"
+      icon="ri-refund-2-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'refunds.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (refund(); as record) {
+    <div class="refund-detail__content">
+      <app-entity-card [title]="'refunds.detail.amount' | translate">
+        @if (record.vendor_amount) {
+          <bdi dir="ltr" class="refund-detail__amount-primary">{{ record.vendor_amount | money }}</bdi>
+          <span class="refund-detail__amount-secondary">{{
+            'refunds.detail.vendorAmountHint' | translate
+          }}</span>
+        } @else {
+          <p class="muted-color mb-0">{{ 'refunds.detail.vendorAmountUnavailable' | translate }}</p>
+        }
+
+        <div class="mt-15">
+          <bdi dir="ltr" class="refund-detail__amount-secondary">{{
+            'refunds.detail.orderTotal' | translate: { amount: (record.amount | money) }
+          }}</bdi>
+        </div>
+      </app-entity-card>
+
+      <app-entity-card [title]="'refunds.detail.summary' | translate">
+        <dl class="entity-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
+              {{ 'refunds.columns.order' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="order" [id]="record.order_id">
+                <bdi dir="ltr">#{{ record.order_id }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-bank-card-line" aria-hidden="true"></i>
+              {{ 'refunds.detail.fields.paymentId' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.payment_id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'refunds.detail.fields.createdAt' | translate }}
+            </dt>
+            <dd>{{ createdAt() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-check-double-line" aria-hidden="true"></i>
+              {{ 'refunds.detail.fields.settledAt' | translate }}
+            </dt>
+            <dd>{{ settledAt() }}</dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'refunds.detail.items' | translate" [count]="items().length">
+        @if (items().length === 0) {
+          <p class="muted-color mb-0" data-testid="refund-items-empty">
+            {{ 'refunds.detail.noItems' | translate }}
+          </p>
+        } @else {
+          <table class="refund-detail__table">
+            <caption class="visually-hidden">
+              {{
+                'refunds.detail.items' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'refunds.items.orderItem' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'refunds.items.quantity' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'refunds.items.amount' | translate }}</th>
+                <th scope="col" class="text-end">{{ 'refunds.items.taxAmount' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.order_item_id) {
+                <tr [attr.data-testid]="'refund-item-' + item.order_item_id">
+                  <td>
+                    <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr">{{ item.quantity }}</bdi>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr">{{ item.amount | money }}</bdi>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr">{{ item.tax_amount | money }}</bdi>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </app-entity-card>
+    </div>
+  }
+</app-detail-page>

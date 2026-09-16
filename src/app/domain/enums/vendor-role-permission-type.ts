@@ -1,13 +1,18 @@
 // ---------------------------------------------------------------------------
-// GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit eb04d897. Regenerate with:
-//   bun run gen:types
+// HAND-CORRECTED — this was originally generated as an int-backed enum
+// (`ALL: 1, CUSTOM: 2`), which does not match the real wire values.
+// `StoreVendorRoleRequest`/`UpdateVendorRoleRequest` validate `permission_type`
+// with `in:all,custom` (confirmed lowercase against the tenant dashboard's
+// sibling model, `TenantRolePermissionType`, which is string-backed the same
+// way) — a numeric `1`/`2` would fail that rule outright. Regenerate via
+// `bun run gen:types` once the vendor codegen mode lands, at which point this
+// file should come back out string-backed and this comment can be deleted.
+// Source: Modules/VendorAdmin/App/Enums/VendorRolePermissionType.php  (backed by string)
 // ---------------------------------------------------------------------------
-// Source: Modules/VendorAdmin/App/Enums/VendorRolePermissionType.php  (backed by int)
 
 export const VendorRolePermissionType = {
-  ALL: 1,
-  CUSTOM: 2,
+  ALL: 'all',
+  CUSTOM: 'custom',
 } as const;
 
 export type VendorRolePermissionType = (typeof VendorRolePermissionType)[keyof typeof VendorRolePermissionType];

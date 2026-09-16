@@ -1,0 +1,167 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="border-bottom">
+    <h5 class="mb-0">{{ 'inventory.adjustmentForm.title' | translate }}</h5>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="inventory-adjustment-form__summary">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+          {{ 'inventory.adjustmentForm.fields.reason' | translate }}
+        </label>
+        <input
+          id="adjustment-reason"
+          class="input-control"
+          type="text"
+          formControlName="reason"
+          [attr.aria-invalid]="reasonError() ? 'true' : null"
+          [attr.aria-describedby]="reasonError() ? 'adjustment-reason-error' : null"
+          data-testid="adjustment-reason"
+        />
+        @if (reasonError(); as message) {
+          <p class="app-field-error" id="adjustment-reason-error" role="alert">
+            {{ message | translate }}
+          </p>
+        }
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-notes">
+          {{ 'inventory.adjustmentForm.fields.notes' | translate }}
+        </label>
+        <textarea
+          id="adjustment-notes"
+          class="input-control"
+          rows="3"
+          formControlName="notes"
+          data-testid="adjustment-notes"
+        ></textarea>
+      </div>
+
+      <section class="mt-25">
+        <h6 class="mb-15">{{ 'inventory.adjustmentForm.itemsTitle' | translate }}</h6>
+
+        @for (row of itemRows(); track row; let index = $index) {
+          <div class="row inventory-adjustment-form__row" [formGroup]="row">
+            <div class="col-lg-5 col-md-6">
+              <div class="tagus-form-group">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  [attr.for]="'adjustment-variant-' + index"
+                >
+                  {{ 'inventory.adjustmentForm.fields.variantId' | translate }}
+                </label>
+                <input
+                  [id]="'adjustment-variant-' + index"
+                  class="input-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  dir="ltr"
+                  formControlName="variant_id"
+                  [attr.data-testid]="'adjustment-variant-' + index"
+                  [attr.aria-invalid]="variantIdError(row) ? 'true' : null"
+                  [attr.aria-describedby]="variantIdError(row) ? 'adjustment-variant-' + index + '-error' : null"
+                />
+                @if (variantIdError(row); as message) {
+                  <p
+                    class="app-field-error"
+                    [id]="'adjustment-variant-' + index + '-error'"
+                    role="alert"
+                  >
+                    {{ message | translate }}
+                  </p>
+                }
+              </div>
+            </div>
+
+            <div class="col-lg-5 col-md-6">
+              <div class="tagus-form-group">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  [attr.for]="'adjustment-quantity-' + index"
+                >
+                  {{ 'inventory.adjustmentForm.fields.quantityChange' | translate }}
+                </label>
+                <input
+                  [id]="'adjustment-quantity-' + index"
+                  class="input-control"
+                  type="number"
+                  step="1"
+                  dir="ltr"
+                  formControlName="quantity_change"
+                  [attr.data-testid]="'adjustment-quantity-' + index"
+                  [attr.aria-invalid]="quantityChangeError(row) ? 'true' : null"
+                  [attr.aria-describedby]="quantityChangeError(row) ? 'adjustment-quantity-' + index + '-error' : null"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'inventory.adjustmentForm.hints.quantityChange' | translate }}
+                </p>
+                @if (quantityChangeError(row); as message) {
+                  <p
+                    class="app-field-error"
+                    [id]="'adjustment-quantity-' + index + '-error'"
+                    role="alert"
+                  >
+                    {{ message | translate }}
+                  </p>
+                }
+              </div>
+            </div>
+
+            <div class="col-lg-2 col-md-12 d-flex align-items-start">
+              <button
+                mat-button
+                type="button"
+                class="text-danger mt-25"
+                [disabled]="!canRemoveRow()"
+                [attr.data-testid]="'adjustment-remove-row-' + index"
+                [attr.aria-label]="'inventory.adjustmentForm.removeRow' | translate: { index: index + 1 }"
+                (click)="removeRow(index)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                {{ 'inventory.adjustmentForm.removeRow' | translate: { index: index + 1 } }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <button
+          mat-stroked-button
+          type="button"
+          data-testid="adjustment-add-row"
+          (click)="addRow()"
+        >
+          <i class="ri-add-line" aria-hidden="true"></i>
+          {{ 'inventory.adjustmentForm.addRow' | translate }}
+        </button>
+      </section>
+
+      <div class="d-flex flex-wrap gap-2 mt-25">
+        <app-action-button
+          type="submit"
+          variant="primary"
+          icon="ri-save-line"
+          testId="save-adjustment"
+          [loading]="busy()"
+        >
+          {{ 'inventory.adjustmentForm.save' | translate }}
+        </app-action-button>
+        <app-action-button
+          type="button"
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          testId="cancel-adjustment"
+          (clicked)="backToList()"
+        >
+          {{ 'actions.cancel' | translate }}
+        </app-action-button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

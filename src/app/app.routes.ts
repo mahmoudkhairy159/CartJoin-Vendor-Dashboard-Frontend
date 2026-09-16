@@ -4,9 +4,25 @@ import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { workspaceGuard } from '@core/guards/workspace.guard';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
+import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
+import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
+import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
+import {
+  PAYOUT_PERMISSIONS,
+  SETTLEMENT_PERMISSIONS,
+} from '@features/settlements/settlements.permissions';
+import {
+  VENDOR_ROLE_PERMISSIONS,
+  VENDOR_STAFF_PERMISSIONS,
+} from '@features/vendor-admin/vendor-admin.permissions';
 import { VENDOR_PROFILE_PERMISSIONS } from '@features/vendor-profile/vendor-profile.permissions';
 
 /**
@@ -76,6 +92,163 @@ export const routes: Routes = [
           title: 'orders.title',
           breadcrumb: 'orders.title',
         },
+      },
+      {
+        path: 'inventory',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/inventory/inventory.routes').then((module) => module.inventoryRoutes),
+        data: {
+          permission: INVENTORY_PERMISSIONS.balancesShow,
+          title: 'inventory.title',
+          breadcrumb: 'inventory.title',
+        },
+      },
+      {
+        path: 'returns',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/returns/returns.routes').then((module) => module.returnsRoutes),
+        data: {
+          permission: RETURN_PERMISSIONS.show,
+          title: 'returns.title',
+          breadcrumb: 'returns.title',
+        },
+      },
+      {
+        path: 'refunds',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/refunds/refunds.routes').then((module) => module.refundsRoutes),
+        data: {
+          permission: REFUND_PERMISSIONS.show,
+          title: 'refunds.title',
+          breadcrumb: 'refunds.title',
+        },
+      },
+      {
+        path: 'shipping',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipping/shipping.routes').then((module) => module.shippingRoutes),
+        data: {
+          permission: SHIPPING_PERMISSIONS.show,
+          title: 'shipping.title',
+          breadcrumb: 'shipping.title',
+        },
+      },
+      {
+        path: 'vendor-staff',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/vendor-admin/staff.routes').then((module) => module.staffRoutes),
+        data: {
+          permission: VENDOR_STAFF_PERMISSIONS.show,
+          title: 'vendorStaff.list.title',
+          breadcrumb: 'vendorStaff.list.title',
+        },
+      },
+      {
+        path: 'vendor-roles',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/vendor-admin/roles.routes').then((module) => module.rolesRoutes),
+        data: {
+          permission: VENDOR_ROLE_PERMISSIONS.show,
+          title: 'vendorRoles.list.title',
+          breadcrumb: 'vendorRoles.list.title',
+        },
+      },
+      {
+        path: 'commissions',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/commissions/commissions.routes').then(
+            (module) => module.commissionsRoutes,
+          ),
+        data: {
+          permission: COMMISSION_PERMISSIONS.show,
+          title: 'commissions.title',
+          breadcrumb: 'commissions.title',
+        },
+      },
+      {
+        path: 'settlements',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/settlements/settlements.routes').then(
+            (module) => module.settlementsRoutes,
+          ),
+        data: {
+          permission: SETTLEMENT_PERMISSIONS.show,
+          title: 'settlements.title',
+          breadcrumb: 'settlements.title',
+        },
+      },
+      {
+        path: 'payouts',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/settlements/payouts.routes').then((module) => module.payoutsRoutes),
+        data: {
+          permission: PAYOUT_PERMISSIONS.show,
+          title: 'settlements.payouts.title',
+          breadcrumb: 'settlements.payouts.title',
+        },
+      },
+      {
+        path: 'invoices',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/invoices/invoices.routes').then((module) => module.invoicesRoutes),
+        data: {
+          permission: INVOICE_PERMISSIONS.show,
+          title: 'invoices.title',
+          breadcrumb: 'invoices.title',
+        },
+      },
+      {
+        path: 'reviews',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reviews/reviews.routes').then((module) => module.reviewsRoutes),
+        data: {
+          permission: REVIEW_PERMISSIONS.show,
+          title: 'reviews.title',
+          breadcrumb: 'reviews.title',
+        },
+      },
+      {
+        path: 'questions',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reviews/reviews.routes').then((module) => module.questionsRoutes),
+        data: {
+          permission: REVIEW_PERMISSIONS.show,
+          title: 'reviews.questions.title',
+          breadcrumb: 'reviews.questions.title',
+        },
+      },
+      {
+        path: 'reports',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reports/reports.routes').then((module) => module.reportsRoutes),
+        data: {
+          permission: REPORT_PERMISSIONS.show,
+          title: 'reports.title',
+          breadcrumb: 'reports.title',
+        },
+      },
+      {
+        // No `canMatch`/permission: every signed-in vendor admin owns their own
+        // inbox and subscription preferences — same reasoning as `profile`.
+        path: 'notifications',
+        loadChildren: () =>
+          import('@features/notifications/notifications.routes').then(
+            (module) => module.notificationsRoutes,
+          ),
+        data: { title: 'notifications.inbox.title', breadcrumb: 'notifications.inbox.title' },
       },
       {
         path: 'vendor-profile',

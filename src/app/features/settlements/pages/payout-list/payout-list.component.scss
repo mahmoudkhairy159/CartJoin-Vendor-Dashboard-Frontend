@@ -1,0 +1,12 @@
+.payout-list__toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.payout-list__filters {
+  flex: 1 1 auto;
+}
+
+.payout-list__body.is-refreshing {
+  opacity: 0.6;
+}

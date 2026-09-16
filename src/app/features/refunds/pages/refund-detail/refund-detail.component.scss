@@ -1,0 +1,32 @@
+.refund-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.refund-detail__amount-primary {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--appHeadingColor);
+}
+
+.refund-detail__amount-secondary {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--appMutedTextColor);
+}
+
+.refund-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.refund-detail__table th,
+.refund-detail__table td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--appBorderColor);
+}

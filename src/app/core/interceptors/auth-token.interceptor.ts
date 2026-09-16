@@ -12,6 +12,10 @@ const UNAUTHENTICATED_AUTH_PATHS = [
   '/resend-otp-code',
   '/verify-otp-code',
   '/reset-password',
+  // Public accept-invite: never sends (and must never require) a bearer
+  // credential, even if a stale one happens to be sitting in storage from an
+  // unrelated signed-in tab — see `features/vendor-admin/pages/accept-invite/`.
+  '/vendor-staff/invites/accept',
 ] as const;
 
 export function isUnauthenticatedAuthPath(url: string): boolean {

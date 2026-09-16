@@ -1,0 +1,27 @@
+<app-entity-card [title]="'reviews.questions.title' | translate">
+  <app-alert tone="info" data-testid="question-list-unavailable">
+    {{ 'reviews.questions.list.unavailable' | translate }}
+  </app-alert>
+
+  <p class="muted-color mb-15">{{ 'reviews.questions.list.jumpHint' | translate }}</p>
+
+  <form [formGroup]="jumpForm" (ngSubmit)="openQuestion()" class="question-list__jump">
+    <div class="tagus-form-group question-list__jump-field">
+      <label class="d-block mb-12 fw-semibold gray-color" for="question-jump-id">
+        {{ 'reviews.questions.list.jumpLabel' | translate }}
+      </label>
+      <input
+        id="question-jump-id"
+        type="number"
+        min="1"
+        class="input-control"
+        formControlName="questionId"
+        data-testid="question-jump-id"
+      />
+    </div>
+
+    <app-action-button type="submit" variant="primary" icon="ri-arrow-right-line" testId="question-jump-open">
+      {{ 'reviews.questions.list.jumpAction' | translate }}
+    </app-action-button>
+  </form>
+</app-entity-card>

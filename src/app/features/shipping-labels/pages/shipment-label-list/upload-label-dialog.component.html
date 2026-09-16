@@ -1,0 +1,96 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ 'shippingLabels.form.title' | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div mat-dialog-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (purchaseDisabled()) {
+        <app-alert tone="warning" data-testid="label-form__purchase-disabled">
+          {{ 'shippingLabels.form.purchaseDisabled' | translate }}
+        </app-alert>
+      } @else if (formError(); as summary) {
+        <p class="app-field-error" role="alert" data-testid="label-form__summary">
+          {{ summary | translate }}
+        </p>
+      }
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="label-provider-id">
+          {{ 'shippingLabels.form.fields.providerId' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <input
+            id="label-provider-id"
+            matInput
+            type="number"
+            dir="ltr"
+            formControlName="provider_id"
+          />
+          @if (error('provider_id'); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+        <p class="muted-color mb-0">{{ 'shippingLabels.form.providerIdHint' | translate }}</p>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="label-tracking-number">
+          {{ 'shippingLabels.form.fields.trackingNumber' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <input
+            id="label-tracking-number"
+            matInput
+            dir="ltr"
+            formControlName="tracking_number"
+          />
+          @if (error('tracking_number'); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="label-file">
+          {{ 'shippingLabels.form.fields.file' | translate }}
+        </label>
+        <input
+          id="label-file"
+          type="file"
+          class="input-control"
+          [accept]="accept"
+          (change)="onFileChange($event)"
+        />
+        @if (fileError(); as message) {
+          <p class="app-field-error" role="alert">{{ message | translate }}</p>
+        }
+      </div>
+    </form>
+  </div>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button class="gray" type="button" (click)="close()">
+      {{ 'dialog.cancel' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      class="tagus"
+      type="button"
+      data-testid="label-form-save"
+      [disabled]="busy()"
+      (click)="submit()"
+    >
+      <i class="ri-upload-2-line" aria-hidden="true"></i>
+      {{ 'shippingLabels.form.actions.upload' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

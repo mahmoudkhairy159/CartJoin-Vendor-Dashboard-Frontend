@@ -1,9 +1,8 @@
 // ---------------------------------------------------------------------------
-// GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit eb04d897. Regenerate with:
-//   bun run gen:types
+// HAND-WRITTEN — mirrors the generated-enum convention used elsewhere in
+// `domain/enums/`, confirmed against
+// `Modules/Invoice/App/Enums/InvoiceStatus.php` (backed by int).
 // ---------------------------------------------------------------------------
-// Source: Modules/Invoice/App/Enums/InvoiceStatus.php  (backed by int)
 
 export const InvoiceStatus = {
   DRAFT: 1,

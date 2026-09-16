@@ -1,0 +1,38 @@
+.review-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.review-detail__body {
+  white-space: pre-wrap;
+}
+
+.review-detail__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.review-detail__image {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--appRadiusControl);
+  border: 1px solid var(--appBorderColor);
+}
+
+.review-detail__response {
+  padding: 12px 15px;
+  border-radius: var(--appRadiusControl);
+  border: 1px solid var(--appBorderColor);
+  background: var(--appNeutralSoftColor);
+}
+
+.review-detail__response + .review-detail__response {
+  margin-top: 12px;
+}
+
+.review-detail__actions {
+  margin-top: 16px;
+}

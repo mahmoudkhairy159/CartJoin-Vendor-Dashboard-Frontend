@@ -1,10 +1,19 @@
 // ---------------------------------------------------------------------------
-// GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit eb04d897. Regenerate with:
-//   bun run gen:types
+// HAND-WRITTEN STOPGAP — see `settlement-status.ts` for context. Confirmed
+// against `Modules/SettlementPayout/App/Enums/PayoutStatus.php` (int-backed).
 // ---------------------------------------------------------------------------
-// Source: Modules/SettlementPayout/App/Enums/PayoutStatus.php  (backed by int)
 
+/**
+ * Lifecycle of a manual Payout. Read-only on the vendor guard — no route can
+ * move a payout's status here.
+ *
+ *  PENDING    — created, awaiting processing
+ *  PROCESSING — finance marked the transfer as in-flight
+ *  HELD       — platform/tenant hold; release returns to PENDING
+ *  PAID       — terminal; transfer evidence recorded
+ *  FAILED     — transfer failed; retry returns to PENDING
+ *  CANCELLED  — terminal; voided
+ */
 export const PayoutStatus = {
   PENDING: 1,
   PROCESSING: 2,
@@ -17,19 +26,6 @@ export const PayoutStatus = {
 export type PayoutStatus = (typeof PayoutStatus)[keyof typeof PayoutStatus];
 
 export const PayoutStatusValues: readonly PayoutStatus[] = Object.values(PayoutStatus);
-
-/**
- * Fallback display labels. The backend's label() returns translation keys, not
- * text, so labels are owned here. Wire these through the i18n service for ar.
- */
-export const PayoutStatusLabels: Record<PayoutStatus, string> = {
-  [PayoutStatus.PENDING]: 'Pending',
-  [PayoutStatus.PROCESSING]: 'Processing',
-  [PayoutStatus.HELD]: 'Held',
-  [PayoutStatus.PAID]: 'Paid',
-  [PayoutStatus.FAILED]: 'Failed',
-  [PayoutStatus.CANCELLED]: 'Cancelled',
-};
 
 export function isPayoutStatus(value: unknown): value is PayoutStatus {
   return (PayoutStatusValues as readonly unknown[]).includes(value);

@@ -1,0 +1,17 @@
+.payout-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.payout-detail__amount-primary {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--appHeadingColor);
+}
+
+.payout-detail__destination-hint {
+  margin-bottom: 12px;
+}

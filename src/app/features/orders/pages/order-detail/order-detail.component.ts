@@ -11,6 +11,7 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,6 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -25,6 +27,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { OrderStatus } from '@domain/enums/order-status';
 import { Order, canTransitionOrder, isTerminalOrderStatus } from '@domain/models/order.model';
+import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -38,6 +41,10 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { OrdersApiService } from '../../services/orders-api.service';
+import {
+  CreateShipmentDialogComponent,
+  CreateShipmentDialogData,
+} from './create-shipment-dialog.component';
 import {
   orderStatusLabels,
   orderStatusVariant,
@@ -80,6 +87,7 @@ import {
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
+    HasPermissionDirective,
     StatusChipComponent,
   ],
   templateUrl: './order-detail.component.html',
@@ -96,9 +104,11 @@ export class OrderDetailComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = ORDER_PERMISSIONS;
+  readonly shippingPermissions = SHIPPING_PERMISSIONS;
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -180,6 +190,31 @@ export class OrderDetailComponent {
 
   backToList(): void {
     void this.router.navigate(['/orders']);
+  }
+
+  /**
+   * The only entry point for creating a shipment — `features/shipping` has
+   * no create route of its own, since a shipment always needs the `order_id`
+   * this page already has in hand.
+   */
+  createShipment(): void {
+    const id = this.orderId();
+    if (id === null) {
+      return;
+    }
+
+    this.dialog
+      .open<CreateShipmentDialogComponent, CreateShipmentDialogData, boolean>(
+        CreateShipmentDialogComponent,
+        { data: { orderId: id } },
+      )
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        if (created) {
+          this.toast.success('orders.detail.createShipment.success');
+        }
+      });
   }
 
   statusText(status: OrderStatus): string {

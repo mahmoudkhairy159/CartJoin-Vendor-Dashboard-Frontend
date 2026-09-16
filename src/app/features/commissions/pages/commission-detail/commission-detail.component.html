@@ -1,0 +1,130 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'commissions.detail.loading' | translate"
+  [notFoundTitle]="'commissions.detail.notFound.title' | translate"
+  [notFoundDescription]="'commissions.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'commissions.detail.backToList' | translate"
+  [errorTitle]="'commissions.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (commission(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="'commissions.detail.titleWithId' | translate: { id: record.id }"
+      [subtitleReference]="orderReference()"
+      [subtitle]="'commissions.detail.orderSubtitle' | translate: { orderId: record.order_id }"
+      icon="ri-percent-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'commissions.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (commission(); as record) {
+    <div class="commission-detail__content">
+      <app-entity-card [title]="'commissions.detail.amount' | translate">
+        @if (hasNetAfterAdjustments()) {
+          <bdi dir="ltr" class="commission-detail__amount-primary">{{
+            record.net_after_adjustments | money
+          }}</bdi>
+          <span class="commission-detail__amount-secondary">{{
+            'commissions.detail.netAfterAdjustmentsHint' | translate
+          }}</span>
+        } @else {
+          <bdi dir="ltr" class="commission-detail__amount-primary">{{
+            record.commission_amount | money
+          }}</bdi>
+        }
+
+        <div class="mt-15">
+          <bdi dir="ltr" class="commission-detail__amount-secondary">{{
+            'commissions.detail.commissionAmount' | translate: { amount: (record.commission_amount | money) }
+          }}</bdi>
+        </div>
+        <div>
+          <bdi dir="ltr" class="commission-detail__amount-secondary">{{
+            'commissions.detail.grossAmount' | translate: { amount: (record.gross_amount | money) }
+          }}</bdi>
+        </div>
+      </app-entity-card>
+
+      <app-entity-card [title]="'commissions.detail.summary' | translate">
+        <dl class="entity-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.order' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="order" [id]="record.order_id">
+                <bdi dir="ltr">#{{ record.order_id }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-file-list-3-line" aria-hidden="true"></i>
+              {{ 'commissions.detail.fields.orderItemId' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">#{{ record.order_item_id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-percent-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.percentage' | translate }}
+            </dt>
+            <dd>{{ percentageDisplay() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-route-line" aria-hidden="true"></i>
+              {{ 'commissions.detail.fields.resolutionSource' | translate }}
+            </dt>
+            <dd>{{ resolutionSourceLabel() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.capturedAt' | translate }}
+            </dt>
+            <dd>{{ createdAt() }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-check-double-line" aria-hidden="true"></i>
+              {{ 'commissions.detail.fields.settledAt' | translate }}
+            </dt>
+            <dd>{{ settledAt() }}</dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-commission-adjustment-list />
+    </div>
+  }
+</app-detail-page>

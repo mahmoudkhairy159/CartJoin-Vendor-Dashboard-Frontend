@@ -73,6 +73,20 @@ export const authRoutes: Routes = [
         data: { title: 'auth.noWorkspace.title' },
       },
       {
+        // A genuinely public page with no tenant-dashboard equivalent: the
+        // invitee has no session at all, so it is gated `guestGuard` like
+        // `login`/`forgot-password`, not `authGuard`. `token` is read from the
+        // query string by the page itself, not a route param — the link the
+        // invite email sends is `/auth/accept-invite?token=...`.
+        path: 'accept-invite',
+        canMatch: [guestGuard],
+        loadComponent: () =>
+          import('@features/vendor-admin/pages/accept-invite/accept-invite.component').then(
+            (module) => module.AcceptInviteComponent,
+          ),
+        data: { title: 'vendorStaff.acceptInvite.title' },
+      },
+      {
         path: 'logout',
         loadComponent: () =>
           import('./pages/logout/logout.component').then((module) => module.LogoutComponent),

@@ -1,0 +1,86 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ 'settlements.export.title' | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div mat-dialog-content>
+    <p class="muted-color">{{ 'settlements.export.description' | translate }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <p class="app-field-error" role="alert" data-testid="settlement-export-form__summary">
+          {{ summary | translate }}
+        </p>
+      }
+
+      <app-entity-select
+        [label]="'settlements.export.fields.currency' | translate"
+        [placeholder]="'settlements.export.fields.currencyPlaceholder' | translate"
+        [source]="currencySource"
+        [required]="true"
+        formControlName="currency_id"
+      />
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-from">
+          {{ 'settlements.export.fields.from' | translate }}
+        </label>
+        <input
+          id="settlement-export-from"
+          class="input-control"
+          type="date"
+          dir="ltr"
+          formControlName="from"
+        />
+        @if (error('from'); as message) {
+          <p class="app-field-error" role="alert">{{ message | translate }}</p>
+        }
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-to">
+          {{ 'settlements.export.fields.to' | translate }}
+        </label>
+        <input
+          id="settlement-export-to"
+          class="input-control"
+          type="date"
+          dir="ltr"
+          formControlName="to"
+        />
+        @if (error('to'); as message) {
+          <p class="app-field-error" role="alert">{{ message | translate }}</p>
+        }
+      </div>
+
+      <p class="muted-color settlement-export-dialog__hint">
+        {{ 'settlements.export.notifyHint' | translate }}
+      </p>
+    </form>
+  </div>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button class="gray" type="button" (click)="close()">
+      {{ 'dialog.cancel' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      class="tagus"
+      type="button"
+      data-testid="settlement-export-save"
+      [disabled]="busy()"
+      (click)="submit()"
+    >
+      <i class="ri-file-download-line" aria-hidden="true"></i>
+      {{ 'settlements.export.submit' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

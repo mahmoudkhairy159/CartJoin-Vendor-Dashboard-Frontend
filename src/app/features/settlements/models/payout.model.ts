@@ -1,0 +1,32 @@
+import { PayoutStatus } from '@domain/enums/payout-status';
+
+/**
+ * A payout, as seen through the vendor-api surface —
+ * `Modules/SettlementPayout/App/Http/Resources/Vendor/Payout/PayoutResource`.
+ *
+ * `destination_snapshot` is a pre-masked object recorded at payout time
+ * (`{provider, holder: '****', reference: masked}`, confirmed against the
+ * admin-facing documentation of the identical resource shape) — render it
+ * read-only, never as raw JSON, and never offer an edit affordance. Its exact
+ * key set is not contractually fixed (it is a free-form `array` cast on the
+ * `Payout` model), so a renderer should iterate whatever keys are present
+ * rather than hardcoding a fixed field list.
+ *
+ * Read-only: no route on this guard can move a payout's status.
+ */
+export interface Payout {
+  id: number;
+  vendor_id: number;
+  settlement_id: number;
+  payout_number: string;
+  currency_id: number;
+  /** Pre-masked destination data; render as a read-only key-value list. */
+  destination_snapshot: Record<string, string | number | null> | string | null;
+  amount: string;
+  provider: string | null;
+  status: PayoutStatus;
+  /** Resolved server-side; the enum's own `label()` returns a translation key. */
+  status_label: string | null;
+  transferred_at: string | null;
+  paid_at: string | null;
+}

@@ -1,0 +1,50 @@
+<app-entity-card
+  [title]="'shippingLabels.title' | translate"
+  [count]="labels().length"
+>
+  <div entityCardActions>
+    <app-action-button
+      *appHasPermission="permissionsMap.create"
+      variant="primary"
+      icon="ri-upload-2-line"
+      testId="upload-label-button"
+      (clicked)="uploadLabel()"
+    >
+      {{ 'shippingLabels.actions.upload' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading') {
+    <app-loading-block [label]="'shippingLabels.loading' | translate" />
+  } @else if (status() === 'error') {
+    <app-error-state
+      [title]="'shippingLabels.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="reload()"
+    />
+  } @else if (labels().length > 0) {
+    <app-data-table
+      [columns]="columns()"
+      [rows]="labels()"
+      [tableLabel]="'shippingLabels.title' | translate"
+    >
+      <ng-template appDataTableCell="label_url" let-row>
+        @if (row.label_url) {
+          <a [href]="row.label_url" target="_blank" rel="noopener noreferrer">
+            <i class="ri-download-2-line" aria-hidden="true"></i>
+            {{ 'shippingLabels.actions.download' | translate }}
+          </a>
+        } @else {
+          {{ 'shippingLabels.emptyValue' | translate }}
+        }
+      </ng-template>
+    </app-data-table>
+  } @else {
+    <app-empty-state
+      icon="ri-file-list-3-line"
+      [title]="'shippingLabels.empty.title' | translate"
+      [description]="'shippingLabels.empty.description' | translate"
+    />
+  }
+</app-entity-card>

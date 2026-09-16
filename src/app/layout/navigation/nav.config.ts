@@ -1,7 +1,23 @@
 import { NavItem } from '@core/models/nav-item.model';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
+import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
+import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
+import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
+import {
+  PAYOUT_PERMISSIONS,
+  SETTLEMENT_PERMISSIONS,
+} from '@features/settlements/settlements.permissions';
+import {
+  VENDOR_ROLE_PERMISSIONS,
+  VENDOR_STAFF_PERMISSIONS,
+} from '@features/vendor-admin/vendor-admin.permissions';
 import { VENDOR_PROFILE_PERMISSIONS } from '@features/vendor-profile/vendor-profile.permissions';
 
 /**
@@ -55,5 +71,111 @@ export const NAV_ITEMS: readonly NavItem[] = [
     route: '/vendor-profile',
     permission: VENDOR_PROFILE_PERMISSIONS.profileView,
     section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.inventory',
+    icon: 'ri-archive-line',
+    route: '/inventory',
+    permission: INVENTORY_PERMISSIONS.balancesShow,
+    section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.shipping',
+    icon: 'ri-truck-line',
+    route: '/shipping',
+    permission: SHIPPING_PERMISSIONS.show,
+    section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.returns',
+    icon: 'ri-arrow-go-back-line',
+    route: '/returns',
+    permission: RETURN_PERMISSIONS.show,
+    section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.refunds',
+    icon: 'ri-refund-2-line',
+    route: '/refunds',
+    permission: REFUND_PERMISSIONS.show,
+    section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.commissions',
+    icon: 'ri-percent-line',
+    route: '/commissions',
+    permission: COMMISSION_PERMISSIONS.show,
+    section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.settlements',
+    icon: 'ri-wallet-3-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.settlements',
+        icon: 'ri-file-list-3-line',
+        route: '/settlements',
+        permission: SETTLEMENT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.payouts',
+        icon: 'ri-bank-card-line',
+        route: '/payouts',
+        permission: PAYOUT_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.invoices',
+    icon: 'ri-bill-line',
+    route: '/invoices',
+    permission: INVOICE_PERMISSIONS.show,
+    section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.reviews',
+    icon: 'ri-star-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'reviews.title',
+        icon: 'ri-chat-quote-line',
+        route: '/reviews',
+        permission: REVIEW_PERMISSIONS.show,
+      },
+      {
+        label: 'reviews.questions.title',
+        icon: 'ri-question-answer-line',
+        route: '/questions',
+        permission: REVIEW_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.reports',
+    icon: 'ri-bar-chart-box-line',
+    route: '/reports',
+    permission: REPORT_PERMISSIONS.show,
+    section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.team',
+    icon: 'ri-team-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.staff',
+        icon: 'ri-user-settings-line',
+        route: '/vendor-staff',
+        permission: VENDOR_STAFF_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.roles',
+        icon: 'ri-shield-user-line',
+        route: '/vendor-roles',
+        permission: VENDOR_ROLE_PERMISSIONS.show,
+      },
+    ],
   },
 ];

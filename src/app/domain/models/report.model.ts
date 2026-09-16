@@ -1,18 +1,23 @@
 /**
- * Commerce reports — `Modules/Reports`, three routes:
+ * Vendor commerce reports — `Modules/Reports`, three routes:
  * `GET /reports/{type}`, `POST /reports/{type}/export`,
  * `GET /reports/exports/{jobId}`.
  *
- * Four facts shape every screen here:
+ * Four facts shape every screen here (ported near-verbatim from the tenant
+ * dashboard's own `domain/models/report.model.ts`, which solved this exact
+ * shape once already):
  *
  * 1. **Reports are precomputed snapshots, not live queries.** `read()` looks
  *    for an **exact** `(granularity, period_start, period_end)` match written
- *    by the nightly `GenerateReportsSnapshotsJob`; a range nobody generated
- *    answers `{report_type, available: false, reason: 'not_yet_available'}`
- *    with HTTP **200**. So "no data" and "not generated" are the same response,
- *    and a screen must say which rather than rendering an empty chart.
+ *    by the scheduled snapshot job; a range nobody generated answers
+ *    `{report_type, available: false, reason: 'not_yet_available'}` with HTTP
+ *    **200**. So "no data" and "not generated" are the same response, and a
+ *    screen must say which rather than rendering an empty chart. This can
+ *    still legitimately happen for a newly-approved vendor even after the
+ *    scheduled job started actually running.
  * 2. **The payload shape differs per type** and is not described anywhere: each
- *    generator returns its own map of metrics. The client therefore renders
+ *    generator returns its own map of metrics, and there are no dedicated
+ *    Resource classes on the backend for Reports. The client therefore renders
  *    what it is given — scalars as metrics, arrays as tables — instead of
  *    declaring ten shapes it cannot verify.
  * 3. **An invalid period or date range is a 422 from `abort_unless`**, with no
@@ -26,13 +31,14 @@
  */
 
 /**
- * The ten report keys, from `ReportsServiceProvider`'s generator list.
+ * The ten report keys, confirmed against the backend's report service
+ * registration — the same ten as the tenant dashboard's own list.
  *
  * ⚠️ **Carried client-side because nothing exposes it.** The list is a literal
- * array in a service provider, not an enum or a config file, so the type
- * generator does not see it and no route returns it. An unregistered type is
- * not an error either — `read()` answers `available: false`, so a typo looks
- * exactly like a report that has not run yet.
+ * array registered in a service provider, not an enum or a config file, so no
+ * route returns it. An unregistered type is not an error either — `read()`
+ * answers `available: false`, so a typo looks exactly like a report that has
+ * not run yet.
  */
 export const REPORT_TYPES = [
   'revenue',
@@ -92,6 +98,7 @@ export interface ReportExportDispatch {
  * Lowercase, and `ready` rather than `completed` — a vocabulary this module
  * does not share with the generic export jobs. The status is also scoped to
  * the actor that queued it: someone else's job id is a **404**, not a 403.
+ * `download_url` expires in 1 day (`expires_at`).
  */
 export type ReportExportStatusValue = 'queued' | 'processing' | 'ready' | 'failed';
 

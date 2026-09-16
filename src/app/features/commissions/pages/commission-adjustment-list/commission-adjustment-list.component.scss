@@ -1,0 +1,24 @@
+.commission-adjustment-list__toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.commission-adjustment-list__filters {
+  flex: 1 1 auto;
+}
+
+.commission-adjustment-list__body.is-refreshing {
+  opacity: 0.6;
+}
+
+.commission-adjustment-list__numeric {
+  white-space: nowrap;
+}
+
+.commission-adjustment-list__negative {
+  color: var(--appNegativeColor);
+}
+
+.commission-adjustment-list__positive {
+  color: var(--appPositiveColor);
+}

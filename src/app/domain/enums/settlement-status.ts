@@ -1,10 +1,21 @@
 // ---------------------------------------------------------------------------
-// GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit eb04d897. Regenerate with:
-//   bun run gen:types
+// HAND-WRITTEN STOPGAP — `gen:types` has not been pointed at the vendor-api
+// guard yet (see `core/authorization/permission-keys.ts`). Confirmed against
+// `Modules/SettlementPayout/App/Enums/SettlementStatus.php` (int-backed).
 // ---------------------------------------------------------------------------
-// Source: Modules/SettlementPayout/App/Enums/SettlementStatus.php  (backed by int)
 
+/**
+ * Lifecycle of a Settlement statement. Read-only on the vendor guard — no
+ * route can move a settlement's status here.
+ *
+ *  GENERATING     — period locked, lines being written (transient)
+ *  CLOSED         — immutable statement ready for review/approval
+ *  APPROVED       — finance-approved; payout created/creating
+ *  PAYOUT_PENDING — approved, payout exists but not yet paid
+ *  PAID           — terminal; a paid payout exists
+ *  DISPUTED       — under dispute; resolution returns to CLOSED
+ *  FAILED         — generation failed; no partial closed statement remains
+ */
 export const SettlementStatus = {
   GENERATING: 1,
   CLOSED: 2,
@@ -18,20 +29,6 @@ export const SettlementStatus = {
 export type SettlementStatus = (typeof SettlementStatus)[keyof typeof SettlementStatus];
 
 export const SettlementStatusValues: readonly SettlementStatus[] = Object.values(SettlementStatus);
-
-/**
- * Fallback display labels. The backend's label() returns translation keys, not
- * text, so labels are owned here. Wire these through the i18n service for ar.
- */
-export const SettlementStatusLabels: Record<SettlementStatus, string> = {
-  [SettlementStatus.GENERATING]: 'Generating',
-  [SettlementStatus.CLOSED]: 'Closed',
-  [SettlementStatus.APPROVED]: 'Approved',
-  [SettlementStatus.PAYOUT_PENDING]: 'Payout Pending',
-  [SettlementStatus.PAID]: 'Paid',
-  [SettlementStatus.DISPUTED]: 'Disputed',
-  [SettlementStatus.FAILED]: 'Failed',
-};
 
 export function isSettlementStatus(value: unknown): value is SettlementStatus {
   return (SettlementStatusValues as readonly unknown[]).includes(value);

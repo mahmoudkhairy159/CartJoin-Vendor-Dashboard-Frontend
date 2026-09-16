@@ -1,0 +1,12 @@
+.return-list__toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.return-list__filters {
+  flex: 1 1 auto;
+}
+
+.return-list__body.is-refreshing {
+  opacity: 0.6;
+}

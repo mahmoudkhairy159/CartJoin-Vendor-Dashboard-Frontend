@@ -1,0 +1,271 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, of, tap } from 'rxjs';
+
+import { SessionStore } from '@core/auth/session.store';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { ShipmentStatus, ShipmentStatusValues } from '@domain/enums/shipment-status';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { fieldError } from '@shared/forms/form-errors';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import {
+  ShipmentLabelListComponent,
+} from '../../../shipping-labels/pages/shipment-label-list/shipment-label-list.component';
+import { SHIPPING_LABEL_PERMISSIONS } from '../../../shipping-labels/shipping-labels.permissions';
+import { Shipment } from '../../models/shipment.model';
+import { SHIPPING_PERMISSIONS } from '../../shipping.permissions';
+import { ShippingApiService } from '../../services/shipping-api.service';
+import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
+
+/**
+ * One shipment, with its full timeline.
+ *
+ * **Two distinct write actions, never merged**, matching the two backend
+ * routes exactly:
+ * - "Update tracking" (`vendor.shipments.tracking`) is a plain field edit on
+ *   carrier/tracking number/URL — it creates no timeline row.
+ * - "Add event" (`vendor.shipments.events`) creates a new `ShipmentEvent`
+ *   row and, when a status is chosen, also moves the shipment's own status —
+ *   a side effect the copy calls out rather than hides.
+ *
+ * The shipment-labels section is embedded below (no route of its own — see
+ * `features/shipping-labels`), gated on its own `vendor.shipping-labels.show`
+ * permission independently of the shipment's own `tracking`/`events` keys.
+ */
+@Component({
+  selector: 'app-shipment-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    ActionButtonComponent,
+    DateFieldComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    EntityCardComponent,
+    HasPermissionDirective,
+    StatusChipComponent,
+    ShipmentLabelListComponent,
+  ],
+  templateUrl: './shipment-detail.component.html',
+  styleUrl: './shipment-detail.component.scss',
+})
+export class ShipmentDetailComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(ShippingApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly permissionsMap = SHIPPING_PERMISSIONS;
+  readonly labelPermissionsMap = SHIPPING_LABEL_PERMISSIONS;
+  readonly statusOptions = ShipmentStatusValues;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+  readonly shipment = signal<Shipment | null>(null);
+  readonly shipmentId = signal<number | null>(null);
+
+  readonly statusLabels = translatedComputed(() => shipmentStatusLabels(this.i18n));
+  readonly dash = translatedComputed(() => this.i18n.instant('shipping.emptyValue'));
+  readonly statusVariant = shipmentStatusVariant;
+
+  /** Newest first — the most recently added event is the one an operator just read. */
+  readonly events = computed(() => [...(this.shipment()?.events ?? [])].reverse());
+
+  readonly canUpdateTracking = computed(() =>
+    this.permissions.has(this.session.vendorAdmin()?.role, SHIPPING_PERMISSIONS.tracking),
+  );
+  readonly canAddEvent = computed(() =>
+    this.permissions.has(this.session.vendorAdmin()?.role, SHIPPING_PERMISSIONS.events),
+  );
+
+  readonly trackingForm = this.fb.group({
+    carrier: ['', Validators.maxLength(255)],
+    tracking_number: ['', Validators.maxLength(255)],
+    tracking_url: ['', Validators.maxLength(255)],
+  });
+  readonly trackingBusy = signal(false);
+  readonly trackingError = signal<string | null>(null);
+
+  readonly eventForm = this.fb.group({
+    status: this.fb.control<ShipmentStatus | ''>(''),
+    description: ['', Validators.maxLength(1000)],
+    location: ['', Validators.maxLength(255)],
+    occurred_at: this.fb.control<string | null>(null),
+  });
+  readonly eventBusy = signal(false);
+  readonly eventError = signal<string | null>(null);
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.shipmentId.set(id);
+      if (id === null) {
+        this.status.set('not-found');
+        return;
+      }
+      this.load(id);
+    });
+  }
+
+  reload(): void {
+    const id = this.shipmentId();
+    if (id !== null) {
+      this.load(id);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/shipping']);
+  }
+
+  statusText(value: ShipmentStatus): string {
+    return this.statusLabels()[value] ?? String(value);
+  }
+
+  fieldError(control: 'carrier' | 'tracking_number' | 'tracking_url'): string | null {
+    return fieldError(this.trackingForm.controls[control]);
+  }
+
+  formatDate(value: string | null): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
+  }
+
+  /** Pure field update — no new timeline row. */
+  submitTracking(): void {
+    const id = this.shipmentId();
+    this.trackingError.set(null);
+    if (id === null || this.trackingForm.invalid || this.trackingBusy()) {
+      this.trackingForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.trackingForm.getRawValue();
+    this.trackingBusy.set(true);
+    this.api
+      .addTracking(
+        id,
+        {
+          carrier: raw.carrier.trim() || null,
+          tracking_number: raw.tracking_number.trim() || null,
+          tracking_url: raw.tracking_url.trim() || null,
+        },
+        formWriteOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.trackingBusy.set(false);
+          this.toast.success('shipping.detail.tracking.success');
+          this.load(id);
+        },
+        error: (error: ApiError) => {
+          this.trackingBusy.set(false);
+          this.trackingError.set(error.message || 'errors.generic');
+        },
+      });
+  }
+
+  /** Creates a new timeline row; a chosen status also moves the shipment's own status. */
+  submitEvent(): void {
+    const id = this.shipmentId();
+    this.eventError.set(null);
+    if (id === null || this.eventBusy()) {
+      return;
+    }
+
+    const raw = this.eventForm.getRawValue();
+    this.eventBusy.set(true);
+    this.api
+      .addEvent(
+        id,
+        {
+          status: raw.status || undefined,
+          description: raw.description.trim() || null,
+          location: raw.location.trim() || null,
+          occurred_at: raw.occurred_at || null,
+        },
+        formWriteOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.eventBusy.set(false);
+          this.toast.success('shipping.detail.events.success');
+          this.eventForm.reset({ status: '', description: '', location: '', occurred_at: null });
+          this.load(id);
+        },
+        error: (error: ApiError) => {
+          this.eventBusy.set(false);
+          this.eventError.set(error.message || 'errors.generic');
+        },
+      });
+  }
+
+  private load(id: number): void {
+    this.status.set('loading');
+
+    this.api
+      .show(id)
+      .pipe(
+        tap((shipment) => {
+          if (!shipment) {
+            this.status.set('not-found');
+            return;
+          }
+          this.shipment.set(shipment);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return of(undefined);
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+}

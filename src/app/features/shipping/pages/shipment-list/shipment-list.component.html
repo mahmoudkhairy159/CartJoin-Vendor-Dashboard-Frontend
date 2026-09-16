@@ -1,0 +1,85 @@
+<app-entity-card
+  [title]="'shipping.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center shipment-list__toolbar">
+    <app-filter-bar
+      class="shipment-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'shipping.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+    <!-- No create control: a shipment is created from the Orders detail page. -->
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'shipping.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'shipping.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as shipmentPage) {
+    <div
+      class="shipment-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (shipmentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="shipmentPage"
+          [pageSizeOptions]="pageSizeOptions"
+          [tableLabel]="'shipping.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="carrier" let-row>
+            <bdi dir="auto">{{ row.carrier ?? dash() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tracking_number" let-row>
+            <bdi dir="ltr">{{ row.tracking_number ?? dash() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              [attr.data-testid]="'view-shipment-' + row.id"
+              [routerLink]="detailLink(row)"
+            >
+              <i class="ri-eye-line" aria-hidden="true"></i>
+              <span>{{ 'shipping.actions.view' | translate }}</span>
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'shipping.list.filteredEmpty.title' | translate"
+          [description]="'shipping.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-truck-line"
+          [title]="'shipping.list.empty.title' | translate"
+          [description]="'shipping.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

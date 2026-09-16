@@ -1,0 +1,95 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'vendorRoles.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'vendorRoles.detail.notFound.title' | translate"
+        [message]="'vendorRoles.detail.notFound.description' | translate"
+        [retryLabel]="'vendorRoles.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'vendorRoles.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="vendor-role-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'vendorRoles.form.fields.permissionType' | translate }}</h6>
+          <mat-radio-group formControlName="permission_type" class="d-flex gap-25">
+            <mat-radio-button [value]="permissionType.ALL" data-testid="permission-type-all">
+              {{ 'vendorRoles.permissionType.all' | translate }}
+            </mat-radio-button>
+            <mat-radio-button [value]="permissionType.CUSTOM" data-testid="permission-type-custom">
+              {{ 'vendorRoles.permissionType.custom' | translate }}
+            </mat-radio-button>
+          </mat-radio-group>
+
+          @if (isCustom()) {
+            <div class="mt-15">
+              <app-permission-matrix
+                [groups]="catalogueGroups()"
+                [selectedKeys]="form.controls.permissions.value"
+                [selectAllLabel]="'vendorRoles.form.permissionMatrix.selectAll' | translate"
+                [unknownGroupLabel]="'vendorRoles.form.permissionMatrix.unknown' | translate"
+                (selectionChange)="onPermissionsChange($event)"
+              />
+            </div>
+          }
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-vendor-role"
+            [loading]="busy()"
+          >
+            {{ 'vendorRoles.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-vendor-role"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

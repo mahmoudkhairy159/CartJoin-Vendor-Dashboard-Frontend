@@ -1,0 +1,88 @@
+.shipment-detail__content {
+  display: grid;
+  gap: 25px;
+}
+
+.shipment-detail__facts {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.shipment-detail__form {
+  display: grid;
+  gap: 15px;
+  max-width: 720px;
+}
+
+/*
+ * A connector-line timeline (dot per entry, a joining line between them),
+ * matching orders' status-history timeline.
+ */
+.shipment-detail__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.shipment-detail__timeline-entry {
+  position: relative;
+  padding-inline-start: 24px;
+  padding-block-end: 18px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 5px;
+    top: 14px;
+    bottom: 0;
+    width: 2px;
+    background: var(--appBorderColor);
+  }
+
+  &:last-child {
+    padding-block-end: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.shipment-detail__timeline-dot {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--appControlSurfaceColor);
+  border: 2px solid var(--appBorderColor);
+}
+
+.shipment-detail__timeline-entry:first-child .shipment-detail__timeline-dot {
+  border-color: var(--heraBlueColor);
+  background: var(--heraBlueColor);
+}
+
+.shipment-detail__timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.shipment-detail__timeline-time {
+  color: var(--appMutedColor);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.shipment-detail__timeline-location,
+.shipment-detail__timeline-comment {
+  margin-top: 6px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}

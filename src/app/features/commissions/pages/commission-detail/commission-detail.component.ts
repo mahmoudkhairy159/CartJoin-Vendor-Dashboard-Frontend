@@ -1,0 +1,184 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  Provider,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, of, tap } from 'rxjs';
+
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { EntityReference } from '@shared/utils/entity-destinations';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { COMMISSION_PERMISSIONS } from '../../commissions.permissions';
+import { OrderItemCommission } from '../../models/commission.model';
+import { CommissionsApiService } from '../../services/commissions-api.service';
+import {
+  commissionStatusLabels,
+  commissionStatusVariant,
+  resolutionSourceLabels,
+} from '../commission-views';
+import { CommissionAdjustmentListComponent } from '../commission-adjustment-list/commission-adjustment-list.component';
+
+/**
+ * One commission line, from this vendor's point of view.
+ *
+ * **`net_after_adjustments` is the number to trust once adjustments exist** —
+ * it is `commission_amount` plus every linked adjustment, bcmath-summed
+ * server-side. It renders as the large, primary figure whenever present;
+ * `commission_amount` alone stays visible as secondary context.
+ *
+ * The resource never returns `resolution_trace` (by design, to avoid leaking
+ * another vendor's rule configuration) — there is nothing to show for it.
+ *
+ * Pure read: no action on this page writes anything — there is no dispute
+ * mechanism on this guard.
+ */
+@Component({
+  selector: 'app-commission-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TranslatePipe,
+    MatCardModule,
+    MoneyPipe,
+    ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    EntityCardComponent,
+    EntityLinkComponent,
+    StatusChipComponent,
+    CommissionAdjustmentListComponent,
+  ],
+  providers: [
+    {
+      // Resolved once per route activation, from the route's own :id param —
+      // scopes the embedded adjustments section without a second HTTP round
+      // trip's worth of wiring. A malformed (non-numeric) :id falls back to a
+      // sentinel that matches no adjustment; the page itself renders
+      // not-found in that case and never mounts the embedded section.
+      provide: RELATED_LIST_SCOPE,
+      useFactory: (route: ActivatedRoute): Readonly<Record<string, number>> => ({
+        orderItemCommissionId: numericRouteId(route.snapshot.paramMap.get('id')) ?? -1,
+      }),
+      deps: [ActivatedRoute],
+    } satisfies Provider,
+  ],
+  templateUrl: './commission-detail.component.html',
+  styleUrl: './commission-detail.component.scss',
+})
+export class CommissionDetailComponent {
+  private readonly api = inject(CommissionsApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly permissionsMap = COMMISSION_PERMISSIONS;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+  readonly commission = signal<OrderItemCommission | null>(null);
+  readonly commissionId = signal<number | null>(null);
+
+  readonly statusLabels = translatedComputed(() => commissionStatusLabels(this.i18n));
+  readonly resolutionLabels = translatedComputed(() => resolutionSourceLabels(this.i18n));
+  readonly dash = translatedComputed(() => this.i18n.instant('commissions.emptyValue'));
+
+  readonly statusVariant = commissionStatusVariant;
+
+  readonly orderReference = computed<EntityReference>(() => ({
+    type: 'order',
+    id: this.commission()?.order_id ?? null,
+  }));
+
+  readonly hasNetAfterAdjustments = computed(() => this.commission()?.net_after_adjustments != null);
+
+  readonly resolutionSourceLabel = computed(() => {
+    const source = this.commission()?.resolution_source;
+    return source ? (this.resolutionLabels()[source] ?? source) : this.dash();
+  });
+
+  readonly percentageDisplay = computed(() => {
+    const percentage = this.commission()?.commission_percentage;
+    return percentage !== null && percentage !== undefined ? `${percentage}%` : this.dash();
+  });
+
+  readonly settledAt = computed(() =>
+    formatBackendUtcDateTime(this.commission()?.settled_at ?? null, this.locale, 'long', this.dash()),
+  );
+  readonly createdAt = computed(() =>
+    formatBackendUtcDateTime(this.commission()?.created_at ?? null, this.locale, 'medium', this.dash()),
+  );
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.commissionId.set(id);
+      if (id === null) {
+        this.status.set('not-found');
+        return;
+      }
+      this.load(id);
+    });
+  }
+
+  reload(): void {
+    const id = this.commissionId();
+    if (id !== null) {
+      this.load(id);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/commissions']);
+  }
+
+  private load(id: number): void {
+    this.status.set('loading');
+
+    this.api
+      .show(id)
+      .pipe(
+        tap((found) => {
+          if (!found) {
+            this.status.set('not-found');
+            return;
+          }
+          this.commission.set(found);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return of(undefined);
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+}

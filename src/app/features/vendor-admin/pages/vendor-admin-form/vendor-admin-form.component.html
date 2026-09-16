@@ -1,0 +1,317 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'vendorStaff.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'vendorStaff.detail.notFound.title' | translate"
+        [message]="'vendorStaff.detail.notFound.description' | translate"
+        [retryLabel]="'vendorStaff.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'vendorStaff.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="vendor-admin-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <section>
+          <h6 class="mb-15">{{ 'vendorStaff.form.sections.account' | translate }}</h6>
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-name">
+                  {{ 'vendorStaff.form.fields.name' | translate }} *
+                </label>
+                <input
+                  id="staff-name"
+                  class="input-control"
+                  type="text"
+                  dir="auto"
+                  formControlName="name"
+                  data-testid="staff-name"
+                />
+                @if (error('name'); as message) {
+                  <p class="app-field-error">{{ message | translate }}</p>
+                }
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-email">
+                  {{ 'vendorStaff.form.fields.email' | translate }} *
+                </label>
+                <input
+                  id="staff-email"
+                  class="input-control"
+                  type="email"
+                  dir="ltr"
+                  formControlName="email"
+                  data-testid="staff-email"
+                />
+                @if (error('email'); as message) {
+                  <p class="app-field-error">{{ message | translate }}</p>
+                }
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+              <app-entity-select
+                formControlName="role_id"
+                [label]="'vendorStaff.form.fields.role' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="roleSource"
+              />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <app-password-field
+                formControlName="password"
+                [label]="
+                  (isCreateMode() ? 'vendorStaff.form.fields.password' : 'vendorStaff.form.fields.newPassword')
+                    | translate
+                "
+                [required]="isCreateMode()"
+                [showPolicy]="true"
+                autocomplete="new-password"
+                [error]="error('password')"
+              />
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <app-password-field
+                formControlName="password_confirmation"
+                [label]="'vendorStaff.form.fields.passwordConfirmation' | translate"
+                [required]="isCreateMode()"
+                autocomplete="new-password"
+                [error]="error('password_confirmation')"
+              />
+            </div>
+            <div class="col-lg-4 col-md-6 d-flex align-items-center gap-3">
+              <mat-checkbox formControlName="is_active" data-testid="staff-is-active">
+                {{ 'vendorStaff.form.fields.isActive' | translate }}
+              </mat-checkbox>
+              <mat-checkbox formControlName="is_owner" data-testid="staff-is-owner">
+                {{ 'vendorStaff.form.fields.isOwner' | translate }}
+              </mat-checkbox>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-25" [formGroup]="form.controls.profile">
+          <h6 class="mb-15">{{ 'vendorStaff.form.sections.profile' | translate }}</h6>
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-nationality">
+                  {{ 'vendorStaff.form.fields.nationality' | translate }}
+                </label>
+                <input
+                  id="staff-nationality"
+                  class="input-control"
+                  type="text"
+                  formControlName="nationality"
+                />
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-national-id">
+                  {{ 'vendorStaff.form.fields.nationalId' | translate }}
+                </label>
+                <input
+                  id="staff-national-id"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  formControlName="national_id"
+                />
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-dob">
+                  {{ 'vendorStaff.form.fields.dateOfBirth' | translate }}
+                </label>
+                <input
+                  id="staff-dob"
+                  class="input-control"
+                  type="date"
+                  dir="ltr"
+                  formControlName="date_of_birth"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-gender">
+                  {{ 'vendorStaff.form.fields.gender' | translate }}
+                </label>
+                <mat-select id="staff-gender" class="input-control" formControlName="gender">
+                  @for (gender of genders; track gender) {
+                    <mat-option [value]="gender">
+                      {{ 'vendorStaff.form.genders.' + gender | translate }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-bio">
+                  {{ 'vendorStaff.form.fields.bio' | translate }}
+                </label>
+                <textarea
+                  id="staff-bio"
+                  class="input-control"
+                  rows="3"
+                  dir="auto"
+                  formControlName="bio"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-25" [formGroup]="form.controls.address">
+          <h6 class="mb-15">{{ 'vendorStaff.form.sections.address' | translate }}</h6>
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-address-type">
+                  {{ 'vendorStaff.form.fields.addressType' | translate }}
+                </label>
+                <mat-select id="staff-address-type" class="input-control" formControlName="type">
+                  @for (type of addressTypes; track type) {
+                    <mat-option [value]="type">
+                      {{ 'vendorStaff.form.addressTypes.' + type | translate }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-address-label">
+                  {{ 'vendorStaff.form.fields.addressLabel' | translate }}
+                </label>
+                <input
+                  id="staff-address-label"
+                  class="input-control"
+                  type="text"
+                  dir="auto"
+                  formControlName="label"
+                />
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-address-phone">
+                  {{ 'vendorStaff.form.fields.addressPhone' | translate }}
+                </label>
+                <input
+                  id="staff-address-phone"
+                  class="input-control"
+                  type="tel"
+                  dir="ltr"
+                  formControlName="phone"
+                />
+              </div>
+            </div>
+          </div>
+
+          <app-geo-cascade
+            [countryControl]="form.controls.address.controls.country_id"
+            [stateControl]="form.controls.address.controls.state_id"
+            [cityControl]="form.controls.address.controls.city_id"
+          />
+
+          <div class="row mt-15">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-postal-code">
+                  {{ 'vendorStaff.form.fields.postalCode' | translate }}
+                </label>
+                <input
+                  id="staff-postal-code"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  formControlName="postal_code"
+                />
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-address-line">
+                  {{ 'vendorStaff.form.fields.addressLine' | translate }}
+                </label>
+                <input
+                  id="staff-address-line"
+                  class="input-control"
+                  type="text"
+                  dir="auto"
+                  formControlName="address"
+                />
+              </div>
+            </div>
+          </div>
+
+          <app-location-picker-field
+            formControlName="location"
+            [label]="'vendorStaff.form.fields.location' | translate"
+          />
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-vendor-staff"
+            [loading]="busy()"
+          >
+            {{ 'vendorStaff.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-vendor-staff"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

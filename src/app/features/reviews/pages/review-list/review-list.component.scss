@@ -1,0 +1,12 @@
+.review-list__toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.review-list__filters {
+  flex: 1 1 auto;
+}
+
+.review-list__body.is-refreshing {
+  opacity: 0.6;
+}

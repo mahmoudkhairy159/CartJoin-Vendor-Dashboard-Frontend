@@ -1,0 +1,16 @@
+.question-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.question-detail__submitted {
+  padding: 12px 15px;
+  border-radius: var(--appRadiusControl);
+  border: 1px solid var(--appBorderColor);
+  background: var(--appNeutralSoftColor);
+}
+
+.question-detail__actions {
+  margin-top: 16px;
+}

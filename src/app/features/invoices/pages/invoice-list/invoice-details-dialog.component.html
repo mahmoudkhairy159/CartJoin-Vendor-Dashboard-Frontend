@@ -1,0 +1,70 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">
+      {{ 'invoices.details.title' | translate }} — {{ invoice.invoice_number }}
+    </h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div mat-dialog-content>
+    <div class="d-flex align-items-center gap-2 mb-15">
+      <app-status-chip [value]="invoice.status" [labelMap]="statusLabels()" [variant]="statusVariant" />
+      <span class="muted-color">{{ issuedAt() }}</span>
+    </div>
+
+    <section class="mb-20">
+      <h5 class="mb-12">{{ 'invoices.details.buyerSection' | translate }}</h5>
+      <p class="mb-4">{{ invoice.buyer.name ?? ('invoices.emptyValue' | translate) }}</p>
+      @if (invoice.buyer.address_line_1) {
+        <p class="mb-4">{{ invoice.buyer.address_line_1 }}</p>
+      }
+      @if (invoice.buyer.address_line_2) {
+        <p class="mb-4">{{ invoice.buyer.address_line_2 }}</p>
+      }
+      <p class="mb-0 muted-color">{{ buyerRegionLine() }}</p>
+    </section>
+
+    <section>
+      <h5 class="mb-12">{{ 'invoices.details.itemsSection' | translate }}</h5>
+      @if (invoice.items.length > 0) {
+        <table class="w-100 invoice-details-dialog__items">
+          <thead>
+            <tr>
+              <th>{{ 'invoices.details.columns.sku' | translate }}</th>
+              <th>{{ 'invoices.details.columns.name' | translate }}</th>
+              <th class="text-end">{{ 'invoices.details.columns.quantity' | translate }}</th>
+              <th class="text-end">{{ 'invoices.details.columns.unitPrice' | translate }}</th>
+              <th class="text-end">{{ 'invoices.details.columns.lineTotal' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of invoice.items; track item.sku) {
+              <tr>
+                <td>{{ item.sku }}</td>
+                <td>{{ item.name }}</td>
+                <td class="text-end">{{ item.quantity }}</td>
+                <td class="text-end"><bdi dir="ltr">{{ item.unit_price | money }}</bdi></td>
+                <td class="text-end"><bdi dir="ltr">{{ item.line_total | money }}</bdi></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="muted-color mb-0">{{ 'invoices.details.noItems' | translate }}</p>
+      }
+    </section>
+  </div>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button class="tagus" type="button" (click)="close()">
+      {{ 'dialog.close' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

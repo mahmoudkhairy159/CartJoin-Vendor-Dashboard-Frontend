@@ -16,6 +16,11 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 export const ENTITY_DESTINATIONS = {
   product: { path: ['/products'], permission: 'vendor.products.show' },
   order: { path: ['/orders'], permission: 'orders.show' },
+  shipment: { path: ['/shipping'], permission: 'vendor.shipments.show' },
+  vendorStaff: { path: ['/vendor-staff'], permission: 'vendor-staff.show' },
+  vendorRole: { path: ['/vendor-roles'], permission: 'vendor-roles.show' },
+  payout: { path: ['/payouts'], permission: 'payouts.show' },
+  settlement: { path: ['/settlements'], permission: 'settlements.show' },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;

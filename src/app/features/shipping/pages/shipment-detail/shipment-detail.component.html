@@ -1,0 +1,310 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'shipping.detail.loading' | translate"
+  [notFoundTitle]="'shipping.detail.notFound.title' | translate"
+  [notFoundDescription]="'shipping.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'shipping.detail.backToList' | translate"
+  [errorTitle]="'shipping.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (shipment(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="'shipping.detail.titleWithId' | translate: { id: record.id }"
+      [subtitle]="record.order?.order_number ?? null"
+      [subtitleReference]="{ type: 'order', id: record.order_id }"
+      icon="ri-truck-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'shipping.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (shipment(); as record) {
+    <div class="shipment-detail__content">
+      <app-entity-card [title]="'shipping.detail.summary' | translate">
+        <dl class="entity-detail__facts shipment-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-truck-line" aria-hidden="true"></i>
+              {{ 'shipping.detail.fields.carrier' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="auto">{{ record.carrier ?? dash() }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-barcode-line" aria-hidden="true"></i>
+              {{ 'shipping.detail.fields.trackingNumber' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.tracking_number ?? dash() }}</bdi>
+            </dd>
+          </div>
+          @if (record.tracking_url) {
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-external-link-line" aria-hidden="true"></i>
+                {{ 'shipping.detail.fields.trackingUrl' | translate }}
+              </dt>
+              <dd>
+                <a [href]="record.tracking_url" target="_blank" rel="noopener noreferrer" dir="ltr">{{
+                  record.tracking_url
+                }}</a>
+              </dd>
+            </div>
+          }
+          @if (record.shipping_method) {
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-route-line" aria-hidden="true"></i>
+                {{ 'shipping.detail.fields.method' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="auto">{{ record.shipping_method.name }}</bdi>
+              </dd>
+            </div>
+          }
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'shipping.detail.fields.shippedAt' | translate }}
+            </dt>
+            <dd>{{ formatDate(record.shipped_at) }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-2-line" aria-hidden="true"></i>
+              {{ 'shipping.detail.fields.deliveredAt' | translate }}
+            </dt>
+            <dd>{{ formatDate(record.delivered_at) }}</dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <!--
+        Two clearly distinct actions, matching two different backend routes
+        with two different purposes — never merged into one form.
+      -->
+      @if (canUpdateTracking()) {
+        <mat-card class="tagus-card mb-25">
+          <mat-card-header class="border-bottom">
+            <h5 class="mb-0">{{ 'shipping.detail.tracking.title' | translate }}</h5>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="muted-color">{{ 'shipping.detail.tracking.hint' | translate }}</p>
+            @if (trackingError(); as message) {
+              <p class="app-field-error" role="alert" data-testid="tracking-form__summary">
+                {{ message | translate }}
+              </p>
+            }
+            <form
+              class="shipment-detail__form"
+              [formGroup]="trackingForm"
+              (ngSubmit)="submitTracking()"
+            >
+              <div class="row">
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="tracking-carrier">
+                      {{ 'shipping.detail.tracking.fields.carrier' | translate }}
+                    </label>
+                    <mat-form-field appearance="fill">
+                      <input id="tracking-carrier" matInput dir="auto" formControlName="carrier" />
+                      @if (fieldError('carrier'); as message) {
+                        <mat-error>{{ message | translate }}</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="tracking-number">
+                      {{ 'shipping.detail.tracking.fields.trackingNumber' | translate }}
+                    </label>
+                    <mat-form-field appearance="fill">
+                      <input
+                        id="tracking-number"
+                        matInput
+                        dir="ltr"
+                        formControlName="tracking_number"
+                      />
+                      @if (fieldError('tracking_number'); as message) {
+                        <mat-error>{{ message | translate }}</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="tracking-url">
+                      {{ 'shipping.detail.tracking.fields.trackingUrl' | translate }}
+                    </label>
+                    <mat-form-field appearance="fill">
+                      <input id="tracking-url" matInput dir="ltr" formControlName="tracking_url" />
+                      @if (fieldError('tracking_url'); as message) {
+                        <mat-error>{{ message | translate }}</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-save-line"
+                testId="tracking-submit"
+                [loading]="trackingBusy()"
+              >
+                {{ 'shipping.detail.tracking.submit' | translate }}
+              </app-action-button>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (canAddEvent()) {
+        <mat-card class="tagus-card mb-25">
+          <mat-card-header class="border-bottom">
+            <h5 class="mb-0">{{ 'shipping.detail.events.title' | translate }}</h5>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="muted-color">{{ 'shipping.detail.events.hint' | translate }}</p>
+            @if (eventError(); as message) {
+              <p class="app-field-error" role="alert" data-testid="event-form__summary">
+                {{ message | translate }}
+              </p>
+            }
+            <form class="shipment-detail__form" [formGroup]="eventForm" (ngSubmit)="submitEvent()">
+              <div class="row">
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="event-status">
+                      {{ 'shipping.detail.events.fields.status' | translate }}
+                    </label>
+                    <mat-form-field appearance="fill">
+                      <mat-select id="event-status" formControlName="status">
+                        <mat-option [value]="''">{{
+                          'shipping.detail.events.fields.statusUnchanged' | translate
+                        }}</mat-option>
+                        @for (option of statusOptions; track option) {
+                          <mat-option [value]="option">{{ statusText(option) }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="event-location">
+                      {{ 'shipping.detail.events.fields.location' | translate }}
+                    </label>
+                    <mat-form-field appearance="fill">
+                      <input id="event-location" matInput dir="auto" formControlName="location" />
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <app-date-field
+                    [label]="'shipping.detail.events.fields.occurredAt' | translate"
+                    formControlName="occurred_at"
+                  />
+                </div>
+              </div>
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="event-description">
+                  {{ 'shipping.detail.events.fields.description' | translate }}
+                </label>
+                <textarea
+                  id="event-description"
+                  class="input-control"
+                  rows="3"
+                  dir="auto"
+                  maxlength="1000"
+                  formControlName="description"
+                ></textarea>
+              </div>
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-add-line"
+                testId="event-submit"
+                [loading]="eventBusy()"
+              >
+                {{ 'shipping.detail.events.submit' | translate }}
+              </app-action-button>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      <mat-card class="tagus-card mb-25">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'shipping.detail.timeline' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          @if (events().length === 0) {
+            <p class="muted-color mb-0" data-testid="shipment-events-empty">
+              {{ 'shipping.detail.noEvents' | translate }}
+            </p>
+          } @else {
+            <ol class="shipment-detail__timeline">
+              @for (entry of events(); track entry.id) {
+                <li
+                  class="shipment-detail__timeline-entry"
+                  [attr.data-testid]="'shipment-event-' + entry.id"
+                >
+                  <span class="shipment-detail__timeline-dot" aria-hidden="true"></span>
+                  <div class="shipment-detail__timeline-head">
+                    <bdi dir="auto" class="fw-semibold">{{ entry.status_label }}</bdi>
+                    <bdi dir="ltr" class="shipment-detail__timeline-time">{{
+                      formatDate(entry.occurred_at ?? entry.created_at)
+                    }}</bdi>
+                  </div>
+                  @if (entry.location) {
+                    <p class="shipment-detail__timeline-location mb-0">
+                      <i class="ri-map-pin-line" aria-hidden="true"></i>
+                      <bdi dir="auto">{{ entry.location }}</bdi>
+                    </p>
+                  }
+                  @if (entry.description) {
+                    <p class="shipment-detail__timeline-comment mb-0">
+                      <bdi dir="auto">{{ entry.description }}</bdi>
+                    </p>
+                  }
+                </li>
+              }
+            </ol>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <app-shipment-label-list *appHasPermission="labelPermissionsMap.show" [shipmentId]="record.id" />
+
+    </div>
+  }
+</app-detail-page>

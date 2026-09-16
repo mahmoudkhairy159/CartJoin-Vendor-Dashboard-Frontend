@@ -1,0 +1,30 @@
+.return-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.return-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.return-detail__table th,
+.return-detail__table td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--appBorderColor);
+}
+
+.return-detail__field {
+  min-width: 160px;
+}
+
+.return-detail__notes {
+  width: 100%;
+  min-width: 220px;
+}
+
+.return-detail__actions {
+  margin-top: 16px;
+}

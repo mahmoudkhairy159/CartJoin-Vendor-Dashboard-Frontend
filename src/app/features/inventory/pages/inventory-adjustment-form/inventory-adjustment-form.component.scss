@@ -1,0 +1,9 @@
+.inventory-adjustment-form__row {
+  margin-block-end: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--appBorderColor);
+}
+
+.inventory-adjustment-form__row:last-of-type {
+  border-block-end: none;
+}

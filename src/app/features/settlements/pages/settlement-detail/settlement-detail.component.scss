@@ -1,0 +1,23 @@
+.settlement-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.settlement-detail__net-amount {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--appHeadingColor);
+}
+
+.settlement-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.settlement-detail__table th,
+.settlement-detail__table td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--appBorderColor);
+}

@@ -1,0 +1,20 @@
+.commission-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.commission-detail__amount-primary {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--appHeadingColor);
+}
+
+.commission-detail__amount-secondary {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--appMutedTextColor);
+}

@@ -1,0 +1,92 @@
+import { ReviewStatus } from '@domain/enums/review-status';
+
+/**
+ * A review response (vendor reply or store reply), as seen through
+ * `Modules/Review/App/Http/Resources/User/Review/ReviewResponseResource`
+ * (reused on the vendor guard — not vendor-namespaced).
+ *
+ * `replier_type`/`replier_id` are a polymorphic pair — this dashboard never
+ * has anything to link them to, they only need to be distinguishable from a
+ * customer's own review body when rendered.
+ */
+export interface ReviewResponse {
+  id: number;
+  review_id: number;
+  replier_type: string;
+  replier_id: number;
+  body: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/**
+ * A review image, as seen through `ReviewImageResource`.
+ */
+export interface ReviewImage {
+  id: number;
+  path: string;
+  sort_order: number;
+  created_at: string | null;
+}
+
+/**
+ * A review on one of this vendor's products, as seen through `ReviewResource`
+ * (`Modules/Review/App/Http/Resources/User/Review`, reused by the vendor
+ * guard's `ReviewResponseController`).
+ *
+ * **No buyer name/email anywhere** — `user_id` is numeric only, unlike the
+ * tenant/admin surfaces which eager-load the reviewer's name. `images` and
+ * `responses` are only populated on `show` (`->load(['images', 'responses'])`);
+ * the list endpoint does not eager-load either relation.
+ *
+ * Wrong-vendor ownership on `GET /reviews/{id}` returns 404, never 403 — this
+ * interface has nothing to represent that state; the page renders a
+ * not-found state instead.
+ */
+export interface Review {
+  id: number;
+  product_id: number;
+  user_id: number;
+  rating: number;
+  title: string | null;
+  body: string | null;
+  status: ReviewStatus;
+  status_label: string | null;
+  is_verified_purchase: boolean;
+  helpful_count: number;
+  images?: ReviewImage[];
+  responses?: ReviewResponse[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/**
+ * `POST /reviews/{review}/respond` request body
+ * (`Modules/Review/App/Http/Requests/Vendor/Review/VendorRespondRequest`).
+ */
+export interface ReviewRespondPayload {
+  body: string;
+}
+
+export const REVIEW_RESPONSE_MAX_LENGTH = 3000;
+
+/**
+ * `POST /reviews/{review}/respond` only answers the new response row's id —
+ * never the full response, and never the review. A caller that wants the
+ * posted text back must already hold it (the form's own submitted value); a
+ * caller that wants to confirm what is actually stored must re-read the
+ * review (`responses[]`).
+ */
+export interface CreatedIdResponse {
+  id: number;
+}
+
+/**
+ * One review has at most one vendor reply — the backend rejects a second
+ * `respond` call for the same review
+ * (`ReviewResponseRepository::vendorReplyExistsForReview()`). There is no
+ * edit/delete route for a response, ever.
+ */
+export function hasVendorResponse(review: Pick<Review, 'responses'> | null): boolean {
+  return Boolean(review?.responses && review.responses.length > 0);
+}

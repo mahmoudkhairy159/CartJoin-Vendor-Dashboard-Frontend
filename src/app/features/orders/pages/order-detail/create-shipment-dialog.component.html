@@ -1,0 +1,96 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ 'orders.detail.createShipment.title' | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div mat-dialog-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <p class="app-field-error" role="alert" data-testid="create-shipment-form__summary">
+          {{ summary | translate }}
+        </p>
+      }
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-method-id">
+          {{ 'orders.detail.createShipment.fields.shippingMethodId' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <input
+            id="shipment-method-id"
+            matInput
+            type="number"
+            dir="ltr"
+            formControlName="shipping_method_id"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-carrier">
+          {{ 'orders.detail.createShipment.fields.carrier' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <input id="shipment-carrier" matInput dir="auto" formControlName="carrier" />
+          @if (error('carrier'); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-number">
+          {{ 'orders.detail.createShipment.fields.trackingNumber' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <input
+            id="shipment-tracking-number"
+            matInput
+            dir="ltr"
+            formControlName="tracking_number"
+          />
+          @if (error('tracking_number'); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-url">
+          {{ 'orders.detail.createShipment.fields.trackingUrl' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <input id="shipment-tracking-url" matInput dir="ltr" formControlName="tracking_url" />
+          @if (error('tracking_url'); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </form>
+  </div>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button class="gray" type="button" (click)="close()">
+      {{ 'dialog.cancel' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      class="tagus"
+      type="button"
+      data-testid="create-shipment-save"
+      [disabled]="busy()"
+      (click)="submit()"
+    >
+      <i class="ri-truck-line" aria-hidden="true"></i>
+      {{ 'orders.detail.createShipment.submit' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

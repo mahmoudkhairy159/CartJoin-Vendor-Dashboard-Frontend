@@ -42,15 +42,17 @@ describe('NAV_ITEMS tenant information architecture', () => {
   });
 
   it('exposes no platform-admin destination', () => {
-    // The tenant guard owns none of these: the acting tenant is implicit, so
-    // there is no tenant list, no platform settings, and no vendor back office.
+    // The vendor guard owns none of these: the acting vendor/tenant workspace
+    // is implicit, so there is no tenant list, no platform settings, and no
+    // system-admin back office. `/vendor-staff` and `/vendor-roles` ARE this
+    // surface's own legitimate routes (a vendor's own staff/roles management),
+    // not platform-admin destinations — unlike on the tenant dashboard this
+    // spec was originally copied from.
     const forbidden = [
       '/tenants',
       '/admins',
       '/roles',
       '/vendors',
-      '/vendor-admins',
-      '/vendor-roles',
       '/platform-settings',
       '/feature-flags',
     ];

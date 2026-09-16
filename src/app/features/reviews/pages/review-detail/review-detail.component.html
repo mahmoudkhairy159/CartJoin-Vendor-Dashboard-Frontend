@@ -1,0 +1,168 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'reviews.detail.loading' | translate"
+  [notFoundTitle]="'reviews.notFound.title' | translate"
+  [notFoundDescription]="'reviews.notFound.description' | translate"
+  [notFoundActionLabel]="'reviews.actions.backToList' | translate"
+  [errorTitle]="'reviews.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (review(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.title || ('reviews.detail.title' | translate)"
+      [subtitleReference]="productReference()"
+      [subtitle]="'reviews.detail.productSubtitle' | translate: { productId: record.product_id }"
+      icon="ri-star-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+        <app-status-chip
+          [value]="record.is_verified_purchase ? 1 : 0"
+          [labelMap]="{ '1': ('reviews.verified' | translate), '0': ('reviews.unverified' | translate) }"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'reviews.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (review(); as record) {
+    <div class="review-detail__content">
+      <app-entity-card [title]="'reviews.detail.summary' | translate">
+        <dl class="entity-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-star-half-line" aria-hidden="true"></i>
+              {{ 'reviews.columns.rating' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.rating }} / 5</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+              {{ 'reviews.columns.product' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="product" [id]="record.product_id">
+                <bdi dir="ltr">#{{ record.product_id }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-thumb-up-line" aria-hidden="true"></i>
+              {{ 'reviews.fields.helpful' | translate }}
+            </dt>
+            <dd>{{ record.helpful_count }}</dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'reviews.detail.fields.submittedAt' | translate }}
+            </dt>
+            <dd>{{ createdAt() }}</dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'reviews.detail.content' | translate">
+        <p class="review-detail__body mb-0">{{ record.body || dash() }}</p>
+
+        @if (images().length > 0) {
+          <div class="review-detail__images mt-15" data-testid="review-images">
+            @for (image of images(); track image.id) {
+              <img class="review-detail__image" [src]="image.path" alt="" />
+            }
+          </div>
+        }
+      </app-entity-card>
+
+      <mat-card class="tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'reviews.detail.replies' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          @if (hasResponse()) {
+            <!--
+              One-shot on the backend: a vendor reply already exists, so the
+              form is never shown again — there is no edit/delete route for a
+              response, ever.
+            -->
+            @for (response of responses(); track response.id) {
+              <div class="review-detail__response" [attr.data-testid]="'review-response-' + response.id">
+                <p class="mb-0">{{ response.body }}</p>
+              </div>
+            }
+          } @else {
+            <p class="muted-color mb-15">{{ 'reviews.respond.description' | translate }}</p>
+
+            @if (respondError(); as summary) {
+              <app-alert tone="danger" data-testid="review-respond-error">
+                {{ summary | translate }}
+              </app-alert>
+            }
+
+            <form
+              *appHasPermission="permissionsMap.respond"
+              [formGroup]="respondForm"
+              (ngSubmit)="submitResponse()"
+            >
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="review-response-body">
+                  {{ 'reviews.fields.reply' | translate }}<span>*</span>
+                </label>
+                <textarea
+                  id="review-response-body"
+                  class="input-control"
+                  rows="4"
+                  dir="auto"
+                  [maxlength]="responseMaxLength"
+                  formControlName="body"
+                  data-testid="review-response-body"
+                ></textarea>
+                @if (bodyError(); as error) {
+                  <span class="form-text text-danger">{{ error | translate }}</span>
+                }
+              </div>
+
+              <div class="review-detail__actions">
+                <app-action-button
+                  type="submit"
+                  variant="primary"
+                  icon="ri-reply-line"
+                  testId="review-respond-submit"
+                  [disabled]="respondBusy()"
+                >
+                  {{ 'reviews.respond.confirm' | translate }}
+                </app-action-button>
+              </div>
+            </form>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</app-detail-page>

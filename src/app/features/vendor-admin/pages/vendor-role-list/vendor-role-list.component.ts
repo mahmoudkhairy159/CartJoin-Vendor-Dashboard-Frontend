@@ -1,0 +1,269 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { SessionStore } from '@core/auth/session.store';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { VendorRoleDetail } from '../../models/vendor-role-form.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { ConfirmDialogComponent, ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { FilterBarComponent, FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { ToastService } from '@core/notifications/toast.service';
+import { MatDialog } from '@angular/material/dialog';
+import { filter, switchMap } from 'rxjs';
+import { ListPageController } from '@shared/utils/list-page';
+import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
+import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-admin.permissions';
+import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '../vendor-role-views';
+
+@Component({
+  selector: 'app-vendor-role-list',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
+    ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    ErrorStateComponent,
+    FilterBarComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+    StatusChipComponent,
+  ],
+  template: `
+    <app-entity-card
+      [title]="'vendorRoles.list.title' | translate"
+      [count]="page()?.pagination.total ?? null"
+    >
+      <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
+        <app-filter-bar
+          [searchLabel]="'nav.searchPlaceholder' | translate"
+          [clearLabel]="'filters.clearAll' | translate"
+          [filters]="[]"
+          [initialQuery]="filterQuery()"
+          (queryChange)="applyFilters($event)"
+        />
+        <app-action-button
+          *appHasPermission="permissionsMap.create"
+          variant="primary"
+          icon="ri-add-fill"
+          testId="create-vendor-role"
+          (clicked)="create()"
+        >
+          {{ 'vendorRoles.actions.create' | translate }}
+        </app-action-button>
+      </div>
+
+      @if (status() === 'loading' && !page()) {
+        <app-loading-block [label]="'vendorRoles.list.loading' | translate" />
+      } @else if (status() === 'error' && !page()) {
+        <app-error-state
+          [title]="'vendorRoles.list.error.title' | translate"
+          [message]="errorMessage() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="retry()"
+        />
+      } @else if (page(); as rolePage) {
+        @if (rolePage.items.length > 0) {
+          <app-data-table
+            [columns]="columns()"
+            [data]="rolePage"
+            [tableLabel]="'vendorRoles.list.title' | translate"
+            (pageChange)="applyPage($event)"
+          >
+            <ng-template appDataTableCell="name" let-row>
+              <bdi dir="auto" class="fw-semibold">{{ row.name ?? ('vendorRoles.emptyValue' | translate) }}</bdi>
+            </ng-template>
+
+            <ng-template appDataTableCell="permission_type" let-row>
+              <app-status-chip
+                [value]="row.permission_type"
+                [labelMap]="permissionLabels()"
+                [variant]="permissionVariant(row.permission_type)"
+              />
+            </ng-template>
+
+            <ng-template appDataTableCell="actions" let-row>
+              <span class="d-inline-flex align-items-center">
+                <button
+                  type="button"
+                  mat-button
+                  class="dot-btn"
+                  #rowMenuTrigger="matMenuTrigger"
+                  [class.is-open]="rowMenuTrigger.menuOpen"
+                  [attr.data-testid]="'vendor-role-row-menu-' + row.id"
+                  [attr.aria-label]="'vendorRoles.list.actionsFor' | translate: { name: row.name }"
+                  [matMenuTriggerFor]="rowActionsMenu"
+                >
+                  <i class="ri-more-2-fill" aria-hidden="true"></i>
+                </button>
+                <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                  <a mat-menu-item class="position-relative" [routerLink]="detailLink(row)">
+                    <i class="ri-eye-line" aria-hidden="true"></i>
+                    <span>{{ 'vendorRoles.actions.view' | translate }}</span>
+                  </a>
+                  <a
+                    *appHasPermission="permissionsMap.update"
+                    mat-menu-item
+                    class="position-relative"
+                    [routerLink]="editLink(row)"
+                  >
+                    <i class="ri-pencil-line" aria-hidden="true"></i>
+                    <span>{{ 'vendorRoles.actions.edit' | translate }}</span>
+                  </a>
+                  <button
+                    *appHasPermission="permissionsMap.destroy"
+                    mat-menu-item
+                    class="position-relative"
+                    type="button"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    <span>{{ 'vendorRoles.actions.delete' | translate }}</span>
+                  </button>
+                </mat-menu>
+              </span>
+            </ng-template>
+          </app-data-table>
+        } @else {
+          <app-empty-state
+            icon="ri-shield-user-line"
+            [title]="'vendorRoles.list.empty.title' | translate"
+            [description]="'vendorRoles.list.empty.description' | translate"
+            [actionLabel]="emptyActionLabel()"
+            (action)="create()"
+          />
+        }
+      }
+    </app-entity-card>
+  `,
+})
+export class VendorRoleListComponent implements OnInit {
+  private readonly api = inject(VendorRolesApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(I18nService);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly dialog = inject(MatDialog);
+  private readonly toast = inject(ToastService);
+
+  readonly permissionsMap = VENDOR_ROLE_PERMISSIONS;
+
+  private list!: ListPageController<VendorRoleDetail>;
+
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get filterQuery() {
+    return this.list.filterQuery;
+  }
+
+  readonly columns = translatedComputed(() => vendorRoleColumns(this.i18n));
+  readonly permissionLabels = translatedComputed(() => permissionTypeLabels(this.i18n));
+  readonly permissionVariant = permissionTypeVariant;
+
+  readonly emptyActionLabel = computed(() =>
+    this.permissions.has(this.session.vendorAdmin()?.role, this.permissionsMap.create)
+      ? this.i18n.instant('vendorRoles.actions.create')
+      : null,
+  );
+
+  ngOnInit(): void {
+    this.list = new ListPageController<VendorRoleDetail>(
+      { fetch: (query) => this.api.listRecords(query as Record<string, string | number>) },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+    );
+  }
+
+  applyFilters(query: FilterBarQuery): void {
+    this.list.applyFilters(query);
+  }
+
+  applyPage(event: { page: number; per_page: number }): void {
+    this.list.applyPage(event);
+  }
+
+  retry(): void {
+    this.list.retry();
+  }
+
+  create(): void {
+    void this.router.navigate(['/vendor-roles/new']);
+  }
+
+  detailLink(row: VendorRoleDetail): (string | number)[] {
+    return ['/vendor-roles', row.id];
+  }
+
+  editLink(row: VendorRoleDetail): (string | number)[] {
+    return ['/vendor-roles', row.id, 'edit'];
+  }
+
+  /**
+   * A role with assigned staff cannot be deleted (422,
+   * `vendoradmin::app.vendor.vendor_roles.cannot-delete-assigned-role`). That
+   * is a distinct, expected outcome — not a generic failure — so it gets its
+   * own dedicated copy instead of the toast a real error would show.
+   */
+  confirmDelete(row: VendorRoleDetail): void {
+    const data: ConfirmDialogData = {
+      title: 'vendorRoles.delete.title',
+      body: 'vendorRoles.delete.prompt',
+      bodyParams: { name: row.name },
+      confirmLabel: 'vendorRoles.actions.delete',
+      destructive: true,
+    };
+
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, { data })
+      .afterClosed()
+      .pipe(
+        filter((confirmed) => confirmed === true),
+        switchMap(() => this.api.destroy(row.id)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.toast.success('vendorRoles.delete.success');
+          this.list.reload();
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 422 && (row.admins_count ?? 0) > 0) {
+            this.toast.error('vendorRoles.delete.errors.hasAssignedStaff');
+            return;
+          }
+          this.toast.error(error.message);
+        },
+      });
+  }
+}

@@ -409,7 +409,9 @@
     "notificationPreferences": "Notification preferences",
     "storeSettings": "Store settings",
     "referenceData": "Reference data",
-    "allProducts": "All products"
+    "allProducts": "All products",
+    "staff": "Staff",
+    "roles": "Roles"
   },
   "notifications": {
     "title": "Notifications",
@@ -787,7 +789,8 @@
     "empty": "No data.",
     "columns": {
       "id": "ID",
-      "actions": "Actions"
+      "actions": "Actions",
+      "createdAt": "Created"
     }
   },
   "uploads": {
@@ -976,6 +979,18 @@
         "buyer": "Buyer",
         "placedAt": "Placed",
         "coupon": "Coupon"
+      },
+      "createShipment": {
+        "action": "Create Shipment",
+        "title": "Create Shipment",
+        "submit": "Create Shipment",
+        "success": "Shipment created.",
+        "fields": {
+          "shippingMethodId": "Shipping Method ID",
+          "carrier": "Carrier",
+          "trackingNumber": "Tracking Number",
+          "trackingUrl": "Tracking URL"
+        }
       }
     },
     "items": {
@@ -1326,6 +1341,1132 @@
       "city": "City",
       "cityPlaceholder": "Select a city",
       "chooseCountryFirst": "Choose a country first"
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "list": {
+      "title": "Stock balances",
+      "loading": "Loading stock balances…",
+      "newAdjustment": "New adjustment",
+      "error": {
+        "title": "Couldn't load stock balances"
+      },
+      "empty": {
+        "title": "No stock balances yet",
+        "description": "Stock balances appear here once your products have variants with recorded quantities."
+      },
+      "filteredEmpty": {
+        "title": "No matching balances",
+        "description": "Try clearing filters or searching for something else."
+      },
+      "columns": {
+        "variant": "Variant",
+        "location": "Location",
+        "onHand": "On hand",
+        "reserved": "Reserved",
+        "available": "Available",
+        "lowStock": "Stock status"
+      },
+      "filters": {
+        "variantId": "Variant ID",
+        "locationId": "Location ID",
+        "lowStock": "Stock status",
+        "idPlaceholder": "Enter an ID"
+      },
+      "lowStockLabel": "Low stock",
+      "inStockLabel": "In stock"
+    },
+    "adjustmentForm": {
+      "title": "New stock adjustment",
+      "itemsTitle": "Items",
+      "addRow": "Add row",
+      "removeRow": "Remove row {{index}}",
+      "save": "Post adjustment",
+      "success": "Adjustment posted.",
+      "fields": {
+        "reason": "Reason",
+        "notes": "Notes",
+        "variantId": "Variant ID",
+        "quantityChange": "Quantity change"
+      },
+      "hints": {
+        "quantityChange": "Positive to add stock, negative to remove it. Cannot be zero."
+      },
+      "validation": {
+        "quantityNonZero": "Quantity change cannot be zero."
+      }
+    }
+  },
+  "returns": {
+    "title": "Returns",
+    "emptyValue": "—",
+    "list": {
+      "title": "Returns",
+      "loading": "Loading returns…",
+      "error": {
+        "title": "Couldn't load returns"
+      },
+      "empty": {
+        "title": "No returns yet",
+        "description": "Returns opened by customers on your orders will show up here."
+      },
+      "filteredEmpty": {
+        "title": "No returns match your filters",
+        "description": "Try clearing filters to see every return."
+      },
+      "columns": {
+        "number": "Return #",
+        "order": "Order"
+      }
+    },
+    "columns": {
+      "number": "Return #",
+      "order": "Order",
+      "status": "Status",
+      "approvedAt": "Approved",
+      "createdAt": "Opened"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Matches the return number only."
+    },
+    "statuses": {
+      "1": "Pending",
+      "2": "Approved",
+      "3": "Rejected",
+      "4": "Received",
+      "5": "Restocked",
+      "6": "Refunded",
+      "7": "Exchanged"
+    },
+    "actions": {
+      "view": "View"
+    },
+    "detail": {
+      "title": "Return",
+      "loading": "Loading return…",
+      "error": {
+        "title": "Couldn't load this return"
+      },
+      "notFound": {
+        "title": "Return not found",
+        "description": "This return doesn't exist or isn't one of yours."
+      },
+      "backToList": "Back to returns",
+      "summary": "Summary",
+      "items": "Lines",
+      "noItems": "This return has no lines on your account.",
+      "itemLabel": "Order item #{{orderItemId}}",
+      "orderSubtitle": "Order #{{orderId}}",
+      "fields": {
+        "createdAt": "Opened",
+        "approvedAt": "Approved",
+        "receivedAt": "Received"
+      }
+    },
+    "items": {
+      "line": "Line",
+      "requested": "Requested",
+      "received": "Received",
+      "condition": "Condition",
+      "recommendation": "Recommendation"
+    },
+    "conditions": {
+      "1": "New",
+      "2": "Good",
+      "3": "Damaged",
+      "4": "Unusable"
+    },
+    "recommendations": {
+      "1": "Approve",
+      "2": "Reject"
+    },
+    "inspect": {
+      "title": "Inspect your lines",
+      "description": "Record what you observed on your own lines. This is advisory only — it never changes this return's status; only a tenant admin can approve, reject, restock or refund a return.",
+      "advisoryHint": "Your inspection is advisory. It helps the tenant admin decide, but it never changes this return's own status.",
+      "confirmTitle": "Submit inspection?",
+      "confirmBody": "This records your condition, restock and recommendation notes for the tenant admin. It will not change this return's status.",
+      "confirm": "Submit inspection",
+      "success": "Inspection submitted.",
+      "fields": {
+        "condition": "Condition",
+        "restock": "Restockable?",
+        "recommendation": "Recommendation",
+        "notes": "Notes",
+        "notesPlaceholder": "Optional notes for the tenant admin",
+        "unset": "Not set",
+        "restockYes": "Yes",
+        "restockNo": "No"
+      }
+    }
+  },
+  "refunds": {
+    "title": "Refunds",
+    "emptyValue": "—",
+    "list": {
+      "title": "Refunds",
+      "loading": "Loading refunds…",
+      "error": {
+        "title": "Couldn't load refunds"
+      },
+      "empty": {
+        "title": "No refunds yet",
+        "description": "Refunds that include your items will show up here."
+      },
+      "filteredEmpty": {
+        "title": "No refunds match your filters",
+        "description": "Try clearing filters to see every refund."
+      },
+      "viewForAmount": "Open this refund to see your amount"
+    },
+    "columns": {
+      "order": "Order",
+      "status": "Status",
+      "vendorAmount": "Your amount",
+      "settledAt": "Settled",
+      "createdAt": "Created"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Matches the order number only."
+    },
+    "statuses": {
+      "1": "Pending",
+      "2": "Manual Pending",
+      "3": "Succeeded",
+      "4": "Failed"
+    },
+    "actions": {
+      "view": "View"
+    },
+    "detail": {
+      "title": "Refund",
+      "titleWithId": "Refund #{{id}}",
+      "loading": "Loading refund…",
+      "error": {
+        "title": "Couldn't load this refund"
+      },
+      "notFound": {
+        "title": "Refund not found",
+        "description": "This refund doesn't exist or doesn't include any of your items."
+      },
+      "backToList": "Back to refunds",
+      "amount": "Amount",
+      "vendorAmountHint": "Your amount — the part of this refund that covers your items.",
+      "vendorAmountUnavailable": "Your amount isn't available.",
+      "orderTotal": "Order total (all vendors): {{amount}}",
+      "summary": "Summary",
+      "items": "Lines",
+      "noItems": "This refund has no lines on your account.",
+      "orderSubtitle": "Order #{{orderId}}",
+      "fields": {
+        "paymentId": "Payment #",
+        "createdAt": "Created",
+        "settledAt": "Settled"
+      }
+    },
+    "items": {
+      "orderItem": "Order item",
+      "quantity": "Qty",
+      "amount": "Amount",
+      "taxAmount": "Tax"
+    }
+  },
+  "shipping": {
+    "title": "Shipping",
+    "emptyValue": "—",
+    "list": {
+      "title": "Shipments",
+      "loading": "Loading shipments…",
+      "error": {
+        "title": "Couldn't load shipments"
+      },
+      "filteredEmpty": {
+        "title": "No shipments match your filters",
+        "description": "Try clearing filters to see all shipments."
+      },
+      "empty": {
+        "title": "No shipments yet",
+        "description": "Shipments you create from an order will appear here."
+      }
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Search shipments"
+    },
+    "statuses": {
+      "1": "Pending",
+      "2": "Picked",
+      "3": "Packed",
+      "4": "Dispatched",
+      "5": "In Transit",
+      "6": "Delivered",
+      "7": "Returned"
+    },
+    "columns": {
+      "order": "Order",
+      "carrier": "Carrier",
+      "trackingNumber": "Tracking Number",
+      "status": "Status",
+      "shippedAt": "Shipped At"
+    },
+    "actions": {
+      "view": "View"
+    },
+    "detail": {
+      "title": "Shipment",
+      "titleWithId": "Shipment #{{id}}",
+      "loading": "Loading shipment…",
+      "notFound": {
+        "title": "Shipment not found",
+        "description": "This shipment doesn't exist or you don't have access to it."
+      },
+      "backToList": "Back to Shipments",
+      "error": {
+        "title": "Couldn't load this shipment"
+      },
+      "summary": "Shipment Details",
+      "fields": {
+        "carrier": "Carrier",
+        "trackingNumber": "Tracking Number",
+        "trackingUrl": "Tracking URL",
+        "method": "Shipping Method",
+        "shippedAt": "Shipped At",
+        "deliveredAt": "Delivered At"
+      },
+      "tracking": {
+        "title": "Update Tracking",
+        "hint": "Update the carrier and tracking details for this shipment. This does not add a timeline event.",
+        "fields": {
+          "carrier": "Carrier",
+          "trackingNumber": "Tracking Number",
+          "trackingUrl": "Tracking URL"
+        },
+        "submit": "Save Tracking",
+        "success": "Tracking info updated."
+      },
+      "events": {
+        "title": "Add Timeline Event",
+        "hint": "Add an event to this shipment's timeline. Choosing a status here will also update the shipment's current status.",
+        "fields": {
+          "status": "Status",
+          "statusUnchanged": "Leave status unchanged",
+          "location": "Location",
+          "occurredAt": "Occurred At",
+          "description": "Description"
+        },
+        "submit": "Add Event",
+        "success": "Event added."
+      },
+      "timeline": "Timeline",
+      "noEvents": "No events recorded yet."
+    }
+  },
+  "shippingLabels": {
+    "title": "Shipping Labels",
+    "loading": "Loading labels…",
+    "emptyValue": "—",
+    "error": {
+      "title": "Couldn't load labels"
+    },
+    "empty": {
+      "title": "No labels yet",
+      "description": "Upload or purchase a label for this shipment."
+    },
+    "columns": {
+      "provider": "Provider",
+      "trackingNumber": "Tracking Number",
+      "label": "Label"
+    },
+    "actions": {
+      "upload": "Upload / Purchase Label",
+      "download": "Download"
+    },
+    "form": {
+      "title": "Upload / Purchase Label",
+      "fields": {
+        "providerId": "Provider ID",
+        "trackingNumber": "Tracking Number",
+        "file": "Label File"
+      },
+      "providerIdHint": "Enter the numeric ID of the shipping provider.",
+      "actions": {
+        "upload": "Upload"
+      },
+      "purchaseDisabled": "Label purchase is disabled for this provider by the marketplace.",
+      "errors": {
+        "invalidType": "Only PDF, ZPL, PNG or JPG files are allowed.",
+        "tooLarge": "The file must be 10 MB or smaller."
+      }
+    }
+  },
+  "vendorStaff": {
+    "emptyValue": "—",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "createdAt": "Created"
+    },
+    "filters": {
+      "role": "Role",
+      "status": "Status",
+      "searchHint": "Search by name or email"
+    },
+    "list": {
+      "title": "Staff",
+      "loading": "Loading staff…",
+      "error": {
+        "title": "Couldn't load staff"
+      },
+      "filteredEmpty": {
+        "title": "No staff match your filters",
+        "description": "Try adjusting or clearing the filters."
+      },
+      "empty": {
+        "title": "No staff yet",
+        "description": "Create the first staff member or send an invite."
+      },
+      "actionsFor": "Actions for {{name}}"
+    },
+    "actions": {
+      "create": "Add staff",
+      "invite": "Invite staff",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "backToList": "Back to staff"
+    },
+    "form": {
+      "createTitle": "Add staff member",
+      "editTitle": "Edit staff member",
+      "loading": "Loading…",
+      "error": {
+        "title": "Couldn't load this staff member"
+      },
+      "save": "Save",
+      "created": "Staff member created.",
+      "updated": "Staff member updated.",
+      "sections": {
+        "account": "Account",
+        "profile": "Profile",
+        "address": "Address"
+      },
+      "fields": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "password": "Password",
+        "newPassword": "New password",
+        "passwordConfirmation": "Confirm password",
+        "isActive": "Active",
+        "isOwner": "Owner",
+        "nationality": "Nationality",
+        "nationalId": "National ID",
+        "dateOfBirth": "Date of birth",
+        "gender": "Gender",
+        "bio": "Bio",
+        "addressType": "Address type",
+        "addressLabel": "Label",
+        "addressPhone": "Phone",
+        "postalCode": "Postal code",
+        "addressLine": "Address",
+        "location": "Location on map"
+      },
+      "genders": {
+        "1": "Male",
+        "2": "Female"
+      },
+      "addressTypes": {
+        "1": "Home",
+        "2": "Work",
+        "3": "Office",
+        "4": "Other"
+      }
+    },
+    "detail": {
+      "loading": "Loading…",
+      "overview": "Overview",
+      "createdAt": "Created",
+      "owner": "Owner",
+      "notFound": {
+        "title": "Staff member not found",
+        "description": "It may have been removed."
+      },
+      "error": {
+        "title": "Couldn't load this staff member"
+      },
+      "title": "Staff member"
+    },
+    "activate": {
+      "title": "Activate staff member",
+      "prompt": "Activate {{name}}?",
+      "success": "Staff member activated."
+    },
+    "deactivate": {
+      "title": "Deactivate staff member",
+      "prompt": "Deactivate {{name}}?",
+      "success": "Staff member deactivated."
+    },
+    "delete": {
+      "title": "Delete staff member",
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Staff member deleted.",
+      "notFound": "That staff member was already removed."
+    },
+    "import": {
+      "title": "Import staff"
+    },
+    "invites": {
+      "title": "Invites",
+      "backToStaff": "Back to staff",
+      "list": {
+        "title": "Staff invites",
+        "loading": "Loading invites…",
+        "error": {
+          "title": "Couldn't load invites"
+        },
+        "empty": {
+          "title": "No invites yet",
+          "description": "Send your first staff invite."
+        }
+      },
+      "form": {
+        "title": "Invite staff",
+        "email": "Email",
+        "role": "Role",
+        "submit": "Send invite",
+        "success": "Invite sent."
+      },
+      "filters": {
+        "status": "Status"
+      },
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "revoked": "Revoked",
+        "expired": "Expired"
+      },
+      "columns": {
+        "email": "Email",
+        "status": "Status",
+        "expiresAt": "Expires"
+      },
+      "actions": {
+        "resend": "Resend",
+        "revoke": "Revoke"
+      },
+      "resend": {
+        "title": "Resend invite",
+        "prompt": "Resend the invite to {{email}}?",
+        "success": "Invite resent."
+      },
+      "revoke": {
+        "title": "Revoke invite",
+        "prompt": "Revoke the invite to {{email}}?",
+        "success": "Invite revoked."
+      }
+    },
+    "acceptInvite": {
+      "title": "Accept your invite",
+      "subtitle": "Set your name and password to join the team.",
+      "fields": {
+        "name": "Name",
+        "password": "Password",
+        "passwordConfirmation": "Confirm password"
+      },
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "success": "Your account is ready — sign in to continue.",
+      "errors": {
+        "missingToken": "This invite link is missing its token.",
+        "invalidToken": "This invite link is invalid or has already been used."
+      }
+    },
+    "title": "Staff"
+  },
+  "vendorRoles": {
+    "emptyValue": "—",
+    "columns": {
+      "name": "Name",
+      "permissionType": "Type",
+      "staffCount": "Staff"
+    },
+    "list": {
+      "title": "Roles",
+      "loading": "Loading roles…",
+      "error": {
+        "title": "Couldn't load roles"
+      },
+      "empty": {
+        "title": "No roles yet",
+        "description": "Create your first role."
+      },
+      "actionsFor": "Actions for {{name}}"
+    },
+    "actions": {
+      "create": "Add role",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "backToList": "Back to roles"
+    },
+    "form": {
+      "createTitle": "Add role",
+      "editTitle": "Edit role",
+      "loading": "Loading…",
+      "error": {
+        "title": "Couldn't load this role"
+      },
+      "save": "Save",
+      "created": "Role created.",
+      "updated": "Role updated.",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "permissionType": "Permission type"
+      },
+      "permissionMatrix": {
+        "selectAll": "Select all",
+        "unknown": "Other permissions"
+      }
+    },
+    "permissionType": {
+      "all": "All permissions",
+      "custom": "Custom"
+    },
+    "detail": {
+      "loading": "Loading…",
+      "overview": "Overview",
+      "permissions": "Granted permissions",
+      "notFound": {
+        "title": "Role not found",
+        "description": "It may have been removed."
+      },
+      "error": {
+        "title": "Couldn't load this role"
+      },
+      "title": "Role"
+    },
+    "delete": {
+      "title": "Delete role",
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Role deleted.",
+      "notFound": "That role was already removed.",
+      "errors": {
+        "hasAssignedStaff": "This role can't be deleted while staff are still assigned to it."
+      }
+    },
+    "title": "Roles"
+  },
+  "commissions": {
+    "title": "Commissions",
+    "emptyValue": "—",
+    "columns": {
+      "order": "Order",
+      "gross": "Gross Amount",
+      "commission": "Commission",
+      "percentage": "Rate",
+      "status": "Status",
+      "capturedAt": "Captured At"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "statuses": {
+      "1": "Pending",
+      "2": "Available",
+      "3": "Settled",
+      "4": "Reversed"
+    },
+    "resolutionSources": {
+      "product_rule": "Product Rule",
+      "category_rule": "Category Rule",
+      "vendor_rule": "Vendor Rule",
+      "tenant_rule": "Tenant Rule",
+      "vendor_contract": "Vendor Contract",
+      "platform_default": "Platform Default",
+      "config_default": "Config Default"
+    },
+    "adjustmentTypes": {
+      "1": "Refund",
+      "2": "Return",
+      "3": "Correction",
+      "4": "Goodwill",
+      "5": "Manual"
+    },
+    "actions": {
+      "view": "View"
+    },
+    "list": {
+      "title": "Commissions",
+      "loading": "Loading commissions…",
+      "error": {
+        "title": "Couldn't load commissions"
+      },
+      "empty": {
+        "title": "No commissions yet",
+        "description": "Commissions captured on your order lines will appear here."
+      },
+      "filteredEmpty": {
+        "title": "No commissions match your filters",
+        "description": "Try clearing your filters to see every commission."
+      }
+    },
+    "detail": {
+      "title": "Commission",
+      "titleWithId": "Commission #{{id}}",
+      "loading": "Loading commission…",
+      "orderSubtitle": "Order #{{orderId}}",
+      "backToList": "Back to commissions",
+      "amount": "Amount",
+      "netAfterAdjustmentsHint": "Net after adjustments",
+      "commissionAmount": "Commission amount: {{amount}}",
+      "grossAmount": "Gross amount: {{amount}}",
+      "summary": "Summary",
+      "adjustmentsHeading": "Adjustments",
+      "fields": {
+        "orderItemId": "Order Item",
+        "resolutionSource": "Resolution Source",
+        "settledAt": "Settled At"
+      },
+      "notFound": {
+        "title": "Commission not found",
+        "description": "This commission doesn't exist or isn't one of yours."
+      },
+      "error": {
+        "title": "Couldn't load this commission"
+      }
+    },
+    "adjustments": {
+      "title": "Commission Adjustments",
+      "loading": "Loading adjustments…",
+      "columns": {
+        "type": "Type",
+        "amount": "Amount",
+        "reason": "Reason",
+        "orderItem": "Order Item",
+        "recordedAt": "Recorded At"
+      },
+      "filters": {
+        "type": "Type"
+      },
+      "error": {
+        "title": "Couldn't load adjustments"
+      },
+      "empty": {
+        "title": "No adjustments",
+        "description": "No manual or system adjustments have been recorded against this commission."
+      },
+      "filteredEmpty": {
+        "title": "No adjustments match your filters",
+        "description": "Try clearing your filters to see every adjustment."
+      }
+    }
+  },
+  "settlements": {
+    "title": "Settlements",
+    "emptyValue": "—",
+    "list": {
+      "title": "Settlements",
+      "loading": "Loading settlements…",
+      "error": {
+        "title": "Couldn't load settlements"
+      },
+      "empty": {
+        "title": "No settlements yet",
+        "description": "Settlement statements will appear here once one is generated for you."
+      },
+      "filteredEmpty": {
+        "title": "No settlements match your filters",
+        "description": "Try clearing a filter or searching for something else."
+      }
+    },
+    "columns": {
+      "settlementNumber": "Statement #",
+      "status": "Status",
+      "period": "Period",
+      "netAmount": "Net amount",
+      "closedAt": "Closed"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Search by statement number"
+    },
+    "statuses": {
+      "1": "Generating",
+      "2": "Closed",
+      "3": "Approved",
+      "4": "Payout pending",
+      "5": "Paid",
+      "6": "Disputed",
+      "7": "Failed"
+    },
+    "actions": {
+      "view": "View"
+    },
+    "export": {
+      "action": "Export statement",
+      "title": "Export statement",
+      "description": "Generate a downloadable statement for a currency and date range.",
+      "fields": {
+        "currency": "Currency",
+        "currencyPlaceholder": "Select a currency",
+        "from": "From",
+        "to": "To"
+      },
+      "notifyHint": "You'll be notified once your statement is ready.",
+      "submit": "Export",
+      "success": "Your export has been queued."
+    },
+    "detail": {
+      "title": "Settlement",
+      "loading": "Loading settlement…",
+      "notFound": {
+        "title": "Settlement not found",
+        "description": "This settlement doesn't exist or you don't have access to it."
+      },
+      "error": {
+        "title": "Couldn't load this settlement"
+      },
+      "backToList": "Back to settlements",
+      "periodSubtitle": "For {{period}}",
+      "summary": "Summary",
+      "fields": {
+        "period": "Period",
+        "grossAmount": "Gross amount",
+        "commissionAmount": "Commission",
+        "netAmount": "Net amount",
+        "carryForwardAmount": "Carry-forward amount",
+        "closedAt": "Closed at",
+        "approvedAt": "Approved at",
+        "paidAt": "Paid at"
+      },
+      "lines": "Line items",
+      "noLines": {
+        "title": "No line items",
+        "description": "This statement has no recorded lines yet."
+      },
+      "payouts": "Payouts",
+      "noPayouts": {
+        "title": "No payouts yet",
+        "description": "No payout has been issued for this settlement yet."
+      }
+    },
+    "lines": {
+      "type": "Type",
+      "description": "Description",
+      "amount": "Amount",
+      "effectiveAt": "Effective at"
+    },
+    "payouts": {
+      "title": "Payouts",
+      "list": {
+        "title": "Payouts",
+        "loading": "Loading payouts…",
+        "error": {
+          "title": "Couldn't load payouts"
+        },
+        "empty": {
+          "title": "No payouts yet",
+          "description": "Payouts will appear here once one is issued to you."
+        },
+        "filteredEmpty": {
+          "title": "No payouts match your filters",
+          "description": "Try clearing a filter or searching for something else."
+        },
+        "searchHint": "Search by payout number"
+      },
+      "columns": {
+        "payoutNumber": "Payout #",
+        "settlement": "Settlement",
+        "status": "Status",
+        "amount": "Amount",
+        "provider": "Provider",
+        "paidAt": "Paid"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Search by payout number"
+      },
+      "statuses": {
+        "1": "Pending",
+        "2": "Processing",
+        "3": "Held",
+        "4": "Paid",
+        "5": "Failed",
+        "6": "Cancelled"
+      },
+      "actions": {
+        "view": "View"
+      },
+      "detail": {
+        "title": "Payout",
+        "loading": "Loading payout…",
+        "notFound": {
+          "title": "Payout not found",
+          "description": "This payout doesn't exist or you don't have access to it."
+        },
+        "error": {
+          "title": "Couldn't load this payout"
+        },
+        "backToList": "Back to payouts",
+        "settlementSubtitle": "Settlement #{{id}}",
+        "amount": "Amount",
+        "summary": "Summary",
+        "fields": {
+          "settlement": "Settlement",
+          "provider": "Provider",
+          "transferredAt": "Transferred at",
+          "paidAt": "Paid at"
+        },
+        "destination": "Destination",
+        "destinationHint": "Destination details are masked for security.",
+        "destinationUnavailable": "No destination details available."
+      }
+    }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "emptyValue": "—",
+    "list": {
+      "title": "Invoices",
+      "loading": "Loading invoices…",
+      "error": {
+        "title": "Couldn't load invoices"
+      },
+      "empty": {
+        "title": "No invoices yet",
+        "description": "Invoices covering your products will appear here once issued."
+      },
+      "filteredEmpty": {
+        "title": "No invoices match your filters",
+        "description": "Try adjusting or clearing your filters."
+      },
+      "columns": {
+        "invoiceNumber": "Invoice #",
+        "status": "Status",
+        "buyer": "Buyer",
+        "issuedAt": "Issued"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Search invoices"
+      }
+    },
+    "statuses": {
+      "1": "Draft",
+      "2": "Issued",
+      "3": "Paid",
+      "4": "Partially paid",
+      "5": "Cancelled",
+      "6": "Credited",
+      "7": "Partially credited"
+    },
+    "actions": {
+      "viewDetails": "View details"
+    },
+    "details": {
+      "title": "Invoice details",
+      "buyerSection": "Buyer",
+      "itemsSection": "Items",
+      "noItems": "No line items.",
+      "columns": {
+        "sku": "SKU",
+        "name": "Item",
+        "quantity": "Qty",
+        "unitPrice": "Unit price",
+        "lineTotal": "Line total"
+      }
+    },
+    "columns": {
+      "invoiceNumber": "Invoice #",
+      "status": "Status",
+      "buyer": "Buyer",
+      "issuedAt": "Issued"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Search invoices"
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "emptyValue": "—",
+    "verified": "Verified purchase",
+    "unverified": "Unverified purchase",
+    "statuses": {
+      "1": "Pending",
+      "2": "Approved",
+      "3": "Rejected",
+      "4": "Hidden"
+    },
+    "questionStatuses": {
+      "1": "Pending",
+      "2": "Published",
+      "3": "Hidden"
+    },
+    "columns": {
+      "rating": "Rating",
+      "title": "Title",
+      "product": "Product",
+      "status": "Status",
+      "verified": "Purchase",
+      "submittedAt": "Submitted"
+    },
+    "fields": {
+      "reply": "Your reply",
+      "helpful": "Marked helpful"
+    },
+    "filters": {
+      "status": "Status",
+      "rating": "Rating",
+      "ratingValue": "{{rating}} star(s)",
+      "verified": "Purchase",
+      "verifiedOnly": "Verified purchases",
+      "unverifiedOnly": "Unverified",
+      "searchHint": "Searches the title and body."
+    },
+    "actions": {
+      "view": "View",
+      "backToList": "Back to reviews"
+    },
+    "list": {
+      "title": "Reviews",
+      "loading": "Loading reviews…",
+      "error": {
+        "title": "Reviews unavailable"
+      },
+      "empty": {
+        "title": "No reviews yet",
+        "description": "Reviews shoppers leave on your products appear here."
+      },
+      "filteredEmpty": {
+        "title": "No matching reviews",
+        "description": "No review matches the current filters."
+      }
+    },
+    "detail": {
+      "title": "Review",
+      "loading": "Loading the review…",
+      "error": {
+        "title": "Review unavailable"
+      },
+      "summary": "Summary",
+      "content": "What the shopper wrote",
+      "replies": "Your reply",
+      "productSubtitle": "Product #{{productId}}",
+      "fields": {
+        "submittedAt": "Submitted"
+      }
+    },
+    "notFound": {
+      "title": "Review not found",
+      "description": "This review does not exist, or it belongs to another vendor."
+    },
+    "respond": {
+      "description": "Post one public reply to this review. Once posted, it cannot be edited or removed — there is no edit/delete route for a reply.",
+      "confirm": "Post reply",
+      "success": "Reply posted."
+    },
+    "questions": {
+      "title": "Product questions",
+      "list": {
+        "unavailable": "This dashboard cannot browse questions yet — there is no listing available for this account type. If you were sent a link to a specific question, open it directly using the question's ID below.",
+        "jumpHint": "Enter a question ID to open its answer page.",
+        "jumpLabel": "Question ID",
+        "jumpAction": "Open"
+      },
+      "actions": {
+        "backToList": "Back to questions"
+      },
+      "fields": {
+        "answer": "Your answer"
+      },
+      "detail": {
+        "title": "Answer a question",
+        "noPreviewHint": "This dashboard cannot display the question's text here — only answering is available for this question ID."
+      },
+      "notFound": {
+        "title": "Question not found",
+        "description": "This question does not exist, or it belongs to another vendor."
+      },
+      "answer": {
+        "description": "Post your answer to this question.",
+        "confirm": "Post answer",
+        "success": "Answer posted.",
+        "submittedHint": "You submitted the following answer:",
+        "title": "Your answer"
+      }
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "loading": "Loading report…",
+    "periodHint": "The period must match a generated snapshot exactly.",
+    "emptyValue": "—",
+    "coverage": "Coverage:",
+    "emptySection": "No rows in this section.",
+    "otherData": "Other data",
+    "fields": {
+      "type": "Report type",
+      "period": "Period",
+      "from": "From",
+      "to": "To"
+    },
+    "types": {
+      "revenue": "Revenue",
+      "orders": "Orders",
+      "inventory": "Inventory",
+      "coupons": "Coupons",
+      "payments": "Payments",
+      "shipping": "Shipping",
+      "products": "Products",
+      "users": "Customers",
+      "refunds": "Refunds",
+      "profit": "Profit"
+    },
+    "periods": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "unavailable": {
+      "title": "Not generated yet",
+      "description": "This report has not been generated for the selected period yet. Snapshots run on a schedule and may take up to a day to first appear — check back later."
+    },
+    "error": {
+      "title": "Couldn't load this report"
+    },
+    "errors": {
+      "range": "Enter a valid date range: both dates must be in YYYY-MM-DD format and the start date must not be after the end date."
+    },
+    "export": {
+      "action": "Export",
+      "timeout": "The export is taking longer than expected. Try again in a few minutes.",
+      "ready": "Your export is ready to download.",
+      "failed": "The export failed. Please try again.",
+      "expired": "This export link has expired.",
+      "download": "Download file",
+      "status": {
+        "queued": "Export queued…",
+        "processing": "Export processing…",
+        "ready": "Export ready.",
+        "failed": "Export failed."
+      }
     }
   }
 }
