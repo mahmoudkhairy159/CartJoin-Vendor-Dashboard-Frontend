@@ -1,0 +1,129 @@
+@if (!hasVariants()) {
+  <p class="muted-color mb-0" data-testid="product-pricing-no-variants">
+    {{ 'products.pricing.noVariants' | translate }}
+  </p>
+} @else {
+  <div class="d-flex justify-content-space-between align-items-center flex-wrap gap-2 mb-15">
+    <div class="tagus-form-group mb-0" style="min-width: 220px">
+      <label class="d-block mb-12 fw-semibold gray-color" for="product-pricing-variant">
+        {{ 'products.pricing.variantLabel' | translate }}
+      </label>
+      <mat-select
+        id="product-pricing-variant"
+        class="input-control"
+        data-testid="product-pricing-variant-select"
+        [value]="selectedVariantId()"
+        (selectionChange)="selectVariant($event.value)"
+      >
+        @for (variant of variants(); track variant.id) {
+          <mat-option [value]="variant.id">
+            {{ variant.name ?? variant.sku ?? ('#' + variant.id) }}
+          </mat-option>
+        }
+      </mat-select>
+    </div>
+
+    <app-action-button
+      *appHasPermission="permissionKeys.create"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-product-price"
+      (clicked)="create()"
+    >
+      {{ 'products.pricing.actions.add' | translate }}
+    </app-action-button>
+  </div>
+
+  <app-list-page
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="hasItems()"
+    [isFiltered]="false"
+    [loadingLabel]="'products.pricing.loading' | translate"
+    [errorTitle]="'products.pricing.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    [filteredEmptyTitle]="'products.pricing.empty.title' | translate"
+    [filteredEmptyDescription]="'products.pricing.empty.description' | translate"
+    [filteredEmptyActionLabel]="'products.pricing.actions.add' | translate"
+    emptyIcon="ri-price-tag-3-line"
+    emptyTestId="product-pricing-empty"
+    [emptyTitle]="'products.pricing.empty.title' | translate"
+    [emptyDescription]="'products.pricing.empty.description' | translate"
+    [emptyActionLabel]="'products.pricing.actions.add' | translate"
+    (retry)="reload()"
+    (emptyAction)="create()"
+  >
+    @if (page(); as current) {
+      <app-data-table
+        [columns]="columns()"
+        [data]="current"
+        [tableLabel]="'products.pricing.title' | translate"
+        (pageChange)="applyPage($event)"
+      >
+        <ng-template appDataTableCell="type" let-row>
+          <bdi dir="auto">{{ typeLabels()[row.type] ?? row.type_label }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="price" let-row>
+          <bdi dir="ltr">{{ row.price }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="min_quantity" let-row>
+          <bdi dir="ltr">{{ row.min_quantity }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="validity" let-row>
+          <bdi dir="ltr">
+            {{ row.start_at ? (row.start_at | localDateTime: 'shortDate') : ('products.pricing.noStart' | translate) }}
+            &ndash;
+            {{ row.end_at ? (row.end_at | localDateTime: 'shortDate') : ('products.pricing.noEnd' | translate) }}
+          </bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="is_active" let-row>
+          <app-status-chip
+            [value]="row.is_active ? 1 : 0"
+            [labelMap]="activeLabels()"
+            [variant]="row.is_active ? 'success' : 'muted'"
+          />
+        </ng-template>
+
+        <ng-template appDataTableCell="actions" let-row>
+          <button
+            mat-icon-button
+            type="button"
+            [matMenuTriggerFor]="menu"
+            [attr.data-testid]="'product-price-row-menu-' + row.id"
+            [attr.aria-label]="'table.columns.actions' | translate"
+          >
+            <i class="ri-more-2-fill" aria-hidden="true"></i>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button
+              *appHasPermission="permissionKeys.update"
+              mat-menu-item
+              type="button"
+              [attr.data-testid]="'edit-product-price-' + row.id"
+              (click)="edit(row)"
+            >
+              <i class="ri-pencil-line" aria-hidden="true"></i>
+              <span>{{ 'products.pricing.actions.edit' | translate }}</span>
+            </button>
+            <button
+              *appHasPermission="permissionKeys.destroy"
+              mat-menu-item
+              type="button"
+              class="menu-item--danger"
+              [attr.data-testid]="'delete-product-price-' + row.id"
+              (click)="confirmDelete(row)"
+            >
+              <i class="ri-delete-bin-line" aria-hidden="true"></i>
+              <span>{{ 'products.pricing.actions.delete' | translate }}</span>
+            </button>
+          </mat-menu>
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
+}

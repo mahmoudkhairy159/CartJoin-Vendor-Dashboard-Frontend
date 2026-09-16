@@ -68,132 +68,140 @@
     </app-detail-header>
   }
   @if (record(); as current) {
-    <div class="product-detail__content">
-      <app-entity-card [title]="'products.detail.overview' | translate">
-        <dl class="entity-detail__facts product-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
-              {{ 'products.columns.brand' | translate }}
-            </dt>
-            <dd>{{ current.brand?.name ?? dash() }}</dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-folder-3-line" aria-hidden="true"></i>
-              {{ 'products.columns.category' | translate }}
-            </dt>
-            <dd>{{ categoryNames(current) }}</dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-shape-line" aria-hidden="true"></i>
-              {{ 'products.form.fields.type' | translate }}
-            </dt>
-            <dd>{{ typeLabels()[current.type] ?? dash() }}</dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-barcode-line" aria-hidden="true"></i>
-              {{ 'products.form.fields.sku' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.sku ?? dash() }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-link" aria-hidden="true"></i>
-              {{ 'products.form.fields.slug' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.slug ?? dash() }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-file-text-line" aria-hidden="true"></i>
-              {{ 'products.form.fields.description' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
-            </dd>
-          </div>
-        </dl>
-      </app-entity-card>
+    <app-detail-tabs [tabs]="detailTabs" testId="product-detail-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="product-detail__content">
+          <app-entity-card [title]="'products.detail.overview' | translate">
+            <dl class="entity-detail__facts product-detail__facts">
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                  {{ 'products.columns.brand' | translate }}
+                </dt>
+                <dd>{{ current.brand?.name ?? dash() }}</dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-folder-3-line" aria-hidden="true"></i>
+                  {{ 'products.columns.category' | translate }}
+                </dt>
+                <dd>{{ categoryNames(current) }}</dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-shape-line" aria-hidden="true"></i>
+                  {{ 'products.form.fields.type' | translate }}
+                </dt>
+                <dd>{{ typeLabels()[current.type] ?? dash() }}</dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-barcode-line" aria-hidden="true"></i>
+                  {{ 'products.form.fields.sku' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="ltr">{{ current.sku ?? dash() }}</bdi>
+                </dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-link" aria-hidden="true"></i>
+                  {{ 'products.form.fields.slug' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="ltr">{{ current.slug ?? dash() }}</bdi>
+                </dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-file-text-line" aria-hidden="true"></i>
+                  {{ 'products.form.fields.description' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
+                </dd>
+              </div>
+            </dl>
+          </app-entity-card>
 
-      <app-entity-card [title]="'products.detail.dimensions' | translate">
-        <dl class="entity-detail__facts product-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-scales-3-line" aria-hidden="true"></i>
-              {{ 'products.form.fields.weight' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.weight ?? dash() }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-ruler-line" aria-hidden="true"></i>
-              {{ 'products.form.dimensions.title' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr"
-                >{{ current.width ?? dash() }} x {{ current.height ?? dash() }} x
-                {{ current.depth ?? dash() }}
-                {{ current.dimension_unit ?? '' }}</bdi
-              >
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-sort-asc" aria-hidden="true"></i>
-              {{ 'products.form.fields.sortOrder' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.sort_order ?? dash() }}</bdi>
-            </dd>
-          </div>
-        </dl>
-      </app-entity-card>
+          <app-entity-card [title]="'products.detail.dimensions' | translate">
+            <dl class="entity-detail__facts product-detail__facts">
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-scales-3-line" aria-hidden="true"></i>
+                  {{ 'products.form.fields.weight' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="ltr">{{ current.weight ?? dash() }}</bdi>
+                </dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-ruler-line" aria-hidden="true"></i>
+                  {{ 'products.form.dimensions.title' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="ltr"
+                    >{{ current.width ?? dash() }} x {{ current.height ?? dash() }} x
+                    {{ current.depth ?? dash() }}
+                    {{ current.dimension_unit ?? '' }}</bdi
+                  >
+                </dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-sort-asc" aria-hidden="true"></i>
+                  {{ 'products.form.fields.sortOrder' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="ltr">{{ current.sort_order ?? dash() }}</bdi>
+                </dd>
+              </div>
+            </dl>
+          </app-entity-card>
 
-      @if (current.variants && current.variants.length > 0) {
-        <app-entity-card [title]="'products.detail.variants' | translate">
-          <p class="muted-color mb-15">{{ 'products.detail.variantsHint' | translate }}</p>
-          <ul class="product-detail__variant-list">
-            @for (variant of current.variants; track variant.id) {
-              <li class="product-detail__variant">
-                <bdi dir="auto">{{ variant.name ?? variant.sku ?? ('#' + variant.id) }}</bdi>
-                <bdi dir="ltr">{{ variant.price }}</bdi>
-              </li>
-            }
-          </ul>
-        </app-entity-card>
-      }
+          @if (current.variants && current.variants.length > 0) {
+            <app-entity-card [title]="'products.detail.variants' | translate">
+              <p class="muted-color mb-15">{{ 'products.detail.variantsHint' | translate }}</p>
+              <ul class="product-detail__variant-list">
+                @for (variant of current.variants; track variant.id) {
+                  <li class="product-detail__variant">
+                    <bdi dir="auto">{{ variant.name ?? variant.sku ?? ('#' + variant.id) }}</bdi>
+                    <bdi dir="ltr">{{ variant.price }}</bdi>
+                  </li>
+                }
+              </ul>
+            </app-entity-card>
+          }
 
-      <app-entity-card [title]="'products.detail.timestamps' | translate">
-        <dl class="entity-detail__facts product-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ 'products.detail.createdAt' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-refresh-line" aria-hidden="true"></i>
-              {{ 'products.detail.updatedAt' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-            </dd>
-          </div>
-        </dl>
-      </app-entity-card>
-    </div>
+          <app-entity-card [title]="'products.detail.timestamps' | translate">
+            <dl class="entity-detail__facts product-detail__facts">
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-calendar-line" aria-hidden="true"></i>
+                  {{ 'products.detail.createdAt' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                </dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-refresh-line" aria-hidden="true"></i>
+                  {{ 'products.detail.updatedAt' | translate }}
+                </dt>
+                <dd>
+                  <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                </dd>
+              </div>
+            </dl>
+          </app-entity-card>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="pricing">
+        <app-product-pricing-tab [variants]="current.variants ?? []" />
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

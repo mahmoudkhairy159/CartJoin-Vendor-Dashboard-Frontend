@@ -13,6 +13,11 @@ import { ToastService } from '@core/notifications/toast.service';
 import { Product } from '@domain/models/product.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -21,13 +26,24 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { ProductsApiService } from '../../services/products-api.service';
-import { PRODUCT_PERMISSIONS } from '../../products.permissions';
+import { PRODUCT_PERMISSIONS, PRODUCT_PRICE_PERMISSIONS } from '../../products.permissions';
+import { PricingTabComponent } from './pricing-tab/pricing-tab.component';
 import {
   canSubmitForReview,
   productStatusLabels,
   productStatusVariant,
   productTypeLabels,
 } from '../product-views';
+
+const DETAIL_TABS: readonly DetailTabDescriptor[] = [
+  { id: 'overview', labelKey: 'products.detail.tabs.overview', icon: 'ri-file-list-3-line' },
+  {
+    id: 'pricing',
+    labelKey: 'products.detail.tabs.pricing',
+    icon: 'ri-price-tag-3-line',
+    permission: PRODUCT_PRICE_PERMISSIONS.show,
+  },
+];
 
 /**
  * One vendor-owned product: its draft content plus a prominent
@@ -48,9 +64,12 @@ import {
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     EntityCardComponent,
     HasPermissionDirective,
     LocalDateTimePipe,
+    PricingTabComponent,
     StatusChipComponent,
   ],
   templateUrl: './product-detail.component.html',
@@ -68,6 +87,7 @@ export class ProductDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissions = PRODUCT_PERMISSIONS;
+  readonly detailTabs = DETAIL_TABS;
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');

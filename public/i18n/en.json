@@ -321,6 +321,9 @@
     "faqs": "FAQs",
     "faqCategories": "FAQ categories",
     "taxes": "Taxes",
+    "reference": "Reference data",
+    "storeConfiguration": "Store configuration",
+    "workspaceTerms": "Workspace terms",
     "marketplace": "Marketplace",
     "catalog": "Catalog",
     "categories": "Categories",
@@ -838,7 +841,8 @@
     "max": "Value is above the allowed maximum.",
     "latLngRange": "Coordinates are outside the valid range.",
     "timezone": "Enter a valid IANA timezone.",
-    "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab."
+    "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab.",
+    "dateRange": "End date must be on or after the start date."
   },
   "workingHoursEditor": {
     "open": "Open",
@@ -1162,7 +1166,65 @@
       "featured": "Featured",
       "createdAt": "Created",
       "updatedAt": "Updated",
-      "title": "Product details"
+      "title": "Product details",
+      "tabs": {
+        "overview": "Overview",
+        "pricing": "Pricing"
+      }
+    },
+    "pricing": {
+      "title": "Prices",
+      "variantLabel": "Variant",
+      "noVariants": "This product has no variants yet, so prices cannot be added.",
+      "loading": "Loading prices…",
+      "active": "Active",
+      "inactive": "Inactive",
+      "noStart": "No start date",
+      "noEnd": "No end date",
+      "error": {
+        "title": "Prices could not be loaded"
+      },
+      "empty": {
+        "title": "No prices yet",
+        "description": "Add a price tier for this variant so it can be sold at more than the default price."
+      },
+      "type": {
+        "regular": "Regular",
+        "wholesale": "Wholesale",
+        "member": "Member"
+      },
+      "columns": {
+        "type": "Type",
+        "price": "Price",
+        "minQuantity": "Min. quantity",
+        "validity": "Validity",
+        "status": "Status"
+      },
+      "actions": {
+        "add": "Add price",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete price",
+        "body": "The {{price}} price will be removed. This cannot be undone.",
+        "success": "Price deleted."
+      },
+      "form": {
+        "createTitle": "Add price",
+        "editTitle": "Edit price",
+        "fields": {
+          "variant": "Variant",
+          "type": "Price type",
+          "price": "Price",
+          "minQuantity": "Minimum quantity",
+          "startAt": "Start date",
+          "endAt": "End date"
+        },
+        "actions": {
+          "save": "Save price"
+        }
+      }
     }
   },
   "vendorProfile": {
@@ -2485,6 +2547,130 @@
         "processing": "Export processing…",
         "ready": "Export ready.",
         "failed": "Export failed."
+      }
+    }
+  },
+  "taxes": {
+    "title": "Tax rates",
+    "emptyValue": "—",
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "rate": "Rate",
+      "country": "Country"
+    },
+    "actions": {
+      "backToList": "Back to tax rates"
+    },
+    "list": {
+      "title": "Tax rates",
+      "loading": "Loading tax rates…",
+      "error": {
+        "title": "Tax rates unavailable"
+      },
+      "empty": {
+        "title": "No tax rates yet",
+        "description": "Tax rates configured for your tenant appear here."
+      }
+    },
+    "detail": {
+      "title": "Tax rate",
+      "loading": "Loading the tax rate…",
+      "summary": "Summary",
+      "error": {
+        "title": "Tax rate unavailable"
+      }
+    },
+    "notFound": {
+      "title": "Tax rate not found",
+      "description": "This tax rate does not exist, or it belongs to another tenant."
+    }
+  },
+  "faqs": {
+    "title": "Help / FAQs",
+    "uncategorized": "Uncategorized",
+    "list": {
+      "loading": "Loading FAQs…",
+      "error": {
+        "title": "FAQs unavailable"
+      },
+      "empty": {
+        "title": "No FAQs yet",
+        "description": "Frequently asked questions for your store appear here."
+      }
+    }
+  },
+  "coreConfig": {
+    "title": "Store configuration",
+    "loading": "Loading store configuration…",
+    "error": {
+      "title": "Store configuration unavailable"
+    },
+    "configs": {
+      "title": "Storefront settings",
+      "empty": "No storefront settings are configured yet.",
+      "columns": {
+        "key": "Key",
+        "value": "Value"
+      }
+    },
+    "colors": {
+      "title": "Colors",
+      "empty": "No colors are available yet.",
+      "columns": {
+        "code": "Code",
+        "title": "Title"
+      }
+    },
+    "tags": {
+      "title": "Tags",
+      "empty": "No tags are available yet.",
+      "active": "Yes",
+      "inactive": "No",
+      "columns": {
+        "name": "Name",
+        "active": "Active"
+      }
+    }
+  },
+  "workspaceTerms": {
+    "title": "Workspace terms",
+    "loading": "Loading workspace terms…",
+    "emptyValue": "—",
+    "yes": "Yes",
+    "no": "No",
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "error": {
+      "title": "Workspace terms unavailable"
+    },
+    "notFound": {
+      "title": "Workspace terms not found",
+      "description": "No commercial terms were found for your active workspace."
+    },
+    "fields": {
+      "status": "Relationship status",
+      "commission": "Commission percentage",
+      "approvedAt": "Approved at"
+    },
+    "tenantTerms": {
+      "title": "Tenant defaults",
+      "fields": {
+        "currency": "Currency ID",
+        "timezone": "Timezone",
+        "taxRate": "Tax rate",
+        "marketplaceEnabled": "Marketplace enabled",
+        "autoPublish": "Vendor products auto-publish",
+        "returnWindowDays": "Return window (days)"
+      }
+    },
+    "payoutAccounts": {
+      "title": "Payout accounts",
+      "empty": "No payout accounts are on file for this workspace.",
+      "columns": {
+        "provider": "Provider",
+        "reference": "Reference",
+        "verified": "Verified"
       }
     }
   }
