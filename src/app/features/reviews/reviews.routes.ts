@@ -38,15 +38,12 @@ export const reviewsRoutes: Routes = [
 ];
 
 /**
- * **No vendor-scoped list/show route exists for questions at all** — only
- * `POST /questions/{question}/answer` (see `models/question.model.ts`).
- * `''` renders a static "not available on this dashboard yet" state rather
- * than a table (there is nothing to fetch). `:id` renders an answer-only
- * compose page — it never attempts a GET, since none exists; the id is
- * expected to arrive from elsewhere (e.g. a future notification deep link).
- *
- * Both routes are still gated by `reviews.show` for structural parity with
- * `reviewsRoutes`, even though nothing here actually reads a question.
+ * Questions mirror `reviewsRoutes`: `''` is a filterable list, `:id` is a
+ * detail page with an inline answer form. `Modules/Review/routes/vendor-api.php`
+ * exposes `GET questions`, `GET questions/{question}`, and
+ * `POST questions/{question}/answer`, scoped by
+ * `ReviewServiceInterface::listQuestionsForVendor`/`findQuestionForVendor`
+ * exactly like the review reads.
  */
 export const questionsRoutes: Routes = [
   {

@@ -2384,11 +2384,27 @@
     },
     "questions": {
       "title": "Product questions",
+      "columns": {
+        "question": "Question",
+        "askedAt": "Asked"
+      },
+      "filters": {
+        "searchHint": "Searches the question text."
+      },
       "list": {
-        "unavailable": "This dashboard cannot browse questions yet — there is no listing available for this account type. If you were sent a link to a specific question, open it directly using the question's ID below.",
-        "jumpHint": "Enter a question ID to open its answer page.",
-        "jumpLabel": "Question ID",
-        "jumpAction": "Open"
+        "title": "Product questions",
+        "loading": "Loading questions…",
+        "error": {
+          "title": "Questions unavailable"
+        },
+        "empty": {
+          "title": "No questions yet",
+          "description": "Questions shoppers ask on your products appear here."
+        },
+        "filteredEmpty": {
+          "title": "No matching questions",
+          "description": "No question matches the current filters."
+        }
       },
       "actions": {
         "backToList": "Back to questions"
@@ -2397,19 +2413,22 @@
         "answer": "Your answer"
       },
       "detail": {
-        "title": "Answer a question",
-        "noPreviewHint": "This dashboard cannot display the question's text here — only answering is available for this question ID."
+        "title": "Question",
+        "loading": "Loading the question…",
+        "error": {
+          "title": "Question unavailable"
+        },
+        "question": "What the shopper asked"
       },
       "notFound": {
         "title": "Question not found",
         "description": "This question does not exist, or it belongs to another vendor."
       },
       "answer": {
+        "title": "Your answer",
         "description": "Post your answer to this question.",
         "confirm": "Post answer",
-        "success": "Answer posted.",
-        "submittedHint": "You submitted the following answer:",
-        "title": "Your answer"
+        "success": "Answer posted."
       }
     }
   },

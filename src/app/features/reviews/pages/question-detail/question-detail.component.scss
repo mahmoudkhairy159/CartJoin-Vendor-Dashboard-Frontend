@@ -4,11 +4,19 @@
   gap: 20px;
 }
 
-.question-detail__submitted {
+.question-detail__body {
+  white-space: pre-wrap;
+}
+
+.question-detail__answer {
   padding: 12px 15px;
   border-radius: var(--appRadiusControl);
   border: 1px solid var(--appBorderColor);
   background: var(--appNeutralSoftColor);
+}
+
+.question-detail__answer + .question-detail__answer {
+  margin-top: 12px;
 }
 
 .question-detail__actions {

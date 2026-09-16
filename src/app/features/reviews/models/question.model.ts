@@ -25,20 +25,11 @@ export interface ProductAnswer {
  * A product question, as seen through
  * `Modules/Review/App/Http/Resources/User/Review/ProductQuestionResource`.
  *
- * **No vendor-scoped GET route exists for this resource at all.** Confirmed
- * against `Modules/Review/routes/vendor-api.php`: the only vendor Q&A route is
- * `POST questions/{question}/answer`. There is no `GET questions`, no `GET
- * questions/{question}` — `ReviewServiceInterface` has no
- * `listForVendor`/`findForVendor` counterpart for questions (only
- * `ProductQuestionRepository::findForVendor()` exists, and it is used
- * internally by `ProductAnswerController::answer()` to resolve ownership
- * before the write, never exposed as a read route).
- *
- * This interface is kept for forward-compatibility (it mirrors the real
- * resource fields) and to type the one write payload, but this dashboard has
- * no way to populate it from the API today — see
- * `services/questions-api.service.ts` and `pages/question-detail` for how
- * this gap is handled in the UI.
+ * Vendor-scoped `GET questions`/`GET questions/{question}` mirror the
+ * existing Reviews reads exactly (`ReviewResponseController::index`/`show`),
+ * added to `Modules/Review/routes/vendor-api.php` alongside the pre-existing
+ * `POST questions/{question}/answer`. `answers` is only populated on `show`
+ * (loaded via `whenLoaded`) — a list row's `answers` is `undefined`.
  */
 export interface ProductQuestion {
   id: number;

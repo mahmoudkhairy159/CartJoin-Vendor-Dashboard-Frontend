@@ -1,15 +1,50 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductQuestionStatus, ProductQuestionStatusValues } from '@domain/enums/product-question-status';
+import { ProductQuestion } from '../models/question.model';
+import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
-/**
- * Kept for shape-parity and forward-compatibility with `review-views.ts` —
- * `pages/question-list`/`question-detail` render static states today (no
- * vendor-scoped question read route exists, see `models/question.model.ts`),
- * but the label/tone helpers are written now so nothing needs to change here
- * once a real list/show route ships.
- */
+export function questionColumns(i18n: I18nService, locale: string): readonly DataTableColumn<ProductQuestion>[] {
+  const dash = i18n.instant('reviews.emptyValue');
+
+  return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      cell: (row) => String(row.id),
+    },
+    {
+      key: 'product_id',
+      header: i18n.instant('reviews.columns.product'),
+      reference: (row) => ({ type: 'product' as const, id: row.product_id }),
+    },
+    { key: 'question', header: i18n.instant('reviews.questions.columns.question') },
+    { key: 'status', header: i18n.instant('reviews.columns.status') },
+    {
+      key: 'created_at',
+      header: i18n.instant('reviews.questions.columns.askedAt'),
+      cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
+    },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+export function questionFilters(i18n: I18nService): readonly FilterDefinition[] {
+  return [
+    {
+      key: 'status',
+      label: i18n.instant('reviews.filters.status'),
+      options: ProductQuestionStatusValues.map((value) => ({
+        label: i18n.instant(`reviews.questionStatuses.${value}`),
+        value,
+      })),
+    },
+  ];
+}
+
 export function questionStatusVariant(status: ProductQuestionStatus): StatusChipVariant {
   return statusTone(status, {
     positive: [ProductQuestionStatus.PUBLISHED],

@@ -1,55 +1,114 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, OnInit, Signal, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { AlertComponent } from '@shared/components/alert/alert.component';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ProductQuestion } from '../../models/question.model';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+} from '@shared/components/filter-bar/filter-bar.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { ListPageController } from '@shared/utils/list-page';
 import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
+import { QUESTION_FILTER_SPEC, QuestionFilters } from '../../models/question-filters.model';
+import { QuestionsApiService } from '../../services/questions-api.service';
+import { questionColumns, questionFilters, questionStatusLabels, questionStatusVariant } from '../question-views';
 
 /**
- * **No vendor-scoped list route exists for questions.** Confirmed against
- * `Modules/Review/routes/vendor-api.php`: the only vendor Q&A route is `POST
- * questions/{question}/answer` — there is no `GET questions`. This page
- * cannot render a table, because there is nothing to fetch.
+ * Questions asked on at least one of this vendor's products.
  *
- * What it offers instead: an explanation of the gap, and a quick-jump to a
- * specific question's answer page by id (the id is expected to come from
- * elsewhere — e.g. a future notification deep link — since this dashboard has
- * no way to discover question ids on its own).
- *
- * This is a genuine backend gap, not a frontend simplification — flagged in
- * the delivery report for a future backend fast-follow (`GET questions`,
- * `GET questions/{question}`, scoped like `ReviewResponseController`).
+ * **No create button** — a question is customer-authored, never by a vendor.
  */
 @Component({
   selector: 'app-question-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslatePipe, ActionButtonComponent, AlertComponent, EntityCardComponent],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MatButtonModule,
+    DataTableCellDirective,
+    DataTableComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    ErrorStateComponent,
+    FilterBarComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
+  ],
   templateUrl: './question-list.component.html',
   styleUrl: './question-list.component.scss',
 })
-export class QuestionListComponent {
-  private readonly fb = inject(NonNullableFormBuilder);
+export class QuestionListComponent implements OnInit {
+  private readonly api = inject(QuestionsApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
 
   readonly permissionsMap = REVIEW_PERMISSIONS;
 
-  readonly jumpForm = this.fb.group({
-    questionId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
-  });
+  private list!: ListPageController<ProductQuestion, QuestionFilters>;
 
-  openQuestion(): void {
-    this.jumpForm.markAllAsTouched();
-    if (this.jumpForm.invalid) {
-      return;
-    }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get isFiltered() {
+    return this.list.isFiltered;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
 
-    const { questionId } = this.jumpForm.getRawValue();
-    if (questionId) {
-      void this.router.navigate(['/questions', questionId]);
-    }
+  readonly columns = translatedComputed(() => questionColumns(this.i18n, this.locale));
+  readonly filterDefinitions = translatedComputed(() => questionFilters(this.i18n));
+  readonly statusLabels = translatedComputed(() => questionStatusLabels(this.i18n));
+
+  readonly statusVariant = questionStatusVariant;
+
+  ngOnInit(): void {
+    this.list = new ListPageController<ProductQuestion, QuestionFilters>(
+      {
+        filters: QUESTION_FILTER_SPEC,
+        fetch: (query) => this.api.list(query),
+      },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+    );
+  }
+
+  applyFilters(query: FilterBarQuery): void {
+    this.list.applyFilters(query);
+  }
+
+  applyPage(event: { page: number; per_page: number }): void {
+    this.list.applyPage(event);
+  }
+
+  clearFilters(): void {
+    this.list.clearFilters();
+  }
+
+  retry(): void {
+    this.list.retry();
+  }
+
+  detailLink(row: ProductQuestion): (string | number)[] {
+    return ['/questions', row.id];
   }
 }

@@ -1,75 +1,135 @@
-<app-detail-header
-  [title]="'reviews.questions.detail.title' | translate"
-  [subtitle]="questionId() ? ('#' + questionId()) : null"
-  icon="ri-questionnaire-line"
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'reviews.questions.detail.loading' | translate"
+  [notFoundTitle]="'reviews.questions.notFound.title' | translate"
+  [notFoundDescription]="'reviews.questions.notFound.description' | translate"
+  [notFoundActionLabel]="'reviews.questions.actions.backToList' | translate"
+  [errorTitle]="'reviews.questions.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
 >
-  <ng-container detailHeaderActions>
-    <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
-      {{ 'reviews.questions.actions.backToList' | translate }}
-    </app-action-button>
-  </ng-container>
-</app-detail-header>
+  @if (question(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.question || ('reviews.questions.detail.title' | translate)"
+      [subtitleReference]="productReference()"
+      [subtitle]="'reviews.detail.productSubtitle' | translate: { productId: record.product_id }"
+      icon="ri-questionnaire-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
 
-<div class="question-detail__content">
-  <app-alert tone="info" data-testid="question-detail-no-preview">
-    {{ 'reviews.questions.detail.noPreviewHint' | translate }}
-  </app-alert>
+      <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'reviews.questions.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
 
-  <mat-card class="tagus-card">
-    <mat-card-header class="border-bottom">
-      <h5 class="mb-0">{{ 'reviews.questions.answer.title' | translate }}</h5>
-    </mat-card-header>
-    <mat-card-content>
-      @if (submittedAnswer(); as answer) {
-        <p class="muted-color mb-12">{{ 'reviews.questions.answer.submittedHint' | translate }}</p>
-        <div class="question-detail__submitted" data-testid="question-answer-submitted">
-          <p class="mb-0">{{ answer }}</p>
-        </div>
-      } @else {
-        <p class="muted-color mb-15">{{ 'reviews.questions.answer.description' | translate }}</p>
+  @if (question(); as record) {
+    <div class="question-detail__content">
+      <app-entity-card [title]="'reviews.detail.summary' | translate">
+        <dl class="entity-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ record.id }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+              {{ 'reviews.columns.product' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="product" [id]="record.product_id">
+                <bdi dir="ltr">#{{ record.product_id }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'reviews.questions.columns.askedAt' | translate }}
+            </dt>
+            <dd>{{ createdAt() }}</dd>
+          </div>
+        </dl>
+      </app-entity-card>
 
-        @if (answerError(); as summary) {
-          <app-alert tone="danger" data-testid="question-answer-error">
-            {{ summary | translate }}
-          </app-alert>
-        }
+      <app-entity-card [title]="'reviews.questions.detail.question' | translate">
+        <p class="question-detail__body mb-0">{{ record.question || dash() }}</p>
+      </app-entity-card>
 
-        <form
-          *appHasPermission="permissionsMap.respond"
-          [formGroup]="answerForm"
-          (ngSubmit)="submitAnswer()"
-        >
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="question-answer-body">
-              {{ 'reviews.questions.fields.answer' | translate }}<span>*</span>
-            </label>
-            <textarea
-              id="question-answer-body"
-              class="input-control"
-              rows="4"
-              dir="auto"
-              [maxlength]="answerMaxLength"
-              formControlName="answer"
-              data-testid="question-answer-body"
-            ></textarea>
-            @if (answerFieldError(); as error) {
-              <span class="form-text text-danger">{{ error | translate }}</span>
+      <mat-card class="tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'reviews.questions.answer.title' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          @if (hasAnswer()) {
+            @for (answer of answers(); track answer.id) {
+              <div class="question-detail__answer" [attr.data-testid]="'question-answer-' + answer.id">
+                <p class="mb-0">{{ answer.answer }}</p>
+              </div>
             }
-          </div>
+          } @else {
+            <p class="muted-color mb-15">{{ 'reviews.questions.answer.description' | translate }}</p>
 
-          <div class="question-detail__actions">
-            <app-action-button
-              type="submit"
-              variant="primary"
-              icon="ri-reply-line"
-              testId="question-answer-submit"
-              [disabled]="answerBusy()"
+            @if (answerError(); as summary) {
+              <app-alert tone="danger" data-testid="question-answer-error">
+                {{ summary | translate }}
+              </app-alert>
+            }
+
+            <form
+              *appHasPermission="permissionsMap.respond"
+              [formGroup]="answerForm"
+              (ngSubmit)="submitAnswer()"
             >
-              {{ 'reviews.questions.answer.confirm' | translate }}
-            </app-action-button>
-          </div>
-        </form>
-      }
-    </mat-card-content>
-  </mat-card>
-</div>
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="question-answer-body">
+                  {{ 'reviews.questions.fields.answer' | translate }}<span>*</span>
+                </label>
+                <textarea
+                  id="question-answer-body"
+                  class="input-control"
+                  rows="4"
+                  dir="auto"
+                  [maxlength]="answerMaxLength"
+                  formControlName="answer"
+                  data-testid="question-answer-body"
+                ></textarea>
+                @if (answerFieldError(); as error) {
+                  <span class="form-text text-danger">{{ error | translate }}</span>
+                }
+              </div>
+
+              <div class="question-detail__actions">
+                <app-action-button
+                  type="submit"
+                  variant="primary"
+                  icon="ri-reply-line"
+                  testId="question-answer-submit"
+                  [disabled]="answerBusy()"
+                >
+                  {{ 'reviews.questions.answer.confirm' | translate }}
+                </app-action-button>
+              </div>
+            </form>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</app-detail-page>

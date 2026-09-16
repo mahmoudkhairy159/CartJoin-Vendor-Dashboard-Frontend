@@ -2,13 +2,11 @@ import { ProductQuestionStatus } from '@domain/enums/product-question-status';
 import { FilterSpec, ListQuery, intEnumQueryValue } from '@shared/utils/list-query';
 
 /**
- * Declared for shape-parity with every other feature's filters model and for
- * forward-compatibility if a vendor-scoped question list route ever ships.
- *
- * **Unused today.** No vendor-api route exists to list questions at all (see
- * `models/question.model.ts`), so `pages/question-list` renders a static
- * "not available" state rather than a filterable table — there is nothing to
- * filter.
+ * `ProductAnswerController::index` forwards the request's query string into
+ * `ProductQuestionFilter`, merging the vendor's own product scope in last so
+ * the caller can never widen it. Only `status` is surfaced here — `search`
+ * matches on the customer's name/email/phone too, which `ProductQuestionResource`
+ * never exposes.
  */
 export interface QuestionFilters {
   status: ProductQuestionStatus;

@@ -1,11 +1,12 @@
-.question-list__jump {
-  display: flex;
+.question-list__toolbar {
   flex-wrap: wrap;
-  align-items: flex-end;
   gap: 12px;
-  max-width: 360px;
 }
 
-.question-list__jump-field {
+.question-list__filters {
   flex: 1 1 auto;
+}
+
+.question-list__body.is-refreshing {
+  opacity: 0.6;
 }
