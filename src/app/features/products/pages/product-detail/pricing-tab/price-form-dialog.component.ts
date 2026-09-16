@@ -136,10 +136,11 @@ export class PriceFormDialogComponent {
         this.dialogRef.close(true);
       },
       error: (error: ApiError) =>
+        // Form control names already match the backend's snake_case error
+        // keys (`variant_id`, `min_quantity`, ...), so no alias map is needed.
         this.submitState.fail(error, {
           form: this.form,
           defaultMessage: 'errors.generic',
-          validationAliases: { variantId: 'variant_id', minQuantity: 'min_quantity' },
         }),
     });
   }

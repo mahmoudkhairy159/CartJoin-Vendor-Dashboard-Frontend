@@ -15,7 +15,9 @@
   <div class="core-config__sections">
     <div *appHasPermission="permissionsMap.configsShow">
       <app-entity-card [title]="'coreConfig.configs.title' | translate" [count]="configRows().length">
-        @if (configRows().length > 0) {
+        @if (configsFailed()) {
+          <app-empty-state icon="ri-error-warning-line" [title]="'coreConfig.configs.sectionError' | translate" />
+        } @else if (configRows().length > 0) {
           <app-data-table [columns]="configColumns()" [rows]="configRows()" [tableLabel]="'coreConfig.configs.title' | translate" />
         } @else {
           <app-empty-state icon="ri-settings-3-line" [title]="'coreConfig.configs.empty' | translate" />
@@ -25,7 +27,9 @@
 
     <div *appHasPermission="permissionsMap.colorsShow">
       <app-entity-card [title]="'coreConfig.colors.title' | translate" [count]="colorItems().length">
-        @if (colorItems().length > 0) {
+        @if (colorsFailed()) {
+          <app-empty-state icon="ri-error-warning-line" [title]="'coreConfig.colors.sectionError' | translate" />
+        } @else if (colorItems().length > 0) {
           <app-data-table [columns]="colorColumns()" [rows]="colorItems()" [tableLabel]="'coreConfig.colors.title' | translate" />
         } @else {
           <app-empty-state icon="ri-palette-line" [title]="'coreConfig.colors.empty' | translate" />
@@ -35,7 +39,9 @@
 
     <div *appHasPermission="permissionsMap.tagsShow">
       <app-entity-card [title]="'coreConfig.tags.title' | translate" [count]="tagItems().length">
-        @if (tagItems().length > 0) {
+        @if (tagsFailed()) {
+          <app-empty-state icon="ri-error-warning-line" [title]="'coreConfig.tags.sectionError' | translate" />
+        } @else if (tagItems().length > 0) {
           <app-data-table [columns]="tagColumns()" [rows]="tagItems()" [tableLabel]="'coreConfig.tags.title' | translate" />
         } @else {
           <app-empty-state icon="ri-price-tag-3-line" [title]="'coreConfig.tags.empty' | translate" />

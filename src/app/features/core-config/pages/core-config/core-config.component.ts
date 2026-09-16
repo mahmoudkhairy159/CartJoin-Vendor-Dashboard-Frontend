@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -70,6 +69,11 @@ export class CoreConfigComponent {
   readonly status = signal<ListStatus>('loading');
   readonly errorMessage = signal('errors.generic');
 
+  /** Per-section load failure (e.g. a 403 for a permission this vendor lacks), independent of the others. */
+  readonly configsFailed = signal(false);
+  readonly colorsFailed = signal(false);
+  readonly tagsFailed = signal(false);
+
   private readonly configs = signal<CoreConfigMap>({});
   private readonly colors = signal<Color[]>([]);
   private readonly tags = signal<Tag[]>([]);
@@ -116,28 +120,46 @@ export class CoreConfigComponent {
 
   private load(): void {
     this.status.set('loading');
+    this.configsFailed.set(false);
+    this.colorsFailed.set(false);
+    this.tagsFailed.set(false);
 
+    // Each endpoint is gated by its own vendor permission (configs/colors/tags),
+    // so a vendor missing one of the three keys must still see the others —
+    // catch each source independently rather than letting forkJoin fail fast
+    // on the first 403.
     forkJoin({
-      configs: this.configsApi.index(),
-      colors: this.colorsApi.list({ per_page: REFERENCE_PAGE_SIZE }),
-      tags: this.tagsApi.list({ per_page: REFERENCE_PAGE_SIZE }),
+      configs: this.configsApi.index().pipe(
+        catchError(() => {
+          this.configsFailed.set(true);
+          return of(null);
+        }),
+      ),
+      colors: this.colorsApi.list({ per_page: REFERENCE_PAGE_SIZE }).pipe(
+        catchError(() => {
+          this.colorsFailed.set(true);
+          return of(null);
+        }),
+      ),
+      tags: this.tagsApi.list({ per_page: REFERENCE_PAGE_SIZE }).pipe(
+        catchError(() => {
+          this.tagsFailed.set(true);
+          return of(null);
+        }),
+      ),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ configs, colors, tags }) => {
-          this.configs.set(configs ?? {});
-          this.colors.set(colors?.items ?? []);
-          this.tags.set(tags?.items ?? []);
-          this.status.set('ready');
-        },
-        error: (error: ApiError) => {
-          // Any of the three endpoints can 403 independently if the vendor
-          // lacks that specific key; `forkJoin` fails fast on the first error,
-          // which is an acceptable trade-off for a single reference page (the
-          // page is re-fetchable via retry once permissions are corrected).
-          this.errorMessage.set(error.message || 'errors.generic');
+      .subscribe(({ configs, colors, tags }) => {
+        this.configs.set(configs ?? {});
+        this.colors.set(colors?.items ?? []);
+        this.tags.set(tags?.items ?? []);
+
+        if (this.configsFailed() && this.colorsFailed() && this.tagsFailed()) {
+          this.errorMessage.set('errors.generic');
           this.status.set('error');
-        },
+        } else {
+          this.status.set('ready');
+        }
       });
   }
 }

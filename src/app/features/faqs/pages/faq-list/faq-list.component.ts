@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -56,6 +56,8 @@ export class FaqListComponent {
 
   readonly status = signal<ListStatus>('loading');
   readonly errorMessage = signal('errors.generic');
+  /** True when categories failed to load (e.g. missing `faq-categories.show`) — FAQs still render, just uncategorized. */
+  readonly categoriesFailed = signal(false);
   private readonly faqs = signal<Faq[]>([]);
   private readonly categories = signal<FaqCategory[]>([]);
 
@@ -114,10 +116,19 @@ export class FaqListComponent {
 
   private load(): void {
     this.status.set('loading');
+    this.categoriesFailed.set(false);
 
     forkJoin({
       faqs: this.faqsApi.list({ per_page: FAQ_PAGE_SIZE }),
-      categories: this.categoriesApi.list({ per_page: FAQ_PAGE_SIZE }),
+      // Category names are a nice-to-have grouping, not the page's core
+      // content — a vendor missing `faq-categories.show` (or any transient
+      // failure) still sees every FAQ, just under "Uncategorized".
+      categories: this.categoriesApi.list({ per_page: FAQ_PAGE_SIZE }).pipe(
+        catchError(() => {
+          this.categoriesFailed.set(true);
+          return of(undefined);
+        }),
+      ),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

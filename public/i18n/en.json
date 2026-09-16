@@ -2609,6 +2609,7 @@
     "configs": {
       "title": "Storefront settings",
       "empty": "No storefront settings are configured yet.",
+      "sectionError": "You don't have permission to view storefront settings.",
       "columns": {
         "key": "Key",
         "value": "Value"
@@ -2617,6 +2618,7 @@
     "colors": {
       "title": "Colors",
       "empty": "No colors are available yet.",
+      "sectionError": "You don't have permission to view colors.",
       "columns": {
         "code": "Code",
         "title": "Title"
@@ -2625,6 +2627,7 @@
     "tags": {
       "title": "Tags",
       "empty": "No tags are available yet.",
+      "sectionError": "You don't have permission to view tags.",
       "active": "Yes",
       "inactive": "No",
       "columns": {
