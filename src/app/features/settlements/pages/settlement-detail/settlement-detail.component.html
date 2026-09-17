@@ -36,6 +36,13 @@
   @if (settlement(); as record) {
     <div class="settlement-detail__content">
       <app-entity-card [title]="'settlements.detail.summary' | translate">
+        <app-stat-card
+          [label]="'settlements.detail.fields.netAmount' | translate"
+          [value]="record.net_amount | money"
+          tone="success"
+          icon="ri-wallet-3-line"
+        />
+
         <dl class="entity-detail__facts">
           <div class="entity-detail__fact">
             <dt>
@@ -69,17 +76,6 @@
             </dt>
             <dd>
               <bdi dir="ltr">{{ record.commission_amount | money }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-wallet-3-line" aria-hidden="true"></i>
-              {{ 'settlements.detail.fields.netAmount' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr" class="settlement-detail__net-amount">{{
-                record.net_amount | money
-              }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">

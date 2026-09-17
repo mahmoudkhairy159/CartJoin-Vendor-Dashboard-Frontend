@@ -22,6 +22,7 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -58,6 +59,7 @@ import { settlementStatusLabels, settlementStatusVariant } from '../settlement-v
     EmptyStateComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    StatCardComponent,
     StatusChipComponent,
   ],
   templateUrl: './settlement-detail.component.html',

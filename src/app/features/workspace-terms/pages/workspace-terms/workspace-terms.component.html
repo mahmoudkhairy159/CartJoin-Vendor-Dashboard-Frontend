@@ -1,4 +1,10 @@
 <app-entity-card [title]="'workspaceTerms.title' | translate">
+  <ng-container entityCardActions>
+    @if (terms(); as record) {
+      <app-status-chip [value]="record.status_label || record.status || dash()" [variant]="statusVariant()" />
+    }
+  </ng-container>
+
   @if (status() === 'loading') {
     <app-loading-block [label]="'workspaceTerms.loading' | translate" />
   } @else if (status() === 'not-found') {
@@ -15,30 +21,23 @@
     />
   } @else if (terms(); as record) {
     <div class="workspace-terms__content">
-      <dl class="entity-detail__facts">
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-shield-check-line" aria-hidden="true"></i>
-            {{ 'workspaceTerms.fields.status' | translate }}
-          </dt>
-          <dd>{{ record.status_label || record.status || dash() }}</dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-percent-line" aria-hidden="true"></i>
-            {{ 'workspaceTerms.fields.commission' | translate }}
-          </dt>
-          <dd><bdi dir="ltr">{{ record.commission_percentage ?? dash() }}</bdi></dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-calendar-check-line" aria-hidden="true"></i>
-            {{ 'workspaceTerms.fields.approvedAt' | translate }}
-          </dt>
-          <dd>{{ record.approved_at | localDateTime: 'medium':dash() }}</dd>
-        </div>
-      </dl>
+      <div class="workspace-terms__highlight">
+        <app-stat-card
+          [label]="'workspaceTerms.fields.commission' | translate"
+          [value]="record.commission_percentage !== null ? record.commission_percentage + '%' : dash()"
+          icon="ri-percent-line"
+          tone="success"
+        />
+        <app-stat-card
+          [label]="'workspaceTerms.fields.approvedAt' | translate"
+          [value]="record.approved_at ? (record.approved_at | localDateTime: 'medium':dash()) : dash()"
+          icon="ri-calendar-check-line"
+          valueDir="auto"
+        />
+      </div>
+    </div>
 
+    <div class="workspace-terms__content">
       <h6 class="workspace-terms__section-title">{{ 'workspaceTerms.tenantTerms.title' | translate }}</h6>
       <dl class="entity-detail__facts">
         <div class="entity-detail__fact">
@@ -68,10 +67,11 @@
             {{ 'workspaceTerms.tenantTerms.fields.marketplaceEnabled' | translate }}
           </dt>
           <dd>
-            {{
-              (record.tenant_terms.vendor_marketplace_enabled ? 'workspaceTerms.yes' : 'workspaceTerms.no')
-                | translate
-            }}
+            <app-status-chip
+              [value]="record.tenant_terms.vendor_marketplace_enabled ? 1 : 0"
+              [labelMap]="booleanLabels()"
+              [variant]="record.tenant_terms.vendor_marketplace_enabled ? 'success' : 'muted'"
+            />
           </dd>
         </div>
         <div class="entity-detail__fact">
@@ -80,10 +80,11 @@
             {{ 'workspaceTerms.tenantTerms.fields.autoPublish' | translate }}
           </dt>
           <dd>
-            {{
-              (record.tenant_terms.vendor_product_auto_publish ? 'workspaceTerms.yes' : 'workspaceTerms.no')
-                | translate
-            }}
+            <app-status-chip
+              [value]="record.tenant_terms.vendor_product_auto_publish ? 1 : 0"
+              [labelMap]="booleanLabels()"
+              [variant]="record.tenant_terms.vendor_product_auto_publish ? 'success' : 'muted'"
+            />
           </dd>
         </div>
         <div class="entity-detail__fact">
@@ -94,7 +95,9 @@
           <dd>{{ record.tenant_terms.return_window_days ?? dash() }}</dd>
         </div>
       </dl>
+    </div>
 
+    <div class="workspace-terms__content">
       <h6 class="workspace-terms__section-title">
         {{ 'workspaceTerms.payoutAccounts.title' | translate }}
       </h6>
@@ -103,9 +106,17 @@
           [columns]="payoutColumns()"
           [rows]="payoutAccounts()"
           [tableLabel]="'workspaceTerms.payoutAccounts.title' | translate"
-        />
+        >
+          <ng-template appDataTableCell="is_verified" let-row>
+            <app-status-chip
+              [value]="row.is_verified ? 1 : 0"
+              [labelMap]="verifiedLabels()"
+              [variant]="row.is_verified ? 'success' : 'muted'"
+            />
+          </ng-template>
+        </app-data-table>
       } @else {
-        <p class="muted-color mb-0">{{ 'workspaceTerms.payoutAccounts.empty' | translate }}</p>
+        <app-inline-state icon="ri-bank-card-line" [title]="'workspaceTerms.payoutAccounts.empty' | translate" />
       }
     </div>
   }

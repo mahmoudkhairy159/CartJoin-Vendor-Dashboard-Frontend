@@ -36,9 +36,12 @@
 
   @if (payout(); as record) {
     <div class="payout-detail__content">
-      <app-entity-card [title]="'settlements.payouts.detail.amount' | translate">
-        <bdi dir="ltr" class="payout-detail__amount-primary">{{ record.amount | money }}</bdi>
-      </app-entity-card>
+      <app-stat-card
+        [label]="'settlements.payouts.detail.amount' | translate"
+        [value]="record.amount | money"
+        tone="success"
+        icon="ri-bank-card-line"
+      />
 
       <app-entity-card [title]="'settlements.payouts.detail.summary' | translate">
         <dl class="entity-detail__facts">

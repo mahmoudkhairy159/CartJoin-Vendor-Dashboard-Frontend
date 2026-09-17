@@ -38,10 +38,13 @@
     <div class="refund-detail__content">
       <app-entity-card [title]="'refunds.detail.amount' | translate">
         @if (record.vendor_amount) {
-          <bdi dir="ltr" class="refund-detail__amount-primary">{{ record.vendor_amount | money }}</bdi>
-          <span class="refund-detail__amount-secondary">{{
-            'refunds.detail.vendorAmountHint' | translate
-          }}</span>
+          <app-stat-card
+            [label]="'refunds.detail.amount' | translate"
+            [value]="record.vendor_amount | money"
+            [hint]="'refunds.detail.vendorAmountHint' | translate"
+            tone="danger"
+            icon="ri-refund-2-line"
+          />
         } @else {
           <p class="muted-color mb-0">{{ 'refunds.detail.vendorAmountUnavailable' | translate }}</p>
         }

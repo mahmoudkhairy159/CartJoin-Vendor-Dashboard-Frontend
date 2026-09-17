@@ -22,6 +22,7 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -66,6 +67,7 @@ import { CommissionAdjustmentListComponent } from '../commission-adjustment-list
     DetailPageComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    StatCardComponent,
     StatusChipComponent,
     CommissionAdjustmentListComponent,
   ],

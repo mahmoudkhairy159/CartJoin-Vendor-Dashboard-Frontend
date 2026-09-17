@@ -13,7 +13,7 @@ html {
             primary: mat.$cyan-palette,
             tertiary: mat.$green-palette,
         ),
-        typography: 'IBM Plex Sans',
+        typography: 'Public Sans',
         density: 0,
     ));
 
@@ -28,31 +28,28 @@ html {
 /* You can add global styles to this file, and also import other style files */
 :root {
     /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
-       `build.options.styles` for the weight files loaded and
-       `font-display: swap` is set by fontsource on every face — no runtime
-       Google Fonts request, no FOUC).
-
-       Body/UI: IBM Plex Sans — designed by IBM specifically for dense
-       interface use (data tables, form labels, small dashboard widgets), so
-       it keeps real character (distinctive two-storey "a", squared-off
-       terminals) while staying highly legible at 13-15px, unlike a purely
-       generic system stack.
-
-       Display: Sora — a geometric companion with more personality for page
-       titles and the sidebar brand mark, used only at 600/700 weight so it
-       reads as a deliberate accent rather than the workhorse body font. */
-    --fontFamily: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --fontFamilyDisplay: 'Sora', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       `build.options.styles`), shared verbatim with the Admin/Tenant
+       dashboards as part of the unified "refined editorial console"
+       redesign: Public Sans for body/UI, Fraunces for display/headings — see
+       Admin's `styles.scss` for the full rationale. */
+    --fontFamily: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --fontFamilyDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --headingFontFamily: var(--fontFamilyDisplay);
-    /* Re-hued from the original Tagus purple to a teal brand accent. Darkened
-       to #0f766e to clear AA both as text and under white text (5.47:1 on
-       white, verified). `body.dark-theme` in `styles/_tokens.scss` carries a
-       lighter teal for the dark surface, and `--appAccentFillColor` carries
-       the fill role in both themes. */
-    --heraBlueColor: #0f766e;
+    /* Re-hued from the Tagus purple (and from the teal this file briefly
+       inherited by copy-paste from the Tenant dashboard's token set — see
+       the removed "Tenant-dashboard polish" comment this replaces) to a warm
+       amber/copper brand accent distinct from Admin's cobalt and Tenant's
+       teal, so the three dashboards read as the same system in three
+       different, unmistakable identities. #b45309 clears AA as text on white
+       (5.1:1). `body.dark-theme` in `styles/_tokens.scss` carries a lighter
+       amber for the dark surface, and `--appAccentFillColor` carries the fill
+       role in both themes. `--aareRiverColor` stays teal-green — that's the
+       shared Tagus "positive status" convention, not a brand color. */
+    --heraBlueColor: #b45309;
     --aareRiverColor: #14b8a6;
-    --blackColor: #260944;
-    --paragraphColor: #5b5b98;
+    --blackColor: #161a2e;
+    --paragraphColor: #475569;
     --whiteColor: #ffffff;
     --fontSize: 15px;
     --transition: .5s;
@@ -113,7 +110,7 @@ a {
     transition: var(--transition);
     color: var(--blackColor);
     text-decoration: none;
-    outline: 0 !important;
+    outline: 0;
 
     &:hover {
         text-decoration: none;
@@ -821,7 +818,7 @@ button {
                     background-color: #f5F7fa;
                     padding: 0 15px 2px 15px;
                     color: var(--blackColor);
-                    outline: 0 !important;
+                    outline: 0;
                     border-radius: 5px;
                     height: 41px;
                     width: 100%;
@@ -1427,46 +1424,6 @@ button {
                 }
             }
         }
-        .status-item {
-            #chart {
-                .apexcharts-tooltip {
-                    &.apexcharts-theme-light {
-                        border: none;
-                        background: var(--whiteColor);
-                        box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
-            
-                        .apexcharts-tooltip-title {
-                            padding: 8px 10px;
-                            border-bottom: none;
-                            margin-bottom: 3px;
-                            background: #f7faff;
-                            color: var(--blackColor);
-                            font: {
-                                weight: 600;
-                                size: 14px !important;
-                                family: var(--fontFamily) !important;
-                            };
-                        }
-                        .apexcharts-tooltip-text {
-                            color: var(--paragraphColor);
-                            font: {
-                                size: 14px !important;
-                                family: var(--fontFamily) !important;
-                            };
-                            .apexcharts-tooltip-text-y-value {
-                                color: var(--blackColor);
-                            }
-                        }
-                        .apexcharts-tooltip-marker {
-                            top: 0.5px;
-                            width: 10px;
-                            height: 10px;
-                            margin-right: 6px;
-                        }
-                    }
-                }
-            }
-        }
         .mat-mdc-checkbox {
             &.mat-accent {
                 .mat-mdc-checkbox-ripple {
@@ -1788,183 +1745,6 @@ button {
         }
         .mat-mdc-row, .mdc-data-table__content {
             font-family: var(--fontFamily);
-        }
-    }
-}
-
-// Chart CSS
-.chart {
-    .apexcharts-datalabel, .apexcharts-xaxis-label {
-        color: var(--blackColor);
-        font: {
-            family: var(--fontFamily) !important;
-            size: 14px;
-        };
-    }
-    .apexcharts-text {
-        color: var(--paragraphColor);
-        font: {
-            family: var(--fontFamily) !important;
-            size: 14px;
-        };
-    }
-    .apexcharts-title-text {
-        font-family: var(--fontFamily) !important;
-    }
-    .apexcharts-legend-text {
-        font-family: var(--fontFamily) !important;
-    }
-    .apexcharts-legend-marker {
-        margin-right: 5px;
-    }
-    .apexcharts-legend-series {
-        margin: 0 10px !important;
-    }
-    .apexcharts-tooltip {
-        &.apexcharts-theme-light {
-            border: none;
-            background: var(--whiteColor);
-            box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
-
-            .apexcharts-tooltip-title {
-                padding: 8px 10px;
-                border-bottom: none;
-                margin-bottom: 3px;
-                background: #f7faff;
-                color: var(--blackColor);
-                font: {
-                    weight: 600;
-                    size: 14px !important;
-                    family: var(--fontFamily) !important;
-                };
-            }
-            .apexcharts-tooltip-text {
-                color: var(--paragraphColor);
-                font: {
-                    size: 14px !important;
-                    family: var(--fontFamily) !important;
-                };
-                .apexcharts-tooltip-text-y-value {
-                    color: var(--blackColor);
-                }
-            }
-            .apexcharts-tooltip-marker {
-                top: 0.5px;
-                width: 10px;
-                height: 10px;
-                margin-right: 6px;
-            }
-        }
-    }
-    .apexcharts-xaxistooltip, .apexcharts-yaxistooltip {
-        border: 0;
-        background-color: var(--whiteColor);
-        box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
-
-        .apexcharts-xaxistooltip-text {
-            color: var(--blackColor);
-            font: {
-                weight: 600;
-                size: 14px !important;
-                family: var(--fontFamily) !important;
-            };
-        }
-        &::before, &::after {
-            display: none;
-        }
-    }
-    .apexcharts-tooltip-text {
-        font-family: var(--fontFamily) !important;
-    }
-    &.visitsByDayChart {
-        margin-bottom: -25px !important;
-    }
-    &.liveVisitsChart {
-        padding-bottom: 5px;
-    
-        .apexcharts-text {
-            font-size: 13px;
-        }
-        .apexcharts-tooltip {
-            .apexcharts-tooltip-text {
-                font: {
-                    size: 14px !important;
-                    family: var(--fontFamily) !important;
-                };
-            }
-        }
-        .apexcharts-datalabel, .apexcharts-datalabel-label, .apexcharts-datalabel-value, .apexcharts-datalabels, .apexcharts-pie-label, .apexcharts-xaxis-label {
-            font-family: var(--fontFamily) !important;
-        }
-    }
-    &.yourProgressChart {
-        margin-bottom: -10px !important;
-    }
-    &.hoursSpentChart {
-        margin-bottom: -20px !important;
-    }
-    &.salesAnalyticsChart {
-        margin-bottom: -25px !important;
-    }
-    &.tasksPerformanceChart {
-        .apexcharts-legend-marker {
-            top: 3.5px !important;
-        }
-        .apexcharts-legend-series {
-            margin: 0 10px 8px !important;
-        }
-    }
-    &.marketGraphChart {
-        margin-bottom: -10px !important;
-
-        .apexcharts-tooltip {
-            &.apexcharts-theme-light {
-                box-shadow: 0px 10px 35px rgba(50, 110, 189, 0.2);
-                border-radius: 10px;
-
-                .apexcharts-custom-tooltip, .apexcharts-tooltip-box {
-                    padding: 15px 18px;
-
-                    >div {
-                        margin: 0 0 11px;
-                        font-weight: 600;
-                        color: var(--paragraphColor);
-                        
-                        .value {
-                            font-weight: normal;
-                        }
-                        &:last-child {
-                            margin-bottom: 0;
-                        }
-                    }
-                }
-            }
-        }
-        .apexcharts-ycrosshairs-hidden, .apexcharts-ycrosshairs {
-            stroke: transparent;
-            display: none;
-        }
-    }
-    &.ticketsStatusChart {
-        margin: {
-            bottom: -30px !important;
-            top: -10px !important;
-        };
-    }
-    &.revenueSummaryChart {
-        margin: {
-            bottom: -30px !important;
-            top: -5px !important;
-        };
-        .apexcharts-datalabel, .apexcharts-xaxis-label {
-            font: {
-                size: 12px;
-            };
-        }
-    }
-    &.revenue-report-chart {
-        .apexcharts-marker {
-            transform: unset !important;
         }
     }
 }
@@ -2453,46 +2233,6 @@ quill-editor {
                     }
                 }
             }
-            .status-item {
-                #chart {
-                    .apexcharts-tooltip {
-                        &.apexcharts-theme-light {
-                            border: none;
-                            background: var(--whiteColor);
-                            box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
-                
-                            .apexcharts-tooltip-title {
-                                padding: 8px 10px;
-                                border-bottom: none;
-                                margin-bottom: 3px;
-                                background: #f7faff;
-                                color: var(--blackColor);
-                                font: {
-                                    weight: 600;
-                                    size: 14px !important;
-                                    family: var(--fontFamily) !important;
-                                };
-                            }
-                            .apexcharts-tooltip-text {
-                                color: #828690;
-                                font: {
-                                    size: 14px !important;
-                                    family: var(--fontFamily) !important;
-                                };
-                                .apexcharts-tooltip-text-y-value {
-                                    color: var(--blackColor);
-                                }
-                            }
-                            .apexcharts-tooltip-marker {
-                                top: 0.5px;
-                                width: 10px;
-                                height: 10px;
-                                margin-right: 6px;
-                            }
-                        }
-                    }
-                }
-            }
             .mat-mdc-checkbox {
                 &.mat-accent {
                     .mdc-form-field {
@@ -2601,92 +2341,6 @@ quill-editor {
                         background-color: var(--appAccentFillColor);
                     }
                 }
-            }
-        }
-    }
-
-    // Chart CSS
-    .chart {
-        .apexcharts {
-            &-datalabel {
-                color: var(--whiteColor);
-            }
-            &-text {
-                color: #828690;
-                fill: #828690;
-            }
-            &-pie-label {
-                color: var(--whiteColor);
-                fill: var(--whiteColor);
-            }
-            &-tooltip {
-                &.apexcharts-theme-light {
-                    background: #1e2227;
-        
-                    .apexcharts-tooltip-title {
-                        background: #0d1015;
-                        color: var(--whiteColor);
-                    }
-                    .apexcharts-tooltip-text {
-                        color: #828690;
-                        
-                        .apexcharts-tooltip-text-y-value {
-                            color: var(--whiteColor);
-                        }
-                    }
-                }
-            }
-            &-xaxistooltip, &-yaxistooltip {
-                background-color: #1e2227;
-        
-                .apexcharts-xaxistooltip-text {
-                    color: var(--whiteColor);
-                }
-            }
-            &-legend-text {
-                color: var(--whiteColor) !important;
-            }
-            &-grid-borders {
-                line {
-                    stroke: rgb(69, 69, 69);
-                }
-            }
-            &-gridlines-horizontal {
-                line {
-                    stroke: rgb(69, 69, 69);
-                }
-            }
-            &-gridlines-vertical {
-                line {
-                    stroke: rgb(69, 69, 69);
-                }
-            }
-            &-yaxis {
-                line {
-                    stroke: rgb(69, 69, 69);
-                }
-            }
-            &-menu {
-                background: #1e2227;
-                border-color: #1f2226;
-            }
-            &-menu-icon, &-reset-icon, &-zoom-icon, &-zoomin-icon, &-zoomout-icon {
-                svg {
-                    fill: var(--whiteColor) !important;
-                }
-            }
-            &-pie {
-                line, circle {
-                    stroke: rgb(69, 69, 69);
-                }
-            }
-            &-radar-series {
-                line, polygon {
-                    stroke: rgb(69, 69, 69);
-                }
-            }
-            &-title-text {
-                fill: var(--whiteColor);
             }
         }
     }
@@ -3286,20 +2940,6 @@ quill-editor {
                     }
                 }
             }
-            .status-item {
-                #chart {
-                    .apexcharts-tooltip {
-                        &.apexcharts-theme-light {
-                            .apexcharts-tooltip-marker {
-                                margin: {
-                                    right: 0;
-                                    left: 6px;
-                                };
-                            }
-                        }
-                    }
-                }
-            }
             &.enrolled-created-box {
                 .mat-mdc-tab-group {
                     .mat-mdc-tab-header {
@@ -3410,48 +3050,6 @@ quill-editor {
                         }
                     }
                 }
-            }
-        }
-    }
-
-    // Chart CSS
-    .chart {
-        .apexcharts-legend-marker {
-            margin: {
-                right: 0;
-                left: 5px;
-            };
-        }
-        .apexcharts-tooltip {
-            &.apexcharts-theme-light {
-                .apexcharts-tooltip-marker {
-                    margin: {
-                        right: 0;
-                        left: 6px;
-                    };
-                }
-            }
-        }
-        .apexcharts-toolbar {
-            right: auto !important;
-            left: 0;
-        }
-        &.visitsByDayChart {
-            .apexcharts-radar-series, .apexcharts-plot-series {
-                direction: ltr;
-            }
-        }
-        .apexcharts-radar-series {
-            direction: ltr;
-        }
-        &.sessionsByCountriesChart {
-            .apexcharts-yaxis-texts-g {
-                direction: ltr;
-            }
-        }
-        &.experienceChart {
-            .apexcharts-yaxis-texts-g {
-                direction: ltr;
             }
         }
     }
@@ -4241,56 +3839,6 @@ quill-editor {
                     padding: 15px 35px !important;
                 }
             }
-        }
-    }
-
-    // Chart CSS
-    .chart {
-        .apexcharts-datalabel, .apexcharts-xaxis-label {
-            font: {
-                size: 13px;
-            };
-        }
-        .apexcharts-text {
-            font: {
-                size: 13px;
-            };
-        }
-        .apexcharts-tooltip {
-            &.apexcharts-theme-light {
-                .apexcharts-tooltip-title {
-                    font: {
-                        size: 13px !important;
-                    };
-                }
-                .apexcharts-tooltip-text {
-                    font: {
-                        size: 13px !important;
-                    };
-                }
-            }
-        }
-        .apexcharts-xaxistooltip, .apexcharts-yaxistooltip {
-            .apexcharts-xaxistooltip-text {
-                font: {
-                    size: 14px !important;
-                };
-            }
-        }
-        &.liveVisitsChart {        
-            .apexcharts-text {
-                font-size: 13px;
-            }
-            .apexcharts-tooltip {
-                .apexcharts-tooltip-text {
-                    font: {
-                        size: 14px !important;
-                    };
-                }
-            }
-        }
-        &.visitsByDayChart {
-            margin-bottom: -30px;
         }
     }
 

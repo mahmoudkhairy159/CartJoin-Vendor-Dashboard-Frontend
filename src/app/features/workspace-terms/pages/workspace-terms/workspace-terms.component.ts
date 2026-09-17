@@ -6,11 +6,15 @@ import { catchError, of, tap } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { InlineStateComponent } from '@shared/components/inline-state/inline-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
+import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { WorkspaceTerms, WorkspaceTermsPayoutAccount } from '../../models/workspace-terms.model';
@@ -29,11 +33,15 @@ import { WorkspaceTermsApiService } from '../../services/workspace-terms-api.ser
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
+    DataTableCellDirective,
     DataTableComponent,
     EntityCardComponent,
     ErrorStateComponent,
+    InlineStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
+    StatCardComponent,
+    StatusChipComponent,
     LocalDateTimePipe,
   ],
   templateUrl: './workspace-terms.component.html',
@@ -49,6 +57,37 @@ export class WorkspaceTermsComponent {
   readonly terms = signal<WorkspaceTerms | null>(null);
 
   readonly dash = translatedComputed(() => this.i18n.instant('workspaceTerms.emptyValue'));
+
+  /** Chip tone for the tenant-vendor relationship status; `status_label` is
+   * already the display text, this only picks the color. The resource
+   * exposes `status` as a plain string (not the generated int-backed
+   * `TenantVendorStatus`), so the match is on the string content. */
+  readonly statusVariant = computed<StatusChipVariant>(() => {
+    // `status` is documented as a string but the API can also hand back the
+    // backing int of `TenantVendorStatus`; normalize before matching so
+    // neither shape throws.
+    const value = String(this.terms()?.status_label ?? this.terms()?.status ?? '').toLowerCase();
+    if (value.includes('approve')) {
+      return 'success';
+    }
+    if (value.includes('suspend') || value.includes('reject')) {
+      return 'danger';
+    }
+    if (value.includes('pending')) {
+      return 'warning';
+    }
+    return 'neutral';
+  });
+
+  readonly booleanLabels = translatedComputed(() => ({
+    1: this.i18n.instant('workspaceTerms.yes'),
+    0: this.i18n.instant('workspaceTerms.no'),
+  }));
+
+  readonly verifiedLabels = translatedComputed(() => ({
+    1: this.i18n.instant('workspaceTerms.verified'),
+    0: this.i18n.instant('workspaceTerms.unverified'),
+  }));
 
   readonly payoutAccounts = computed(() => this.terms()?.payout_accounts ?? []);
 

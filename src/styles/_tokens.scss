@@ -39,7 +39,7 @@
 
   --appPositiveSoftColor: rgba(21, 128, 61, 0.1);
   --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
-  --appNeutralSoftColor: rgba(15, 118, 110, 0.1);
+  --appNeutralSoftColor: rgba(180, 83, 9, 0.1);
   --appWarningSoftColor: rgba(180, 83, 9, 0.16);
   --appMutedSoftColor: rgba(71, 85, 105, 0.1);
 
@@ -57,18 +57,17 @@
   --appOnAccentColor: var(--whiteColor);
 
   /* ---- Brand accent ------------------------------------------------
-            Re-hued from the original purple to a teal (`#0F766E`), verified
-            the same way: contrast against white is the same number in both
-            directions (5.47:1), so one value covers teal-as-text on a white
-            card *and* white text on a teal fill — both a primary button's
-            label and every accent link clear AA.
+            Re-hued from the original purple to a warm amber/copper
+            (`#B45309`) — distinct from Admin's cobalt and Tenant's teal so
+            the three dashboards share one system with three unmistakable
+            identities. Clears AA as text on white (5.1:1).
 
             The two roles only diverge in the dark theme, where a fill still
             carries white text but accent *text* now sits on a near-black card
             and has to travel the other way. Hence: `--heraBlueColor` is the
-            accent-as-text value and is re-lightened below (12.14:1), while the
-            fill value stays put in both themes. */
-  --appAccentFillColor: #0f766e;
+            accent-as-text value and is re-lightened below, while the fill
+            value stays put in both themes. */
+  --appAccentFillColor: #b45309;
 
   /* The required marker on a form label, re-hued to a rose that still reads
             as "attention" alongside the new teal brand. Themed per side
@@ -107,14 +106,20 @@
   --appRadiusPill: 30px;
 
   /* ---- Shadows and gradients --------------------------------------- */
-  --appCardShadow: 0 4px 20px rgba(15, 118, 110, 0.07);
-  --appHoverShadow: 0 10px 30px rgba(15, 118, 110, 0.08);
-  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.55);
+  --appCardShadow: 0 4px 20px rgba(180, 83, 9, 0.07);
+  --appHoverShadow: 0 10px 30px rgba(180, 83, 9, 0.08);
+  --appAccentShadow: 0 6px 14px -6px rgba(180, 83, 9, 0.55);
+  --appOverlayShadow: 0 24px 60px -12px rgba(22, 26, 46, 0.28);
   /* Backdrop behind off-canvas drawers (mobile sidebar). */
   --appScrimColor: rgba(20, 23, 28, 0.45);
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.16), transparent 34%),
-    linear-gradient(135deg, rgba(94, 234, 212, 0.14), var(--whiteColor) 55%);
+    radial-gradient(circle at 85% 15%, rgba(180, 83, 9, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(251, 191, 36, 0.14), var(--whiteColor) 55%);
+
+  /* ---- Focus ring — the single visible-focus treatment for the app; see
+          `_motion.scss` `:focus-visible` rule. Never removed per-component. */
+  --appFocusRingColor: rgba(180, 83, 9, 0.55);
+  --appFocusRingWidth: 2px;
 
   /* ---- Breakpoints (values already in production use across _tables.scss,
             _header.scss, _sidebar.scss, data-table.component.ts and ~15
@@ -150,16 +155,14 @@ body.dark-theme {
   --appNegativeColor: #fb7185;
   /* `--appNeutralColor` is declared on `:root` as `var(--heraBlueColor)`, so
             it would otherwise bake in the light accent. The dark theme
-            carries a lighter teal for this role instead (10.6:1 against its
-            own chip tint, verified). Its only consumer is the status chip's
-            label, so nothing relies on it as a fill. */
-  --appNeutralColor: #5eead4;
+            carries a lighter amber for this role instead. Its only consumer
+            is the status chip's label, so nothing relies on it as a fill. */
+  --appNeutralColor: #fbbf24;
   --appRequiredMarkerColor: #fda4af;
   /* The near-black card reverses the requirement: the AA-darkened light
             accent would read poorly as text there, so the dark theme carries
-            a lighter teal instead (12.14:1, verified). Fills keep
-            `--appAccentFillColor`. */
-  --heraBlueColor: #5eead4;
+            a lighter amber instead. Fills keep `--appAccentFillColor`. */
+  --heraBlueColor: #fbbf24;
 
   --appWarningColor: #fbbf24;
 
@@ -176,7 +179,7 @@ body.dark-theme {
   --paragraphColor: #8f949f;
 
   --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
-  --appNeutralSoftColor: rgba(94, 234, 212, 0.16);
+  --appNeutralSoftColor: rgba(251, 191, 36, 0.16);
   --appPositiveSoftColor: rgba(20, 184, 166, 0.14);
   --appWarningSoftColor: rgba(251, 191, 36, 0.18);
   --appMutedSoftColor: rgba(255, 255, 255, 0.08);
@@ -201,10 +204,12 @@ body.dark-theme {
 
   --appCardShadow: none;
   --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.4);
-  --appScrimColor: rgba(0, 0, 0, 0.6);
+  --appAccentShadow: 0 6px 14px -6px rgba(180, 83, 9, 0.4);
+  --appOverlayShadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
   --appScrimColor: rgba(0, 0, 0, 0.6);
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.12), transparent 34%),
-    linear-gradient(135deg, rgba(94, 234, 212, 0.16), #14171c 55%);
+    radial-gradient(circle at 85% 15%, rgba(180, 83, 9, 0.12), transparent 34%),
+    linear-gradient(135deg, rgba(251, 191, 36, 0.16), #14171c 55%);
+
+  --appFocusRingColor: rgba(251, 191, 36, 0.65);
 }

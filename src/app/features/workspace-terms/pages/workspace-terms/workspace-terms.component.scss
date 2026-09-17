@@ -2,11 +2,24 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  &:not(:last-child) {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--appHairlineColor);
+  }
+}
+
+.workspace-terms__highlight {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
 }
 
 .workspace-terms__section-title {
-  margin-top: 16px;
+  margin-top: 0;
   margin-bottom: 8px;
+  font-family: var(--headingFontFamily);
   font-weight: 600;
   color: var(--appHeadingColor);
 }

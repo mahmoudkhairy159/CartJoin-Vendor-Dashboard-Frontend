@@ -37,18 +37,13 @@
   @if (commission(); as record) {
     <div class="commission-detail__content">
       <app-entity-card [title]="'commissions.detail.amount' | translate">
-        @if (hasNetAfterAdjustments()) {
-          <bdi dir="ltr" class="commission-detail__amount-primary">{{
-            record.net_after_adjustments | money
-          }}</bdi>
-          <span class="commission-detail__amount-secondary">{{
-            'commissions.detail.netAfterAdjustmentsHint' | translate
-          }}</span>
-        } @else {
-          <bdi dir="ltr" class="commission-detail__amount-primary">{{
-            record.commission_amount | money
-          }}</bdi>
-        }
+        <app-stat-card
+          [label]="'commissions.detail.amount' | translate"
+          [value]="(hasNetAfterAdjustments() ? record.net_after_adjustments : record.commission_amount) | money"
+          [hint]="hasNetAfterAdjustments() ? ('commissions.detail.netAfterAdjustmentsHint' | translate) : null"
+          tone="success"
+          icon="ri-percent-line"
+        />
 
         <div class="mt-15">
           <bdi dir="ltr" class="commission-detail__amount-secondary">{{
