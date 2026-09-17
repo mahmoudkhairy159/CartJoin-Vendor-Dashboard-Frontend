@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
@@ -160,16 +160,26 @@ import { personInitials } from '@shared/utils/person-initials';
                   {{ workspace.name }}
                   <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
                 </button>
-                <mat-menu #workspaceMenu="matMenu" xPosition="before">
+                <mat-menu
+                  #workspaceMenu="matMenu"
+                  class="workspace-menu-dropdown"
+                  xPosition="before"
+                  (menuOpened)="onWorkspaceMenuOpened()"
+                >
                   <ul class="m-0">
                     @for (item of workspaces(); track item.tenantId) {
                       <li>
                         <button
                           type="button"
-                          class="w-100 text-start bg-transparent border-none"
+                          class="workspace-menu-item"
+                          [class.active]="item.tenantId === workspace.tenantId"
                           (click)="workspaceStore.selectWorkspace(item.tenantId)"
                         >
-                          {{ item.name }}
+                          <i class="ri-store-2-line" aria-hidden="true"></i>
+                          <span>{{ item.name }}</span>
+                          @if (item.tenantId === workspace.tenantId) {
+                            <i class="ri-check-line workspace-menu-item__check" aria-hidden="true"></i>
+                          }
                         </button>
                       </li>
                     }
@@ -268,12 +278,30 @@ export class HeaderComponent {
   readonly workspaceStore = inject(WorkspaceStore);
 
   private readonly permissions = inject(PermissionService);
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly today = new Date();
   private readonly appsTrigger = viewChild.required<MatMenuTrigger>('appsTrigger');
   private readonly navSearch = viewChild.required(NavSearchComponent);
 
   readonly activeWorkspace = this.workspaceStore.activeWorkspace;
   readonly workspaces = this.workspaceStore.availableWorkspaces;
+
+  /**
+   * The workspace switcher's `mat-menu` panel is portaled to the CDK overlay
+   * container at the document root, not nested under the trigger button, so
+   * it can't inherit a locally-scoped CSS variable. Measuring the trigger on
+   * open and writing `--workspace-menu-width` onto the root element is the
+   * simplest way to make the panel match the button's actual rendered width
+   * (which varies with the workspace name) instead of a guessed fixed value.
+   */
+  onWorkspaceMenuOpened(): void {
+    const trigger = this.elementRef.nativeElement.querySelector('[data-testid="header-store-name"]');
+    if (!trigger) {
+      return;
+    }
+    const width = Math.max(trigger.getBoundingClientRect().width, 180);
+    document.documentElement.style.setProperty('--workspace-menu-width', `${width}px`);
+  }
 
   /** Machine-readable `datetime` for the header's date chip (`YYYY-MM-DD`). */
   readonly isoDate = toIsoDate(this.today);
