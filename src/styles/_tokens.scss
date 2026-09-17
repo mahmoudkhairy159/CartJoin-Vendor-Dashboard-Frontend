@@ -102,7 +102,7 @@
   --appBorderColor: #eef0f7;
   --appHairlineColor: #f7faff;
   --appControlBorderColor: #b1b5c3;
-  --appSubtleBorderColor: rgba(20, 184, 166, 0.16);
+  --appSubtleBorderColor: rgba(180, 83, 9, 0.16);
   /* Sticky action bars: the card hairline in light, the stronger control
             border in dark where a hairline disappears against the card. */
   --appActionBarBorderColor: var(--appBorderColor);
@@ -112,7 +112,7 @@
             import filename — reads as data rather than prose and must not
             re-order under RTL. Declared once here so no feature spells its
             own stack. */
-  --appFontMono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+  --appFontMono: var(--fontFamilyMono);
 
   /* ---- Radii (Tagus: 10px cards, 8px controls, 5px buttons, 4px badges,
             30px pills) ------------------------------------------------- */
