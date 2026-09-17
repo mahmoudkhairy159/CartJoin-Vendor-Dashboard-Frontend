@@ -23,7 +23,13 @@
         </app-action-button>
       </ng-container>
     </app-detail-header>
+  }
 
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (tax(); as record) {
     <app-entity-card [title]="'taxes.detail.summary' | translate">
       <dl class="entity-detail__facts">
         <div class="entity-detail__fact">
