@@ -57,11 +57,19 @@ import { I18nService } from '@core/i18n/i18n.service';
     /* One elevated surface for the whole form. Tagus's demo leaves the heading
        and submit button on the bare page with only the inputs on white, which
        reads as an unfinished fragment on a wide viewport; the card tokens
-       (radius/shadow/dark surface) are the template's own. */
+       (radius/shadow/dark surface) are the template's own.
+
+       Now that .auth-layout paints --appHeroGradient behind it (see
+       auth-layout.component.ts), the card needs a touch more definition to
+       read as sitting on that backdrop rather than blending into it: a
+       hairline border from the existing token set plus a slightly larger
+       radius derived from --appRadiusCard (10px) rather than a new literal,
+       proportioned for a hero-sized card instead of a table/list card. */
     .tagus-form {
       padding: 35px;
       background-color: var(--whiteColor);
-      border-radius: 15px;
+      border: 1px solid var(--appSubtleBorderColor);
+      border-radius: calc(var(--appRadiusCard) * 1.5);
       box-shadow: var(--appCardShadow);
     }
 

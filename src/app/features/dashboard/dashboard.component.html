@@ -50,7 +50,7 @@
       [errorMessage]="overviewErrorMessage()"
       (retry)="retry()"
     >
-      <div class="dashboard-stat-grid">
+      <div class="dashboard-stat-grid dashboard-stagger">
         <app-stat-card
           data-testid="dashboard-metric-sales"
           icon="ri-money-dollar-circle-line"
@@ -83,7 +83,7 @@
   </div>
 </div>
 
-<div class="row">
+<div class="row dashboard-stagger">
   <!-- -------------------------------------------------------------- Sales -->
   <div class="col-xl-3 col-sm-6">
     <app-dashboard-tile

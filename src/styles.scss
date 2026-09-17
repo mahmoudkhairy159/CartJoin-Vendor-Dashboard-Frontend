@@ -13,7 +13,7 @@ html {
             primary: mat.$cyan-palette,
             tertiary: mat.$green-palette,
         ),
-        typography: Open Sans,
+        typography: 'IBM Plex Sans',
         density: 0,
     ));
 
@@ -27,8 +27,23 @@ html {
 
 /* You can add global styles to this file, and also import other style files */
 :root {
-    --fontFamily: 'Open Sans', sans-serif;
-    --headingFontFamily: 'Raleway', sans-serif;
+    /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
+       `build.options.styles` for the weight files loaded and
+       `font-display: swap` is set by fontsource on every face — no runtime
+       Google Fonts request, no FOUC).
+
+       Body/UI: IBM Plex Sans — designed by IBM specifically for dense
+       interface use (data tables, form labels, small dashboard widgets), so
+       it keeps real character (distinctive two-storey "a", squared-off
+       terminals) while staying highly legible at 13-15px, unlike a purely
+       generic system stack.
+
+       Display: Sora — a geometric companion with more personality for page
+       titles and the sidebar brand mark, used only at 600/700 weight so it
+       reads as a deliberate accent rather than the workhorse body font. */
+    --fontFamily: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --fontFamilyDisplay: 'Sora', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --headingFontFamily: var(--fontFamilyDisplay);
     /* Re-hued from the original Tagus purple to a teal brand accent. Darkened
        to #0f766e to clear AA both as text and under white text (5.47:1 on
        white, verified). `body.dark-theme` in `styles/_tokens.scss` carries a
