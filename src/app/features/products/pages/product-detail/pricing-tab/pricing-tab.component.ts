@@ -100,6 +100,16 @@ export class PricingTabComponent {
     [ProductPriceType.MEMBER]: this.i18n.instant('products.pricing.type.member'),
   }));
 
+  /**
+   * The `let-row` template context of `appDataTableCell` is untyped, so
+   * `row.type` in the template is `any` — indexing a `Record<ProductPriceType,
+   * string>` with an `any` key fails Angular's template type-checker (TS7053)
+   * even though the runtime value is always a valid `ProductPriceType`.
+   */
+  typeLabelFor(row: ProductPrice): string {
+    return this.typeLabels()[row.type] ?? row.type_label ?? '';
+  }
+
   readonly columns = translatedComputed(() => [
     { key: 'type', header: this.i18n.instant('products.pricing.columns.type') },
     { key: 'price', header: this.i18n.instant('products.pricing.columns.price'), align: 'end' as const },

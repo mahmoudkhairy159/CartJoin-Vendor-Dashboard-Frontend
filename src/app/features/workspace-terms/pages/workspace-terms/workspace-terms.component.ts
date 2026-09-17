@@ -11,6 +11,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { WorkspaceTerms, WorkspaceTermsPayoutAccount } from '../../models/workspace-terms.model';
 import { WorkspaceTermsApiService } from '../../services/workspace-terms-api.service';
@@ -33,6 +34,7 @@ import { WorkspaceTermsApiService } from '../../services/workspace-terms-api.ser
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
+    LocalDateTimePipe,
   ],
   templateUrl: './workspace-terms.component.html',
   styleUrl: './workspace-terms.component.scss',

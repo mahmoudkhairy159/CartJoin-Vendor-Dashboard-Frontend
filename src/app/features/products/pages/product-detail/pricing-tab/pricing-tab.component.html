@@ -62,7 +62,7 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="type" let-row>
-          <bdi dir="auto">{{ typeLabels()[row.type] ?? row.type_label }}</bdi>
+          <bdi dir="auto">{{ typeLabelFor(row) }}</bdi>
         </ng-template>
 
         <ng-template appDataTableCell="price" let-row>

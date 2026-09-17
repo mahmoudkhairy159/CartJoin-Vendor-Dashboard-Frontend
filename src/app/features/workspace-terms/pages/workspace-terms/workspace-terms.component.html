@@ -35,7 +35,7 @@
             <i class="ri-calendar-check-line" aria-hidden="true"></i>
             {{ 'workspaceTerms.fields.approvedAt' | translate }}
           </dt>
-          <dd>{{ record.approved_at || dash() }}</dd>
+          <dd>{{ record.approved_at | localDateTime: 'medium':dash() }}</dd>
         </div>
       </dl>
 
