@@ -130,6 +130,42 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   readonly selectedImagePreview = signal<string | null>(null);
   private selectedImageFile: File | null = null;
 
+  /** Gallery additions queued for this save: `file -> preview URL`. */
+  readonly galleryPreviews = signal<{ file: File; url: string }[]>([]);
+
+  /** House upload limits — mirrored from the backend's `images.*` rules. */
+  protected readonly maxImages = 10;
+  private readonly maxImageBytes = 5_000 * 1024; // `max:5000` = 5 MB (kilobytes)
+  private readonly acceptedMimes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+
+  galleryFull = computed(() => this.galleryPreviews().length >= this.maxImages);
+
+  onGallerySelected(input: HTMLInputElement): void {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    for (const file of files) {
+      if (this.galleryPreviews().length >= this.maxImages) {
+        this.toast.error('products.form.errors.tooManyImages');
+        break;
+      }
+      if (!this.acceptedMimes.includes(file.type) || file.size > this.maxImageBytes) {
+        this.toast.error('products.form.errors.imageInvalid');
+        continue;
+      }
+      this.galleryPreviews.update((entries) => [...entries, { file, url: URL.createObjectURL(file) }]);
+    }
+  }
+
+  removeGalleryImage(index: number): void {
+    this.galleryPreviews.update((entries) => {
+      const [removed] = entries.splice(index, 1);
+      if (removed) {
+        URL.revokeObjectURL(removed.url);
+      }
+      return [...entries];
+    });
+  }
+
   /** Stays false until the picker is touched, so an untouched edit omits `categories`. */
   private readonly categoriesTouched = signal(false);
 
@@ -274,6 +310,9 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       is_featured: raw.is_featured ? 1 : 0,
       ...(includeCategories ? { categories: raw.categories } : {}),
       ...(this.selectedImageFile ? { image: this.selectedImageFile } : {}),
+      ...(this.galleryPreviews().length > 0
+        ? { images: this.galleryPreviews().map((entry) => entry.file) }
+        : {}),
     };
 
     const request: Observable<unknown> =
@@ -287,6 +326,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         this.form.markAsPristine();
         this.categoriesTouched.set(false);
         this.selectedImageFile = null;
+        this.galleryPreviews.set([]);
         this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
         this.backToList();
       },

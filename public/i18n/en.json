@@ -1123,7 +1123,7 @@
         "type": "Type",
         "brand": "Brand",
         "categories": "Categories",
-        "image": "Product image",
+        "image": "Upload Image",
         "weight": "Weight",
         "weightUnit": "Weight unit",
         "width": "Width",
@@ -1136,7 +1136,8 @@
       "hints": {
         "slug": "Leave blank to generate one from the name.",
         "categories": "The first category you add becomes the primary category.",
-        "image": "PNG or JPG. Replaces the current image on save."
+        "image": "PNG or JPG. Replaces the current image on save.",
+        "gallery": "Up to 10 images per save. JPG, PNG, WEBP up to 5 MB each."
       },
       "classification": {
         "title": "Classification"
@@ -1147,6 +1148,15 @@
       },
       "dimensions": {
         "title": "Dimensions"
+      },
+      "gallery": {
+        "title": "Gallery",
+        "add": "Drop images here, or click to browse",
+        "remove": "Remove image"
+      },
+      "errors": {
+        "imageInvalid": "That file is not a supported image or exceeds 5 MB.",
+        "tooManyImages": "You can attach up to 10 images per save."
       }
     },
     "detail": {

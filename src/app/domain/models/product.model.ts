@@ -161,6 +161,8 @@ export interface ProductCreatePayload {
   slug?: string | null;
   /** Multipart only when present; `toRequestBody` decides the body shape. */
   image?: File | null;
+  /** Gallery additions — each becomes a `product_images` row server-side. */
+  images?: File[];
   brand_id?: number | null;
   /** Category ids; the first is treated as primary. Omitted leaves the pivot alone. */
   categories?: number[];

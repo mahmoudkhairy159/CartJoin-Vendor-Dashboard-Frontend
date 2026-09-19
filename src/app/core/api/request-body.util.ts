@@ -11,12 +11,14 @@ export function toRequestBody<TPayload extends object>(payload: TPayload): TPayl
   if (!hasFile(payload)) {
     const {
       image: _image,
+      images: _images,
       logo: _logo,
       icon: _icon,
       mobile_image: _mobileImage,
       ...jsonPayload
     } = payload as TPayload & {
       image?: File;
+      images?: File[];
       logo?: File;
       icon?: File;
       mobile_image?: File;
@@ -54,6 +56,17 @@ function appendFormValue(formData: FormData, key: string, value: unknown): void 
 
   if (value instanceof File) {
     formData.append(key, value);
+    return;
+  }
+
+  // Laravel array inputs: `images[]` appends one entry per file so the
+  // request validates as `images` (array) + `images.*` (image).
+  if (Array.isArray(value)) {
+    value.forEach((entry) => {
+      if (entry instanceof File) {
+        formData.append(`${key}[]`, entry);
+      }
+    });
     return;
   }
 
