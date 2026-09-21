@@ -14,6 +14,9 @@
     top: 0;
 
     .header-left-side {
+        min-width: 0;
+        flex: 0 1 auto;
+
         .burger-menu {
             padding: 0;
             border: none;
@@ -77,6 +80,8 @@
         }
         .search-box {
             width: 300px;
+            max-width: 100%;
+            min-width: 170px;
 
             .input-search {
                 background-color: #f5F7fa;
@@ -1365,14 +1370,28 @@
  * overlapping the avatar or chevron.
  */
 .header-area {
+    /* The header is one visual bar: the right-side controls must never wrap
+       onto a second row (a wrapped profile block grows the bar to ~107px and
+       reads as a layout bug). The row keeps every control on one line and
+       sheds width in a defined order instead: search shrinks, then the date
+       chip drops below 1400px (existing rule), then the profile label
+       truncates. Only under 768px does it legitimately stack, centred. */
+    .d-md-flex {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
     .header-right-side {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         justify-content: flex-end;
+        align-items: center;
         gap: 10px 15px;
         min-width: 0;
+        flex: 1 1 auto;
 
         li {
             margin-right: 0;
+            flex: 0 0 auto;
 
             &.header-date-item {
                 display: block;
@@ -1391,8 +1410,10 @@
 
             .profile-btn.header-profile-trigger {
                 max-width: 300px;
+                min-width: 0;
                 min-height: 45px;
                 padding: 2px 28px 2px 0 !important;
+                flex: 0 1 auto;
 
                 .mdc-button__label {
                     display: inline-flex;
@@ -1475,10 +1496,57 @@
     }
 }
 
+@media only screen and (max-width: 991px) {
+    /* Below desktop the header becomes two tidy rows: search row, then the
+       account row. The search pill must not overlap the icon buttons, and the
+       rows must not overflow horizontally. */
+    .header-area {
+        padding: 12px 15px;
+        position: static;
+
+        .d-md-flex {
+            flex-wrap: wrap;
+            gap: 10px 0;
+        }
+
+        .header-left-side {
+            flex: 1 1 100%;
+
+            .burger-menu {
+                margin-right: 12px;
+            }
+            .menu-btn {
+                margin-right: 12px;
+            }
+            .search-box {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+        }
+
+        .header-right-side {
+            flex: 1 1 100%;
+            flex-wrap: nowrap;
+            justify-content: flex-end;
+            gap: 6px;
+
+            li {
+                margin: 0;
+                flex: 0 0 auto;
+
+                .btn,
+                .header-date {
+                    min-height: 40px;
+                }
+            }
+        }
+    }
+}
+
 @media only screen and (max-width: 767px) {
     .header-area {
         .header-right-side {
-            justify-content: center;
+            justify-content: flex-end;
             gap: 8px;
 
             li {
