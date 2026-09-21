@@ -11,6 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -166,7 +167,7 @@ export class NotificationDetailComponent {
             this.status.set('not-found');
             return;
           }
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });
@@ -196,7 +197,7 @@ export class NotificationDetailComponent {
         },
         error: (error: ApiError) => {
           this.marking.set(false);
-          this.toast.error(error.message);
+          this.toast.error(apiErrorMessage(error));
         },
       });
   }

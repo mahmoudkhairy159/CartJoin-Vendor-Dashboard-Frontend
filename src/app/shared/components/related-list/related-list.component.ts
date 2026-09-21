@@ -19,23 +19,24 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
   selector: 'app-related-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgComponentOutlet, TranslatePipe, LoadingBlockComponent, ErrorStateComponent],
+  /*
+   * No `.app-detail-tabs__panel` wrapper: `app-detail-tabs` — this
+   * component's only consumer — now applies it to every tab body, projected
+   * or related alike. Wrapping here too would double the panel's top padding.
+   */
   template: `
-    <div class="app-detail-tabs__panel">
-      @if (failed()) {
-        <app-error-state
-          [title]="'errors.generic' | translate"
-          [message]="'errors.generic' | translate"
-          [retryLabel]="'actions.retry' | translate"
-          (retry)="retry.update(increment)"
-        />
-      } @else if (component(); as loaded) {
-        <ng-container
-          *ngComponentOutlet="loaded; injector: scopedInjector(); inputs: tab().inputs"
-        />
-      } @else {
-        <app-loading-block [label]="'relationships.loading' | translate" />
-      }
-    </div>
+    @if (failed()) {
+      <app-error-state
+        [title]="'errors.generic' | translate"
+        [message]="'errors.generic' | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry.update(increment)"
+      />
+    } @else if (component(); as loaded) {
+      <ng-container *ngComponentOutlet="loaded; injector: scopedInjector(); inputs: tab().inputs" />
+    } @else {
+      <app-loading-block [label]="'relationships.loading' | translate" />
+    }
   `,
 })
 export class RelatedListComponent {

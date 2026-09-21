@@ -184,7 +184,8 @@
     "offline": "Cannot reach the server. Check your connection and try again.",
     "server": "The server could not complete the request. Try again shortly.",
     "backToDashboard": "Back to dashboard",
-    "throttled": "Too many attempts. Please try again in a moment."
+    "throttled": "Too many attempts. Please try again in a moment.",
+    "workspaceScope": "This store is not an approved vendor of the workspace you are signed in to. Switch workspace, or contact the marketplace."
   },
   "export": {
     "actions": {
@@ -1511,10 +1512,6 @@
         "title": "Your store could not be found",
         "description": "We could not load your store profile. Try again, or contact the marketplace if this keeps happening."
       }
-    },
-    "errors": {
-      "forbidden": "Your role on this store cannot view this. Ask whoever manages your store’s users for access.",
-      "workspaceScope": "This store is not an approved vendor of the workspace you are signed in to. Switch workspace, or contact the marketplace."
     }
   },
   "geo": {

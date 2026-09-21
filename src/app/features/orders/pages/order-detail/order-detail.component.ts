@@ -18,6 +18,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -303,7 +304,7 @@ export class OrderDetailComponent {
     id: number,
   ): boolean {
     if (error.statusCode === 422) {
-      this.toast.error(error.message || 'orders.transitions.illegal');
+      this.toast.error(apiErrorMessage(error, 'orders.transitions.illegal'));
       this.load(id);
       return true;
     }
@@ -329,7 +330,7 @@ export class OrderDetailComponent {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

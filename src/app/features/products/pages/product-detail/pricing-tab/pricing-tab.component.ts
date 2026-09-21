@@ -16,6 +16,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -112,7 +113,11 @@ export class PricingTabComponent {
 
   readonly columns = translatedComputed(() => [
     { key: 'type', header: this.i18n.instant('products.pricing.columns.type') },
-    { key: 'price', header: this.i18n.instant('products.pricing.columns.price'), align: 'end' as const },
+    {
+      key: 'price',
+      header: this.i18n.instant('products.pricing.columns.price'),
+      align: 'end' as const,
+    },
     {
       key: 'min_quantity',
       header: this.i18n.instant('products.pricing.columns.minQuantity'),
@@ -223,7 +228,7 @@ export class PricingTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

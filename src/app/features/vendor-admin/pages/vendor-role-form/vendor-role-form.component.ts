@@ -16,6 +16,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, forkJoin, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -108,7 +109,11 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
-    { controlName: 'name', label: this.i18n.instant('vendorRoles.form.fields.name'), required: true },
+    {
+      controlName: 'name',
+      label: this.i18n.instant('vendorRoles.form.fields.name'),
+      required: true,
+    },
     {
       controlName: 'description',
       label: this.i18n.instant('vendorRoles.form.fields.description'),
@@ -232,7 +237,7 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

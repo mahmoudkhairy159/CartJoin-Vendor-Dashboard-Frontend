@@ -59,30 +59,28 @@
   @if (record(); as notification) {
     <app-detail-tabs [tabs]="tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="inbox__grid">
-            <div class="inbox__grid-item">
-              <app-info-card
-                [title]="'notifications.detail.summary' | translate"
-                [rows]="detailRows()"
-              />
-            </div>
-
-            <div class="inbox__grid-item">
-              <app-info-card [title]="'notifications.detail.message' | translate">
-                <p class="mb-0">{{ notification.message || dash() }}</p>
-              </app-info-card>
-            </div>
+        <div class="inbox__grid">
+          <div class="inbox__grid-item">
+            <app-info-card
+              [title]="'notifications.detail.summary' | translate"
+              [rows]="detailRows()"
+            />
           </div>
 
-          <!-- Whatever the sender attached; its shape is not documented. -->
-          <section class="mt-25">
-            <app-json-viewer
-              [title]="'notifications.inbox.payload' | translate"
-              [data]="notification.data"
-            />
-          </section>
+          <div class="inbox__grid-item">
+            <app-info-card [title]="'notifications.detail.message' | translate">
+              <p class="mb-0">{{ notification.message || dash() }}</p>
+            </app-info-card>
+          </div>
         </div>
+
+        <!-- Whatever the sender attached; its shape is not documented. -->
+        <section class="mt-25">
+          <app-json-viewer
+            [title]="'notifications.inbox.payload' | translate"
+            [data]="notification.data"
+          />
+        </section>
       </ng-template>
     </app-detail-tabs>
   }

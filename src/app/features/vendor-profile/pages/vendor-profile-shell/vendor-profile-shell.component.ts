@@ -1,14 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -27,7 +22,6 @@ import {
 import { PageStatus } from '@shared/utils/page-status';
 import { VendorProfile } from '../../models/vendor-profile.model';
 import { VendorProfileApiService } from '../../services/vendor-profile-api.service';
-import { vendorProfileErrorMessage } from '../../vendor-profile-errors';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 import { AddressesTabComponent } from '../addresses-tab/addresses-tab.component';
 import { DocumentsTabComponent } from '../documents-tab/documents-tab.component';
@@ -139,10 +133,7 @@ const TABS: readonly DetailTabDescriptor[] = [
 
       <app-detail-tabs [tabs]="tabs" testId="vendor-profile-tabs">
         <ng-template appDetailTabContent="profile">
-          <app-vendor-profile-tab
-            (dirtyChange)="profileDirty.set($event)"
-            (saved)="reload()"
-          />
+          <app-vendor-profile-tab (dirtyChange)="profileDirty.set($event)" (saved)="reload()" />
         </ng-template>
         <ng-template appDetailTabContent="addresses">
           <app-vendor-addresses-tab />
@@ -206,7 +197,7 @@ export class VendorProfileShellComponent implements CanLeaveWithUnsavedChanges {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(vendorProfileErrorMessage(error));
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set(error.statusCode === 404 ? 'not-found' : 'error');
           return of(undefined);
         }),

@@ -105,12 +105,10 @@ describe('VendorProfileShellComponent', () => {
   });
 
   it('names a permissions refusal instead of echoing the bare "Unauthorized"', async () => {
-    await mount(() =>
-      throwError(() => ({ statusCode: 403, message: 'Unauthorized' }) as ApiError),
-    );
+    await mount(() => throwError(() => ({ statusCode: 403, message: 'Unauthorized' }) as ApiError));
 
     expect(component.status()).toBe('error');
-    expect(component.errorMessage()).toBe('vendorProfile.errors.forbidden');
+    expect(component.errorMessage()).toBe('errors.forbidden.toast');
   });
 
   it('explains a rejected workspace rather than repeating "Route not found"', async () => {
@@ -122,7 +120,7 @@ describe('VendorProfileShellComponent', () => {
     );
 
     expect(component.status()).toBe('not-found');
-    expect(component.errorMessage()).toBe('vendorProfile.errors.workspaceScope');
+    expect(component.errorMessage()).toBe('errors.workspaceScope');
   });
 
   it('still shows a record-specific 404 in the backend’s own words', async () => {

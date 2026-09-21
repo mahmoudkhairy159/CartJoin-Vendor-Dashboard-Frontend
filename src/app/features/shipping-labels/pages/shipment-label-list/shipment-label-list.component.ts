@@ -13,13 +13,17 @@ import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { ListStatus } from '@shared/utils/list-page';
@@ -27,7 +31,6 @@ import { ShipmentLabel } from '../../models/shipment-label.model';
 import { ShippingLabelsApiService } from '../../services/shipping-labels-api.service';
 import { SHIPPING_LABEL_PERMISSIONS } from '../../shipping-labels.permissions';
 import { UploadLabelDialogComponent, UploadLabelDialogData } from './upload-label-dialog.component';
-
 
 /**
  * Embedded, unpaginated section on `shipment-detail` — labels always belong
@@ -104,9 +107,12 @@ export class ShipmentLabelListComponent implements OnInit {
 
   uploadLabel(): void {
     this.dialog
-      .open<UploadLabelDialogComponent, UploadLabelDialogData, boolean>(UploadLabelDialogComponent, {
-        data: { shipmentId: this.shipmentId() },
-      })
+      .open<UploadLabelDialogComponent, UploadLabelDialogData, boolean>(
+        UploadLabelDialogComponent,
+        {
+          data: { shipmentId: this.shipmentId() },
+        },
+      )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -131,7 +137,7 @@ export class ShipmentLabelListComponent implements OnInit {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

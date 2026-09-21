@@ -1,9 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, of } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { ApiError } from '@core/models/api-error.model';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -208,7 +216,7 @@ export class FaqListComponent {
           this.status.set('ready');
         },
         error: (error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });

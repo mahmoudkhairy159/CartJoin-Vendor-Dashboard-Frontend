@@ -1,20 +1,34 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { InlineStateComponent } from '@shared/components/inline-state/inline-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
-import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusChipComponent,
+  StatusChipVariant,
+} from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { WorkspaceTerms, WorkspaceTermsPayoutAccount } from '../../models/workspace-terms.model';
@@ -91,9 +105,14 @@ export class WorkspaceTermsComponent {
 
   readonly payoutAccounts = computed(() => this.terms()?.payout_accounts ?? []);
 
-  readonly payoutColumns = translatedComputed<readonly DataTableColumn<WorkspaceTermsPayoutAccount>[]>(() => [
+  readonly payoutColumns = translatedComputed<
+    readonly DataTableColumn<WorkspaceTermsPayoutAccount>[]
+  >(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), cell: (row) => String(row.id) },
-    { key: 'provider', header: this.i18n.instant('workspaceTerms.payoutAccounts.columns.provider') },
+    {
+      key: 'provider',
+      header: this.i18n.instant('workspaceTerms.payoutAccounts.columns.provider'),
+    },
     {
       key: 'external_account_reference',
       header: this.i18n.instant('workspaceTerms.payoutAccounts.columns.reference'),
@@ -102,7 +121,9 @@ export class WorkspaceTermsComponent {
       key: 'is_verified',
       header: this.i18n.instant('workspaceTerms.payoutAccounts.columns.verified'),
       cell: (row) =>
-        this.i18n.instant(row.is_verified ? 'workspaceTerms.verified' : 'workspaceTerms.unverified'),
+        this.i18n.instant(
+          row.is_verified ? 'workspaceTerms.verified' : 'workspaceTerms.unverified',
+        ),
     },
   ]);
 
@@ -133,7 +154,7 @@ export class WorkspaceTermsComponent {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

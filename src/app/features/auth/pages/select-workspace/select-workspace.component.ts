@@ -176,6 +176,14 @@ export class SelectWorkspaceComponent {
           }
         },
         error: (error: ApiError) => {
+          // Deliberately *not* `apiErrorMessage`. That helper's taxonomy is
+          // about the vendor-api's tenant-scoped surface — 403 "Unauthorized",
+          // the tenant-scope 404 — and none of it applies here:
+          // `GET /tenant-workspaces` is the one endpoint exempt from
+          // `ResolveVendorTenantMiddleware`, and it runs before a workspace
+          // exists to be scoped to. This screen's own copy ("we could not load
+          // your workspaces") says more than "the server could not complete
+          // the request" would.
           this.errorMessage.set(error?.message || 'auth.selectWorkspace.errorBody');
           this.loading.set(false);
         },

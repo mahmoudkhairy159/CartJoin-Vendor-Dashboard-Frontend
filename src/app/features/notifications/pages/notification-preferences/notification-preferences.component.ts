@@ -13,6 +13,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -130,7 +131,7 @@ export class NotificationPreferencesComponent {
           this.status.set('ready');
         },
         error: (error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });
@@ -232,7 +233,7 @@ export class NotificationPreferencesComponent {
         },
         error: (error: ApiError) => {
           this.setBusy(topicKey, false);
-          this.toast.error(error.message);
+          this.toast.error(apiErrorMessage(error));
         },
       });
   }

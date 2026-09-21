@@ -13,6 +13,7 @@ import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -33,10 +34,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { Settlement, SettlementLine } from '../../models/settlement.model';
 import { SettlementsApiService } from '../../services/settlements-api.service';
-import {
-  payoutStatusLabels,
-  payoutStatusVariant,
-} from '../payout-views';
+import { payoutStatusLabels, payoutStatusVariant } from '../payout-views';
 import {
   settlementLineColumns,
   settlementLineSourceReference,
@@ -114,10 +112,20 @@ export class SettlementDetailComponent {
   });
 
   readonly closedAt = computed(() =>
-    formatBackendUtcDateTime(this.settlement()?.closed_at ?? null, this.locale, 'long', this.dash()),
+    formatBackendUtcDateTime(
+      this.settlement()?.closed_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
   readonly approvedAt = computed(() =>
-    formatBackendUtcDateTime(this.settlement()?.approved_at ?? null, this.locale, 'long', this.dash()),
+    formatBackendUtcDateTime(
+      this.settlement()?.approved_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
   readonly paidAt = computed(() =>
     formatBackendUtcDateTime(this.settlement()?.paid_at ?? null, this.locale, 'long', this.dash()),
@@ -182,7 +190,7 @@ export class SettlementDetailComponent {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

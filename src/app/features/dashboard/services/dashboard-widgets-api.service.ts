@@ -2,6 +2,7 @@ import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
@@ -89,15 +90,13 @@ export class DashboardWidgetsApiService {
           : {}),
       })
       .pipe(
-        map(
-          (summary): DashboardOverviewResult => ({
-            overview: this.toSlice(summary?.overview),
-            sales: this.toSlice(summary?.sales),
-            openOrders: this.toSlice(summary?.open_orders),
-            lowStock: this.toSlice(summary?.low_stock),
-            productReview: this.toSlice(summary?.product_review),
-          }),
-        ),
+        map((summary): DashboardOverviewResult => ({
+          overview: this.toSlice(summary?.overview),
+          sales: this.toSlice(summary?.sales),
+          openOrders: this.toSlice(summary?.open_orders),
+          lowStock: this.toSlice(summary?.low_stock),
+          productReview: this.toSlice(summary?.product_review),
+        })),
         catchError((error: ApiError) => {
           // One request backs the whole screen now, so a failure here is
           // shared by every tile — mirrored onto all five slices rather than
@@ -105,8 +104,9 @@ export class DashboardWidgetsApiService {
           // per-key (rather than one shared literal reused five times) so
           // each slice keeps its own `K`, matching `DashboardOverviewResult`'s
           // per-key shape.
-          const status: DashboardWidgetLoadStatus = error?.statusCode === 404 ? 'unavailable' : 'error';
-          const message = error?.message || 'errors.generic';
+          const status: DashboardWidgetLoadStatus =
+            error?.statusCode === 404 ? 'unavailable' : 'error';
+          const message = apiErrorMessage(error);
           return of<DashboardOverviewResult>({
             overview: errorSlice<'overview'>(status, message),
             sales: errorSlice<'sales'>(status, message),

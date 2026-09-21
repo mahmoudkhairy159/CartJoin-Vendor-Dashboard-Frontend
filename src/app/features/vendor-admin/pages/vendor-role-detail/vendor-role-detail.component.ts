@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -88,11 +89,21 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
         <app-entity-card [title]="'vendorRoles.detail.overview' | translate">
           <dl class="entity-detail__facts">
             <div class="entity-detail__fact">
-              <dt><i class="ri-file-text-line" aria-hidden="true"></i>{{ 'vendorRoles.form.fields.description' | translate }}</dt>
-              <dd><bdi dir="auto">{{ current.description ?? ('vendorRoles.emptyValue' | translate) }}</bdi></dd>
+              <dt>
+                <i class="ri-file-text-line" aria-hidden="true"></i
+                >{{ 'vendorRoles.form.fields.description' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="auto">{{
+                  current.description ?? ('vendorRoles.emptyValue' | translate)
+                }}</bdi>
+              </dd>
             </div>
             <div class="entity-detail__fact">
-              <dt><i class="ri-team-line" aria-hidden="true"></i>{{ 'vendorRoles.columns.staffCount' | translate }}</dt>
+              <dt>
+                <i class="ri-team-line" aria-hidden="true"></i
+                >{{ 'vendorRoles.columns.staffCount' | translate }}
+              </dt>
               <dd>{{ current.admins_count ?? 0 }}</dd>
             </div>
           </dl>
@@ -228,7 +239,7 @@ export class VendorRoleDetailComponent {
             this.record.set(null);
             return;
           }
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });

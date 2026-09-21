@@ -14,6 +14,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
@@ -121,14 +122,18 @@ import {
 
           <app-action-button variant="primary" type="submit" [loading]="busy()">
             {{
-              (busy() ? 'accountSettings.changePassword.submitting' : 'accountSettings.changePassword.submit')
-                | translate
+              (busy()
+                ? 'accountSettings.changePassword.submitting'
+                : 'accountSettings.changePassword.submit'
+              ) | translate
             }}
           </app-action-button>
         </form>
 
         <div class="mt-30 pt-25 border-top">
-          <h5 class="fw-semibold mb-8 danger-color">{{ 'accountSettings.dangerZone.title' | translate }}</h5>
+          <h5 class="fw-semibold mb-8 danger-color">
+            {{ 'accountSettings.dangerZone.title' | translate }}
+          </h5>
           <p class="muted-color">{{ 'accountSettings.dangerZone.body' | translate }}</p>
           <app-action-button
             variant="danger"
@@ -137,8 +142,10 @@ import {
             (clicked)="deleteAccount()"
           >
             {{
-              (deleting() ? 'accountSettings.dangerZone.deleting' : 'accountSettings.dangerZone.deleteAccount')
-                | translate
+              (deleting()
+                ? 'accountSettings.dangerZone.deleting'
+                : 'accountSettings.dangerZone.deleteAccount'
+              ) | translate
             }}
           </app-action-button>
         </div>
@@ -264,7 +271,7 @@ export class SettingsComponent implements CanLeaveWithUnsavedChanges {
         error: (error: ApiError) => {
           this.deleting.set(false);
           this.successMessage.set(null);
-          this.submitState.setFormError(error.message || 'errors.generic');
+          this.submitState.setFormError(apiErrorMessage(error));
         },
       });
   }
@@ -274,7 +281,10 @@ export class SettingsComponent implements CanLeaveWithUnsavedChanges {
     // the interceptor deliberately leaves this endpoint alone.
     if (error.statusCode === 401) {
       this.submitState.finish();
-      setControlApiError(this.form.controls.old_password, 'accountSettings.changePassword.currentIncorrect');
+      setControlApiError(
+        this.form.controls.old_password,
+        'accountSettings.changePassword.currentIncorrect',
+      );
       return;
     }
 

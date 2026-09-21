@@ -24,6 +24,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -42,7 +43,11 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LaravelValidationErrors, clearApiErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
+import {
+  LaravelValidationErrors,
+  clearApiErrors,
+  mapLaravelErrorsToForm,
+} from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -190,13 +195,28 @@ export class ReturnDetailComponent {
   });
 
   readonly createdAt = computed(() =>
-    formatBackendUtcDateTime(this.orderReturn()?.created_at ?? null, this.locale, 'long', this.dash()),
+    formatBackendUtcDateTime(
+      this.orderReturn()?.created_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
   readonly approvedAt = computed(() =>
-    formatBackendUtcDateTime(this.orderReturn()?.approved_at ?? null, this.locale, 'medium', this.dash()),
+    formatBackendUtcDateTime(
+      this.orderReturn()?.approved_at ?? null,
+      this.locale,
+      'medium',
+      this.dash(),
+    ),
   );
   readonly receivedAt = computed(() =>
-    formatBackendUtcDateTime(this.orderReturn()?.received_at ?? null, this.locale, 'medium', this.dash()),
+    formatBackendUtcDateTime(
+      this.orderReturn()?.received_at ?? null,
+      this.locale,
+      'medium',
+      this.dash(),
+    ),
   );
 
   readonly canInspect = computed(() =>
@@ -340,7 +360,7 @@ export class ReturnDetailComponent {
    */
   private handleInspectError(error: ApiError): boolean {
     if (error.statusCode !== 422 || !error.errors) {
-      this.inspectError.set(error.message || 'errors.generic');
+      this.inspectError.set(apiErrorMessage(error));
       return true;
     }
 
@@ -372,7 +392,7 @@ export class ReturnDetailComponent {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

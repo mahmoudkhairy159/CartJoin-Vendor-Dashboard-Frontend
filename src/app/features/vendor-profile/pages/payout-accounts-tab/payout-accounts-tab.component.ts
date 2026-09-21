@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -6,6 +13,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -25,7 +33,6 @@ import {
   VendorPayoutAccountListItem,
 } from '../../models/vendor-payout-account.model';
 import { VendorPayoutAccountsApiService } from '../../services/vendor-payout-accounts-api.service';
-import { vendorProfileErrorMessage } from '../../vendor-profile-errors';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 import {
   PayoutAccountFormDialogComponent,
@@ -140,7 +147,7 @@ export class PayoutAccountsTabComponent {
         },
         error: (error: ApiError) => {
           this.loadingRowId.set(null);
-          this.toast.error(vendorProfileErrorMessage(error));
+          this.toast.error(apiErrorMessage(error));
         },
       });
   }
@@ -189,7 +196,7 @@ export class PayoutAccountsTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(vendorProfileErrorMessage(error));
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

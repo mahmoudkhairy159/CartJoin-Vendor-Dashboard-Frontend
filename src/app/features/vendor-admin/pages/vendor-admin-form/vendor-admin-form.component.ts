@@ -17,12 +17,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { LatLng } from '@core/maps/geocoding.service';
-import { VendorAdminAddressType, VendorAdminAddressTypeValues } from '@domain/enums/vendor-admin-address-type';
+import {
+  VendorAdminAddressType,
+  VendorAdminAddressTypeValues,
+} from '@domain/enums/vendor-admin-address-type';
 import { VendorAdminGender, VendorAdminGenderValues } from '@domain/enums/vendor-admin-gender';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -277,7 +281,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

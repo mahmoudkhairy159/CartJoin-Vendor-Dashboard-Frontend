@@ -2,6 +2,7 @@ import { DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { QueryParamValue } from '@core/api/query-params.util';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
@@ -215,7 +216,10 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
           this.status.set('ready');
         },
         error: (error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          // Every URL-driven list on the dashboard funnels through here, so
+          // this one call is what stops a bare "Unauthorized" / "Route not
+          // found" / "Something went wrong" reaching a vendor on any of them.
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });

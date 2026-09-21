@@ -1,9 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -15,12 +23,14 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
-import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusChipComponent,
+  StatusChipVariant,
+} from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListStatus } from '@shared/utils/list-page';
 import { VendorDocument } from '../../models/vendor-document.model';
 import { VendorDocumentsApiService } from '../../services/vendor-documents-api.service';
-import { vendorProfileErrorMessage } from '../../vendor-profile-errors';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 import { DocumentUploadDialogComponent } from './document-upload-dialog.component';
 
@@ -149,7 +159,7 @@ export class DocumentsTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(vendorProfileErrorMessage(error));
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -84,8 +85,10 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
               (clicked)="confirmToggleActive(current)"
             >
               {{
-                (current.is_active ? 'vendorStaff.actions.deactivate' : 'vendorStaff.actions.activate')
-                  | translate
+                (current.is_active
+                  ? 'vendorStaff.actions.deactivate'
+                  : 'vendorStaff.actions.activate'
+                ) | translate
               }}
             </app-action-button>
             <app-action-button
@@ -113,7 +116,10 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
         <app-entity-card [title]="'vendorStaff.detail.overview' | translate">
           <dl class="entity-detail__facts">
             <div class="entity-detail__fact">
-              <dt><i class="ri-shield-user-line" aria-hidden="true"></i>{{ 'vendorStaff.columns.role' | translate }}</dt>
+              <dt>
+                <i class="ri-shield-user-line" aria-hidden="true"></i
+                >{{ 'vendorStaff.columns.role' | translate }}
+              </dt>
               <dd>
                 <app-entity-link type="vendorRole" [id]="current.role_id">{{
                   current.role?.name ?? dash()
@@ -121,24 +127,47 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
               </dd>
             </div>
             <div class="entity-detail__fact">
-              <dt><i class="ri-earth-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.nationality' | translate }}</dt>
+              <dt>
+                <i class="ri-earth-line" aria-hidden="true"></i
+                >{{ 'vendorStaff.form.fields.nationality' | translate }}
+              </dt>
               <dd>{{ current.profile?.nationality ?? dash() }}</dd>
             </div>
             <div class="entity-detail__fact">
-              <dt><i class="ri-cake-2-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.dateOfBirth' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ current.profile?.date_of_birth ?? dash() }}</bdi></dd>
+              <dt>
+                <i class="ri-cake-2-line" aria-hidden="true"></i
+                >{{ 'vendorStaff.form.fields.dateOfBirth' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ current.profile?.date_of_birth ?? dash() }}</bdi>
+              </dd>
             </div>
             <div class="entity-detail__fact">
-              <dt><i class="ri-map-pin-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressLine' | translate }}</dt>
-              <dd><bdi dir="auto">{{ current.address?.address ?? dash() }}</bdi></dd>
+              <dt>
+                <i class="ri-map-pin-line" aria-hidden="true"></i
+                >{{ 'vendorStaff.form.fields.addressLine' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="auto">{{ current.address?.address ?? dash() }}</bdi>
+              </dd>
             </div>
             <div class="entity-detail__fact">
-              <dt><i class="ri-phone-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressPhone' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ current.address?.phone ?? dash() }}</bdi></dd>
+              <dt>
+                <i class="ri-phone-line" aria-hidden="true"></i
+                >{{ 'vendorStaff.form.fields.addressPhone' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ current.address?.phone ?? dash() }}</bdi>
+              </dd>
             </div>
             <div class="entity-detail__fact">
-              <dt><i class="ri-calendar-line" aria-hidden="true"></i>{{ 'vendorStaff.detail.createdAt' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+              <dt>
+                <i class="ri-calendar-line" aria-hidden="true"></i
+                >{{ 'vendorStaff.detail.createdAt' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+              </dd>
             </div>
           </dl>
         </app-entity-card>
@@ -205,7 +234,9 @@ export class VendorAdminDetailComponent {
       },
       () => this.api.toggleActive(record.id),
       {
-        success: record.is_active ? 'vendorStaff.deactivate.success' : 'vendorStaff.activate.success',
+        success: record.is_active
+          ? 'vendorStaff.deactivate.success'
+          : 'vendorStaff.activate.success',
         onSuccess: () => this.reload(),
       },
     );
@@ -259,7 +290,7 @@ export class VendorAdminDetailComponent {
             this.record.set(null);
             return;
           }
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });

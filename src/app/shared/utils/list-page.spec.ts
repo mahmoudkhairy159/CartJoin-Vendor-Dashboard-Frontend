@@ -72,21 +72,47 @@ describe('ListPageController', () => {
     expect(controller.page()?.items).toEqual([{ id: 1 }]);
   });
 
-  it('surfaces a failed fetch as the error state with the backend message', () => {
+  it('surfaces a failed fetch as the error state, in the backend’s own words', () => {
+    fetch.mockImplementationOnce(() =>
+      throwError(() => ({ statusCode: 404, message: 'Product not found.' })),
+    );
+
+    queryParamMap$.next(convertToParamMap({}));
+
+    expect(controller.status()).toBe('error');
+    expect(controller.errorMessage()).toBe('Product not found.');
+  });
+
+  /**
+   * `internalServerErrorResponse` always says "Something went wrong" and puts
+   * the raw exception text in `errors[0]`. Every list on the dashboard runs
+   * through this controller, so the app's own server copy is used instead.
+   */
+  it('prefers the app’s server copy over the 5xx boilerplate', () => {
     fetch.mockImplementationOnce(() => throwError(() => ({ statusCode: 500, message: 'boom' })));
 
     queryParamMap$.next(convertToParamMap({}));
 
     expect(controller.status()).toBe('error');
-    expect(controller.errorMessage()).toBe('boom');
+    expect(controller.errorMessage()).toBe('errors.server');
   });
 
-  it('falls back to the generic message when the error carries none', () => {
+  it('says so when there was no response at all', () => {
     fetch.mockImplementationOnce(() => throwError(() => ({ statusCode: 0 })));
 
     queryParamMap$.next(convertToParamMap({}));
 
-    expect(controller.errorMessage()).toBe('errors.generic');
+    expect(controller.errorMessage()).toBe('errors.offline');
+  });
+
+  it('explains a rejected workspace rather than repeating "Route not found"', () => {
+    fetch.mockImplementationOnce(() =>
+      throwError(() => ({ statusCode: 404, message: 'Route not found' })),
+    );
+
+    queryParamMap$.next(convertToParamMap({}));
+
+    expect(controller.errorMessage()).toBe('errors.workspaceScope');
   });
 
   it('retry re-issues the fetch with the current query', () => {

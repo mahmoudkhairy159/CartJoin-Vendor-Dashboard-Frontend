@@ -72,12 +72,24 @@ export class DetailTabContentDirective {
                 }
               </ng-template>
 
+              <!--
+                The panel wrapper lives here, not in each projected template.
+                It was a convention every tab owner had to remember, and most
+                did not: of the two features projecting tab content, one
+                wrapped and one used a feature-local class, so the padding
+                Tagus expects between the tab strip and its content went
+                missing. Owning it here makes it structural — and
+                app-related-list, whose only consumer is this component, no
+                longer wraps itself.
+              -->
               <ng-template matTabContent>
-                @if (templateFor(tab.id); as template) {
-                  <ng-container [ngTemplateOutlet]="template" />
-                } @else if (relatedFor(tab.id); as related) {
-                  <app-related-list [tab]="related" />
-                }
+                <div class="app-detail-tabs__panel">
+                  @if (templateFor(tab.id); as template) {
+                    <ng-container [ngTemplateOutlet]="template" />
+                  } @else if (relatedFor(tab.id); as related) {
+                    <app-related-list [tab]="related" />
+                  }
+                </div>
               </ng-template>
             </mat-tab>
           }

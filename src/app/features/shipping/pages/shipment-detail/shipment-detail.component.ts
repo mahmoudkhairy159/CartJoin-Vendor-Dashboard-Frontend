@@ -17,6 +17,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -42,9 +43,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import {
-  ShipmentLabelListComponent,
-} from '../../../shipping-labels/pages/shipment-label-list/shipment-label-list.component';
+import { ShipmentLabelListComponent } from '../../../shipping-labels/pages/shipment-label-list/shipment-label-list.component';
 import { SHIPPING_LABEL_PERMISSIONS } from '../../../shipping-labels/shipping-labels.permissions';
 import { Shipment } from '../../models/shipment.model';
 import { SHIPPING_PERMISSIONS } from '../../shipping.permissions';
@@ -243,7 +242,7 @@ export class ShipmentDetailComponent {
         },
         error: (error: ApiError) => {
           this.trackingBusy.set(false);
-          this.trackingError.set(error.message || 'errors.generic');
+          this.trackingError.set(apiErrorMessage(error));
         },
       });
   }
@@ -299,7 +298,7 @@ export class ShipmentDetailComponent {
    */
   private applyEventErrors(error: ApiError): string {
     if (error.statusCode !== 422 || !error.errors) {
-      return error.message || 'errors.generic';
+      return apiErrorMessage(error);
     }
 
     const mapped = mapLaravelErrorsToForm(this.eventForm, error.errors as LaravelValidationErrors);
@@ -325,7 +324,7 @@ export class ShipmentDetailComponent {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

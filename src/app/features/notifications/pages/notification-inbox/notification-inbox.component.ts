@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -232,7 +233,7 @@ export class NotificationInboxComponent implements OnInit {
         },
         error: (error: ApiError) => {
           this.markingId.set(null);
-          this.toast.error(error.message);
+          this.toast.error(apiErrorMessage(error));
         },
       });
   }
@@ -256,7 +257,7 @@ export class NotificationInboxComponent implements OnInit {
         },
         error: (error: ApiError) => {
           this.markingAll.set(false);
-          this.toast.error(error.message);
+          this.toast.error(apiErrorMessage(error));
         },
       });
   }

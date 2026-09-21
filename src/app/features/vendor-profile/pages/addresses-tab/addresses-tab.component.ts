@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -6,6 +13,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -21,12 +29,8 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListStatus } from '@shared/utils/list-page';
 import { VendorAddress } from '../../models/vendor-address.model';
 import { VendorAddressesApiService } from '../../services/vendor-addresses-api.service';
-import { vendorProfileErrorMessage } from '../../vendor-profile-errors';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
-import {
-  AddressFormDialogComponent,
-  AddressFormDialogData,
-} from './address-form-dialog.component';
+import { AddressFormDialogComponent, AddressFormDialogData } from './address-form-dialog.component';
 
 /**
  * A handful of addresses per vendor — small enough that a plain `list()` call
@@ -154,7 +158,7 @@ export class AddressesTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(vendorProfileErrorMessage(error));
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),
