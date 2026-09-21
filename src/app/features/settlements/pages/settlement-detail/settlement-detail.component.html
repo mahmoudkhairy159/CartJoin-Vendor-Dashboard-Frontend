@@ -119,33 +119,43 @@
             [description]="'settlements.detail.noLines.description' | translate"
           />
         } @else {
-          <table class="settlement-detail__table">
-            <caption class="visually-hidden">
-              {{
-                'settlements.detail.lines' | translate
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'settlements.lines.type' | translate }}</th>
-                <th scope="col">{{ 'settlements.lines.description' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'settlements.lines.amount' | translate }}</th>
-                <th scope="col">{{ 'settlements.lines.effectiveAt' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (line of lines(); track line.id) {
-                <tr [attr.data-testid]="'settlement-line-' + line.id">
-                  <td>{{ line.line_type_label ?? dash() }}</td>
-                  <td>{{ line.description ?? dash() }}</td>
-                  <td class="text-end">
-                    <bdi dir="ltr">{{ line.amount | money }}</bdi>
-                  </td>
-                  <td>{{ lineEffectiveAt(line) }}</td>
-                </tr>
+          <app-data-table
+            [rows]="lines()"
+            [columns]="lineColumns()"
+            [compact]="true"
+            [tableLabel]="'settlements.detail.lines' | translate"
+          >
+            <ng-template appDataTableCell="line_type_label" let-line>
+              <span [attr.data-testid]="'settlement-line-' + line.id">
+                <bdi dir="auto">{{ line.line_type_label ?? dash() }}</bdi>
+              </span>
+            </ng-template>
+            <!--
+              `source_type`/`source_id` say WHICH record produced the line —
+              the fact that makes a statement auditable. `commission` and
+              `carry_forward` have vendor-side detail routes; `adjustment`
+              has none, so it renders as plain text rather than a link that
+              would 404.
+            -->
+            <ng-template appDataTableCell="source" let-line>
+              @if (sourceReference(line); as reference) {
+                <app-entity-link [type]="reference.type" [id]="reference.id">
+                  <bdi dir="ltr">{{ sourceLabel(line) }}</bdi>
+                </app-entity-link>
+              } @else {
+                <bdi dir="ltr">{{ sourceLabel(line) }}</bdi>
               }
-            </tbody>
-          </table>
+            </ng-template>
+            <ng-template appDataTableCell="description" let-line>
+              <bdi dir="auto">{{ line.description ?? dash() }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="amount" let-line>
+              <bdi dir="ltr" class="settlement-detail__numeric">{{ line.amount | money }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="effective_at" let-line>
+              {{ lineEffectiveAt(line) }}
+            </ng-template>
+          </app-data-table>
         }
       </app-entity-card>
 
@@ -160,43 +170,31 @@
             [description]="'settlements.detail.noPayouts.description' | translate"
           />
         } @else {
-          <table class="settlement-detail__table">
-            <caption class="visually-hidden">
-              {{
-                'settlements.detail.payouts' | translate
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'settlements.payouts.columns.payoutNumber' | translate }}</th>
-                <th scope="col">{{ 'settlements.payouts.columns.status' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'settlements.payouts.columns.amount' | translate }}</th>
-                <th scope="col">{{ 'settlements.payouts.columns.provider' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (payout of payouts(); track payout.id) {
-                <tr [attr.data-testid]="'settlement-payout-' + payout.id">
-                  <td>
-                    <app-entity-link type="payout" [id]="payout.id">
-                      <bdi dir="ltr">{{ payout.payout_number }}</bdi>
-                    </app-entity-link>
-                  </td>
-                  <td>
-                    <app-status-chip
-                      [value]="payout.status"
-                      [labelMap]="payoutStatusLabels()"
-                      [variant]="payoutStatusVariant(payout.status)"
-                    />
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr">{{ payout.amount | money }}</bdi>
-                  </td>
-                  <td>{{ payout.provider ?? dash() }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <app-data-table
+            [rows]="payouts()"
+            [columns]="payoutColumns()"
+            [compact]="true"
+            [tableLabel]="'settlements.detail.payouts' | translate"
+          >
+            <ng-template appDataTableCell="payout_number" let-payout>
+              <span [attr.data-testid]="'settlement-payout-' + payout.id">
+                <bdi dir="ltr">{{ payout.payout_number }}</bdi>
+              </span>
+            </ng-template>
+            <ng-template appDataTableCell="status" let-payout>
+              <app-status-chip
+                [value]="payout.status"
+                [labelMap]="payoutStatusLabels()"
+                [variant]="payoutStatusVariant(payout.status)"
+              />
+            </ng-template>
+            <ng-template appDataTableCell="amount" let-payout>
+              <bdi dir="ltr" class="settlement-detail__numeric">{{ payout.amount | money }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="provider" let-payout>
+              <bdi dir="auto">{{ payout.provider ?? dash() }}</bdi>
+            </ng-template>
+          </app-data-table>
         }
       </app-entity-card>
     </div>

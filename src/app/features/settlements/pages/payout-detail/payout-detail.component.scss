@@ -7,3 +7,11 @@
 .payout-detail__destination-hint {
   margin-bottom: 12px;
 }
+
+/* An opaque provider identifier read character by character against a bank
+   statement, so it gets the mono face and a wrap that never splits it
+   mid-glyph-run on a narrow screen. */
+.payout-detail__reference {
+  font-family: var(--appFontMono);
+  overflow-wrap: anywhere;
+}

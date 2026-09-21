@@ -18,9 +18,9 @@
           {{ 'shippingLabels.form.purchaseDisabled' | translate }}
         </app-alert>
       } @else if (formError(); as summary) {
-        <p class="app-field-error" role="alert" data-testid="label-form__summary">
+        <app-alert tone="danger" data-testid="label-form__summary">
           {{ summary | translate }}
-        </p>
+        </app-alert>
       }
 
       <div class="tagus-form-group">

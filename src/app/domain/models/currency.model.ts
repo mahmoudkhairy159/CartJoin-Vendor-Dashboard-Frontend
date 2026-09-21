@@ -13,6 +13,23 @@ export interface CurrencyTranslationRow {
   name: string | null;
 }
 
+/**
+ * The currency embed that rides along with a money-bearing resource
+ * (`order`, `refund`, `settlement`, `settlement line`, `payout`).
+ *
+ * It is `whenLoaded` on the backend, so it is **absent** rather than null when
+ * the relation was not eager-loaded — read it defensively and fall back to the
+ * bare `currency_id` the resource always carries. It exists so a figure can be
+ * rendered with its code (`"1,234.50 EGP"`) instead of being a bare number
+ * whose unit the reader has to guess.
+ */
+export interface MoneyCurrency {
+  id: number;
+  name: string | null;
+  code: string;
+  symbol: string | null;
+}
+
 export interface CurrencyListItem {
   id: number;
   name: string;

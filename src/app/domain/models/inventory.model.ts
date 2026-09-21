@@ -81,8 +81,21 @@ export interface InventoryLocationPayload {
  */
 export interface InventoryBalance {
   id: number;
-  /** Bare id: the resource embeds no variant object. */
   variant_id: number;
+  /**
+   * Product identity, denormalised onto the row by the vendor resource
+   * (`Vendor/InventoryBalance/InventoryBalanceResource`), which eager-loads
+   * `variant.product.translations`. Before it did, a stock row could only
+   * render "#12 / #3" — the bare variant and location ids.
+   *
+   * `product_id` is what `app-entity-link type="product"` routes on; the two
+   * names are already resolved in the request's locale. All four are null
+   * when the variant row is missing (an orphaned balance), never absent.
+   */
+  product_id: number | null;
+  product_name: string | null;
+  variant_name: string | null;
+  sku: string | null;
   /** Bare id, but a location list exists on this surface, so it can be resolved. */
   location_id: number;
   on_hand: number;
@@ -120,7 +133,11 @@ export interface InventoryAdjustmentItem {
  */
 export interface InventoryAdjustment {
   id: number;
-  tenant_id: number;
+  /**
+   * Absent on the vendor surface — `Vendor/InventoryAdjustment/InventoryAdjustmentResource`
+   * omits it, since that guard is already single-workspace via `X-Tenant-ID`.
+   */
+  tenant_id?: number;
   location_id: number;
   reason: string;
   notes: string | null;

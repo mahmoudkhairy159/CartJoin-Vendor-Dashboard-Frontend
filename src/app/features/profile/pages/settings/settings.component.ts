@@ -1,14 +1,26 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SessionStore } from '@core/auth/session.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import {
   TypeToConfirmDialogComponent,
@@ -34,7 +46,14 @@ import {
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, MatButtonModule, MatCardModule, PasswordFieldComponent],
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatCardModule,
+    ActionButtonComponent,
+    AlertComponent,
+    PasswordFieldComponent,
+  ],
   template: `
     <mat-card class="mb-25 tagus-card">
       <mat-card-header class="border-bottom">
@@ -46,18 +65,18 @@ import {
           <h5 class="fw-semibold mb-8">{{ 'accountSettings.changePassword.title' | translate }}</h5>
 
           @if (message(); as summary) {
-            <div
-              class="alert"
-              [class.alert-success]="succeeded()"
-              [class.alert-danger]="!succeeded()"
-              role="alert"
+            <!--
+              autofocus is off deliberately: this form already moves focus to
+              the first invalid control on a client-side failure, and a danger
+              alert's default self-focus would immediately take it back.
+            -->
+            <app-alert
+              [tone]="succeeded() ? 'success' : 'danger'"
+              [autofocus]="false"
+              data-testid="account-settings-summary"
             >
-              <i
-                [class]="succeeded() ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'"
-                aria-hidden="true"
-              ></i>
               {{ summary | translate }}
-            </div>
+            </app-alert>
           }
 
           <div class="row mt-20">
@@ -100,26 +119,28 @@ import {
             </div>
           </div>
 
-          <button
-            mat-raised-button
-            class="tagus fw-semibold"
-            type="submit"
-            [disabled]="busy()"
-            [attr.aria-busy]="busy()"
-          >
+          <app-action-button variant="primary" type="submit" [loading]="busy()">
             {{
               (busy() ? 'accountSettings.changePassword.submitting' : 'accountSettings.changePassword.submit')
                 | translate
             }}
-          </button>
+          </app-action-button>
         </form>
 
         <div class="mt-30 pt-25 border-top">
           <h5 class="fw-semibold mb-8 danger-color">{{ 'accountSettings.dangerZone.title' | translate }}</h5>
           <p class="muted-color">{{ 'accountSettings.dangerZone.body' | translate }}</p>
-          <button mat-stroked-button color="warn" type="button" (click)="deleteAccount()">
-            {{ 'accountSettings.dangerZone.deleteAccount' | translate }}
-          </button>
+          <app-action-button
+            variant="danger"
+            [loading]="deleting()"
+            testId="delete-account"
+            (clicked)="deleteAccount()"
+          >
+            {{
+              (deleting() ? 'accountSettings.dangerZone.deleting' : 'accountSettings.dangerZone.deleteAccount')
+                | translate
+            }}
+          </app-action-button>
         </div>
       </mat-card-content>
     </mat-card>
@@ -130,13 +151,22 @@ export class SettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly profileApi = inject(ProfileApiService);
   private readonly session = inject(SessionStore);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
-  readonly message = this.submitState.formError;
+  /**
+   * Success is its own state, not "the error slot happens to hold the success
+   * key". The banner still renders one message either way, but the outcome is
+   * no longer inferred from a translation-key string comparison.
+   */
+  private readonly successMessage = signal<string | null>(null);
   readonly busy = this.submitState.busy;
-  /** The banner doubles as the success notice once the password is changed. */
-  readonly succeeded = computed(() => this.message() === 'accountSettings.changePassword.changed');
+  readonly deleting = signal(false);
+  readonly message = computed(() => this.successMessage() ?? this.submitState.formError());
+  readonly succeeded = computed(() => this.successMessage() !== null);
   readonly form = this.fb.group({
     old_password: ['', currentAdminPasswordValidators()],
     password: ['', adminPasswordValidators('password_confirmation')],
@@ -149,6 +179,7 @@ export class SettingsComponent implements CanLeaveWithUnsavedChanges {
 
   submit(): void {
     this.form.controls.password.updateValueAndValidity();
+    this.successMessage.set(null);
     if (!this.submitState.begin(this.form)) {
       if (this.form.invalid) {
         focusFirstInvalidControl(this.form, this.host.nativeElement);
@@ -156,16 +187,20 @@ export class SettingsComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
 
-    this.profileApi.changePassword(this.form.getRawValue()).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.form.reset();
-        this.submitState.setFormError('accountSettings.changePassword.changed');
-      },
-      error: (error: ApiError) => {
-        this.present(error);
-      },
-    });
+    this.profileApi
+      .changePassword(this.form.getRawValue())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.form.reset();
+          this.submitState.setFormError(null);
+          this.successMessage.set('accountSettings.changePassword.changed');
+        },
+        error: (error: ApiError) => {
+          this.present(error);
+        },
+      });
   }
 
   deleteAccount(): void {
@@ -187,12 +222,50 @@ export class SettingsComponent implements CanLeaveWithUnsavedChanges {
         },
       )
       .afterClosed()
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          this.profileApi.deleteAccount().subscribe({
-            error: (error: ApiError) => this.submitState.setFormError(error.message),
-          });
-        }
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (confirmed) => {
+          if (confirmed) {
+            this.confirmDeletion();
+          }
+        },
+        error: () => this.deleting.set(false),
+      });
+  }
+
+  /**
+   * The account is gone once this resolves, so the session has to go with it:
+   * `/auth/logout` is the app's one sign-out path (the header links it, and it
+   * clears the session even when the server call fails — which it will here,
+   * the token no longer resolves to an account) and it lands on the login
+   * screen. Without this the operator sat on a settings page for an account
+   * that no longer existed.
+   */
+  private confirmDeletion(): void {
+    if (this.deleting()) {
+      return;
+    }
+    this.deleting.set(true);
+
+    this.profileApi
+      .deleteAccount()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deleting.set(false);
+          // Clears `dirty`, so the unsaved-changes guard cannot block the
+          // redirect away from a page whose account is already deleted.
+          this.form.reset();
+          this.successMessage.set(null);
+          this.submitState.setFormError(null);
+          this.toast.success('accountSettings.dangerZone.deleted');
+          void this.router.navigateByUrl('/auth/logout');
+        },
+        error: (error: ApiError) => {
+          this.deleting.set(false);
+          this.successMessage.set(null);
+          this.submitState.setFormError(error.message || 'errors.generic');
+        },
       });
   }
 

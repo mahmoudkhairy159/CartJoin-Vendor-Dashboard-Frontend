@@ -15,6 +15,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
+import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { VendorAddress, VendorAddressPayload, VendorAddressType } from '../../models/vendor-address.model';
@@ -32,10 +35,15 @@ const ADDRESS_TYPES: readonly { value: VendorAddressType; labelKey: string }[] =
 ];
 
 /**
- * Create/edit form for one vendor address. Country/state/city are plain
- * numeric ids — the vendor-portal address resource carries no resolved
- * area names (`VendorAddressResource` only exposes the ids), and Phase 1 has
- * no Area reference-data service wired into this feature yet.
+ * Create/edit form for one vendor address.
+ *
+ * Country/state/city go through `app-geo-cascade` — the same picker
+ * `vendor-admin-form` uses — rather than raw numeric inputs. The resource
+ * still carries only the ids (`VendorAddressResource` exposes no resolved area
+ * names), but the cascade resolves an id back to its label through
+ * `GeoLookupService`, so an operator never has to know a database id. It also
+ * owns the correlated-clear rules (changing a country wipes the state and
+ * city) that a hand-rolled trio of inputs cannot express.
  */
 @Component({
   selector: 'app-address-form-dialog',
@@ -51,6 +59,9 @@ const ADDRESS_TYPES: readonly { value: VendorAddressType; labelKey: string }[] =
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    ActionButtonComponent,
+    AlertComponent,
+    GeoCascadeComponent,
   ],
   templateUrl: './address-form-dialog.component.html',
 })

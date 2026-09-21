@@ -45,6 +45,15 @@
             />
           </ng-template>
 
+          <!--
+            The VENDOR'S share of the invoice, with its currency code — not
+            the invoice grand total, which on a multi-vendor invoice is
+            larger and is shown separately (and labelled) in the dialog.
+          -->
+          <ng-template appDataTableCell="vendor_line_subtotal" let-row>
+            <bdi dir="ltr">{{ row.vendor_line_subtotal | money: row.currency?.code ?? null }}</bdi>
+          </ng-template>
+
           <ng-template appDataTableCell="actions" let-row>
             <button
               mat-button

@@ -1,38 +1,63 @@
 <app-entity-card [title]="'faqs.title' | translate" [count]="totalCount()">
-  @if (status() === 'loading') {
-    <app-loading-block [label]="'faqs.list.loading' | translate" />
-  } @else if (status() === 'error') {
-    <app-error-state
-      [title]="'faqs.list.error.title' | translate"
-      [message]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="retry()"
-    />
-  } @else if (groups().length === 0) {
-    <app-empty-state
-      icon="ri-question-line"
-      [title]="'faqs.list.empty.title' | translate"
-      [description]="'faqs.list.empty.description' | translate"
-    />
-  } @else {
+  <!--
+    A help page, not an admin list: no search and no filters, so `isFiltered`
+    is structurally false and the filtered-empty branch is unreachable. Its
+    required copy reuses the true-empty strings rather than adding two
+    never-rendered keys to both catalogues.
+  -->
+  <app-list-page
+    [status]="status()"
+    [hasData]="loaded()"
+    [hasItems]="groups().length > 0"
+    [isFiltered]="false"
+    [loadingLabel]="'faqs.list.loading' | translate"
+    [errorTitle]="'faqs.list.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    filteredEmptyTestId="faqs-filtered-empty"
+    [filteredEmptyTitle]="'faqs.list.empty.title' | translate"
+    [filteredEmptyDescription]="'faqs.list.empty.description' | translate"
+    [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+    emptyIcon="ri-question-line"
+    emptyTestId="faqs-empty"
+    [emptyTitle]="'faqs.list.empty.title' | translate"
+    [emptyDescription]="'faqs.list.empty.description' | translate"
+    (retry)="retry()"
+  >
+    @if (categoriesDegraded()) {
+      <app-alert tone="warning" data-testid="faq-categories-degraded">
+        {{ 'faqs.list.categoriesUnavailable' | translate }}
+      </app-alert>
+    }
+
+    <!--
+      One fixed page of `per_page`, no pager. When the tenant publishes more
+      than that, say so rather than letting row 201 vanish silently.
+    -->
+    @if (capped()) {
+      <app-alert tone="info" data-testid="faq-capped">
+        {{ 'faqs.list.capped' | translate: { shown: totalCount(), total: totalAvailable() } }}
+      </app-alert>
+    }
+
     <div class="faq-list__groups">
-      @for (group of groups(); track group.category?.id ?? 'uncategorized') {
+      @for (group of groups(); track group.key) {
         <div class="faq-list__group">
-          <h6 class="faq-list__group-title">
-            {{ group.category?.name || ('faqs.uncategorized' | translate) }}
+          <h6 class="faq-list__group-title" dir="auto">
+            {{ group.name || ('faqs.uncategorized' | translate) }}
           </h6>
           <mat-accordion class="faq-list__accordion" multi>
             @for (faq of group.faqs; track faq.id) {
               <mat-expansion-panel [attr.data-testid]="'faq-' + faq.id">
                 <mat-expansion-panel-header>
-                  <mat-panel-title>{{ faq.question }}</mat-panel-title>
+                  <mat-panel-title dir="auto">{{ faq.question }}</mat-panel-title>
                 </mat-expansion-panel-header>
-                <p class="faq-list__answer mb-0">{{ faq.answer }}</p>
+                <p class="faq-list__answer mb-0" dir="auto">{{ faq.answer }}</p>
               </mat-expansion-panel>
             }
           </mat-accordion>
         </div>
       }
     </div>
-  }
+  </app-list-page>
 </app-entity-card>

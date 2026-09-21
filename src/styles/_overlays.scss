@@ -191,7 +191,7 @@ body.dark-theme {
     &[aria-current='true'] {
       color: var(--heraBlueColor);
       font-weight: 600;
-      background-color: rgba(20, 184, 166, 0.08);
+      background-color: var(--appNeutralSoftColor);
 
       i {
         opacity: 1;
@@ -331,7 +331,7 @@ body.dark-theme {
   min-height: 148px;
   padding: 24px 28px;
   text-align: center;
-  background: rgba(20, 184, 166, 0.04);
+  background: var(--appNeutralTintColor);
   border: 1px dashed #b1b5c3;
   border-radius: 10px;
   transition:
@@ -358,7 +358,7 @@ body.dark-theme {
   height: 52px;
   margin-bottom: 4px;
   border-radius: 50%;
-  background: rgba(20, 184, 166, 0.12);
+  background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 1.75rem;
   line-height: 1;
@@ -398,8 +398,8 @@ body.dark-theme {
 .app-dialog__drop:has(.app-dialog__file-input:focus-visible),
 .app-dialog__drop.is-dragging {
   border-color: var(--heraBlueColor);
-  background: rgba(20, 184, 166, 0.08);
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+  background: var(--appNeutralSoftColor);
+  box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
 }
 
 .app-dialog__drop.is-invalid {
@@ -471,11 +471,11 @@ body.dark-theme {
 body.dark-theme {
   .app-dialog__drop {
     border-color: #3c4452;
-    background: rgba(20, 184, 166, 0.08);
+    background: var(--appHoverSurfaceColor);
   }
 
   .app-dialog__drop-icon {
-    background: rgba(20, 184, 166, 0.18);
+    background: var(--appNeutralSoftColor);
   }
 
   .app-dialog__prompt,
@@ -554,5 +554,118 @@ body.dark-theme {
 
   .mat-mdc-option {
     min-height: 36px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Active-workspace switcher (`<mat-menu class="workspace-menu-dropdown">`)
+// ---------------------------------------------------------------------------
+// Same button-list pattern as `.language-menu-dropdown` above, with a leading
+// store icon instead of a flag image and a trailing checkmark on the
+// currently-active tenant workspace. Moved here from `styles.scss` (the ported
+// Tagus file, which keeps its literals by design and is exactly why this block
+// had inherited a hardcoded near-white hover and the 500ms `--transition`):
+// the panel is portaled into the CDK overlay container, so per
+// CODING-STANDARDS it is styled here, keyed on its own panelClass.
+.workspace-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel {
+  // `--workspace-menu-width` is written onto the document root by
+  // `HeaderComponent.onWorkspaceMenuOpened()` from the trigger button's
+  // measured width — this panel is portaled to the CDK overlay container at
+  // the document root, not nested under the trigger, so it can only pick the
+  // value up via inheritance, not a locally-scoped variable. The 220px
+  // fallback only applies before that first measurement (never visible in
+  // practice).
+  width: var(--workspace-menu-width, 220px);
+  min-width: unset;
+  max-width: unset;
+  min-height: auto;
+  border: none;
+  border-radius: var(--appRadiusCard);
+  box-shadow: var(--appOverlayShadow);
+  overflow: {
+    y: auto;
+    x: hidden;
+  };
+
+  ul {
+    padding-left: 0;
+    list-style-type: none;
+
+    li {
+      .workspace-menu-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        text-align: start;
+        // 44px touch-target floor (WCAG 2.1 AA). The old `9px 14px` around a
+        // 15px line box measured ~40px.
+        min-height: 44px;
+        padding: 9px 14px;
+        color: var(--paragraphColor);
+        transition:
+          background-color var(--app-motion-duration) var(--app-motion-ease),
+          color var(--app-motion-duration) var(--app-motion-ease);
+        background-color: transparent;
+        border: none;
+        font: {
+          size: 15px;
+          weight: 500;
+          family: var(--headingFontFamily);
+        };
+
+        i:first-child {
+          font-size: 17px;
+          flex-shrink: 0;
+        }
+        span {
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+        .workspace-menu-item__check {
+          color: var(--appAccentFillColor);
+          font-size: 16px;
+          flex-shrink: 0;
+          margin-inline-start: auto;
+        }
+        &:hover {
+          // Was `#f8fafc`: a near-white that painted the hovered row white
+          // under the dark theme, hiding its own light text. The token flips.
+          background-color: var(--appHoverSurfaceColor);
+        }
+        &.active {
+          color: var(--appHeadingColor);
+        }
+      }
+    }
+  }
+
+  .mat-mdc-menu-content {
+    padding: 10px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li .workspace-menu-item {
+    transition: none;
+  }
+}
+
+body.dark-theme .workspace-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel {
+  ul {
+    li {
+      .workspace-menu-item {
+        color: var(--whiteColor);
+
+        &:hover {
+          background-color: var(--appHoverSurfaceColor);
+        }
+        &.active {
+          color: var(--whiteColor);
+        }
+      }
+    }
   }
 }

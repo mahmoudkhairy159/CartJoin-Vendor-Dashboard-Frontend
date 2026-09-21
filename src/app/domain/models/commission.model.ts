@@ -187,6 +187,23 @@ export interface CommissionExportPayload {
 // Manual adjustments
 // ---------------------------------------------------------------------------
 
+/**
+ * One ledger entry against a commission — the **full** shape, as the
+ * tenant/admin `CommissionAdjustmentResource` serializes it.
+ *
+ * ⚠️ **Not every guard sends every field.** The vendor guard's own resource
+ * (`.../Vendor/CommissionAdjustment/CommissionAdjustmentResource`) is a
+ * deliberate subset: it omits `metadata`, `actor_type` and `actor_id`, which
+ * can carry other tenants' operational detail. The vendor dashboard therefore
+ * types its rows with the narrower
+ * `features/commissions/models/commission.model.ts#CommissionAdjustment`, not
+ * this interface — read that one when working on a vendor screen.
+ *
+ * The four reference columns below are all real nullable columns on
+ * `commission_adjustments`; which one is populated depends on how the entry
+ * arose, so treat each as independently optional rather than assuming a
+ * refund-driven entry and a manual one carry the same set.
+ */
 export interface CommissionAdjustment {
   id: number;
   vendor_id: number;

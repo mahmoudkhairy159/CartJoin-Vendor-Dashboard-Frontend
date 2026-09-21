@@ -20,10 +20,15 @@ export function reviewColumns(i18n: I18nService, locale: string): readonly DataT
       key: 'product_id',
       header: i18n.instant('reviews.columns.product'),
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
+      // The eager-loaded product name, falling back to the bare id when the
+      // embed is absent (the resource gates it with whenLoaded).
+      cell: (row) => row.product?.name ?? `#${row.product_id}`,
     },
     { key: 'rating', header: i18n.instant('reviews.columns.rating') },
     { key: 'title', header: i18n.instant('reviews.columns.title') },
     { key: 'status', header: i18n.instant('reviews.columns.status') },
+    // The vendor's own job state. Rendered as a chip by the list component.
+    { key: 'has_vendor_response', header: i18n.instant('reviews.columns.replied') },
     { key: 'is_verified_purchase', header: i18n.instant('reviews.columns.verified') },
     {
       key: 'created_at',
@@ -58,6 +63,16 @@ export function reviewFilters(i18n: I18nService): readonly FilterDefinition[] {
       options: [
         { label: i18n.instant('reviews.filters.verifiedOnly'), value: 1 },
         { label: i18n.instant('reviews.filters.unverifiedOnly'), value: 0 },
+      ],
+    },
+    {
+      // Server-side (`ReviewFilter::hasResponse`), so "awaiting reply" means
+      // across the whole result set, not just the page on screen.
+      key: 'hasResponse',
+      label: i18n.instant('reviews.filters.replied'),
+      options: [
+        { label: i18n.instant('reviews.filters.repliedOnly'), value: 1 },
+        { label: i18n.instant('reviews.filters.awaitingReplyOnly'), value: 0 },
       ],
     },
   ];

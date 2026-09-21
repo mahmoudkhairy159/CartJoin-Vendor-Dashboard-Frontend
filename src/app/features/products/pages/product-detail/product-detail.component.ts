@@ -13,6 +13,8 @@ import { ToastService } from '@core/notifications/toast.service';
 import { Product } from '@domain/models/product.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import {
   DetailTabContentDirective,
   DetailTabDescriptor,
@@ -33,6 +35,7 @@ import {
   productStatusLabels,
   productStatusVariant,
   productTypeLabels,
+  productVariantColumns,
 } from '../product-views';
 
 const DETAIL_TABS: readonly DetailTabDescriptor[] = [
@@ -62,6 +65,8 @@ const DETAIL_TABS: readonly DetailTabDescriptor[] = [
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabsComponent,
@@ -97,6 +102,11 @@ export class ProductDetailComponent {
   readonly statusLabels = translatedComputed(() => productStatusLabels(this.i18n));
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('products.emptyValue'));
+  readonly variantColumns = translatedComputed(() => productVariantColumns(this.i18n));
+  readonly variantStatusLabels = translatedComputed<Record<string | number, string>>(() => ({
+    1: this.i18n.instant('status.active'),
+    0: this.i18n.instant('status.inactive'),
+  }));
   readonly statusVariant = productStatusVariant;
   readonly canSubmit = canSubmitForReview;
 

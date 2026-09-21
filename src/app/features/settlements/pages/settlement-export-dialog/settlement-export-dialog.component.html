@@ -16,9 +16,9 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
-        <p class="app-field-error" role="alert" data-testid="settlement-export-form__summary">
+        <app-alert tone="danger" data-testid="settlement-export-form__summary">
           {{ summary | translate }}
-        </p>
+        </app-alert>
       }
 
       <app-entity-select

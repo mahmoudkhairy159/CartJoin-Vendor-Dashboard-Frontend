@@ -32,6 +32,18 @@
   (retry)="reload()"
   (emptyAction)="upload()"
 >
+  @if (hasRejected()) {
+    <!--
+      `VendorDocumentResource` carries `status` and nothing else: there is no
+      `rejection_reason` / `notes` field on the wire, so the UI cannot show why
+      a document was rejected. Rather than imply an explanation is on its way,
+      say plainly that the reason lives with the marketplace.
+    -->
+    <app-alert tone="warning" data-testid="vendor-documents-rejected-notice">
+      {{ 'vendorProfile.documents.rejectedNotice' | translate }}
+    </app-alert>
+  }
+
   @if (page(); as current) {
     <app-data-table
       [columns]="columns()"
@@ -40,7 +52,12 @@
       (pageChange)="applyPage($event)"
     >
       <ng-template appDataTableCell="type" let-row>
-        {{ typeLabels()[row.type] ?? row.type }}
+        <app-status-chip
+          [value]="row.type"
+          [labelMap]="typeLabels()"
+          variant="muted"
+          [outline]="true"
+        />
       </ng-template>
 
       <ng-template appDataTableCell="status" let-row>
@@ -52,13 +69,19 @@
       </ng-template>
 
       <ng-template appDataTableCell="file" let-row>
-        <a [href]="row.url" target="_blank" rel="noopener noreferrer" dir="ltr">
-          {{ 'vendorProfile.documents.viewFile' | translate }}
-        </a>
+        @if (row.url) {
+          <a [href]="row.url" target="_blank" rel="noopener noreferrer" dir="ltr">
+            {{ 'vendorProfile.documents.viewFile' | translate }}
+          </a>
+        } @else {
+          <span class="muted-color">
+            {{ 'vendorProfile.documents.previewUnavailable' | translate }}
+          </span>
+        }
       </ng-template>
 
       <ng-template appDataTableCell="created_at" let-row>
-        {{ row.created_at }}
+        {{ row.created_at | localDateTime }}
       </ng-template>
     </app-data-table>
   }

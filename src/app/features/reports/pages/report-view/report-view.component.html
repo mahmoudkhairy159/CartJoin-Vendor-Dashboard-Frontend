@@ -142,32 +142,23 @@
         </dl>
       }
 
-      <!-- Arrays of records as plain tables, column set unioned across rows. -->
-      @for (table of tables(); track table.key) {
+      <!--
+        Arrays of records, column set unioned across rows, through
+        `app-data-table` — which owns the contained horizontal scroll at every
+        width and the mobile card stack. A generator's table is wide and its
+        columns are not known in advance, so `compact` keeps the cells dense.
+      -->
+      @for (table of tableViews(); track table.key) {
         <section class="mt-25">
-          <h6 class="mb-8">{{ metricLabel(table.key) }}</h6>
+          <h6 class="mb-8">{{ table.label }}</h6>
 
           @if (table.rows.length > 0) {
-            <div class="reports__table-wrap">
-              <table class="reports__table" [attr.aria-label]="metricLabel(table.key)">
-                <thead>
-                  <tr>
-                    @for (column of table.columns; track column) {
-                      <th scope="col">{{ metricLabel(column) }}</th>
-                    }
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (row of table.rows; track $index) {
-                    <tr>
-                      @for (column of table.columns; track column) {
-                        <td>{{ cellValue(row, column) }}</td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+            <app-data-table
+              [rows]="table.rows"
+              [columns]="table.columns"
+              [compact]="true"
+              [tableLabel]="table.label"
+            />
           } @else {
             <p class="muted-color mb-0">{{ 'reports.emptySection' | translate }}</p>
           }

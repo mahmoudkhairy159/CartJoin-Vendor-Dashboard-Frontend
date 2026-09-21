@@ -81,6 +81,13 @@ export class ProfileTabComponent {
   readonly validateLogo = validateVendorLogo;
 
   readonly dirtyChange = output<boolean>();
+  /**
+   * A successful save changed the store name, logo or contact details the
+   * shell's header is showing. `PUT /vendors/me` answers a message-only
+   * envelope, so the header cannot be patched from the response — it has to
+   * re-fetch, and this is the signal to do it.
+   */
+  readonly saved = output<void>();
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
@@ -177,6 +184,7 @@ export class ProfileTabComponent {
         this.logoFile.set(null);
         this.toast.success('vendorProfile.form.updated');
         this.load();
+        this.saved.emit();
       },
       error: (error: ApiError) =>
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),

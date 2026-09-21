@@ -18,6 +18,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
@@ -64,6 +65,7 @@ import {
     DataTableComponent,
     EmptyStateComponent,
     EntityCardComponent,
+    EntityLinkComponent,
     ErrorStateComponent,
     FilterBarComponent,
     LoadingBlockComponent,
@@ -111,9 +113,22 @@ export class CommissionAdjustmentListComponent implements OnInit {
   readonly typeLabels = translatedComputed(() => adjustmentTypeLabels(this.i18n));
   readonly typeVariant = adjustmentTypeVariant;
 
+  /** The shared empty-value placeholder, for cells whose reference is null. */
+  readonly dash = translatedComputed(() => this.i18n.instant('commissions.emptyValue'));
+
   /** Negative gives commission back to the vendor, so it reads as a credit. */
   isNegative(row: CommissionAdjustment): boolean {
     return row.amount.trim().startsWith('-');
+  }
+
+  /**
+   * Per-row, not per-page: an adjustment ledger can mix currencies, so the
+   * code comes off the row's own `currency` embed. Null when the embed is
+   * absent, in which case `| money` renders the figure without a code rather
+   * than guessing one.
+   */
+  currencyCodeFor(row: CommissionAdjustment): string | null {
+    return row.currency?.code ?? null;
   }
 
   ngOnInit(): void {

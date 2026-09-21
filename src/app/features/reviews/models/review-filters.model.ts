@@ -4,6 +4,7 @@ import {
   ListQuery,
   intEnumQueryValue,
   twoElementRangeQueryValue,
+  zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
 /**
@@ -24,6 +25,15 @@ export interface ReviewFilters {
   status: ReviewStatus;
   rating: number;
   isVerifiedPurchase: 0 | 1;
+  /**
+   * `ReviewFilter::hasResponse` — splits the queue into "replied" (1) and
+   * "awaiting reply" (0), which is the vendor's whole job on this screen.
+   *
+   * A **vendor** reply specifically: a review may also carry a tenant
+   * store-reply, which is not this vendor's outstanding work. Omit the filter
+   * entirely and nothing is constrained.
+   */
+  hasResponse: 0 | 1;
   dateRange: readonly [string, string];
 }
 
@@ -31,6 +41,7 @@ export const REVIEW_FILTER_SPEC: FilterSpec<ReviewFilters> = {
   status: intEnumQueryValue(ReviewStatusValues),
   rating: intEnumQueryValue([1, 2, 3, 4, 5]),
   isVerifiedPurchase: intEnumQueryValue([0, 1]),
+  hasResponse: zeroOrOneQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
 

@@ -43,6 +43,12 @@ export function vendorAdminColumns(
       key: 'role',
       header: i18n.instant('vendorStaff.columns.role'),
       cell: (row) => row.role?.name ?? dash,
+      // `role_id` is unconditional on the resource while `role` is only
+      // `whenLoaded`, so the link survives a payload that omits the relation.
+      // A foreign reference never drives whole-row navigation (see
+      // `DataTableComponent.rowCommands`), so the row still opens the staff
+      // member while this cell opens the role.
+      reference: (row) => ({ type: 'vendorRole' as const, id: row.role_id }),
     },
     { key: 'is_active', header: i18n.instant('vendorStaff.columns.status') },
     {

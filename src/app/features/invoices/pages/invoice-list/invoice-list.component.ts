@@ -27,6 +27,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { INVOICE_FILTER_SPEC, InvoiceFilters } from '../../models/invoice-filters.model';
@@ -37,10 +38,14 @@ import { InvoiceDetailsDialogComponent } from './invoice-details-dialog.componen
 /**
  * Invoices covering at least one line this vendor sold.
  *
- * Pure read: `GET /invoices` is the only route on the vendor-api guard — no
- * create route, no detail/show route, no PDF download endpoint. Nested data
- * (line items, buyer address) is surfaced via a read-only dialog opened from
- * a row action, standing in for a detail page that has nothing to route to.
+ * Pure read: invoices are never vendor-initiated and there is no PDF download
+ * endpoint on this guard. `GET /invoices/{id}` does now exist, but nested data
+ * (line items, buyer address, totals, the order link) is still surfaced via a
+ * read-only dialog opened from a row action — promoting that to a routed
+ * `/invoices/:id` page is a deliberate follow-up.
+ *
+ * The status filter and the search box only started doing anything once
+ * `InvoiceRepository::listForVendor` stopped dropping `$filters`.
  */
 @Component({
   selector: 'app-invoice-list',
@@ -56,6 +61,7 @@ import { InvoiceDetailsDialogComponent } from './invoice-details-dialog.componen
     ErrorStateComponent,
     FilterBarComponent,
     LoadingBlockComponent,
+    MoneyPipe,
     StatusChipComponent,
   ],
   templateUrl: './invoice-list.component.html',

@@ -8,14 +8,5 @@
   min-width: 0;
 }
 
-.product-list__body.is-refreshing {
-  opacity: 0.6;
-  pointer-events: none;
-  transition: opacity 160ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .product-list__body.is-refreshing {
-    transition: none;
-  }
-}
+// The refreshing dim lives on `app-list-page`'s own body wrapper and is
+// styled once, globally, in `src/styles/_list-toolbar.scss`.

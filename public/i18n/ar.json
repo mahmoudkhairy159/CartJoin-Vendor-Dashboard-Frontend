@@ -33,7 +33,9 @@
       "body": "حذف حسابك إجراء نهائي ولا يمكن التراجع عنه.",
       "deleteAccount": "حذف الحساب",
       "confirmTitle": "حذف الحساب",
-      "confirmPrompt": "هذا الإجراء غير قابل للتراجع. اكتب بريدك الإلكتروني بالضبط للمتابعة."
+      "confirmPrompt": "هذا الإجراء غير قابل للتراجع. اكتب بريدك الإلكتروني بالضبط للمتابعة.",
+      "deleting": "جارٍ حذف الحساب…",
+      "deleted": "تم حذف حسابك وتسجيل خروجك."
     }
   },
   "auth": {
@@ -108,13 +110,25 @@
       "title": "اختر متجرًا",
       "subtitle": "حسابك معتمد للعمل في أكثر من متجر. اختر المتجر الذي تريد العمل فيه.",
       "listTitle": "المتاجر المعتمدة",
-      "signOut": "تسجيل الخروج"
+      "chooseAria": "العمل في {{name}}",
+      "loading": "جارٍ تحميل متاجرك…",
+      "errorTitle": "تعذّر تحميل متاجرك",
+      "errorBody": "حدث خطأ أثناء قراءة المتاجر المعتمد فيها.",
+      "emptyTitle": "لم يُعثر على متاجر معتمدة",
+      "emptyBody": "لم نعثر على متجر معتمد لحسابك. حاول مرة أخرى، أو سجّل الخروج ثم الدخول من جديد.",
+      "signOut": "تسجيل الخروج",
+      "signingOut": "جارٍ تسجيل الخروج…"
     },
     "noWorkspace": {
       "title": "لا يوجد متجر بعد",
       "heading": "لست معتمدًا في أي متجر حتى الآن",
-      "body": "تم تسجيل دخولك بنجاح، ولكن لم يعتمدك أي متجر للبيع فيه بعد. تواصل مع المتجر الذي تقدمت إليه أو انتظر الموافقة.",
-      "signOut": "تسجيل الخروج"
+      "body": "تم تسجيل دخولك، ولكن لم يعتمد أي متجر حساب البائع الخاص بك بعد. لا يمكننا رؤية سوى المتاجر المعتمدة، لذا لن يظهر هنا أي طلب ما زال قيد المراجعة. تواصل مع المتجر الذي تريد البيع فيه.",
+      "checkAgain": "تحقق مرة أخرى",
+      "checking": "جارٍ التحقق من المتاجر المعتمدة…",
+      "stillNone": "لا يزال حسابك بدون متجر معتمد.",
+      "checkFailed": "تعذّر التحقق من المتاجر المعتمدة. حاول بعد قليل.",
+      "signOut": "تسجيل الخروج",
+      "signingOut": "جارٍ تسجيل الخروج…"
     }
   },
   "appearance": {
@@ -314,6 +328,12 @@
     "languageWithCurrent": "اللغة: {{language}}",
     "primary": "التنقل الرئيسي",
     "toggleSidebar": "إظهار/إخفاء الشريط الجانبي",
+    "workspaceSwitcher": {
+      "loading": "جارٍ تحديث المتاجر…",
+      "error": "تعذّر تحديث القائمة.",
+      "empty": "لا توجد متاجر معتمدة.",
+      "switched": "أنت تعمل الآن في {{name}}."
+    },
     "sections": {
       "main": "الرئيسية"
     },
@@ -842,7 +862,8 @@
     "latLngRange": "الإحداثيات خارج النطاق الصالح.",
     "timezone": "أدخل منطقة زمنية IANA صالحة.",
     "summary": "بعض البيانات المطلوبة ناقصة أو غير صحيحة. الحقول التي تحتاج تصحيحًا مميّزة بالأسفل، وتحقّق من تبويب كل لغة.",
-    "dateRange": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء أو مساويًا له."
+    "dateRange": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء أو مساويًا له.",
+    "decimal": "أدخل رقمًا، واستخدم النقطة للكسور العشرية."
   },
   "workingHoursEditor": {
     "open": "مفتوح",
@@ -872,6 +893,19 @@
   "dashboard": {
     "title": "لوحة التحكم",
     "refresh": "تحديث",
+    "retryAll": "إعادة تحميل لوحة التحكم",
+    "header": {
+      "welcome": "مرحبًا بعودتك",
+      "greeting": "مرحبًا بعودتك، {{name}}",
+      "generatedAt": "أُحتسبت الأرقام في {{timestamp}}",
+      "scopedTo": "مساحة العمل: {{workspace}}"
+    },
+    "links": {
+      "sales": "فتح تقرير الإيرادات",
+      "openOrders": "الانتقال إلى الطلبات",
+      "lowStock": "عرض العناصر منخفضة المخزون",
+      "productReview": "عرض المنتجات قيد المراجعة"
+    },
     "period": {
       "label": "الفترة الزمنية",
       "today": "اليوم",
@@ -879,29 +913,30 @@
       "30d": "٣٠ يومًا"
     },
     "widgets": {
-      "currentState": "الآن",
       "retry": "إعادة المحاولة",
       "unavailable": "هذا العنصر غير متاح حاليًا.",
+      "basis": {
+        "current": "الآن — لا تؤثر الفترة الزمنية على هذا الرقم",
+        "period": "الطلبات المدفوعة، {{period}}"
+      },
       "error": {
         "title": "تعذر تحميل هذا العنصر"
       },
-      "overview": {
-        "title": "نظرة عامة على المتجر"
+      "empty": {
+        "title": "لا توجد أرقام لعرضها",
+        "description": "لا يتوفر أي من أرقام لوحة التحكم في مساحة العمل هذه حاليًا."
       },
       "sales": {
         "title": "المبيعات"
       },
       "openOrders": {
-        "title": "الطلبات المفتوحة",
         "count": "الطلبات المفتوحة"
       },
       "lowStock": {
-        "title": "المخزون المنخفض",
         "count": "عناصر منخفضة المخزون"
       },
       "productReview": {
-        "title": "تقييمات المنتجات",
-        "count": "التقييمات"
+        "count": "المنتجات قيد المراجعة"
       }
     }
   },
@@ -1010,7 +1045,15 @@
       "couponDiscount": "الكوبون",
       "tax": "الضريبة",
       "shipping": "الشحن",
-      "grandTotal": "إجمالي الطلب"
+      "grandTotal": "إجمالي الطلب",
+      "wholeOrderNotice": "هذه الإجماليات تخص الطلب بالكامل، بما في ذلك أصناف البائعين الآخرين. وهي ليست حصتك — الأسطر أعلاه هي الخاصة بك.",
+      "vendorScope": "حصتك من هذا الطلب",
+      "orderScope": "الطلب بالكامل",
+      "vendorSubtotal": "المجموع الفرعي الخاص بك",
+      "vendorDiscount": "خصومات بنودك",
+      "vendorTax": "الضريبة الخاصة بك",
+      "vendorTotal": "إجماليك",
+      "bothScopesNotice": "تغطي حصتك بنودك وحدها. أما أرقام الطلب بالكامل فتشمل كل البائعين في هذا الطلب، إضافة إلى الشحن والقسيمة والولاء على مستوى الطلب، لذا لا يتطابق الرقمان."
     },
     "transitions": {
       "title": "تغيير الحالة",
@@ -1180,6 +1223,13 @@
       "tabs": {
         "overview": "نظرة عامة",
         "pricing": "الأسعار"
+      },
+      "variantColumns": {
+        "name": "المتغيّر",
+        "sku": "رمز SKU",
+        "price": "السعر",
+        "compareAtPrice": "السعر قبل الخصم",
+        "status": "الحالة"
       }
     },
     "pricing": {
@@ -1304,9 +1354,6 @@
         "editTitle": "تعديل العنوان",
         "fields": {
           "type": "النوع",
-          "countryId": "معرّف الدولة",
-          "stateId": "معرّف المحافظة",
-          "cityId": "معرّف المدينة",
           "line1": "سطر العنوان 1",
           "line2": "سطر العنوان 2",
           "postalCode": "الرمز البريدي",
@@ -1359,8 +1406,11 @@
           "fileRequired": "اختر ملفًا لرفعه.",
           "invalidType": "يُقبل فقط ملفات PDF أو JPG أو PNG أو WebP.",
           "tooLarge": "هذا الملف أكبر من 15 ميجابايت."
-        }
-      }
+        },
+        "fileHint": "{{formats}} بحجم أقصاه {{maxSize}}."
+      },
+      "previewUnavailable": "الملف غير متاح",
+      "rejectedNotice": "المستند المرفوض لا يحمل سببًا هنا. تواصل مع السوق لمعرفة ما يجب تغييره، ثم ارفع مستندًا بديلاً."
     },
     "payoutAccounts": {
       "title": "حسابات الدفع",
@@ -1402,6 +1452,18 @@
           "save": "حفظ حساب الدفع"
         }
       }
+    },
+    "shell": {
+      "loading": "جارٍ تحميل متجرك…",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "error": {
+        "title": "تعذر تحميل متجرك"
+      },
+      "notFound": {
+        "title": "تعذر العثور على متجرك",
+        "description": "تعذر تحميل ملف متجرك. حاول مرة أخرى، أو تواصل مع السوق إذا تكرر ذلك."
+      }
     }
   },
   "geo": {
@@ -1412,7 +1474,8 @@
       "statePlaceholder": "اختر محافظة",
       "city": "المدينة",
       "cityPlaceholder": "اختر مدينة",
-      "chooseCountryFirst": "اختر الدولة أولاً"
+      "chooseCountryFirst": "اختر الدولة أولاً",
+      "chooseStateFirst": "اختر المحافظة أولاً"
     }
   },
   "inventory": {
@@ -1438,13 +1501,16 @@
         "onHand": "المتوفر فعليًا",
         "reserved": "المحجوز",
         "available": "المتاح",
-        "lowStock": "حالة المخزون"
+        "lowStock": "حالة المخزون",
+        "product": "المنتج",
+        "sku": "رمز SKU"
       },
       "filters": {
         "variantId": "معرّف المتغير",
         "locationId": "معرّف الموقع",
         "lowStock": "حالة المخزون",
-        "idPlaceholder": "أدخل المعرّف"
+        "idPlaceholder": "أدخل المعرّف",
+        "productId": "معرّف المنتج"
       },
       "lowStockLabel": "مخزون منخفض",
       "inStockLabel": "متوفر"
@@ -1535,7 +1601,8 @@
         "createdAt": "تاريخ الفتح",
         "approvedAt": "تمت الموافقة",
         "receivedAt": "تاريخ الاستلام"
-      }
+      },
+      "orderSubtitleNamed": "الطلب {{orderNumber}}"
     },
     "items": {
       "line": "البند",
@@ -1570,7 +1637,8 @@
         "notesPlaceholder": "ملاحظات اختيارية لمسؤول المستأجر",
         "unset": "غير محدد",
         "restockYes": "نعم",
-        "restockNo": "لا"
+        "restockNo": "لا",
+        "lineFieldLabel": "{{field}} — {{line}}"
       }
     }
   },
@@ -1643,7 +1711,8 @@
       "orderItem": "عنصر الطلب",
       "quantity": "الكمية",
       "amount": "المبلغ",
-      "taxAmount": "الضريبة"
+      "taxAmount": "الضريبة",
+      "product": "المنتج"
     }
   },
   "shipping": {
@@ -1724,7 +1793,6 @@
         "hint": "أضف حدثًا إلى السجل الزمني لهذه الشحنة. اختيار حالة هنا سيحدّث أيضًا الحالة الحالية للشحنة.",
         "fields": {
           "status": "الحالة",
-          "statusUnchanged": "بدون تغيير الحالة",
           "location": "الموقع",
           "occurredAt": "تاريخ الحدث",
           "description": "الوصف"
@@ -1910,6 +1978,10 @@
         "empty": {
           "title": "لا توجد دعوات بعد",
           "description": "أرسل أول دعوة موظف."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد دعوات مطابقة للفلاتر",
+          "description": "جرّب تعديل الفلاتر أو مسحها."
         }
       },
       "form": {
@@ -1983,7 +2055,11 @@
         "title": "لا توجد أدوار بعد",
         "description": "أنشئ أول دور."
       },
-      "actionsFor": "إجراءات {{name}}"
+      "actionsFor": "إجراءات {{name}}",
+      "filteredEmpty": {
+        "title": "لا توجد أدوار مطابقة للبحث",
+        "description": "جرّب كلمة بحث أخرى أو امسح البحث."
+      }
     },
     "actions": {
       "create": "إضافة دور",
@@ -2053,7 +2129,8 @@
       "commission": "العمولة",
       "percentage": "النسبة",
       "status": "الحالة",
-      "capturedAt": "تاريخ الاحتساب"
+      "capturedAt": "تاريخ الاحتساب",
+      "product": "المنتج"
     },
     "filters": {
       "status": "الحالة"
@@ -2121,7 +2198,8 @@
       },
       "error": {
         "title": "تعذر تحميل هذه العمولة"
-      }
+      },
+      "orderSubtitleNamed": "الطلب {{orderNumber}}"
     },
     "adjustments": {
       "title": "تسويات العمولة",
@@ -2131,7 +2209,9 @@
         "amount": "المبلغ",
         "reason": "السبب",
         "orderItem": "عنصر الطلب",
-        "recordedAt": "تاريخ التسجيل"
+        "recordedAt": "تاريخ التسجيل",
+        "order": "الطلب",
+        "refund": "الاسترداد"
       },
       "filters": {
         "type": "النوع"
@@ -2242,7 +2322,13 @@
       "type": "النوع",
       "description": "الوصف",
       "amount": "المبلغ",
-      "effectiveAt": "تاريخ السريان"
+      "effectiveAt": "تاريخ السريان",
+      "source": "المصدر",
+      "sources": {
+        "commission": "عمولة",
+        "adjustment": "تسوية",
+        "carry_forward": "مبلغ مُرحّل"
+      }
     },
     "payouts": {
       "title": "المدفوعات",
@@ -2303,7 +2389,8 @@
           "settlement": "التسوية",
           "provider": "مزوّد الخدمة",
           "transferredAt": "تاريخ التحويل",
-          "paidAt": "تاريخ الدفع"
+          "paidAt": "تاريخ الدفع",
+          "transferReference": "مرجع التحويل"
         },
         "destination": "الوجهة",
         "destinationHint": "تفاصيل الوجهة مخفية جزئيًا لأسباب أمنية.",
@@ -2332,7 +2419,8 @@
         "invoiceNumber": "رقم الفاتورة",
         "status": "الحالة",
         "buyer": "المشتري",
-        "issuedAt": "تاريخ الإصدار"
+        "issuedAt": "تاريخ الإصدار",
+        "yourTotal": "إجماليك"
       },
       "filters": {
         "status": "الحالة",
@@ -2362,13 +2450,20 @@
         "quantity": "الكمية",
         "unitPrice": "سعر الوحدة",
         "lineTotal": "الإجمالي"
-      }
+      },
+      "totalsSection": "الإجماليات",
+      "yourTotal": "بنودك",
+      "invoiceTotal": "إجمالي الفاتورة (كل البائعين)",
+      "dueAt": "تاريخ الاستحقاق",
+      "paidAt": "تاريخ السداد",
+      "viewOrder": "عرض الطلب"
     },
     "columns": {
       "invoiceNumber": "رقم الفاتورة",
       "status": "الحالة",
       "buyer": "المشتري",
-      "issuedAt": "تاريخ الإصدار"
+      "issuedAt": "تاريخ الإصدار",
+      "yourTotal": "إجماليك"
     },
     "filters": {
       "status": "الحالة",
@@ -2397,7 +2492,8 @@
       "product": "المنتج",
       "status": "الحالة",
       "verified": "الشراء",
-      "submittedAt": "تاريخ الإرسال"
+      "submittedAt": "تاريخ الإرسال",
+      "replied": "الرد"
     },
     "fields": {
       "reply": "ردك",
@@ -2410,7 +2506,10 @@
       "verified": "الشراء",
       "verifiedOnly": "عمليات شراء موثقة",
       "unverifiedOnly": "غير موثقة",
-      "searchHint": "يبحث في العنوان والنص."
+      "searchHint": "يبحث في العنوان والنص.",
+      "replied": "الرد",
+      "repliedOnly": "تم الرد",
+      "awaitingReplyOnly": "بانتظار الرد"
     },
     "actions": {
       "view": "عرض",
@@ -2458,10 +2557,14 @@
       "title": "أسئلة المنتجات",
       "columns": {
         "question": "السؤال",
-        "askedAt": "تاريخ السؤال"
+        "askedAt": "تاريخ السؤال",
+        "answered": "الإجابة"
       },
       "filters": {
-        "searchHint": "يبحث في نص السؤال."
+        "searchHint": "يبحث في نص السؤال.",
+        "answered": "الإجابة",
+        "answeredOnly": "تمت الإجابة",
+        "awaitingAnswerOnly": "بانتظار الإجابة"
       },
       "list": {
         "title": "أسئلة المنتجات",
@@ -2501,8 +2604,12 @@
         "description": "انشر إجابتك عن هذا السؤال.",
         "confirm": "نشر الإجابة",
         "success": "تم نشر الإجابة."
-      }
-    }
+      },
+      "answered": "تمت الإجابة",
+      "awaitingAnswer": "بانتظار الإجابة"
+    },
+    "replied": "تم الرد",
+    "awaitingReply": "بانتظار الرد"
   },
   "reports": {
     "title": "التقارير",
@@ -2558,6 +2665,60 @@
         "ready": "التصدير جاهز.",
         "failed": "فشل التصدير."
       }
+    },
+    "metrics": {
+      "by_destination": "حسب الوجهة",
+      "by_provider": "حسب المزوّد",
+      "by_status": "حسب الحالة",
+      "commission_adjustments": "تسويات العمولة",
+      "commission_charged": "العمولة المحتسبة",
+      "commission_earned": "العمولة المكتسبة",
+      "commission_reversed": "العمولة المعكوسة",
+      "coupons": "الكوبونات",
+      "credit_note_count": "إشعارات الدائن",
+      "credit_note_total": "إجمالي إشعارات الدائن",
+      "discount_total": "إجمالي الخصم",
+      "discounts": "الخصومات",
+      "first_party_sales": "مبيعات المتجر",
+      "gross_sales": "إجمالي المبيعات",
+      "inventory": "المخزون",
+      "low_stock": "مخزون منخفض",
+      "name": "الاسم",
+      "net_commission": "صافي العمولة",
+      "net_revenue": "صافي الإيراد",
+      "net_sales": "صافي المبيعات",
+      "new_users": "مستخدمون جدد",
+      "on_hand": "المتوفر",
+      "order_count": "الطلبات",
+      "orders": "الطلبات",
+      "out_of_stock": "نفد المخزون",
+      "paid_total": "إجمالي المدفوع",
+      "payment_count": "المدفوعات",
+      "payments": "المدفوعات",
+      "pending_total": "إجمالي المعلّق",
+      "platform_profit": "ربح المنصة",
+      "product_id": "المنتج",
+      "products": "المنتجات",
+      "profit": "الربح",
+      "quantity": "الكمية",
+      "redemption_count": "عمليات الاستبدال",
+      "refund_count": "المبالغ المستردة",
+      "refunded": "مسترد",
+      "refunded_total": "إجمالي المسترد",
+      "refunds": "المبالغ المستردة",
+      "reserved": "محجوز",
+      "revenue": "الإيراد",
+      "shipment_count": "الشحنات",
+      "shipping": "الشحن",
+      "shipping_collected": "الشحن المحصّل",
+      "status": "الحالة",
+      "tax_collected": "الضريبة المحصّلة",
+      "tenant_profit": "ربح المستأجر",
+      "top_products": "أفضل المنتجات",
+      "total": "الإجمالي",
+      "users": "المستخدمون",
+      "vendor_earnings": "أرباح البائع",
+      "vendor_payable": "المستحق للبائع"
     }
   },
   "taxes": {
@@ -2570,6 +2731,7 @@
       "country": "الدولة"
     },
     "actions": {
+      "view": "عرض معدل الضريبة",
       "backToList": "العودة إلى معدلات الضريبة"
     },
     "list": {
@@ -2601,6 +2763,8 @@
     "uncategorized": "بدون تصنيف",
     "list": {
       "loading": "جارٍ تحميل الأسئلة الشائعة…",
+      "categoriesUnavailable": "تعذر تحميل أسماء التصنيفات، لذلك تظهر بعض الأسئلة ضمن «بدون تصنيف».",
+      "capped": "يتم عرض أول {{shown}} من {{total}} سؤالاً. تواصل مع مسؤول السوق لعرض البقية.",
       "error": {
         "title": "تعذر عرض الأسئلة الشائعة"
       },
@@ -2613,6 +2777,8 @@
   "coreConfig": {
     "title": "إعدادات المتجر",
     "loading": "جارٍ تحميل إعدادات المتجر…",
+    "sectionErrorDescription": "تعذر تحميل هذا القسم. قد يتطلب صلاحية لا تملكها، أو فشل الطلب.",
+    "capped": "يتم عرض أول {{shown}} من {{total}} عنصراً.",
     "error": {
       "title": "تعذر عرض إعدادات المتجر"
     },

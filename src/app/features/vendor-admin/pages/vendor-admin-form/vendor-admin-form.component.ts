@@ -46,6 +46,18 @@ import { VendorAdminsApiService } from '../../services/vendor-admins-api.service
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
 import { VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
 
+/** Every control path `error()` can be asked about, dotted like the 422 keys. */
+export type VendorAdminFormField =
+  | 'name'
+  | 'email'
+  | 'password'
+  | 'password_confirmation'
+  | 'role_id'
+  | 'is_active'
+  | 'is_owner'
+  | `profile.${'preferred_locale' | 'bio' | 'date_of_birth' | 'gender' | 'nationality' | 'national_id'}`
+  | `address.${'type' | 'label' | 'phone' | 'address' | 'country_id' | 'state_id' | 'city_id' | 'postal_code'}`;
+
 /**
  * Create/edit one vendor staff member. Matches `StoreVendorAdminRequest`'s
  * nested `profile{}`/`address{}` shape — see
@@ -154,8 +166,15 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
     return this.form.dirty;
   }
 
-  error(field: 'name' | 'email' | 'password' | 'password_confirmation'): string | null {
-    return fieldError(this.form.controls[field]);
+  /**
+   * Every key `mapLaravelErrorsToForm` can reach, not just the four top-level
+   * account fields: a 422 on `profile.*`/`address.*` lands on those nested
+   * controls, and without a slot per key the message was mapped and then never
+   * rendered anywhere.
+   */
+  error(field: VendorAdminFormField): string | null {
+    const control = this.form.get(field);
+    return control ? fieldError(control) : null;
   }
 
   reload(): void {

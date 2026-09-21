@@ -13,6 +13,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { VendorDocumentType } from '../../models/vendor-document.model';
 import { VendorDocumentsApiService } from '../../services/vendor-documents-api.service';
@@ -28,6 +30,7 @@ const DOCUMENT_TYPES: readonly { value: VendorDocumentType; labelKey: string }[]
 /** `pdf,jpg,jpeg,png,webp`, Laravel's `max:15000` KB — `StoreVendorDocumentRequest`. */
 const DOCUMENT_MAX_BYTES = 15000 * 1024;
 const DOCUMENT_ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp';
+const DOCUMENT_HINT_PARAMS = Object.freeze({ formats: 'PDF, JPG, PNG, WebP', maxSize: '15 MB' });
 
 /**
  * Upload-only dialog — there is no edit/delete on the backend
@@ -48,6 +51,8 @@ const DOCUMENT_ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp';
     MatDialogActions,
     MatFormFieldModule,
     MatSelectModule,
+    ActionButtonComponent,
+    AlertComponent,
   ],
   templateUrl: './document-upload-dialog.component.html',
 })
@@ -60,6 +65,13 @@ export class DocumentUploadDialogComponent {
 
   readonly documentTypes = DOCUMENT_TYPES;
   readonly accept = DOCUMENT_ACCEPT;
+  /**
+   * The rules are only enforceable if they are stated: `StoreVendorDocumentRequest`
+   * caps the upload at 15 MB and five extensions, and before this the operator
+   * only learned that by having a 422 thrown back at them. Stable const —
+   * templates bind class members only (AOT).
+   */
+  readonly fileHintParams = DOCUMENT_HINT_PARAMS;
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly fileError = signal<string | null>(null);

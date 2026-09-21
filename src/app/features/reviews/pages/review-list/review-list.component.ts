@@ -13,7 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { Review } from '../../models/review.model';
+import { Review, hasVendorResponse } from '../../models/review.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -90,6 +90,21 @@ export class ReviewListComponent implements OnInit {
   readonly dash = translatedComputed(() => this.i18n.instant('reviews.emptyValue'));
 
   readonly statusVariant = reviewStatusVariant;
+
+  readonly repliedLabels = translatedComputed(() => ({
+    '1': this.i18n.instant('reviews.replied'),
+    '0': this.i18n.instant('reviews.awaitingReply'),
+  }));
+
+  /**
+   * Whether THIS vendor has replied. Prefers the server's own
+   * `has_vendor_response` flag over counting `responses` — which the list
+   * endpoint does not return per-row anyway, and which would also count a
+   * tenant store-reply that is not this vendor's outstanding work.
+   */
+  replied(row: Review): boolean {
+    return hasVendorResponse(row);
+  }
 
   ngOnInit(): void {
     this.list = new ListPageController<Review, ReviewFilters>(

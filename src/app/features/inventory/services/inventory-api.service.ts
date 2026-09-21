@@ -5,9 +5,16 @@ import { Observable } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
-import { InventoryAdjustmentPayload, InventoryBalance } from '@domain/models/inventory.model';
-import { sortQueryParams } from '@shared/utils/list-query';
-import { InventoryBalanceListQuery } from '../models/inventory-filters.model';
+import {
+  InventoryAdjustment,
+  InventoryAdjustmentPayload,
+  InventoryBalance,
+} from '@domain/models/inventory.model';
+import { rangeQueryParams, sortQueryParams } from '@shared/utils/list-query';
+import {
+  InventoryAdjustmentListQuery,
+  InventoryBalanceListQuery,
+} from '../models/inventory-filters.model';
 
 export interface InventoryWriteOptions {
   context?: HttpContext;
@@ -36,10 +43,11 @@ export class InventoryApiService {
   private readonly api = inject(ApiClient);
 
   /**
-   * ⚠️ **`perPage` (camelCase), not `per_page`.** Confirmed against
-   * `InventoryBalanceController::index()`:
-   * `$request->input('perPage', 15)`. Every other list endpoint on this
-   * dashboard reads `per_page` — this is the sole exception.
+   * `per_page` now, like every other list on this dashboard.
+   * `InventoryBalanceController::index()` reads
+   * `$request->input('per_page', $request->input('perPage', 15))`, so the old
+   * camelCase spelling still works for any bookmarked URL — but nothing here
+   * needs to send it any more.
    */
   listBalances(
     query: InventoryBalanceListQuery = {},
@@ -47,12 +55,38 @@ export class InventoryApiService {
     return this.api.get<Paginated<InventoryBalance>>('inventory/balances', {
       params: toQueryParams({
         page: query.page,
-        perPage: query.per_page ?? INVENTORY_BALANCE_PAGE_SIZE,
+        per_page: query.per_page ?? INVENTORY_BALANCE_PAGE_SIZE,
         search: query.search,
         variantId: query.variantId,
         locationId: query.locationId,
+        productId: query.productId,
         lowStock: query.lowStock,
+        ...rangeQueryParams('dateRange', query.dateRange),
         ...sortQueryParams(query.sort, INVENTORY_BALANCE_SORTABLE_COLUMNS),
+      }),
+    });
+  }
+
+  /**
+   * `GET inventory/adjustments` — the read-back a vendor never had: before
+   * this route existed it could post an adjustment and then had no way to see
+   * it again.
+   *
+   * Items arrive constrained to this vendor's own variants, so a
+   * tenant-authored adjustment spanning several vendors shows only the lines
+   * that are this vendor's to see.
+   */
+  listAdjustments(
+    query: InventoryAdjustmentListQuery = {},
+  ): Observable<Paginated<InventoryAdjustment> | undefined> {
+    return this.api.get<Paginated<InventoryAdjustment>>('inventory/adjustments', {
+      params: toQueryParams({
+        page: query.page,
+        per_page: query.per_page ?? INVENTORY_BALANCE_PAGE_SIZE,
+        search: query.search,
+        status: query.status,
+        locationId: query.locationId,
+        ...rangeQueryParams('dateRange', query.dateRange),
       }),
     });
   }

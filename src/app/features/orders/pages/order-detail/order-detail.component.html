@@ -113,70 +113,107 @@
             {{ 'orders.detail.noItems' | translate }}
           </p>
         } @else {
-          <table class="order-detail__table">
-            <caption class="visually-hidden">
-              {{
-                'orders.detail.items' | translate
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'orders.items.product' | translate }}</th>
-                <th scope="col">{{ 'orders.items.sku' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'orders.items.unitPrice' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'orders.items.quantity' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'orders.items.lineTotal' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track item.id) {
-                <tr [attr.data-testid]="'order-item-' + item.id">
-                  <td>
-                    <!--
-                      A snapshot taken at checkout. The product may since have
-                      been renamed or removed, so this is not linked to a
-                      catalog page that might show something different.
-                    -->
-                    <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
-                    @if (item.variant_name) {
-                      <span class="muted-color">
-                        — <bdi dir="auto">{{ item.variant_name }}</bdi>
-                      </span>
-                    }
-                  </td>
-                  <td>
-                    <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="order-detail__numeric">{{ item.unit_price | money }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="order-detail__numeric">{{ item.quantity }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="order-detail__numeric">{{ item.line_total | money }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <!--
+            `app-data-table` owns the contained horizontal scroll at every
+            width and the `.tagus-table-cards` mobile stack; `rows` is the
+            complete, embedded line set, so no pager renders.
+          -->
+          <app-data-table
+            [rows]="items()"
+            [columns]="itemColumns()"
+            [compact]="true"
+            [tableLabel]="'orders.detail.items' | translate"
+          >
+            <ng-template appDataTableCell="product" let-item>
+              <span [attr.data-testid]="'order-item-' + item.id">
+                <!--
+                  The NAME is a snapshot taken at checkout: the product may
+                  since have been renamed, so it is rendered verbatim and is
+                  never replaced with the current catalog title. The link
+                  only carries navigation — `app-entity-link` projects this
+                  text unchanged, and degrades to plain text when the
+                  product was deleted (no id) or the vendor lacks
+                  `vendor.products.show`.
+                -->
+                <app-entity-link type="product" [id]="item.product_id">
+                  <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
+                </app-entity-link>
+                @if (item.variant_name) {
+                  <span class="muted-color">
+                    — <bdi dir="auto">{{ item.variant_name }}</bdi>
+                  </span>
+                }
+              </span>
+            </ng-template>
+            <ng-template appDataTableCell="sku" let-item>
+              <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="unit_price" let-item>
+              <bdi dir="ltr" class="order-detail__numeric">{{ item.unit_price | money }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="quantity" let-item>
+              <bdi dir="ltr" class="order-detail__numeric">{{ item.quantity }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="line_total" let-item>
+              <bdi dir="ltr" class="order-detail__numeric">{{ item.line_total | money }}</bdi>
+            </ng-template>
+          </app-data-table>
         }
 
         <!--
-          Every figure is the decimal string the API sent. Nothing here is
-          summed or reformatted client-side. `grand_total` is the whole
-          order's total, not just this vendor's items — see order-views.ts.
+          Every figure is the decimal string the API sent. Nothing is summed or
+          reformatted client-side.
+
+          TWO SCOPES, never interchangeable, so each gets its own labelled
+          block: the vendor block sums ONLY this vendor's lines (the ones in
+          the table above) and is what the vendor is owed against; the order
+          block is the whole multi-vendor order the buyer paid. They do not
+          reconcile — the vendor figure excludes order-level shipping, coupon
+          and loyalty — and presenting either one alone invites the reader to
+          take it for the other.
         -->
-        <dl class="order-detail__totals">
+        @if (vendorTotals().length > 0) {
+          <h6 class="order-detail__totals-heading">
+            {{ 'orders.totals.vendorScope' | translate }}
+          </h6>
+          <dl class="order-detail__totals" data-testid="order-vendor-totals">
+            @for (row of vendorTotals(); track row.labelKey) {
+              <div [class.order-detail__total--emphasis]="row.emphasis">
+                <dt>{{ row.labelKey | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr" class="order-detail__numeric">{{
+                    row.value | money: currencyCode()
+                  }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        }
+
+        <h6 class="order-detail__totals-heading">
+          {{ 'orders.totals.orderScope' | translate }}
+        </h6>
+        <dl class="order-detail__totals" data-testid="order-whole-totals">
           @for (row of totals(); track row.labelKey) {
             <div [class.order-detail__total--emphasis]="row.emphasis">
               <dt>{{ row.labelKey | translate }}</dt>
               <dd>
-                <bdi dir="ltr" class="order-detail__numeric">{{ row.value | money }}</bdi>
+                <bdi dir="ltr" class="order-detail__numeric">{{
+                  row.value | money: currencyCode()
+                }}</bdi>
               </dd>
             </div>
           }
         </dl>
+
+        <app-alert tone="info" [autofocus]="false" data-testid="order-totals-scope-notice">
+          {{
+            (vendorTotals().length > 0
+              ? 'orders.totals.bothScopesNotice'
+              : 'orders.totals.wholeOrderNotice'
+            ) | translate
+          }}
+        </app-alert>
       </app-entity-card>
 
       <app-entity-card [title]="'orders.detail.shippingAddress' | translate">
@@ -219,10 +256,15 @@
               (ngSubmit)="submitStatusChange()"
             >
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="order-status-target">
-                  {{ 'orders.transitions.selectLabel' | translate }}
-                </label>
+                <!--
+                  `<label for>` cannot name a `mat-select`: the id lands on a
+                  div with `role="combobox"`, and a label's `for` only
+                  associates with labelable form elements, so the control had
+                  no accessible name at all. `mat-label` inside the field is
+                  the association Material actually wires up (`aria-labelledby`).
+                -->
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'orders.transitions.selectLabel' | translate }}</mat-label>
                   <mat-select
                     id="order-status-target"
                     formControlName="target"

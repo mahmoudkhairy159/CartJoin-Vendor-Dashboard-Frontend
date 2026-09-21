@@ -2,46 +2,49 @@
   [title]="'taxes.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'taxes.list.loading' | translate" />
-  } @else if (status() === 'error' && !page()) {
-    <app-error-state
-      [title]="'taxes.list.error.title' | translate"
-      [message]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="retry()"
-    />
-  } @else if (page(); as taxPage) {
-    <div
-      class="tax-list__body"
-      [class.is-refreshing]="status() === 'loading'"
-      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
-    >
-      @if (taxPage.items.length > 0) {
-        <app-data-table
-          [columns]="columns()"
-          [data]="taxPage"
-          [tableLabel]="'taxes.title' | translate"
-          (pageChange)="applyPage($event)"
-        >
-          <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              [attr.data-testid]="'view-tax-' + row.id"
-              [routerLink]="detailLink(row)"
-            >
-              <i class="ri-eye-line" aria-hidden="true"></i>
-              <span>{{ 'reviews.actions.view' | translate }}</span>
-            </a>
-          </ng-template>
-        </app-data-table>
-      } @else {
-        <app-empty-state
-          icon="ri-price-tag-3-line"
-          [title]="'taxes.list.empty.title' | translate"
-          [description]="'taxes.list.empty.description' | translate"
-        />
-      }
-    </div>
-  }
+  <!--
+    No filter bar: `TaxController::index` accepts only `per_page`, so
+    `isFiltered` is structurally false here and the filtered-empty branch is
+    unreachable — its required copy therefore reuses the true-empty strings
+    rather than adding two never-rendered keys to both catalogues.
+  -->
+  <app-list-page
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="(page()?.items?.length ?? 0) > 0"
+    [isFiltered]="false"
+    [loadingLabel]="'taxes.list.loading' | translate"
+    [errorTitle]="'taxes.list.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    filteredEmptyTestId="taxes-filtered-empty"
+    [filteredEmptyTitle]="'taxes.list.empty.title' | translate"
+    [filteredEmptyDescription]="'taxes.list.empty.description' | translate"
+    [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+    emptyIcon="ri-price-tag-3-line"
+    emptyTestId="taxes-empty"
+    [emptyTitle]="'taxes.list.empty.title' | translate"
+    [emptyDescription]="'taxes.list.empty.description' | translate"
+    (retry)="retry()"
+  >
+    @if (page(); as taxPage) {
+      <app-data-table
+        [columns]="columns()"
+        [data]="taxPage"
+        [tableLabel]="'taxes.title' | translate"
+        (pageChange)="applyPage($event)"
+      >
+        <ng-template appDataTableCell="actions" let-row>
+          <a
+            mat-button
+            [attr.data-testid]="'view-tax-' + row.id"
+            [routerLink]="detailLink(row)"
+          >
+            <i class="ri-eye-line" aria-hidden="true"></i>
+            <span>{{ 'taxes.actions.view' | translate }}</span>
+          </a>
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
 </app-entity-card>

@@ -1,7 +1,11 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductStatus, ProductStatusValues } from '@domain/enums/product-status';
 import { ProductType, ProductTypeValues } from '@domain/enums/product-type';
-import { Product, ProductCategorySummary } from '@domain/models/product.model';
+import {
+  Product,
+  ProductCategorySummary,
+  ProductVariantSummary,
+} from '@domain/models/product.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import {
@@ -176,5 +180,32 @@ export function weightUnitOptions(i18n: I18nService): readonly { label: string; 
     { label: i18n.instant('products.weightUnit.g'), value: 1 },
     { label: i18n.instant('products.weightUnit.kg'), value: 2 },
     { label: i18n.instant('products.weightUnit.lb'), value: 3 },
+  ];
+}
+
+/**
+ * A product's variants, for the detail page's read-only summary.
+ *
+ * Rendered through `app-data-table`'s `rows` input so the set gets real
+ * column headers, right-aligned money and the `.tagus-table-cards` mobile
+ * stack — it used to be a `<ul>` of flex rows with no header at all, so a
+ * bare number in the second column was unlabelled.
+ *
+ * Variants have no vendor-api write or detail route, so no column declares a
+ * `reference` and no row is clickable.
+ */
+export function productVariantColumns(
+  i18n: I18nService,
+): readonly DataTableColumn<ProductVariantSummary>[] {
+  return [
+    { key: 'name', header: i18n.instant('products.detail.variantColumns.name') },
+    { key: 'sku', header: i18n.instant('products.detail.variantColumns.sku') },
+    { key: 'price', header: i18n.instant('products.detail.variantColumns.price'), align: 'end' },
+    {
+      key: 'compare_at_price',
+      header: i18n.instant('products.detail.variantColumns.compareAtPrice'),
+      align: 'end',
+    },
+    { key: 'is_active', header: i18n.instant('products.detail.variantColumns.status') },
   ];
 }

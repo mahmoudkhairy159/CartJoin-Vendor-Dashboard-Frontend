@@ -26,12 +26,18 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ShipmentStatus, ShipmentStatusValues } from '@domain/enums/shipment-status';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { fieldError } from '@shared/forms/form-errors';
+import {
+  LaravelValidationErrors,
+  clearApiErrors,
+  fieldError,
+  mapLaravelErrorsToForm,
+} from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -72,6 +78,7 @@ import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
     MatInputModule,
     MatSelectModule,
     ActionButtonComponent,
+    AlertComponent,
     DateFieldComponent,
     DetailHeaderComponent,
     DetailPageComponent,
@@ -97,7 +104,22 @@ export class ShipmentDetailComponent {
 
   readonly permissionsMap = SHIPPING_PERMISSIONS;
   readonly labelPermissionsMap = SHIPPING_LABEL_PERMISSIONS;
-  readonly statusOptions = ShipmentStatusValues;
+  /**
+   * Every `ShipmentStatus`, deliberately.
+   *
+   * There is **no transition graph to constrain these to**: unlike Order,
+   * `Modules/Shipping` ships no transition map at all —
+   * `ShipmentService::addEvent()/addEventForVendor()` assign
+   * `$shipment->status = $data['status']` unconditionally, and
+   * `AddShipmentEventRequest` validates only `Rule::in(ShipmentStatus::values())`.
+   * A shipment in a terminal state therefore accepts any status the backend
+   * knows; narrowing the list here would invent a client-only rule and block
+   * legitimate corrections (a delivered parcel later coming back as
+   * `RETURNED`, a mis-scanned `DISPATCHED` being walked back).
+   *
+   * A signal so the list stays a stable class member for AOT.
+   */
+  readonly statusOptions = signal<readonly ShipmentStatus[]>(ShipmentStatusValues);
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -126,8 +148,17 @@ export class ShipmentDetailComponent {
   readonly trackingBusy = signal(false);
   readonly trackingError = signal<string | null>(null);
 
+  /**
+   * `status` is REQUIRED, not optional.
+   *
+   * `AddShipmentEventRequest::rules()` marks it `['required', 'integer',
+   * Rule::in(...)]`, so the form's old "leave status unchanged" option —
+   * which submitted no `status` at all — was a guaranteed 422 every single
+   * time it was chosen. The option is gone and the field validates here, so
+   * the rejection is prevented rather than round-tripped.
+   */
   readonly eventForm = this.fb.group({
-    status: this.fb.control<ShipmentStatus | ''>(''),
+    status: this.fb.control<ShipmentStatus | ''>('', Validators.required),
     description: ['', Validators.maxLength(1000)],
     location: ['', Validators.maxLength(255)],
     occurred_at: this.fb.control<string | null>(null),
@@ -164,6 +195,18 @@ export class ShipmentDetailComponent {
 
   fieldError(control: 'carrier' | 'tracking_number' | 'tracking_url'): string | null {
     return fieldError(this.trackingForm.controls[control]);
+  }
+
+  /**
+   * The event form's own field errors.
+   *
+   * This page has two independent forms; `fieldError()` above is typed to the
+   * tracking form's controls, so the event form had no way to surface a
+   * field-level message at all — a 422 on `status`/`description`/`location`
+   * had nowhere to land.
+   */
+  eventFieldError(control: 'status' | 'description' | 'location' | 'occurred_at'): string | null {
+    return fieldError(this.eventForm.controls[control]);
   }
 
   formatDate(value: string | null): string {
@@ -209,7 +252,14 @@ export class ShipmentDetailComponent {
   submitEvent(): void {
     const id = this.shipmentId();
     this.eventError.set(null);
+    clearApiErrors(this.eventForm);
     if (id === null || this.eventBusy()) {
+      return;
+    }
+
+    if (this.eventForm.invalid) {
+      this.eventForm.markAllAsTouched();
+      this.eventError.set('validation.summary');
       return;
     }
 
@@ -219,6 +269,7 @@ export class ShipmentDetailComponent {
       .addEvent(
         id,
         {
+          // Guaranteed non-empty by the control's `required` validator above.
           status: raw.status || undefined,
           description: raw.description.trim() || null,
           location: raw.location.trim() || null,
@@ -236,9 +287,23 @@ export class ShipmentDetailComponent {
         },
         error: (error: ApiError) => {
           this.eventBusy.set(false);
-          this.eventError.set(error.message || 'errors.generic');
+          this.eventError.set(this.applyEventErrors(error));
         },
       });
+  }
+
+  /**
+   * Lands a 422's field messages on the event form's own controls and answers
+   * the banner's text: the first message that mapped nowhere, or a generic
+   * summary when everything mapped (the fields say the rest).
+   */
+  private applyEventErrors(error: ApiError): string {
+    if (error.statusCode !== 422 || !error.errors) {
+      return error.message || 'errors.generic';
+    }
+
+    const mapped = mapLaravelErrorsToForm(this.eventForm, error.errors as LaravelValidationErrors);
+    return mapped.unmapped[0] ?? 'validation.summary';
   }
 
   private load(id: number): void {

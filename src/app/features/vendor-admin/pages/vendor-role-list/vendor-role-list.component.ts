@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,11 +16,9 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { ConfirmDialogComponent, ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { FilterBarComponent, FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ToastService } from '@core/notifications/toast.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -39,17 +36,14 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatDividerModule,
     MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
     FilterBarComponent,
     HasPermissionDirective,
-    LoadingBlockComponent,
+    ListPageComponent,
     StatusChipComponent,
   ],
   template: `
@@ -76,17 +70,29 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
         </app-action-button>
       </div>
 
-      @if (status() === 'loading' && !page()) {
-        <app-loading-block [label]="'vendorRoles.list.loading' | translate" />
-      } @else if (status() === 'error' && !page()) {
-        <app-error-state
-          [title]="'vendorRoles.list.error.title' | translate"
-          [message]="errorMessage() | translate"
-          [retryLabel]="'actions.retry' | translate"
-          (retry)="retry()"
-        />
-      } @else if (page(); as rolePage) {
-        @if (rolePage.items.length > 0) {
+      <app-list-page
+        [status]="status()"
+        [hasData]="!!page()"
+        [hasItems]="(page()?.items?.length ?? 0) > 0"
+        [isFiltered]="isFiltered()"
+        [loadingLabel]="'vendorRoles.list.loading' | translate"
+        [errorTitle]="'vendorRoles.list.error.title' | translate"
+        [errorMessage]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        filteredEmptyTestId="vendor-roles-filtered-empty"
+        [filteredEmptyTitle]="'vendorRoles.list.filteredEmpty.title' | translate"
+        [filteredEmptyDescription]="'vendorRoles.list.filteredEmpty.description' | translate"
+        [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+        emptyIcon="ri-shield-user-line"
+        emptyTestId="vendor-roles-empty"
+        [emptyTitle]="'vendorRoles.list.empty.title' | translate"
+        [emptyDescription]="'vendorRoles.list.empty.description' | translate"
+        [emptyActionLabel]="emptyActionLabel()"
+        (retry)="retry()"
+        (clearFilters)="clearFilters()"
+        (emptyAction)="create()"
+      >
+        @if (page(); as rolePage) {
           <app-data-table
             [columns]="columns()"
             [data]="rolePage"
@@ -147,16 +153,8 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
               </span>
             </ng-template>
           </app-data-table>
-        } @else {
-          <app-empty-state
-            icon="ri-shield-user-line"
-            [title]="'vendorRoles.list.empty.title' | translate"
-            [description]="'vendorRoles.list.empty.description' | translate"
-            [actionLabel]="emptyActionLabel()"
-            (action)="create()"
-          />
         }
-      }
+      </app-list-page>
     </app-entity-card>
   `,
 })
@@ -183,6 +181,9 @@ export class VendorRoleListComponent implements OnInit {
   }
   get errorMessage() {
     return this.list.errorMessage;
+  }
+  get isFiltered() {
+    return this.list.isFiltered;
   }
   get filterQuery() {
     return this.list.filterQuery;
@@ -211,6 +212,10 @@ export class VendorRoleListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  clearFilters(): void {
+    this.list.clearFilters();
   }
 
   retry(): void {

@@ -11,14 +11,7 @@
   color: var(--appMutedTextColor);
 }
 
-.refund-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.refund-detail__table th,
-.refund-detail__table td {
-  padding: 10px 12px;
-  vertical-align: top;
-  border-bottom: 1px solid var(--appBorderColor);
+.refund-detail__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

@@ -12,8 +12,16 @@
     min-width: 0;
   }
 
-  .inbox__body {
-    position: relative;
+  // The message body is a paragraph. Clamped to two lines so a long
+  // notification cannot turn a table row into a wall of text; the full text
+  // stays reachable via the cell's `title` and the detail page.
+  .inbox__message {
+    display: -webkit-box;
+    overflow: hidden;
+    max-width: 42ch;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   // An unread row is the one worth opening.

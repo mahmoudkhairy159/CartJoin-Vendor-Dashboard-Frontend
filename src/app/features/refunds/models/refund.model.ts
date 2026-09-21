@@ -15,6 +15,18 @@ import { RefundStatus } from '@domain/enums/refund-status';
  */
 export interface RefundItem {
   order_item_id: number;
+  /**
+   * Product snapshot taken at checkout, read off `order_items` — immutable, so
+   * a renamed or deleted product still shows what was actually refunded.
+   *
+   * Nullable rather than optional: `Vendor/Refund/RefundResource` always emits
+   * these four keys, and they are `null` when the `orderItem` relation was not
+   * loaded or the order line has since been removed.
+   */
+  product_id: number | null;
+  product_name: string | null;
+  variant_name: string | null;
+  sku: string | null;
   quantity: number;
   amount: string;
   tax_amount: string;

@@ -7,19 +7,35 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
 /**
  * List columns.
  *
- * `variant_id`/`location_id` render as bare ids — neither is embedded as an
- * object on `InventoryBalanceResource`, and this guard exposes no lookup
- * endpoint to resolve either to a name (see `models/inventory-filters.model.ts`).
+ * `product` is rendered by a cell template in the list HTML, not by a `cell`
+ * function, because it is an `app-entity-link` to `/products/:id` rather than
+ * text — `product` is a registered destination in
+ * `shared/utils/entity-destinations.ts`.
+ *
+ * `variant` now shows the variant's own translated name and falls back to
+ * `#id` only when the variant row is missing. `location_id` is still a bare
+ * id: this guard exposes no location lookup endpoint (see
+ * `models/inventory-filters.model.ts`) and `location` is not a registered
+ * entity destination.
+ *
  * `available` is always the server-derived `on_hand - reserved`; it is never
  * recomputed client-side.
  */
 export function inventoryBalanceColumns(i18n: I18nService): readonly DataTableColumn<InventoryBalance>[] {
+  const dash = i18n.instant('invoices.emptyValue');
+
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'product', header: i18n.instant('inventory.list.columns.product') },
+    {
+      key: 'sku',
+      header: i18n.instant('inventory.list.columns.sku'),
+      cell: (row) => row.sku ?? dash,
+    },
     {
       key: 'variant_id',
       header: i18n.instant('inventory.list.columns.variant'),
-      cell: (row) => `#${row.variant_id}`,
+      cell: (row) => row.variant_name ?? `#${row.variant_id}`,
     },
     {
       key: 'location_id',
@@ -50,13 +66,23 @@ export function inventoryLowStockLabels(i18n: I18nService): Readonly<Record<numb
 }
 
 /**
- * No entity pickers: `variantId`/`locationId` have no vendor-scoped lookup
- * endpoint to back an `entity-select` (see `models/inventory-filters.model.ts`),
- * so both are plain numeric text filters. `lowStock` is the one true
- * yes/no toggle the backend actually implements (`InventoryBalance::filter()`).
+ * No entity pickers: `variantId`/`locationId`/`productId` have no
+ * vendor-scoped lookup wired into the shared filter bar here (see
+ * `models/inventory-filters.model.ts`), so all three are plain numeric text
+ * filters. `lowStock` is the one true yes/no toggle the backend implements.
+ *
+ * `dateRange` is in the spec but has no control: `FilterDefinition` has no
+ * date-pair kind yet.
  */
 export function inventoryBalanceFilters(i18n: I18nService): readonly FilterDefinition[] {
   return [
+    {
+      kind: 'text',
+      key: 'productId',
+      label: i18n.instant('inventory.list.filters.productId'),
+      placeholder: i18n.instant('inventory.list.filters.idPlaceholder'),
+      dir: 'ltr',
+    },
     {
       kind: 'text',
       key: 'variantId',

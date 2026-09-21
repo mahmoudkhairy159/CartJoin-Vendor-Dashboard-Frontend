@@ -82,6 +82,15 @@
 .gap-3 {
   gap: 16px !important;
 }
+/* Tagus also ships raw-pixel gap classes alongside the Bootstrap scale
+   (`gap-8` on the workspace picker's option rows, `gap-25` on the role-form
+   radio group). Same defect as above: referenced, never defined. */
+.gap-8 {
+  gap: 8px !important;
+}
+.gap-25 {
+  gap: 25px !important;
+}
 .w-100 {
   width: 100% !important;
 }

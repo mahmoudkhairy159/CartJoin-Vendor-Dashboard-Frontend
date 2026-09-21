@@ -1,0 +1,139 @@
+/* The picker's own chrome. `app-auth-card` already supplies the elevated
+   surface, so nothing here paints a second card: the rows are hairline
+   outlines on that surface, which is what `app-entity-card` used to duplicate
+   (two borders, two paddings) before it was dropped from this screen. */
+
+.workspace-picker__legend {
+  margin: 0 0 12px;
+  color: var(--appHeadingColor);
+  font-family: var(--headingFontFamily);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.workspace-picker__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  /* Was `style="list-style: none"` on the element — an inline style, which
+     CODING-STANDARDS forbids. */
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  /* Comfortably clear of the 44px touch-target floor even for the shortest
+     row (no logo, no code), which is exactly the row that used to fall
+     under it. */
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: transparent;
+  color: var(--appTextColor);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.workspace-option:hover {
+  border-color: var(--appAccentFillColor);
+  background-color: var(--appHoverSurfaceColor);
+}
+
+.workspace-option[disabled] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* The slot is reserved whether or not a logo exists, so a logo-less row lines
+   up with its neighbours instead of sliding its name left. */
+.workspace-option__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--appRadiusControl);
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--appMutedTextColor);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.workspace-option__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* `min-width: 0` is what actually lets the ellipsis happen inside a flex row:
+   without it a long tenant name keeps its intrinsic width and overflows the
+   320px card. */
+.workspace-option__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.workspace-option__name {
+  overflow: hidden;
+  color: var(--appHeadingColor);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-option__code {
+  overflow: hidden;
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-option__chevron {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--appMutedColor);
+  font-size: 18px;
+}
+
+:host-context(body.rtl-enabled) .workspace-option__chevron {
+  transform: scaleX(-1);
+}
+
+/* Sign-out is the quiet escape from this screen, not a second primary action:
+   a text button, centred under the list, visually below the rows in weight. */
+.workspace-picker__footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 20px;
+}
+
+@media (max-width: 479px) {
+  .workspace-option {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .workspace-option__avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-option {
+    transition: none;
+  }
+}

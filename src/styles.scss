@@ -31,10 +31,24 @@ html {
        `build.options.styles`), shared verbatim with the Admin/Tenant
        dashboards as part of the unified "refined editorial console"
        redesign: Public Sans for body/UI, Fraunces for display/headings — see
-       Admin's `styles.scss` for the full rationale. */
+       Admin's `styles.scss` for the full rationale.
+
+       Arabic (body, UI *and* headings): IBM Plex Sans Arabic — a humanist
+       Naskh-flavoured sans that stays crisp at 13-15px, ships its own Latin
+       subset (so a SKU or email inside an Arabic sentence matches), and has
+       lining tabular-friendly figures. Fraunces has no Arabic glyphs, so the
+       display face is switched off entirely under RTL rather than letting a
+       heading fall back to whatever serif the OS picks.
+
+       `--fontFamilyDisplay` / `--appFontArabic` are the raw stacks;
+       `--fontFamily` / `--headingFontFamily` are the *active* stacks every
+       Tagus rule, Material token (`_ui-kit.scss`) and chart
+       (`fontFamily: 'inherit'`) reads. RTL switching re-points only the
+       active pair — see `html[lang='ar']` below. */
     --fontFamily: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --fontFamilyDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
     --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --appFontArabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Tajawal', 'Segoe UI', system-ui, sans-serif;
     --headingFontFamily: var(--fontFamilyDisplay);
     /* Re-hued from the Tagus purple (and from the teal this file briefly
        inherited by copy-paste from the Tenant dashboard's token set — see
@@ -139,6 +153,43 @@ p {
     };
     &:last-child {
         margin-bottom: 0;
+    }
+}
+/* Arabic typography. `I18nService` sets both `<html lang>` and the Tagus
+   `body.rtl-enabled` hook, so either alone selects the Arabic stack.
+
+   The active stacks are re-pointed on <html>, not <body>: `_ui-kit.scss`
+   declares every Material `--mat-*-font` token on `html` as
+   `var(--fontFamily)`, and a `var()` resolves where it is *declared*, so a
+   body-level override would restyle Tagus markup but leave form fields,
+   selects, chips, dialogs and tooltips on Public Sans. `html:has()` is
+   supported by every browser in Angular's default target set. */
+html[lang='ar'],
+html:has(body.rtl-enabled) {
+    --fontFamily: var(--appFontArabic);
+    --headingFontFamily: var(--appFontArabic);
+}
+/* Metrics that belong on the text itself rather than the stack:
+   - Headings drop the Fraunces serif: Arabic headings are the same face as
+     body at 600/700, which is how Plex Sans Arabic is meant to be paired.
+   - Line-height rises to 1.7: Arabic ascenders/descenders and diacritics
+     need the extra leading that Latin 1.5 does not.
+   - Letter-spacing is forced to 0 everywhere. Arabic is a connected script;
+     tracking (even the +0.02em on small uppercase labels) breaks the joins,
+     and negative tracking is never acceptable. `!important` is deliberate:
+     component styles carry the `_ngcontent` attribute and would otherwise win.
+   - Tabular figures for tables/KPIs are unaffected: `font-variant-numeric`
+     is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
+body.rtl-enabled,
+html[lang='ar'] body {
+    line-height: 1.7;
+
+    &, * {
+        letter-spacing: 0 !important;
+    }
+
+    .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+        line-height: 1.45;
     }
 }
 input {
@@ -488,83 +539,6 @@ button {
         }
     }
 }
-// The active-workspace switcher (header store-chip dropdown) — same
-// button-list pattern as `.language-menu-dropdown` above, with a leading
-// store icon instead of a flag image and a trailing checkmark on the
-// currently-active tenant workspace.
-.workspace-menu-dropdown {
-    &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-            // `--workspace-menu-width` is written onto the document root by
-            // `HeaderComponent.onWorkspaceMenuOpened()` from the trigger
-            // button's measured width — this panel is portaled to the CDK
-            // overlay container at the document root, not nested under the
-            // trigger, so it can only pick the value up via inheritance, not
-            // a locally-scoped variable. The 220px fallback only applies
-            // before that first measurement (never visible in practice).
-            width: var(--workspace-menu-width, 220px);
-            min-width: unset;
-            max-width: unset;
-            min-height: auto;
-            border: none;
-            border-radius: 10px;
-            box-shadow: rgba(149, 157, 165, 0.16) 0px 6px 20px;
-            overflow: {
-                y: auto;
-                x: hidden;
-            };
-            ul {
-                padding-left: 0;
-                list-style-type: none;
-
-                li {
-                    .workspace-menu-item {
-                        width: 100%;
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                        cursor: pointer;
-                        text-align: start;
-                        padding: 9px 14px;
-                        color: var(--paragraphColor);
-                        transition: var(--transition);
-                        background-color: transparent;
-                        border: none;
-                        font: {
-                            size: 15px;
-                            weight: 500;
-                            family: var(--headingFontFamily);
-                        };
-                        i:first-child {
-                            font-size: 17px;
-                            flex-shrink: 0;
-                        }
-                        span {
-                            overflow: hidden;
-                            white-space: nowrap;
-                            text-overflow: ellipsis;
-                        }
-                        .workspace-menu-item__check {
-                            color: var(--appAccentFillColor);
-                            font-size: 16px;
-                            flex-shrink: 0;
-                            margin-inline-start: auto;
-                        }
-                        &:hover {
-                            background-color: #f8fafc;
-                        }
-                        &.active {
-                            color: var(--appHeadingColor);
-                        }
-                    }
-                }
-            }
-            .mat-mdc-menu-content {
-                padding: 10px 0;
-            }
-        }
-    }
-}
 .monthMenu {
     &.mat-mdc-menu-panel {
         &.mat-mdc-menu-panel {
@@ -610,7 +584,7 @@ button {
                     }
 
                     &:hover {
-                        background-color: rgba(20, 184, 166, 0.06);
+                        background-color: var(--appHoverSurfaceColor);
 
                         .mdc-list-item__primary-text {
                             color: var(--heraBlueColor);
@@ -1140,7 +1114,7 @@ button {
                                     }
                                     .badge {
                                         background: rgba(0, 182, 155, 0.1);
-                                        color: #14b8a6;
+                                        color: var(--appPositiveColor);
         
                                         &.inactive {
                                             color: #ee368c;
@@ -1183,8 +1157,8 @@ button {
                                         background: rgba(238, 54, 140, 0.1);
                                     }
                                     &.completed {
-                                        color: #14B8A6;
-                                        background: rgba(20, 184, 166, 0.1);
+                                        color: var(--heraBlueColor);
+                                        background: var(--appNeutralSoftColor);
                                     }
                                 }
                                 .name-info {
@@ -1227,7 +1201,7 @@ button {
                                     }
                                     .badge {
                                         background: rgba(0, 182, 155, 0.1);
-                                        color: #14b8a6;
+                                        color: var(--appPositiveColor);
         
                                         &.pending {
                                             color: #ee368c;
@@ -1540,7 +1514,7 @@ button {
                                                     border-radius: 4px;
                                                     padding: 4px 20px 5px;
                                                     color: var(--heraBlueColor);
-                                                    background: rgba(20, 184, 166, 0.1);
+                                                    background: var(--appNeutralSoftColor);
                     
                                                     &.failed {
                                                         color: #ee368c;
@@ -2480,26 +2454,6 @@ quill-editor {
             }
         }
     }
-    .workspace-menu-dropdown {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                ul {
-                    li {
-                        .workspace-menu-item {
-                            color: var(--whiteColor);
-
-                            &:hover {
-                                background-color: var(--blackColor);
-                            }
-                            &.active {
-                                color: var(--whiteColor);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
     .profile-menu-dropdown {
         &.mat-mdc-menu-panel {
             &.mat-mdc-menu-panel {
@@ -2538,7 +2492,7 @@ quill-editor {
                         }
 
                         &:hover {
-                            background-color: rgba(20, 184, 166, 0.12);
+                            background-color: var(--appHoverSurfaceColor);
 
                             .mdc-list-item__primary-text {
                                 color: var(--heraBlueColor);

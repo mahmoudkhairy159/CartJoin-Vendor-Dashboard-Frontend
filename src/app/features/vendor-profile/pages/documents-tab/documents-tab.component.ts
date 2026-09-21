@@ -10,10 +10,12 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListStatus } from '@shared/utils/list-page';
 import { VendorDocument } from '../../models/vendor-document.model';
 import { VendorDocumentsApiService } from '../../services/vendor-documents-api.service';
@@ -41,9 +43,11 @@ const STATUS_VARIANTS: Readonly<Record<number, StatusChipVariant>> = {
     TranslatePipe,
     HasPermissionDirective,
     ActionButtonComponent,
+    AlertComponent,
     DataTableComponent,
     DataTableCellDirective,
     ListPageComponent,
+    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './documents-tab.component.html',
@@ -63,6 +67,15 @@ export class DocumentsTabComponent {
   private readonly perPage = signal(10);
 
   readonly hasItems = computed(() => (this.page()?.items.length ?? 0) > 0);
+
+  /**
+   * Drives the standing notice above the table. `VendorDocumentResource`
+   * exposes no `rejection_reason`, so a rejected row is all the vendor gets —
+   * the notice names that gap instead of leaving them staring at "Rejected".
+   */
+  readonly hasRejected = computed(() =>
+    (this.page()?.items ?? []).some((document) => document.status === 3),
+  );
 
   readonly typeLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
     1: this.i18n.instant('vendorProfile.documents.types.tradeLicense'),

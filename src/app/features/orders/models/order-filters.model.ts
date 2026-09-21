@@ -18,11 +18,14 @@ import {
  * so this control is documented and labelled as order-number/buyer-name
  * search, not as a general contact-detail search.
  *
- * `dateRange` (on `placed_at`'s underlying `created_at` column) is implemented
- * so the URL round-trips it, but — matching every other list on this
- * dashboard, e.g. audit logs — it is **not exposed** in the filter bar: the
+ * `dateRange` (on `placed_at`'s underlying `created_at` column) round-trips
+ * through the URL and **is forwarded to the request** by
+ * `OrdersApiService.list()`. It is still **not exposed** in the filter bar —
+ * matching every other list on this dashboard, e.g. audit logs — because the
  * shared toolbar has no date-pair control yet (only `select`/`entity`/`text`
- * kinds). Wire it up once `FilterDefinition` grows a date-range kind.
+ * kinds); wire it up once `FilterDefinition` grows a date-range kind. Until
+ * then a hand-written or bookmarked URL still filters correctly, which it did
+ * not while the value stopped at `OrderListQuery`.
  *
  * Nothing is sortable — `listForVendor` paginates the filtered query and
  * never reads `sortBy`/`sortDirection`.

@@ -16,6 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { CreateShipmentPayload } from '@features/shipping/models/shipment.model';
 import { ShippingApiService } from '@features/shipping/services/shipping-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -41,6 +42,7 @@ export interface CreateShipmentDialogData {
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    AlertComponent,
     MatButtonModule,
     MatDialogTitle,
     MatDialogContent,

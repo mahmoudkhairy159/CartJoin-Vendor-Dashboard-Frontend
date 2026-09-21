@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Sort } from '@angular/material/sort';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
@@ -304,6 +304,88 @@ describe('DataTableComponent', () => {
       expect(cell!.querySelector('a')).toBeNull();
       // The content survives — a missing target must not blank the cell.
       expect(cell!.textContent).toContain('Platform Admin');
+    });
+  });
+
+  /**
+   * Row navigation has to behave like the anchor it impersonates: modified
+   * clicks open a tab, a drag-select inside a cell is a selection and not a
+   * click-through, and a nested control (menu trigger, inline select) keeps
+   * its own click.
+   */
+  describe('row activation', () => {
+    let hostFixture: ComponentFixture<ReferencedCellHostComponent>;
+    let table: DataTableComponent<Row>;
+    let router: Router;
+
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [ReferencedCellHostComponent],
+        providers: [provideNoopAnimations(), provideRouter([])],
+      }).compileComponents();
+      signInWith(['vendor.products.show']);
+
+      hostFixture = TestBed.createComponent(ReferencedCellHostComponent);
+      hostFixture.detectChanges();
+      table = hostFixture.debugElement.query(By.directive(DataTableComponent))
+        .componentInstance as DataTableComponent<Row>;
+      router = TestBed.inject(Router);
+    });
+
+    function row(): Row {
+      return page.items[0]!;
+    }
+
+    function clickOn(element: Element, init: MouseEventInit = {}): MouseEvent {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+      Object.defineProperty(event, 'target', { value: element });
+      return event;
+    }
+
+    it('navigates in place on a plain click', () => {
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      const open = vi.spyOn(window, 'open').mockReturnValue(null);
+
+      table.onRowActivate(clickOn(hostFixture.nativeElement), row());
+
+      expect(navigate).toHaveBeenCalledWith(['/products', 1]);
+      expect(open).not.toHaveBeenCalled();
+    });
+
+    it.each([['ctrlKey'], ['metaKey']])(
+      'opens the row in a new tab on %s-click instead of navigating',
+      (modifier) => {
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+
+        table.onRowActivate(clickOn(hostFixture.nativeElement, { [modifier]: true }), row());
+
+        expect(open).toHaveBeenCalledWith('/products/1', '_blank');
+        expect(navigate).not.toHaveBeenCalled();
+      },
+    );
+
+    it('leaves a text selection inside a cell alone rather than navigating', () => {
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      vi.spyOn(document, 'getSelection').mockReturnValue({
+        toString: () => 'admin@example.com',
+      } as Selection);
+
+      table.onRowActivate(clickOn(hostFixture.nativeElement), row());
+
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('lets a nested mat-select own its click', () => {
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      const select = document.createElement('div');
+      select.className = 'mat-mdc-select';
+      hostFixture.nativeElement.appendChild(select);
+
+      table.onRowActivate(clickOn(select), row());
+
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 });

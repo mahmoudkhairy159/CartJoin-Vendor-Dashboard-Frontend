@@ -5,6 +5,11 @@ import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 
+import { Observable, Subject, of, throwError } from 'rxjs';
+
+import { Workspace, WorkspaceStore } from '@core/auth/workspace.store';
+import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
+import { ToastService } from '@core/notifications/toast.service';
 import { MyNotification } from '@features/notifications/models/notification.model';
 import {
   NotificationTransportStatus,
@@ -17,14 +22,22 @@ import { APP_SHORTCUT_LIMIT, HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
+  let workspaceList: () => Observable<Workspace[]>;
+  const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
 
   beforeEach(async () => {
+    workspaceList = () => of([]);
+    toast.success.mockClear();
+    document.documentElement.style.removeProperty('--workspace-menu-width');
+
     await TestBed.configureTestingModule({
       imports: [HeaderComponent],
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
         provideTranslateStub(),
+        { provide: WorkspacesApiService, useValue: { list: () => workspaceList() } },
+        { provide: ToastService, useValue: toast },
         {
           provide: PollingNotificationTransport,
           useValue: {
@@ -99,6 +112,140 @@ describe('HeaderComponent', () => {
 
       expect(focus).toHaveBeenCalledTimes(1);
       expect(appsTrigger.menuOpen).toBe(false);
+    });
+  });
+
+  describe('workspace switcher', () => {
+    const WORKSPACES: readonly Workspace[] = [
+      { tenantId: 1, name: 'Souq One', logoUrl: null },
+      { tenantId: 2, name: 'Souq Two', logoUrl: null },
+    ];
+
+    async function openSwitcher(): Promise<void> {
+      const trigger = fixture.debugElement
+        .query(By.css('[data-testid="header-store-name"]'))
+        .injector.get(MatMenuTrigger);
+      trigger.openMenu();
+      fixture.detectChanges();
+      // `menuOpened` (which triggers the refresh) fires once the panel has
+      // rendered, not inside `openMenu()`.
+      await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+    }
+
+    function rows(): HTMLButtonElement[] {
+      return Array.from(document.querySelectorAll<HTMLButtonElement>('.workspace-menu-item'));
+    }
+
+    beforeEach(() => {
+      signInAsOwner();
+      // The switcher refreshes the list whenever it opens.
+      workspaceList = () => of([...WORKSPACES]);
+      TestBed.inject(WorkspaceStore).setWorkspaces(WORKSPACES);
+      TestBed.inject(WorkspaceStore).selectWorkspace(1);
+    });
+
+    it('renders real menu items that announce which workspace is active', async () => {
+      render();
+      await openSwitcher();
+
+      const options = rows();
+      expect(options.length).toBe(2);
+      // `mat-menu-item` is what gives MatMenu's roving tabindex / arrow keys
+      // something to move between; plain buttons were skipped entirely.
+      expect(options.every((row) => row.classList.contains('mat-mdc-menu-item'))).toBe(true);
+      expect(options.map((row) => row.getAttribute('role'))).toEqual([
+        'menuitemradio',
+        'menuitemradio',
+      ]);
+      expect(options.map((row) => row.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+      // The tick stays decorative: `aria-checked` is the announced state.
+      expect(
+        options[0]!.querySelector('.workspace-menu-item__check')!.getAttribute('aria-hidden'),
+      ).toBe('true');
+    });
+
+    it('confirms a switch with a toast naming the workspace now in scope', async () => {
+      render();
+      await openSwitcher();
+
+      rows()[1]!.click();
+      fixture.detectChanges();
+
+      expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBe(2);
+      expect(toast.success).toHaveBeenCalledWith('nav.workspaceSwitcher.switched');
+    });
+
+    it('blocks picking from a list that is mid-refresh', async () => {
+      workspaceList = () => new Subject<Workspace[]>().asObservable();
+      render();
+      await openSwitcher();
+
+      expect(rows().every((row) => row.disabled)).toBe(true);
+      expect(document.querySelector('.workspace-menu-dropdown ul')!.getAttribute('aria-busy')).toBe(
+        'true',
+      );
+    });
+
+    it('does not re-announce a switch to the workspace already in scope', async () => {
+      render();
+      await openSwitcher();
+
+      rows()[0]!.click();
+
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('shows a live-region loading row while the list refreshes on open', async () => {
+      workspaceList = () => new Subject<Workspace[]>().asObservable();
+      render();
+      await openSwitcher();
+
+      const loading = document.querySelector('[data-testid="workspace-menu-loading"]');
+      expect(loading).not.toBeNull();
+      expect(loading!.getAttribute('role')).toBe('status');
+    });
+
+    it('keeps the known list and offers a retry when the refresh fails', async () => {
+      workspaceList = () => throwError(() => ({ statusCode: 500, message: '' }));
+      render();
+      await openSwitcher();
+
+      const error = document.querySelector('[data-testid="workspace-menu-error"]');
+      expect(error).not.toBeNull();
+      expect(error!.getAttribute('role')).toBe('alert');
+      expect(rows().length).toBe(2);
+
+      workspaceList = () => of([...WORKSPACES]);
+      document.querySelector<HTMLButtonElement>('[data-testid="workspace-menu-retry"]')!.click();
+      fixture.detectChanges();
+
+      expect(document.querySelector('[data-testid="workspace-menu-error"]')).toBeNull();
+    });
+
+    it('reports an emptied list without silently dropping the active scope', async () => {
+      workspaceList = () => of([]);
+      render();
+      await openSwitcher();
+
+      expect(document.querySelector('[data-testid="workspace-menu-empty"]')).not.toBeNull();
+      // Wiping the store here would strip `X-Tenant-ID` from every later
+      // request with no navigation to re-run the workspace guard.
+      expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBe(1);
+      expect(rows().length).toBe(2);
+    });
+
+    it('cleans up the root CSS variable it writes for the panel width', () => {
+      render();
+      fixture.componentInstance.onWorkspaceMenuOpened();
+      expect(document.documentElement.style.getPropertyValue('--workspace-menu-width')).not.toBe(
+        '',
+      );
+
+      fixture.destroy();
+
+      expect(document.documentElement.style.getPropertyValue('--workspace-menu-width')).toBe('');
     });
   });
 

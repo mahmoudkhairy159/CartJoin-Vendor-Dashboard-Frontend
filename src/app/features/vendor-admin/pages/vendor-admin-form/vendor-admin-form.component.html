@@ -54,9 +54,13 @@
                   dir="auto"
                   formControlName="name"
                   data-testid="staff-name"
+                  [attr.aria-invalid]="error('name') ? 'true' : null"
+                  [attr.aria-describedby]="error('name') ? 'staff-name-error' : null"
                 />
                 @if (error('name'); as message) {
-                  <p class="app-field-error">{{ message | translate }}</p>
+                  <p class="app-field-error" id="staff-name-error" role="alert">
+                    {{ message | translate }}
+                  </p>
                 }
               </div>
             </div>
@@ -73,9 +77,13 @@
                   dir="ltr"
                   formControlName="email"
                   data-testid="staff-email"
+                  [attr.aria-invalid]="error('email') ? 'true' : null"
+                  [attr.aria-describedby]="error('email') ? 'staff-email-error' : null"
                 />
                 @if (error('email'); as message) {
-                  <p class="app-field-error">{{ message | translate }}</p>
+                  <p class="app-field-error" id="staff-email-error" role="alert">
+                    {{ message | translate }}
+                  </p>
                 }
               </div>
             </div>
@@ -137,7 +145,17 @@
                   class="input-control"
                   type="text"
                   formControlName="nationality"
+                  data-testid="staff-nationality"
+                  [attr.aria-invalid]="error('profile.nationality') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    error('profile.nationality') ? 'staff-nationality-error' : null
+                  "
                 />
+                @if (error('profile.nationality'); as message) {
+                  <p class="app-field-error" id="staff-nationality-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-4 col-md-6">
@@ -151,7 +169,17 @@
                   type="text"
                   dir="ltr"
                   formControlName="national_id"
+                  data-testid="staff-national-id"
+                  [attr.aria-invalid]="error('profile.national_id') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    error('profile.national_id') ? 'staff-national-id-error' : null
+                  "
                 />
+                @if (error('profile.national_id'); as message) {
+                  <p class="app-field-error" id="staff-national-id-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-4 col-md-6">
@@ -165,23 +193,50 @@
                   type="date"
                   dir="ltr"
                   formControlName="date_of_birth"
+                  data-testid="staff-dob"
+                  [attr.aria-invalid]="error('profile.date_of_birth') ? 'true' : null"
+                  [attr.aria-describedby]="error('profile.date_of_birth') ? 'staff-dob-error' : null"
                 />
+                @if (error('profile.date_of_birth'); as message) {
+                  <p class="app-field-error" id="staff-dob-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
           </div>
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="staff-gender">
+                <!--
+                  `<label for>` cannot name a `mat-select`: its host is a
+                  `role="combobox"` div, not a labelable control, so the
+                  association was inert and the control had no accessible name.
+                  The name now rides the select's own `aria-label` input and the
+                  visible text is a plain span.
+                -->
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'vendorStaff.form.fields.gender' | translate }}
-                </label>
-                <mat-select id="staff-gender" class="input-control" formControlName="gender">
+                </span>
+                <mat-select
+                  id="staff-gender"
+                  class="input-control"
+                  formControlName="gender"
+                  data-testid="staff-gender"
+                  [aria-label]="'vendorStaff.form.fields.gender' | translate"
+                  [attr.aria-describedby]="error('profile.gender') ? 'staff-gender-error' : null"
+                >
                   @for (gender of genders; track gender) {
                     <mat-option [value]="gender">
                       {{ 'vendorStaff.form.genders.' + gender | translate }}
                     </mat-option>
                   }
                 </mat-select>
+                @if (error('profile.gender'); as message) {
+                  <p class="app-field-error" id="staff-gender-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-8">
@@ -195,7 +250,15 @@
                   rows="3"
                   dir="auto"
                   formControlName="bio"
+                  data-testid="staff-bio"
+                  [attr.aria-invalid]="error('profile.bio') ? 'true' : null"
+                  [attr.aria-describedby]="error('profile.bio') ? 'staff-bio-error' : null"
                 ></textarea>
+                @if (error('profile.bio'); as message) {
+                  <p class="app-field-error" id="staff-bio-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
           </div>
@@ -206,16 +269,29 @@
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="staff-address-type">
+                <!-- Same inert-`for` fix as the gender select above. -->
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'vendorStaff.form.fields.addressType' | translate }}
-                </label>
-                <mat-select id="staff-address-type" class="input-control" formControlName="type">
+                </span>
+                <mat-select
+                  id="staff-address-type"
+                  class="input-control"
+                  formControlName="type"
+                  data-testid="staff-address-type"
+                  [aria-label]="'vendorStaff.form.fields.addressType' | translate"
+                  [attr.aria-describedby]="error('address.type') ? 'staff-address-type-error' : null"
+                >
                   @for (type of addressTypes; track type) {
                     <mat-option [value]="type">
                       {{ 'vendorStaff.form.addressTypes.' + type | translate }}
                     </mat-option>
                   }
                 </mat-select>
+                @if (error('address.type'); as message) {
+                  <p class="app-field-error" id="staff-address-type-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-4 col-md-6">
@@ -229,7 +305,17 @@
                   type="text"
                   dir="auto"
                   formControlName="label"
+                  data-testid="staff-address-label"
+                  [attr.aria-invalid]="error('address.label') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    error('address.label') ? 'staff-address-label-error' : null
+                  "
                 />
+                @if (error('address.label'); as message) {
+                  <p class="app-field-error" id="staff-address-label-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-4 col-md-6">
@@ -243,7 +329,17 @@
                   type="tel"
                   dir="ltr"
                   formControlName="phone"
+                  data-testid="staff-address-phone"
+                  [attr.aria-invalid]="error('address.phone') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    error('address.phone') ? 'staff-address-phone-error' : null
+                  "
                 />
+                @if (error('address.phone'); as message) {
+                  <p class="app-field-error" id="staff-address-phone-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
           </div>
@@ -266,7 +362,17 @@
                   type="text"
                   dir="ltr"
                   formControlName="postal_code"
+                  data-testid="staff-postal-code"
+                  [attr.aria-invalid]="error('address.postal_code') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    error('address.postal_code') ? 'staff-postal-code-error' : null
+                  "
                 />
+                @if (error('address.postal_code'); as message) {
+                  <p class="app-field-error" id="staff-postal-code-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-8">
@@ -280,7 +386,17 @@
                   type="text"
                   dir="auto"
                   formControlName="address"
+                  data-testid="staff-address-line"
+                  [attr.aria-invalid]="error('address.address') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    error('address.address') ? 'staff-address-line-error' : null
+                  "
                 />
+                @if (error('address.address'); as message) {
+                  <p class="app-field-error" id="staff-address-line-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
           </div>

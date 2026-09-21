@@ -14,6 +14,7 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -33,6 +34,7 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
+    EntityLinkComponent,
     HasPermissionDirective,
     LocalDateTimePipe,
     StatusChipComponent,
@@ -108,36 +110,38 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
         </app-detail-header>
       }
       @if (record(); as current) {
-        <div class="vendor-admin-detail__content">
-          <app-entity-card [title]="'vendorStaff.detail.overview' | translate">
-            <dl class="entity-detail__facts">
-              <div class="entity-detail__fact">
-                <dt><i class="ri-shield-user-line" aria-hidden="true"></i>{{ 'vendorStaff.columns.role' | translate }}</dt>
-                <dd>{{ current.role?.name ?? dash() }}</dd>
-              </div>
-              <div class="entity-detail__fact">
-                <dt><i class="ri-earth-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.nationality' | translate }}</dt>
-                <dd>{{ current.profile?.nationality ?? dash() }}</dd>
-              </div>
-              <div class="entity-detail__fact">
-                <dt><i class="ri-cake-2-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.dateOfBirth' | translate }}</dt>
-                <dd><bdi dir="ltr">{{ current.profile?.date_of_birth ?? dash() }}</bdi></dd>
-              </div>
-              <div class="entity-detail__fact">
-                <dt><i class="ri-map-pin-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressLine' | translate }}</dt>
-                <dd><bdi dir="auto">{{ current.address?.address ?? dash() }}</bdi></dd>
-              </div>
-              <div class="entity-detail__fact">
-                <dt><i class="ri-phone-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressPhone' | translate }}</dt>
-                <dd><bdi dir="ltr">{{ current.address?.phone ?? dash() }}</bdi></dd>
-              </div>
-              <div class="entity-detail__fact">
-                <dt><i class="ri-calendar-line" aria-hidden="true"></i>{{ 'vendorStaff.detail.createdAt' | translate }}</dt>
-                <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
-              </div>
-            </dl>
-          </app-entity-card>
-        </div>
+        <app-entity-card [title]="'vendorStaff.detail.overview' | translate">
+          <dl class="entity-detail__facts">
+            <div class="entity-detail__fact">
+              <dt><i class="ri-shield-user-line" aria-hidden="true"></i>{{ 'vendorStaff.columns.role' | translate }}</dt>
+              <dd>
+                <app-entity-link type="vendorRole" [id]="current.role_id">{{
+                  current.role?.name ?? dash()
+                }}</app-entity-link>
+              </dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt><i class="ri-earth-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.nationality' | translate }}</dt>
+              <dd>{{ current.profile?.nationality ?? dash() }}</dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt><i class="ri-cake-2-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.dateOfBirth' | translate }}</dt>
+              <dd><bdi dir="ltr">{{ current.profile?.date_of_birth ?? dash() }}</bdi></dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt><i class="ri-map-pin-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressLine' | translate }}</dt>
+              <dd><bdi dir="auto">{{ current.address?.address ?? dash() }}</bdi></dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt><i class="ri-phone-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressPhone' | translate }}</dt>
+              <dd><bdi dir="ltr">{{ current.address?.phone ?? dash() }}</bdi></dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt><i class="ri-calendar-line" aria-hidden="true"></i>{{ 'vendorStaff.detail.createdAt' | translate }}</dt>
+              <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+          </dl>
+        </app-entity-card>
       }
     </app-detail-page>
   `,

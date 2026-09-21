@@ -34,6 +34,7 @@ import {
 } from '@domain/models/report.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -42,6 +43,14 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { PageStatus } from '@shared/utils/page-status';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import { ReportsApiService } from '../../services/reports-api.service';
+
+/** One generator table, resolved for `app-data-table`. */
+interface ReportTableView {
+  key: string;
+  label: string;
+  rows: readonly Record<string, unknown>[];
+  columns: readonly DataTableColumn<Record<string, unknown>>[];
+}
 
 /** How often the export job is polled, and how long before giving up. */
 const POLL_INTERVAL_MS = 3000;
@@ -88,6 +97,7 @@ const POLL_TIMEOUT_MS = 120000;
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DataTableComponent,
     DateFieldComponent,
     EmptyStateComponent,
     ErrorStateComponent,
@@ -141,6 +151,24 @@ export class ReportViewComponent {
   readonly metrics = computed(() => this.split().metrics);
   readonly tables = computed(() => this.split().tables);
   readonly rest = computed(() => this.split().rest);
+
+  /**
+   * Each generator table, pre-resolved into the shape `app-data-table` takes:
+   * a stable `DataTableColumn[]` built once per payload/language rather than
+   * rebuilt on every change-detection pass, and its own translated label.
+   */
+  readonly tableViews = translatedComputed<readonly ReportTableView[]>(() =>
+    this.tables().map((table) => ({
+      key: table.key,
+      label: this.metricLabel(table.key),
+      rows: table.rows,
+      columns: table.columns.map((column) => ({
+        key: column,
+        header: this.metricLabel(column),
+        cell: (row: Record<string, unknown>) => this.cellValue(row, column),
+      })),
+    })),
+  );
 
   /** Ready only once the job says so; the URL is absent until then. */
   readonly downloadUrl = computed(() => {
@@ -213,11 +241,23 @@ export class ReportViewComponent {
       });
   }
 
+  /**
+   * A generator key (`paid_total`, `payment_count`) as a user-facing label.
+   *
+   * The keys are the backend's own and the union across ten report types is
+   * open-ended, so this is a translated dictionary with the humanised key as a
+   * **fallback only**: a key present in `reports.metrics.*` renders in the
+   * reader's language, and one that is not yet catalogued degrades to
+   * `paid total` instead of showing a raw identifier — which is what every
+   * key did before, in English, in both locales.
+   *
+   * `instant()` answers the key itself when it is missing, which is how the
+   * fallback is detected.
+   */
   metricLabel(key: string): string {
-    // The keys are the generator's own (`paid_total`, `payment_count`), and
-    // there are too many across ten types to translate one by one — so they
-    // are humanised rather than left as identifiers or faked as translations.
-    return key.replace(/_/g, ' ');
+    const translationKey = `reports.metrics.${key}`;
+    const translated = this.i18n.instant(translationKey);
+    return translated === translationKey ? key.replace(/_/g, ' ') : translated;
   }
 
   formatValue(value: string | number | boolean | null): string {
@@ -320,6 +360,18 @@ export class ReportViewComponent {
   }
 }
 
+/**
+ * Today in the reader's OWN timezone.
+ *
+ * `toISOString()` is UTC, so for anyone behind UTC the default period was
+ * tomorrow's date for part of their day — and a report is looked up by an
+ * exact `(granularity, from, to)` snapshot, so the page opened on a period
+ * that could not possibly have been generated yet and reported it as
+ * unavailable.
+ */
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const month = `${now.getMonth() + 1}`.padStart(2, '0');
+  const day = `${now.getDate()}`.padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
 }

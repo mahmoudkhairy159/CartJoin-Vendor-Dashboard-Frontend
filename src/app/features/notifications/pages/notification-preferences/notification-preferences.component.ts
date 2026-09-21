@@ -84,7 +84,12 @@ export class NotificationPreferencesComponent {
   readonly errorMessage = signal('errors.generic');
   readonly topics = signal<readonly NotificationTopic[]>([]);
   readonly subscriptions = signal<readonly NotificationSubscription[]>([]);
-  readonly busyTopic = signal<string | null>(null);
+  /**
+   * The topic keys with a request in flight — a SET, not one key: a single
+   * `busyTopic` disabled every row on the screen while one of them saved, so
+   * a slow request froze the whole page. Each row is now gated on its own key.
+   */
+  readonly busyTopics = signal<ReadonlySet<string>>(new Set());
 
   readonly channelLabels = translatedComputed(() => notificationChannelLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('notifications.emptyValue'));
@@ -186,28 +191,47 @@ export class NotificationPreferencesComponent {
     );
   }
 
+  /** Whether THIS topic has a request in flight (never "any topic does"). */
+  isBusy(topicKey: string): boolean {
+    return this.busyTopics().has(topicKey);
+  }
+
+  private setBusy(topicKey: string, busy: boolean): void {
+    this.busyTopics.update((current) => {
+      const next = new Set(current);
+      if (busy) {
+        next.add(topicKey);
+      } else {
+        next.delete(topicKey);
+      }
+      return next;
+    });
+  }
+
   private send(
     topicKey: string,
     request: () => ReturnType<NotificationsApiService['subscribe']>,
     successKey: 'subscribed' | 'unsubscribed' | 'channelsSaved',
   ): void {
-    if (this.busyTopic() !== null) {
+    // Only a repeat click on the SAME row is ignored; a different topic is a
+    // different request and must not be swallowed.
+    if (this.isBusy(topicKey)) {
       return;
     }
 
-    this.busyTopic.set(topicKey);
+    this.setBusy(topicKey, true);
     request()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.busyTopic.set(null);
+          this.setBusy(topicKey, false);
           this.toast.success(`notifications.preferences.${successKey}`);
           // The result echoes the service's own view, but only a re-read
           // shows both sides consistently, so the two lists are refetched.
           this.reload();
         },
         error: (error: ApiError) => {
-          this.busyTopic.set(null);
+          this.setBusy(topicKey, false);
           this.toast.error(error.message);
         },
       });

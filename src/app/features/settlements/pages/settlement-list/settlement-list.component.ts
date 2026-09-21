@@ -7,6 +7,7 @@ import {
   Signal,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -137,7 +138,15 @@ export class SettlementListComponent implements OnInit {
     this.dialog
       .open<SettlementExportDialogComponent, void, boolean>(SettlementExportDialogComponent)
       .afterClosed()
-      .pipe(filter((confirmed) => confirmed === true))
-      .subscribe(() => this.toast.success('settlements.export.success'));
+      .pipe(
+        filter((confirmed) => confirmed === true),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => this.toast.success('settlements.export.success'),
+        // The dialog owns its own failure messaging; nothing left to say here,
+        // but the arm keeps an unexpected stream error from going unhandled.
+        error: () => undefined,
+      });
   }
 }

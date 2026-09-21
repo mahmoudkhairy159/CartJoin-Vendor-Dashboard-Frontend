@@ -118,9 +118,9 @@
           <mat-card-content>
             <p class="muted-color">{{ 'shipping.detail.tracking.hint' | translate }}</p>
             @if (trackingError(); as message) {
-              <p class="app-field-error" role="alert" data-testid="tracking-form__summary">
+              <app-alert tone="danger" data-testid="tracking-form__summary">
                 {{ message | translate }}
-              </p>
+              </app-alert>
             }
             <form
               class="shipment-detail__form"
@@ -195,26 +195,32 @@
           <mat-card-content>
             <p class="muted-color">{{ 'shipping.detail.events.hint' | translate }}</p>
             @if (eventError(); as message) {
-              <p class="app-field-error" role="alert" data-testid="event-form__summary">
+              <app-alert tone="danger" data-testid="event-form__summary">
                 {{ message | translate }}
-              </p>
+              </app-alert>
             }
             <form class="shipment-detail__form" [formGroup]="eventForm" (ngSubmit)="submitEvent()">
               <div class="row">
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="event-status">
-                      {{ 'shipping.detail.events.fields.status' | translate }}
-                    </label>
+                    <!--
+                      `<label for>` cannot name a `mat-select` — the id lands on
+                      a `role="combobox"` div, which is not a labelable element,
+                      so the control had no accessible name. `mat-label` is the
+                      association Material wires up itself.
+                    -->
                     <mat-form-field appearance="fill">
+                      <mat-label>{{
+                        'shipping.detail.events.fields.status' | translate
+                      }}</mat-label>
                       <mat-select id="event-status" formControlName="status">
-                        <mat-option [value]="''">{{
-                          'shipping.detail.events.fields.statusUnchanged' | translate
-                        }}</mat-option>
-                        @for (option of statusOptions; track option) {
+                        @for (option of statusOptions(); track option) {
                           <mat-option [value]="option">{{ statusText(option) }}</mat-option>
                         }
                       </mat-select>
+                      @if (eventFieldError('status'); as message) {
+                        <mat-error>{{ message | translate }}</mat-error>
+                      }
                     </mat-form-field>
                   </div>
                 </div>
@@ -225,6 +231,9 @@
                     </label>
                     <mat-form-field appearance="fill">
                       <input id="event-location" matInput dir="auto" formControlName="location" />
+                      @if (eventFieldError('location'); as message) {
+                        <mat-error>{{ message | translate }}</mat-error>
+                      }
                     </mat-form-field>
                   </div>
                 </div>
@@ -246,7 +255,16 @@
                   dir="auto"
                   maxlength="1000"
                   formControlName="description"
+                  [attr.aria-invalid]="eventFieldError('description') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    eventFieldError('description') ? 'event-description-error' : null
+                  "
                 ></textarea>
+                @if (eventFieldError('description'); as message) {
+                  <p class="app-field-error" id="event-description-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
               <app-action-button
                 type="submit"
@@ -280,7 +298,18 @@
                 >
                   <span class="shipment-detail__timeline-dot" aria-hidden="true"></span>
                   <div class="shipment-detail__timeline-head">
-                    <bdi dir="auto" class="fw-semibold">{{ entry.status_label }}</bdi>
+                    <!--
+                      The timeline's status is the same enum the header chip
+                      renders, so it gets the same treatment — bare bold text
+                      carried no colour cue and read as a heading, not a state.
+                      `status_label` is the backend's resolved text; the chip
+                      shows the locale's own label and falls back to it.
+                    -->
+                    <app-status-chip
+                      [value]="entry.status"
+                      [labelMap]="statusLabels()"
+                      [variant]="statusVariant(entry.status)"
+                    />
                     <bdi dir="ltr" class="shipment-detail__timeline-time">{{
                       formatDate(entry.occurred_at ?? entry.created_at)
                     }}</bdi>

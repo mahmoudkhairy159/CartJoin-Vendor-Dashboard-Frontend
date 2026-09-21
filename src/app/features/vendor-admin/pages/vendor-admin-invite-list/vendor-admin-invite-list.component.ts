@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -13,12 +22,11 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { FilterBarComponent, FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import {
   VENDOR_ADMIN_INVITE_FILTER_SPEC,
@@ -50,19 +58,16 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
     FilterBarComponent,
     HasPermissionDirective,
-    LoadingBlockComponent,
+    ListPageComponent,
     StatusChipComponent,
   ],
   template: `
@@ -71,10 +76,20 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
       [count]="page()?.pagination.total ?? null"
     >
       <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
-        <a class="app-link-button" [routerLink]="['/vendor-staff']">
-          <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
+        <!--
+          app-action-button renders its anchor branch when routerLink is set, so
+          this stays a real link while picking up the shared toolbar styling —
+          instead of app-link-button, a class that only ever existed inside
+          another component's encapsulated stylesheet.
+        -->
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          testId="vendor-staff-invites-back"
+          [routerLink]="['/vendor-staff']"
+        >
           {{ 'vendorStaff.invites.backToStaff' | translate }}
-        </a>
+        </app-action-button>
         <app-filter-bar
           [searchLabel]="'nav.searchPlaceholder' | translate"
           [clearLabel]="'filters.clearAll' | translate"
@@ -93,17 +108,29 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
         </app-action-button>
       </div>
 
-      @if (status() === 'loading' && !page()) {
-        <app-loading-block [label]="'vendorStaff.invites.list.loading' | translate" />
-      } @else if (status() === 'error' && !page()) {
-        <app-error-state
-          [title]="'vendorStaff.invites.list.error.title' | translate"
-          [message]="errorMessage() | translate"
-          [retryLabel]="'actions.retry' | translate"
-          (retry)="retry()"
-        />
-      } @else if (page(); as invitePage) {
-        @if (invitePage.items.length > 0) {
+      <app-list-page
+        [status]="status()"
+        [hasData]="!!page()"
+        [hasItems]="(page()?.items?.length ?? 0) > 0"
+        [isFiltered]="isFiltered()"
+        [loadingLabel]="'vendorStaff.invites.list.loading' | translate"
+        [errorTitle]="'vendorStaff.invites.list.error.title' | translate"
+        [errorMessage]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        filteredEmptyTestId="vendor-staff-invites-filtered-empty"
+        [filteredEmptyTitle]="'vendorStaff.invites.list.filteredEmpty.title' | translate"
+        [filteredEmptyDescription]="
+          'vendorStaff.invites.list.filteredEmpty.description' | translate
+        "
+        [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+        emptyIcon="ri-mail-line"
+        emptyTestId="vendor-staff-invites-empty"
+        [emptyTitle]="'vendorStaff.invites.list.empty.title' | translate"
+        [emptyDescription]="'vendorStaff.invites.list.empty.description' | translate"
+        (retry)="retry()"
+        (clearFilters)="clearFilters()"
+      >
+        @if (page(); as invitePage) {
           <app-data-table
             [columns]="columns()"
             [data]="invitePage"
@@ -141,14 +168,8 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
               </span>
             </ng-template>
           </app-data-table>
-        } @else {
-          <app-empty-state
-            icon="ri-mail-line"
-            [title]="'vendorStaff.invites.list.empty.title' | translate"
-            [description]="'vendorStaff.invites.list.empty.description' | translate"
-          />
         }
-      }
+      </app-list-page>
     </app-entity-card>
   `,
 })
@@ -158,6 +179,7 @@ export class VendorAdminInviteListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly dialog = inject(MatDialog);
   private readonly confirm = createConfirmAction();
 
@@ -174,6 +196,9 @@ export class VendorAdminInviteListComponent implements OnInit {
   get errorMessage() {
     return this.list.errorMessage;
   }
+  get isFiltered() {
+    return this.list.isFiltered;
+  }
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
@@ -182,7 +207,20 @@ export class VendorAdminInviteListComponent implements OnInit {
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     { key: 'email', header: this.i18n.instant('vendorStaff.invites.columns.email') },
     { key: 'status', header: this.i18n.instant('vendorStaff.invites.columns.status') },
-    { key: 'expires_at', header: this.i18n.instant('vendorStaff.invites.columns.expiresAt') },
+    {
+      key: 'expires_at',
+      header: this.i18n.instant('vendorStaff.invites.columns.expiresAt'),
+      // An expiry is the whole point of this column: the backend sends UTC, so
+      // it goes through the same formatter every other timestamp in the app
+      // uses rather than being printed raw.
+      cell: (row) =>
+        formatBackendUtcDateTime(
+          row.expires_at,
+          this.locale,
+          'medium',
+          this.i18n.instant('vendorStaff.emptyValue'),
+        ),
+    },
     { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
   ]);
 
@@ -221,6 +259,10 @@ export class VendorAdminInviteListComponent implements OnInit {
     this.list.applyPage(event);
   }
 
+  clearFilters(): void {
+    this.list.clearFilters();
+  }
+
   retry(): void {
     this.list.retry();
   }
@@ -229,10 +271,14 @@ export class VendorAdminInviteListComponent implements OnInit {
     this.dialog
       .open(VendorAdminInviteDialogComponent)
       .afterClosed()
-      .subscribe((invited) => {
-        if (invited) {
-          this.list.reload();
-        }
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (invited) => {
+          if (invited) {
+            this.list.reload();
+          }
+        },
+        error: () => undefined,
       });
   }
 

@@ -31,9 +31,12 @@ import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -46,9 +49,11 @@ import {
   CreateShipmentDialogData,
 } from './create-shipment-dialog.component';
 import {
+  orderItemColumns,
   orderStatusLabels,
   orderStatusVariant,
   orderTotalRows,
+  vendorTotalRows,
   paymentStatusLabels,
   paymentStatusVariant,
   shippingStatusLabels,
@@ -84,9 +89,12 @@ import {
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
+    EntityLinkComponent,
     HasPermissionDirective,
     StatusChipComponent,
   ],
@@ -125,10 +133,27 @@ export class OrderDetailComponent {
   readonly shippingVariant = shippingStatusVariant;
 
   readonly items = computed(() => this.order()?.items ?? []);
+  readonly itemColumns = translatedComputed(() => orderItemColumns(this.i18n));
   readonly shippingAddress = computed(() => this.order()?.shipping_address ?? null);
 
   /** Newest first: the most recent change is the one being acted on. */
   readonly history = computed(() => [...(this.order()?.status_history ?? [])].reverse());
+
+  /**
+   * This vendor's own share. Empty when the backend did not load `items`, in
+   * which case only the whole-order block renders — see `vendorTotalRows`.
+   */
+  readonly vendorTotals = computed(() => {
+    const current = this.order();
+    return current ? vendorTotalRows(current) : [];
+  });
+
+  /**
+   * The order's currency code for display, or `null` when the relation was
+   * not eager-loaded — `money` then formats the figure without a code rather
+   * than guessing one.
+   */
+  readonly currencyCode = computed(() => this.order()?.currency?.code ?? null);
 
   readonly totals = computed(() => {
     const current = this.order();

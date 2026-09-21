@@ -17,6 +17,8 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -35,7 +37,13 @@ import {
   payoutStatusLabels,
   payoutStatusVariant,
 } from '../payout-views';
-import { settlementStatusLabels, settlementStatusVariant } from '../settlement-views';
+import {
+  settlementLineColumns,
+  settlementLineSourceReference,
+  settlementPayoutColumns,
+  settlementStatusLabels,
+  settlementStatusVariant,
+} from '../settlement-views';
 
 /**
  * One settlement statement, from this vendor's point of view. Read-only:
@@ -54,6 +62,8 @@ import { settlementStatusLabels, settlementStatusVariant } from '../settlement-v
     MatCardModule,
     MoneyPipe,
     ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EmptyStateComponent,
@@ -90,6 +100,11 @@ export class SettlementDetailComponent {
   readonly lines = computed(() => this.settlement()?.lines ?? []);
   readonly payouts = computed(() => this.settlement()?.payouts ?? []);
 
+  readonly lineColumns = translatedComputed(() => settlementLineColumns(this.i18n));
+  readonly payoutColumns = translatedComputed(() => settlementPayoutColumns(this.i18n));
+
+  readonly sourceReference = settlementLineSourceReference;
+
   readonly periodLabel = computed(() => {
     const record = this.settlement();
     if (!record) {
@@ -107,6 +122,19 @@ export class SettlementDetailComponent {
   readonly paidAt = computed(() =>
     formatBackendUtcDateTime(this.settlement()?.paid_at ?? null, this.locale, 'long', this.dash()),
   );
+
+  /**
+   * `<kind> #<id>` — the backend's own `source_type` vocabulary, translated,
+   * with the source record's id. An unrecognised or absent source shows the
+   * dash placeholder rather than a half-formed reference.
+   */
+  sourceLabel(line: SettlementLine): string {
+    if (!line.source_type || line.source_id === null) {
+      return this.dash();
+    }
+    const kind = this.i18n.instant(`settlements.lines.sources.${line.source_type}`);
+    return `${kind} #${line.source_id}`;
+  }
 
   lineEffectiveAt(line: SettlementLine): string {
     return formatBackendUtcDateTime(line.effective_at, this.locale, 'medium', this.dash());

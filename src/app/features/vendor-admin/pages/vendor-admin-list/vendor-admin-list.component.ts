@@ -8,9 +8,9 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -64,7 +64,6 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatDividerModule,
     MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
@@ -358,10 +357,14 @@ export class VendorAdminListComponent implements OnInit {
     this.dialog
       .open(VendorAdminInviteDialogComponent)
       .afterClosed()
-      .subscribe((invited) => {
-        if (invited) {
-          this.list.reload();
-        }
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (invited) => {
+          if (invited) {
+            this.list.reload();
+          }
+        },
+        error: () => undefined,
       });
   }
 

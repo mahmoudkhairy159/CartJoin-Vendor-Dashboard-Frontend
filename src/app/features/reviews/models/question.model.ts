@@ -1,4 +1,5 @@
 import { ProductQuestionStatus } from '@domain/enums/product-question-status';
+import { ReviewProductSummary } from './review.model';
 
 /**
  * One answer to a product question, as seen through
@@ -34,6 +35,17 @@ export interface ProductAnswer {
 export interface ProductQuestion {
   id: number;
   product_id: number;
+  /** Eager-loaded on index and show — names the row instead of a bare id. */
+  product?: ReviewProductSummary | null;
+  /**
+   * Whether the question has been answered, decided server-side.
+   *
+   * Unlike a review reply this is NOT restricted by responder type: a question
+   * the tenant answered "as the store" is answered as far as the vendor's
+   * outstanding work goes, and each answer's `is_official` records who said it.
+   * Present whenever `answers` is eager-loaded (index and show).
+   */
+  has_answer?: boolean;
   user_id: number;
   question: string;
   status: ProductQuestionStatus;

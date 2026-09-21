@@ -25,101 +25,99 @@
     </app-action-button>
   </div>
 
-  @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'notifications.inbox.loading' | translate" />
-  } @else if (status() === 'error' && !page()) {
-    <app-error-state
-      [title]="'notifications.inbox.error.title' | translate"
-      [message]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="retry()"
-    />
-  } @else if (page(); as inboxPage) {
-    <div
-      class="inbox__body"
-      [class.is-refreshing]="status() === 'loading'"
-      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
-    >
-      @if (inboxPage.items.length > 0) {
-        <app-data-table
-          [columns]="columns()"
-          [data]="inboxPage"
-          [tableLabel]="'notifications.inbox.title' | translate"
-          (pageChange)="applyPage($event)"
-        >
-          <ng-template appDataTableCell="title" let-row>
-            <a
-              [routerLink]="detailLink(row)"
-              class="fw-semibold"
-              [class.inbox__unread]="!row.is_read"
-              >{{ row.title || dash() }}</a
-            >
-          </ng-template>
+  <app-list-page
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="(page()?.items?.length ?? 0) > 0"
+    [isFiltered]="isFiltered()"
+    [loadingLabel]="'notifications.inbox.loading' | translate"
+    [errorTitle]="'notifications.inbox.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    filteredEmptyTestId="notifications-filtered-empty"
+    [filteredEmptyTitle]="'notifications.list.filteredEmpty.title' | translate"
+    [filteredEmptyDescription]="'notifications.list.filteredEmpty.description' | translate"
+    [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+    emptyIcon="ri-notification-3-line"
+    emptyTestId="notifications-empty"
+    [emptyTitle]="'notifications.inbox.empty.title' | translate"
+    [emptyDescription]="'notifications.inbox.empty.description' | translate"
+    (retry)="retry()"
+    (clearFilters)="clearFilters()"
+  >
+    @if (page(); as inboxPage) {
+      <app-data-table
+        [columns]="columns()"
+        [data]="inboxPage"
+        [tableLabel]="'notifications.inbox.title' | translate"
+        (pageChange)="applyPage($event)"
+      >
+        <ng-template appDataTableCell="title" let-row>
+          <a
+            [routerLink]="detailLink(row)"
+            class="fw-semibold"
+            [class.inbox__unread]="!row.is_read"
+            >{{ row.title || dash() }}</a
+          >
+        </ng-template>
 
-          <ng-template appDataTableCell="channel" let-row>
-            <span>{{ channelLabels()[row.channel] ?? row.channel }}</span>
-          </ng-template>
+        <!-- The body is a paragraph, not a cell: clamp it and put the full
+           text in the row's own title so the table stays scannable. -->
+      <ng-template appDataTableCell="message" let-row>
+        <span class="inbox__message" [attr.title]="row.message || null">{{
+          row.message || dash()
+        }}</span>
+      </ng-template>
 
-          <!-- The delivery's state, not the message's: an in-app row the
-               reader can see may still be pending for its email twin. -->
-          <ng-template appDataTableCell="status" let-row>
-            <app-status-chip
-              [value]="row.status"
-              [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
-            />
-          </ng-template>
+      <ng-template appDataTableCell="channel" let-row>
+          <span>{{ channelLabels()[row.channel] ?? row.channel }}</span>
+        </ng-template>
 
-          <ng-template appDataTableCell="is_read" let-row>
-            <app-status-chip
-              [value]="row.is_read ? 1 : 0"
-              [labelMap]="readLabels()"
-              [variant]="row.is_read ? 'muted' : 'neutral'"
-            />
-          </ng-template>
+        <!-- The delivery's state, not the message's: an in-app row the
+             reader can see may still be pending for its email twin. -->
+        <ng-template appDataTableCell="status" let-row>
+          <app-status-chip
+            [value]="row.status"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(row.status)"
+          />
+        </ng-template>
 
-          <ng-template appDataTableCell="created_at" let-row>
-            <bdi dir="ltr">{{ formatDate(row.created_at) }}</bdi>
-          </ng-template>
+        <ng-template appDataTableCell="is_read" let-row>
+          <app-status-chip
+            [value]="row.is_read ? 1 : 0"
+            [labelMap]="readLabels()"
+            [variant]="row.is_read ? 'muted' : 'neutral'"
+          />
+        </ng-template>
 
-          <ng-template appDataTableCell="actions" let-row>
-            <a
+        <ng-template appDataTableCell="created_at" let-row>
+          <bdi dir="ltr">{{ formatDate(row.created_at) }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="actions" let-row>
+          <a
+            mat-button
+            class="gray"
+            [routerLink]="detailLink(row)"
+            [attr.data-testid]="'notification-open-' + row.id"
+          >
+            {{ 'notifications.inbox.open' | translate }}
+          </a>
+          @if (!row.is_read) {
+            <button
+              type="button"
               mat-button
               class="gray"
-              [routerLink]="detailLink(row)"
-              [attr.data-testid]="'notification-open-' + row.id"
+              [disabled]="markingId() !== null"
+              [attr.data-testid]="'notification-mark-read-' + row.id"
+              (click)="markAsRead(row)"
             >
-              {{ 'notifications.inbox.open' | translate }}
-            </a>
-            @if (!row.is_read) {
-              <button
-                type="button"
-                mat-button
-                class="gray"
-                [disabled]="markingId() !== null"
-                [attr.data-testid]="'notification-mark-read-' + row.id"
-                (click)="markAsRead(row)"
-              >
-                {{ 'notifications.inbox.markAsRead' | translate }}
-              </button>
-            }
-          </ng-template>
-        </app-data-table>
-      } @else if (isFiltered()) {
-        <app-empty-state
-          icon="ri-filter-off-line"
-          [title]="'notifications.list.filteredEmpty.title' | translate"
-          [description]="'notifications.list.filteredEmpty.description' | translate"
-          [actionLabel]="'filters.clearAll' | translate"
-          (action)="clearFilters()"
-        />
-      } @else {
-        <app-empty-state
-          icon="ri-notification-3-line"
-          [title]="'notifications.inbox.empty.title' | translate"
-          [description]="'notifications.inbox.empty.description' | translate"
-        />
-      }
-    </div>
-  }
+              {{ 'notifications.inbox.markAsRead' | translate }}
+            </button>
+          }
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
 </app-entity-card>

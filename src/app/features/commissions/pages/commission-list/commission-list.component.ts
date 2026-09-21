@@ -92,6 +92,17 @@ export class CommissionListComponent implements OnInit {
   }
 
   readonly columns = translatedComputed(() => commissionColumns(this.i18n, this.locale));
+
+  /**
+   * Per-row, not per-page: a vendor can sell in more than one currency, so the
+   * code comes off the row's own `currency` embed. Null when the embed is
+   * absent, in which case `| money` renders the figure without a code rather
+   * than guessing one.
+   */
+  currencyCodeFor(row: OrderItemCommission): string | null {
+    return row.currency?.code ?? null;
+  }
+
   readonly filterDefinitions = translatedComputed(() => commissionFilters(this.i18n));
   readonly statusLabels = translatedComputed(() => commissionStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('commissions.emptyValue'));

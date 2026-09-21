@@ -189,11 +189,11 @@
                     };
                     &.two {
                         background: var(--appPositiveSoftColor);
-                        color: #14b8a6;
+                        color: var(--appPositiveColor);
                     }
                     &.three {
                         color: var(--heraBlueColor);
-                        background: rgba(20, 184, 166, 0.1);
+                        background: var(--appNeutralSoftColor);
                     }
                 }
                 &:hover {
@@ -268,7 +268,7 @@
                                 border-radius: 2px;
                                 color: var(--heraBlueColor);
                                 transition: var(--transition);
-                                background: rgba(20, 184, 166, 0.1);
+                                background: var(--appNeutralSoftColor);
                             }
                         }
                     }

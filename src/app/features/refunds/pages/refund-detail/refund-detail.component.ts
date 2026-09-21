@@ -9,6 +9,8 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -23,7 +25,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import { Refund } from '../../models/refund.model';
 import { RefundsApiService } from '../../services/refunds-api.service';
-import { refundStatusLabels, refundStatusVariant } from '../refund-views';
+import { refundItemColumns, refundStatusLabels, refundStatusVariant } from '../refund-views';
 
 /**
  * One refund, from this vendor's point of view.
@@ -46,6 +48,8 @@ import { refundStatusLabels, refundStatusVariant } from '../refund-views';
     MatCardModule,
     MoneyPipe,
     ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
@@ -77,6 +81,7 @@ export class RefundDetailComponent {
   readonly statusVariant = refundStatusVariant;
 
   readonly items = computed(() => this.refund()?.items ?? []);
+  readonly itemColumns = translatedComputed(() => refundItemColumns(this.i18n));
 
   readonly orderReference = computed<EntityReference>(() => ({
     type: 'order',

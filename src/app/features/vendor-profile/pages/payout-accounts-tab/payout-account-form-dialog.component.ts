@@ -14,6 +14,8 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import {
@@ -49,6 +51,8 @@ export interface PayoutAccountFormDialogData {
     MatDialogActions,
     MatFormFieldModule,
     MatInputModule,
+    ActionButtonComponent,
+    AlertComponent,
     StatusChipComponent,
   ],
   templateUrl: './payout-account-form-dialog.component.html',

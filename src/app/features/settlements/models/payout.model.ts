@@ -1,4 +1,5 @@
 import { PayoutStatus } from '@domain/enums/payout-status';
+import { MoneyCurrency } from '@domain/models/currency.model';
 
 /**
  * A payout, as seen through the vendor-api surface —
@@ -20,10 +21,19 @@ export interface Payout {
   settlement_id: number;
   payout_number: string;
   currency_id: number;
+  /** `whenLoaded` — absent when the relation was not eager-loaded. */
+  currency?: MoneyCurrency | null;
   /** Pre-masked destination data; render as a read-only key-value list. */
   destination_snapshot: Record<string, string | number | null> | string | null;
   amount: string;
   provider: string | null;
+  /**
+   * The provider's reference for the transfer — what a vendor matches against
+   * the deposit on their bank statement. Identifies the transfer, not the
+   * destination account, so it does not weaken the destination masking above.
+   * Nullable: it only exists once the provider has actually transferred.
+   */
+  transfer_reference: string | null;
   status: PayoutStatus;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */
   status_label: string | null;

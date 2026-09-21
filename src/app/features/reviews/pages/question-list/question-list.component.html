@@ -45,6 +45,18 @@
             />
           </ng-template>
 
+          <!--
+            "Answered / awaiting answer" — decided server-side (`has_answer`)
+            so it is correct across the whole result set, not just this page.
+          -->
+          <ng-template appDataTableCell="has_answer" let-row>
+            <app-status-chip
+              [value]="answered(row) ? 1 : 0"
+              [labelMap]="answeredLabels()"
+              [variant]="answered(row) ? 'success' : 'warning'"
+            />
+          </ng-template>
+
           <ng-template appDataTableCell="actions" let-row>
             <a
               mat-button

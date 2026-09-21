@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 
 export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
@@ -17,6 +17,11 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
  *
  * The tile is not actionable, so it carries no hover state; `tone` colours the
  * icon well and the figure from the status tokens (`styles/_tokens.scss`).
+ *
+ * Set `flat` when the card is already inside another card — the dashboard
+ * nests one of these per KPI tile — so it drops its own shadow and bottom
+ * margin instead of rendering a frame inside a frame. Without it the host has
+ * to reach in with `::ng-deep`, which is deprecated and breaks encapsulation.
  */
 @Component({
   selector: 'app-stat-card',
@@ -25,7 +30,9 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
   imports: [MatCardModule],
   template: `
     <mat-card
-      class="single-stats-box tagus-card mb-25 app-stat-card"
+      class="single-stats-box tagus-card app-stat-card"
+      [class.mb-25]="!flat()"
+      [class.app-stat-card--flat]="flat()"
       [class]="'app-stat-card--' + tone()"
     >
       <div class="d-flex justify-content-space-between align-items-center">
@@ -75,6 +82,11 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       margin-block-start: 4px;
       font-size: 12px;
     }
+
+    /* Nested inside another card: drop the frame, keep the contents. */
+    .app-stat-card--flat {
+      box-shadow: none;
+    }
   `,
 })
 export class StatCardComponent {
@@ -83,6 +95,12 @@ export class StatCardComponent {
   readonly hint = input<string | null>(null);
   readonly icon = input<string | null>(null);
   readonly tone = input<StatCardTone>('neutral');
+  /**
+   * Drop the card frame and the bottom margin for a tile that is already
+   * inside a card (the dashboard nests one per KPI tile). Keeps the host from
+   * having to `::ng-deep` into this component to undo its own chrome.
+   */
+  readonly flat = input(false, { transform: booleanAttribute });
   /**
    * Digits, signs and currency affixes read left-to-right even in Arabic, so a
    * numeric tile isolates as `ltr`; a textual one (a timestamp label, a status

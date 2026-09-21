@@ -13,14 +13,21 @@ import { SkeletonComponent } from '@shared/components/skeleton/skeleton.componen
  * - `unavailable` — a 404 from the widget endpoint: an **in-band** state, not
  *   an error (a deployment predating a key, or an out-of-contract period).
  * - `error` — anything else: an inline error with a retry, scoped to this
- *   tile only — a failing widget must never blank the other four.
+ *   tile only.
+ *
+ * The landing screen does **not** use `error` today: one `GET
+ * dashboard/summary` backs all five slices, so a transport failure is shared
+ * by every tile and `DashboardComponent` hoists it to a single page-level
+ * error with a single retry rather than four tile-scoped controls that would
+ * each secretly reload the whole page. The state stays here for the per-key
+ * endpoint, where a genuinely tile-scoped retry is possible.
  */
 export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
 
 /**
  * One Tagus `tagus-card` around a single dashboard widget, owning that
  * widget's own loading/error/unavailable treatment so `DashboardComponent`
- * composes five cards and never repeats the state switch.
+ * composes its KPI row and never repeats the state switch.
  */
 @Component({
   selector: 'app-dashboard-tile',
@@ -29,14 +36,16 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
   imports: [MatCardModule, TranslatePipe, ErrorStateComponent, SkeletonComponent],
   template: `
     <mat-card class="tagus-card mb-25 dashboard-tile" [attr.data-testid]="'dashboard-widget-' + widgetKey()">
-      <mat-card-header class="border-bottom">
-        <div class="dashboard-tile__heading">
-          <h5 class="mb-0">{{ title() }}</h5>
-          @if (subtitle(); as copy) {
-            <span class="dashboard-tile__subtitle gray-color">{{ copy }}</span>
-          }
-        </div>
-      </mat-card-header>
+      @if (title(); as heading) {
+        <mat-card-header class="border-bottom">
+          <div class="dashboard-tile__heading">
+            <h5 class="mb-0">{{ heading }}</h5>
+            @if (subtitle(); as copy) {
+              <span class="dashboard-tile__subtitle gray-color">{{ copy }}</span>
+            }
+          </div>
+        </mat-card-header>
+      }
 
       <mat-card-content>
         @switch (status()) {
@@ -103,7 +112,13 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
 export class DashboardTileComponent {
   readonly widgetKey = input.required<string>();
   readonly status = input.required<DashboardTileStatus>();
-  readonly title = input.required<string>();
+  /**
+   * Optional: a KPI tile wraps a single `app-stat-card` that already carries
+   * the metric's own label and basis, and repeating that label in a card
+   * header above it would put the same words on screen twice. A tile with no
+   * `title` renders no header at all.
+   */
+  readonly title = input<string | null>(null);
   readonly subtitle = input<string | null>(null);
   readonly errorMessage = input('errors.generic');
   readonly skeletonRows = input(3);

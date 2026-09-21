@@ -1,0 +1,132 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
+import { Observable, of, throwError } from 'rxjs';
+
+import { ApiError } from '@core/models/api-error.model';
+import { VendorProfile } from '../../models/vendor-profile.model';
+import { VendorProfileApiService } from '../../services/vendor-profile-api.service';
+import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
+import { provideGeoLookupStub } from '../../../../../testing/reference-data.stub';
+import { signInWith } from '../../../../../testing/session.stub';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { VendorProfileShellComponent } from './vendor-profile-shell.component';
+
+describe('VendorProfileShellComponent', () => {
+  let fixture: ComponentFixture<VendorProfileShellComponent>;
+  let component: VendorProfileShellComponent;
+  let api: { show: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
+
+  const mount = async (
+    show: () => Observable<VendorProfile | undefined> = () => of(profile()),
+  ): Promise<void> => {
+    TestBed.resetTestingModule();
+    api = { show: vi.fn(show), update: vi.fn(() => of(undefined)) };
+
+    await TestBed.configureTestingModule({
+      imports: [VendorProfileShellComponent],
+      providers: [
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideGeoLookupStub(),
+        { provide: VendorProfileApiService, useFactory: () => api },
+      ],
+    }).compileComponents();
+
+    signInWith([
+      VENDOR_PROFILE_PERMISSIONS.profileView,
+      VENDOR_PROFILE_PERMISSIONS.documentsView,
+      VENDOR_PROFILE_PERMISSIONS.payoutAccountsView,
+    ]);
+
+    fixture = TestBed.createComponent(VendorProfileShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  };
+
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
+
+  it('leads with the store identity that GET /vendors/me already returns', async () => {
+    await mount();
+
+    const header = root().querySelector('[data-testid="vendor-profile-header"]');
+    expect(header).not.toBeNull();
+    expect(header?.textContent).toContain('Northwind Supplies');
+    // The account email and the slug (their store URL) were both fetched and
+    // dropped by the UI before this.
+    expect(header?.textContent).toContain('owner@northwind.test');
+    expect(header?.textContent).toContain('northwind-supplies');
+
+    const logo = header?.querySelector('img');
+    expect(logo?.getAttribute('src')).toBe('https://cdn.test/logo.png');
+  });
+
+  it('shows the active flag as a status chip rather than dropping it', async () => {
+    await mount(() => of(profile({ is_active: false })));
+
+    const chip = root().querySelector('[data-testid="vendor-profile-active-chip"]');
+    expect(chip).not.toBeNull();
+    expect(chip?.textContent).toContain('vendorProfile.shell.inactive');
+  });
+
+  it('still renders the four tabs inside the detail shell', async () => {
+    await mount();
+
+    expect(root().querySelector('[data-testid="vendor-profile-tabs"]')).not.toBeNull();
+    expect(component.tabs.map((tab) => tab.id)).toEqual([
+      'profile',
+      'addresses',
+      'documents',
+      'payout-accounts',
+    ]);
+  });
+
+  it('offers a retry when the store cannot be loaded', async () => {
+    await mount(() => throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError));
+
+    expect(component.status()).toBe('error');
+    expect(component.errorMessage()).toBe('Boom');
+    expect(root().querySelector('[data-testid="vendor-profile-header"]')).toBeNull();
+
+    // Projected content is created by the parent view even while `detail-page`
+    // is showing its error state, so the profile tab has already issued its own
+    // `show()` — the assertion is relative rather than absolute.
+    const before = api.show.mock.calls.length;
+    component.reload();
+    expect(api.show.mock.calls.length).toBe(before + 1);
+  });
+
+  it('keeps the unsaved-changes guard wired to the profile tab', async () => {
+    await mount();
+
+    expect(component.hasUnsavedChanges()).toBe(false);
+    component.profileDirty.set(true);
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+});
+
+function profile(overrides: Partial<VendorProfile> = {}): VendorProfile {
+  return {
+    id: 1,
+    name: 'Northwind Supplies',
+    slug: 'northwind-supplies',
+    email: 'owner@northwind.test',
+    phone: '+201000000000',
+    logo_url: 'https://cdn.test/logo.png',
+    website: 'https://northwind.test',
+    is_active: true,
+    description: null,
+    translations: [
+      { locale: 'en', name: 'Northwind Supplies', description: null },
+      { locale: 'ar', name: 'نورث ويند', description: null },
+    ],
+    created_at: '2026-08-01T09:12:44+00:00',
+    updated_at: '2026-08-01T09:12:44+00:00',
+    ...overrides,
+  };
+}

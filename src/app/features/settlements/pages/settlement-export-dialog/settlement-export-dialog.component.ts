@@ -14,6 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -42,6 +43,7 @@ import {
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    AlertComponent,
     MatButtonModule,
     MatDialogTitle,
     MatDialogContent,

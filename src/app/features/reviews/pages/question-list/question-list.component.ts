@@ -82,6 +82,21 @@ export class QuestionListComponent implements OnInit {
 
   readonly statusVariant = questionStatusVariant;
 
+  readonly answeredLabels = translatedComputed(() => ({
+    '1': this.i18n.instant('reviews.questions.answered'),
+    '0': this.i18n.instant('reviews.questions.awaitingAnswer'),
+  }));
+
+  /**
+   * Prefers the server's `has_answer` flag; falls back to the `answers`
+   * relation, which the list endpoint does not return per-row.
+   */
+  answered(row: ProductQuestion): boolean {
+    return typeof row.has_answer === 'boolean'
+      ? row.has_answer
+      : Boolean(row.answers && row.answers.length > 0);
+  }
+
   ngOnInit(): void {
     this.list = new ListPageController<ProductQuestion, QuestionFilters>(
       {

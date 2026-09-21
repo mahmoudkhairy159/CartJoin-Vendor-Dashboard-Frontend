@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
@@ -6,8 +16,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
-import { WorkspaceStore } from '@core/auth/workspace.store';
+import { Workspace, WorkspaceStore } from '@core/auth/workspace.store';
+import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ToastService } from '@core/notifications/toast.service';
 import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
@@ -155,6 +167,7 @@ import { personInitials } from '@shared/utils/person-initials';
                   class="store-chip fw-semibold border-none bg-transparent"
                   data-testid="header-store-name"
                   [matMenuTriggerFor]="workspaceMenu"
+                  (menuOpened)="onWorkspaceMenuOpened()"
                 >
                   <i class="ri-store-2-line" aria-hidden="true"></i>
                   {{ workspace.name }}
@@ -164,23 +177,78 @@ import { personInitials } from '@shared/utils/person-initials';
                   #workspaceMenu="matMenu"
                   class="workspace-menu-dropdown"
                   xPosition="before"
-                  (menuOpened)="onWorkspaceMenuOpened()"
                 >
-                  <ul class="m-0">
+                  <!-- role="none" on the list chrome: a ul/li between
+                       MatMenu's role="menu" and its items would break the
+                       menu's ownership of them. The markup stays because the
+                       panel's styles (styles/_overlays.scss) are keyed on it,
+                       and that file belongs to another change. -->
+                  <ul class="m-0" role="none" [attr.aria-busy]="workspacesLoading()">
                     @for (item of workspaces(); track item.tenantId) {
-                      <li>
+                      <li role="none">
                         <button
+                          mat-menu-item
                           type="button"
+                          role="menuitemradio"
                           class="workspace-menu-item"
+                          [attr.data-testid]="'workspace-menu-item-' + item.tenantId"
+                          [attr.aria-checked]="item.tenantId === workspace.tenantId"
                           [class.active]="item.tenantId === workspace.tenantId"
-                          (click)="workspaceStore.selectWorkspace(item.tenantId)"
+                          [disabled]="workspacesLoading()"
+                          (click)="selectWorkspace(item)"
                         >
                           <i class="ri-store-2-line" aria-hidden="true"></i>
                           <span>{{ item.name }}</span>
                           @if (item.tenantId === workspace.tenantId) {
-                            <i class="ri-check-line workspace-menu-item__check" aria-hidden="true"></i>
+                            <!-- Decorative: the aria-checked above is what a
+                                 screen reader reads, so the tick must not be
+                                 announced a second time as "check line". -->
+                            <i
+                              class="ri-check-line workspace-menu-item__check"
+                              aria-hidden="true"
+                            ></i>
                           }
                         </button>
+                      </li>
+                    }
+
+                    @if (workspacesLoading()) {
+                      <li role="none">
+                        <p
+                          class="workspace-menu-state"
+                          role="status"
+                          data-testid="workspace-menu-loading"
+                        >
+                          {{ 'nav.workspaceSwitcher.loading' | translate }}
+                        </p>
+                      </li>
+                    } @else if (workspacesError()) {
+                      <li role="none">
+                        <div
+                          class="workspace-menu-state workspace-menu-state--error"
+                          role="alert"
+                          data-testid="workspace-menu-error"
+                        >
+                          <span>{{ 'nav.workspaceSwitcher.error' | translate }}</span>
+                          <button
+                            type="button"
+                            class="workspace-menu-state__retry"
+                            data-testid="workspace-menu-retry"
+                            (click)="retryWorkspaces($event)"
+                          >
+                            {{ 'actions.retry' | translate }}
+                          </button>
+                        </div>
+                      </li>
+                    } @else if (workspacesEmpty()) {
+                      <li role="none">
+                        <p
+                          class="workspace-menu-state"
+                          role="status"
+                          data-testid="workspace-menu-empty"
+                        >
+                          {{ 'nav.workspaceSwitcher.empty' | translate }}
+                        </p>
                       </li>
                     }
                   </ul>
@@ -268,6 +336,42 @@ import { personInitials } from '@shared/utils/person-initials';
       color: var(--appPositiveColor);
       font-size: 15px;
     }
+
+    /* The switcher panel's own chrome lives in styles/_overlays.scss (it is
+       portaled into the CDK overlay container). These three rows are new
+       states that file does not know about yet; they are styled here — the
+       same way notification-bell styles its own menu rows — because mat-menu
+       content is still compiled with this component's encapsulation
+       attributes, and nothing here restyles the ported .workspace-menu-item rows. */
+    .workspace-menu-state {
+      margin: 0;
+      padding: 10px 14px;
+      color: var(--appMutedTextColor);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .workspace-menu-state--error {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+      color: var(--appNegativeColor);
+    }
+
+    .workspace-menu-state__retry {
+      flex-shrink: 0;
+      /* 44px touch-target floor (WCAG 2.1 AA), like the rows above it. */
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusButton);
+      background-color: transparent;
+      color: var(--appHeadingColor);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   `,
 })
 export class HeaderComponent {
@@ -278,13 +382,32 @@ export class HeaderComponent {
   readonly workspaceStore = inject(WorkspaceStore);
 
   private readonly permissions = inject(PermissionService);
+  private readonly workspacesApi = inject(WorkspacesApiService);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly today = new Date();
   private readonly appsTrigger = viewChild.required<MatMenuTrigger>('appsTrigger');
   private readonly navSearch = viewChild.required(NavSearchComponent);
 
+  constructor() {
+    // `--workspace-menu-width` is written onto the document root (the panel is
+    // portaled there), so it outlives this component unless it is removed:
+    // a header destroyed on sign-out used to leave the value behind for the
+    // next session's panel to inherit at the previous operator's width.
+    this.destroyRef.onDestroy(() =>
+      document.documentElement.style.removeProperty('--workspace-menu-width'),
+    );
+  }
+
   readonly activeWorkspace = this.workspaceStore.activeWorkspace;
   readonly workspaces = this.workspaceStore.availableWorkspaces;
+
+  /** In-menu states for the workspace switcher (loading / failed refresh / switching). */
+  readonly workspacesLoading = signal(false);
+  readonly workspacesError = signal(false);
+  /** The last refresh came back with no approved marketplaces at all. */
+  readonly workspacesEmpty = signal(false);
 
   /**
    * The workspace switcher's `mat-menu` panel is portaled to the CDK overlay
@@ -293,14 +416,90 @@ export class HeaderComponent {
    * open and writing `--workspace-menu-width` onto the root element is the
    * simplest way to make the panel match the button's actual rendered width
    * (which varies with the workspace name) instead of a guessed fixed value.
+   *
+   * Opening also re-reads the approved list: approval happens on the
+   * marketplace's side and nothing pushes it here, so a list loaded once at
+   * sign-in can be hours stale by the time the operator goes looking for a
+   * marketplace they were just approved on.
    */
   onWorkspaceMenuOpened(): void {
-    const trigger = this.elementRef.nativeElement.querySelector('[data-testid="header-store-name"]');
-    if (!trigger) {
+    const trigger = this.elementRef.nativeElement.querySelector(
+      '[data-testid="header-store-name"]',
+    );
+    if (trigger) {
+      const width = Math.max(trigger.getBoundingClientRect().width, 180);
+      document.documentElement.style.setProperty('--workspace-menu-width', `${width}px`);
+    }
+
+    this.loadWorkspaces();
+  }
+
+  retryWorkspaces(event: Event): void {
+    // Without this the click closes the menu before the retry can show.
+    event.stopPropagation();
+    this.loadWorkspaces();
+  }
+
+  /**
+   * Re-scoping every subsequent request is invisible on its own — the store
+   * write is synchronous and the page keeps whatever it already fetched — so
+   * the switch confirms itself with a toast naming the marketplace now in
+   * scope. No confirm dialog: the action is reversible from the same menu and
+   * frequent enough that a prompt would just be noise.
+   *
+   * The only genuinely pending state this control has is the list refresh, and
+   * that is what disables the rows (`workspacesLoading`): picking from a list
+   * that is about to be replaced is the one race worth blocking. The switch
+   * itself has nothing to wait for.
+   */
+  selectWorkspace(workspace: Workspace): void {
+    if (workspace.tenantId === this.workspaceStore.activeTenantId()) {
       return;
     }
-    const width = Math.max(trigger.getBoundingClientRect().width, 180);
-    document.documentElement.style.setProperty('--workspace-menu-width', `${width}px`);
+
+    this.workspaceStore.selectWorkspace(workspace.tenantId);
+    this.toast.success(
+      this.i18n.instant('nav.workspaceSwitcher.switched', { name: workspace.name }),
+    );
+  }
+
+  private loadWorkspaces(): void {
+    if (this.workspacesLoading()) {
+      return;
+    }
+
+    this.workspacesLoading.set(true);
+    this.workspacesError.set(false);
+    this.workspacesApi
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (list) => {
+          this.workspacesLoading.set(false);
+          this.workspacesEmpty.set(list.length === 0);
+
+          // An empty result is reported, not applied: writing it to the store
+          // would drop `activeTenantId` mid-session, and from then on
+          // `tenant-identity.interceptor.ts` would send every request without
+          // `X-Tenant-ID` (a 404 from the backend) without any navigation
+          // happening to re-run `workspace.guard.ts`. The guard still handles
+          // it properly at the next navigation.
+          if (list.length === 0) {
+            return;
+          }
+
+          // `setWorkspaces` keeps the persisted selection when it is still in
+          // the list, so a refresh never silently moves the operator to a
+          // different marketplace.
+          this.workspaceStore.setWorkspaces(list);
+        },
+        error: () => {
+          // The already-loaded list stays on screen; only the refresh failed.
+          this.workspacesError.set(true);
+          this.workspacesEmpty.set(false);
+          this.workspacesLoading.set(false);
+        },
+      });
   }
 
   /** Machine-readable `datetime` for the header's date chip (`YYYY-MM-DD`). */

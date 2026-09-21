@@ -72,6 +72,26 @@
             </dt>
             <dd>{{ record.provider ?? dash() }}</dd>
           </div>
+          <!--
+            The reference a vendor matches against the deposit on their bank
+            statement. Rendered LTR and monospaced because it is an opaque
+            identifier, not prose, and is read character by character.
+          -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'settlements.payouts.detail.fields.transferReference' | translate }}
+            </dt>
+            <dd data-testid="payout-transfer-reference">
+              @if (record.transfer_reference) {
+                <bdi dir="ltr" class="payout-detail__reference">{{
+                  record.transfer_reference
+                }}</bdi>
+              } @else {
+                {{ dash() }}
+              }
+            </dd>
+          </div>
           <div class="entity-detail__fact">
             <dt>
               <i class="ri-send-plane-line" aria-hidden="true"></i>

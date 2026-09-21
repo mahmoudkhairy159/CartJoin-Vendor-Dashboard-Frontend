@@ -9,32 +9,23 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
-.order-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--appBorderColor);
-    text-align: start;
-    vertical-align: top;
-  }
-
-  th {
-    font-size: 13px;
-    color: var(--appMutedColor);
-    font-weight: 600;
-  }
-
-  .text-end {
-    text-align: end;
-  }
-}
-
 .order-detail__numeric {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Scope label above each totals block. Right-aligned with the block it
+   introduces (logical property, so it mirrors in RTL) and muted, so the
+   figures stay the loudest thing in the card. */
+.order-detail__totals-heading {
+  margin: 20px 0 0;
+  margin-inline-start: auto;
+  max-width: 360px;
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .order-detail__totals {

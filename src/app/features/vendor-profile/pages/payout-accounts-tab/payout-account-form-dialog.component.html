@@ -16,9 +16,9 @@
   <div mat-dialog-content>
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
-        <p class="app-field-error" role="alert" data-testid="payout-account-form__summary">
+        <app-alert tone="danger" data-testid="payout-account-form__summary">
           {{ summary | translate }}
-        </p>
+        </app-alert>
       }
 
       @if (isEdit) {
@@ -68,19 +68,17 @@
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="payout-account-form-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-save-line"
+      testId="payout-account-form-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-save-line" aria-hidden="true"></i>
       {{ 'vendorProfile.payoutAccounts.form.actions.save' | translate }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

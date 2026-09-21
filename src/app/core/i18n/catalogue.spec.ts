@@ -118,12 +118,18 @@ describe('translation catalogues', () => {
     const untranslated = leafKeys(ar).filter((key) => {
       const arabic = lookup(ar, key);
       const english = lookup(en, key);
+      // `{{placeholder}}` names are identifiers, not copy: they are supposed to
+      // be byte-identical in both catalogues, and a string made only of them
+      // (e.g. `"{{field}} — {{line}}"`) has nothing to translate. Strip them
+      // before looking for English words, or their names trip the test.
+      const translatableCopy =
+        typeof arabic === 'string' ? arabic.replace(/\{\{[^}]*\}\}/g, '') : '';
       // Language names are deliberately identical across both catalogues.
       return (
         typeof arabic === 'string' &&
         arabic === english &&
         !key.startsWith('appearance.language') &&
-        /[A-Za-z]{4,}/.test(arabic)
+        /[A-Za-z]{4,}/.test(translatableCopy)
       );
     });
 

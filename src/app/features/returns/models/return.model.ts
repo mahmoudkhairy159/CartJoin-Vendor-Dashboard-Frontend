@@ -15,9 +15,30 @@ import { VendorReturnRecommendation } from '@domain/enums/vendor-return-recommen
  * (`ReturnService::findForVendor()`), so a multi-vendor return never exposes
  * a sibling vendor's lines here.
  */
+/**
+ * The `whenLoaded` order summary the return resource carries, same shape the
+ * Vendor ShipmentResource uses (`ShipmentOrderSummary`). Absent — not null —
+ * when the relation was not eager-loaded, so read it defensively and fall back
+ * to the bare `order_id` the resource always carries.
+ */
+export interface ReturnOrderSummary {
+  id: number;
+  order_number: string;
+}
+
 export interface ReturnItem {
   id: number;
   order_item_id: number;
+  /**
+   * The immutable checkout snapshot from `order_items`, resolved server-side
+   * through the vendor-scoped `items.orderItem` eager-load. `null` only if the
+   * order line itself is gone; the columns survive product deletion, so a
+   * historical return stays readable.
+   */
+  product_id: number | null;
+  product_name: string | null;
+  variant_name: string | null;
+  sku: string | null;
   variant_id: number | null;
   quantity_requested: number;
   quantity_received: number | null;
@@ -35,6 +56,8 @@ export interface OrderReturn {
   id: number;
   tenant_id: number;
   order_id: number;
+  /** Eager-loaded on both index and show — gives the row a readable order number. */
+  order?: ReturnOrderSummary | null;
   return_number: string;
   status: ReturnStatus;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */

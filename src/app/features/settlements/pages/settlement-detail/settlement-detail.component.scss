@@ -4,14 +4,9 @@
   gap: 20px;
 }
 
-.settlement-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.settlement-detail__table th,
-.settlement-detail__table td {
-  padding: 10px 12px;
-  vertical-align: top;
-  border-bottom: 1px solid var(--appBorderColor);
+// Money scans against a shared edge; `app-data-table`'s `align: 'end'` owns
+// the alignment, this owns the digit metrics.
+.settlement-detail__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

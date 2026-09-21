@@ -110,39 +110,49 @@
             {{ 'refunds.detail.noItems' | translate }}
           </p>
         } @else {
-          <table class="refund-detail__table">
-            <caption class="visually-hidden">
-              {{
-                'refunds.detail.items' | translate
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'refunds.items.orderItem' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'refunds.items.quantity' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'refunds.items.amount' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'refunds.items.taxAmount' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track item.order_item_id) {
-                <tr [attr.data-testid]="'refund-item-' + item.order_item_id">
-                  <td>
-                    <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr">{{ item.quantity }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr">{{ item.amount | money }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr">{{ item.tax_amount | money }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <app-data-table
+            [rows]="items()"
+            [columns]="itemColumns()"
+            [compact]="true"
+            [tableLabel]="'refunds.detail.items' | translate"
+          >
+            <!--
+              The NAME is a checkout snapshot, rendered verbatim and never
+              replaced with the current catalog title; the link only carries
+              navigation. `app-entity-link` degrades to plain text when the
+              product is gone (no id) or the vendor lacks
+              `vendor.products.show`. With no snapshot at all the line falls
+              back to the raw order-item id it always had.
+            -->
+            <ng-template appDataTableCell="product" let-item>
+              <span [attr.data-testid]="'refund-item-' + item.order_item_id">
+                @if (item.product_name) {
+                  <app-entity-link type="product" [id]="item.product_id">
+                    <bdi dir="auto">{{ item.product_name }}</bdi>
+                  </app-entity-link>
+                  @if (item.variant_name) {
+                    <span class="muted-color">
+                      — <bdi dir="auto">{{ item.variant_name }}</bdi>
+                    </span>
+                  }
+                  @if (item.sku) {
+                    <small class="muted-color d-block"><bdi dir="ltr">{{ item.sku }}</bdi></small>
+                  }
+                } @else {
+                  <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
+                }
+              </span>
+            </ng-template>
+            <ng-template appDataTableCell="quantity" let-item>
+              <bdi dir="ltr" class="refund-detail__numeric">{{ item.quantity }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="amount" let-item>
+              <bdi dir="ltr" class="refund-detail__numeric">{{ item.amount | money }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="tax_amount" let-item>
+              <bdi dir="ltr" class="refund-detail__numeric">{{ item.tax_amount | money }}</bdi>
+            </ng-template>
+          </app-data-table>
         }
       </app-entity-card>
     </div>

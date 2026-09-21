@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { RefundStatus, RefundStatusValues } from '@domain/enums/refund-status';
-import { Refund } from '../models/refund.model';
+import { Refund, RefundItem } from '../models/refund.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -39,6 +39,27 @@ export function refundColumns(i18n: I18nService, locale: string): readonly DataT
       cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+/**
+ * A refund's own line columns, rendered through `app-data-table`'s `rows`
+ * input. A refund line has no `id` and no detail route of its own — it is
+ * identified by `order_item_id`, which has no vendor-side page either, so no
+ * column declares a `reference` and no row is clickable.
+ *
+ * Money columns are `align: 'end'` and stay decimal STRINGS.
+ */
+export function refundItemColumns(i18n: I18nService): readonly DataTableColumn<RefundItem>[] {
+  return [
+    // The product the line refunded, from the checkout snapshot on
+    // `order_items`. Rendered by a cell template so the name can carry a
+    // product link and its SKU sub-line; the raw `order_item_id` is kept as
+    // the fallback when the snapshot is absent.
+    { key: 'product', header: i18n.instant('refunds.items.product') },
+    { key: 'quantity', header: i18n.instant('refunds.items.quantity'), align: 'end' },
+    { key: 'amount', header: i18n.instant('refunds.items.amount'), align: 'end' },
+    { key: 'tax_amount', header: i18n.instant('refunds.items.taxAmount'), align: 'end' },
   ];
 }
 

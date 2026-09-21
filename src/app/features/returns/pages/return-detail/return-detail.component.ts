@@ -35,11 +35,14 @@ import { VendorReturnRecommendation } from '@domain/enums/vendor-return-recommen
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LaravelValidationErrors, clearApiErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -50,6 +53,8 @@ import { ReturnsApiService } from '../../services/returns-api.service';
 import {
   returnConditionOptions,
   returnConditionLabels,
+  returnInspectColumns,
+  returnItemColumns,
   returnRecommendationOptions,
   returnStatusLabels,
   returnStatusVariant,
@@ -90,6 +95,8 @@ interface InspectItemControls {
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
@@ -127,11 +134,60 @@ export class ReturnDetailComponent {
   readonly statusVariant = returnStatusVariant;
 
   readonly items = computed(() => this.orderReturn()?.items ?? []);
+  readonly itemColumns = translatedComputed(() => returnItemColumns(this.i18n));
+  readonly inspectColumns = translatedComputed(() => returnInspectColumns(this.i18n));
+
+  /**
+   * The inspection form's own failure banner.
+   *
+   * The submit used to hand `onError: () => false` to `confirm.run`, so a
+   * rejected inspection produced a transient toast and nothing else: a 422 on
+   * `items.N.<field>` never reached the control it belongs to, and by the time
+   * the operator looked back at the grid there was no message left anywhere.
+   */
+  readonly inspectError = signal<string | null>(null);
+
+  /**
+   * `return_item_id` -> that line's own `FormGroup`. The grid's cell
+   * templates bind this directly rather than using `formGroupName`, which
+   * would resolve lexically to the outer form (see the template comment).
+   */
+  private readonly itemGroups = signal<ReadonlyMap<number, FormGroup<InspectItemControls>>>(
+    new Map(),
+  );
 
   readonly orderReference = computed<EntityReference>(() => ({
     type: 'order',
     id: this.orderReturn()?.order_id ?? null,
   }));
+
+  /**
+   * The order's human number, falling back to "#id" when the `order` embed is
+   * absent (the resource gates it with whenLoaded).
+   */
+  readonly orderLabel = computed(() => {
+    const record = this.orderReturn();
+    return record ? (record.order?.order_number ?? `#${record.order_id}`) : '';
+  });
+
+  /**
+   * Two keys, not one: the existing `orderSubtitle` hardcodes a `#` prefix
+   * that reads wrong against a real order number ("Order #ORD-7"), so a
+   * resolved number uses `orderSubtitleNamed` and only the id fallback keeps
+   * the `#`.
+   */
+  readonly orderSubtitle = translatedComputed(() => {
+    const record = this.orderReturn();
+    if (!record) {
+      return '';
+    }
+
+    return record.order?.order_number
+      ? this.i18n.instant('returns.detail.orderSubtitleNamed', {
+          orderNumber: record.order.order_number,
+        })
+      : this.i18n.instant('returns.detail.orderSubtitle', { orderId: record.order_id });
+  });
 
   readonly createdAt = computed(() =>
     formatBackendUtcDateTime(this.orderReturn()?.created_at ?? null, this.locale, 'long', this.dash()),
@@ -182,8 +238,49 @@ export class ReturnDetailComponent {
     return this.statusLabels()[status] ?? String(status);
   }
 
+  /**
+   * The product that was returned, falling back to the bare order-line id.
+   *
+   * `product_name`/`variant_name` are the immutable checkout snapshot on
+   * `order_items`, resolved through the vendor-scoped `items.orderItem`
+   * eager-load — so this stays readable even after the product is deleted.
+   * Before that embed existed every line here read "#4711".
+   */
   itemLabel(item: ReturnItem): string {
+    if (item.product_name) {
+      return item.variant_name ? `${item.product_name} — ${item.variant_name}` : item.product_name;
+    }
+
     return this.i18n.instant('returns.detail.itemLabel', { orderItemId: item.order_item_id });
+  }
+
+  /** The SKU line shown under the product name, when the snapshot carries one. */
+  itemSku(item: ReturnItem): string | null {
+    return item.sku ?? null;
+  }
+
+  groupFor(item: ReturnItem): FormGroup<InspectItemControls> {
+    const group = this.itemGroups().get(item.id);
+    if (group) {
+      return group;
+    }
+    // Defensive only: the map is rebuilt from the same `items` the grid
+    // renders, so a miss cannot happen in practice.
+    const fallback = this.buildItemGroup(item);
+    return fallback;
+  }
+
+  /**
+   * An accessible name for a per-line control. Each of these `mat-select`s
+   * and the notes input sits in a grid cell with only a column header for
+   * context — a header is not an accessible name, so without this the control
+   * announced nothing at all.
+   */
+  itemFieldLabel(item: ReturnItem, fieldKey: string): string {
+    return this.i18n.instant('returns.inspect.fields.lineFieldLabel', {
+      field: this.i18n.instant(fieldKey),
+      line: this.itemLabel(item),
+    });
   }
 
   /** Opens a confirmation making clear this is advisory only, then submits. */
@@ -194,7 +291,10 @@ export class ReturnDetailComponent {
     }
 
     this.inspectForm.markAllAsTouched();
+    clearApiErrors(this.inspectForm);
+    this.inspectError.set(null);
     if (this.inspectForm.invalid) {
+      this.inspectError.set('validation.summary');
       return;
     }
 
@@ -222,10 +322,34 @@ export class ReturnDetailComponent {
       () => this.api.inspect(id, payload, formWriteOptions()),
       {
         success: 'returns.inspect.success',
-        onSuccess: () => this.load(id),
-        onError: () => false,
+        onSuccess: () => {
+          this.inspectError.set(null);
+          this.load(id);
+        },
+        onError: (error) => this.handleInspectError(error),
       },
     );
+  }
+
+  /**
+   * A rejected inspection is a 422 keyed `items.<index>.<field>` — exactly the
+   * dotted path the form already uses, so `mapLaravelErrorsToForm` lands each
+   * message on its own control. Anything that maps nowhere becomes the
+   * banner's text, and the toast is suppressed (returning `true`) because the
+   * message is now on screen and stays there.
+   */
+  private handleInspectError(error: ApiError): boolean {
+    if (error.statusCode !== 422 || !error.errors) {
+      this.inspectError.set(error.message || 'errors.generic');
+      return true;
+    }
+
+    const mapped = mapLaravelErrorsToForm(
+      this.inspectForm,
+      error.errors as LaravelValidationErrors,
+    );
+    this.inspectError.set(mapped.unmapped[0] ?? 'validation.summary');
+    return true;
   }
 
   private load(id: number): void {
@@ -259,16 +383,22 @@ export class ReturnDetailComponent {
 
   private buildForm(items: readonly ReturnItem[]): void {
     this.itemForms.clear();
+    const groups = new Map<number, FormGroup<InspectItemControls>>();
     items.forEach((item) => {
-      this.itemForms.push(
-        this.fb.group<InspectItemControls>({
-          return_item_id: this.fb.control(item.id),
-          condition: this.fb.control(item.condition ?? ''),
-          restock: this.fb.control(this.toTriState(item.restock)),
-          vendor_recommendation: this.fb.control(item.vendor_recommendation ?? ''),
-          inspection_notes: this.fb.control(item.inspection_notes ?? '', Validators.maxLength(2000)),
-        }),
-      );
+      const group = this.buildItemGroup(item);
+      groups.set(item.id, group);
+      this.itemForms.push(group);
+    });
+    this.itemGroups.set(groups);
+  }
+
+  private buildItemGroup(item: ReturnItem): FormGroup<InspectItemControls> {
+    return this.fb.group<InspectItemControls>({
+      return_item_id: this.fb.control(item.id),
+      condition: this.fb.control(item.condition ?? ''),
+      restock: this.fb.control(this.toTriState(item.restock)),
+      vendor_recommendation: this.fb.control(item.vendor_recommendation ?? ''),
+      inspection_notes: this.fb.control(item.inspection_notes ?? '', Validators.maxLength(2000)),
     });
   }
 

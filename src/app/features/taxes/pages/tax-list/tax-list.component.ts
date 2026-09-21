@@ -7,10 +7,8 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { Tax } from '../../models/tax.model';
 import { TaxesApiService } from '../../services/taxes-api.service';
@@ -33,13 +31,10 @@ import { TaxesApiService } from '../../services/taxes-api.service';
     MatButtonModule,
     DataTableCellDirective,
     DataTableComponent,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
-    LoadingBlockComponent,
+    ListPageComponent,
   ],
   templateUrl: './tax-list.component.html',
-  styleUrl: './tax-list.component.scss',
 })
 export class TaxListComponent implements OnInit {
   private readonly api = inject(TaxesApiService);

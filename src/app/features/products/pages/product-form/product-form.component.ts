@@ -41,6 +41,7 @@ import {
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -223,6 +224,11 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   });
 
   constructor() {
+    // An object URL is a document-lifetime reference: navigating away from a
+    // half-filled form without submitting used to leak the last picked file
+    // for as long as the tab stayed open.
+    this.destroyRef.onDestroy(() => this.revokePreview());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.productId.set(id);
@@ -242,14 +248,39 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     this.categoriesTouched.set(true);
   }
 
+  /**
+   * A field-level message for one of the plain controls on this form.
+   *
+   * The translatable name/slug/description fields, the brand select and the
+   * category picker each render their own; everything else had no error row
+   * at all, so a mapped 422 key landed on a control that displayed nothing
+   * and the reader saw only the form-level summary with no field to fix.
+   */
+  error(
+    control:
+      | 'slug'
+      | 'sku'
+      | 'type'
+      | 'weight'
+      | 'weight_unit'
+      | 'width'
+      | 'height'
+      | 'depth'
+      | 'dimension_unit'
+      | 'sort_order',
+  ): string | null {
+    return fieldError(this.form.controls[control], {
+      pattern: 'validation.decimal',
+      min: 'validation.min',
+    });
+  }
+
   onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     this.selectedImageFile = file;
 
-    if (this.selectedImagePreview()) {
-      URL.revokeObjectURL(this.selectedImagePreview() as string);
-    }
+    this.revokePreview();
     this.selectedImagePreview.set(file ? URL.createObjectURL(file) : null);
     this.form.markAsDirty();
   }
@@ -257,11 +288,17 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   clearSelectedImage(input: HTMLInputElement): void {
     input.value = '';
     this.selectedImageFile = null;
-    if (this.selectedImagePreview()) {
-      URL.revokeObjectURL(this.selectedImagePreview() as string);
-    }
+    this.revokePreview();
     this.selectedImagePreview.set(null);
     this.form.markAsDirty();
+  }
+
+  /** Releases the current preview's object URL, if there is one. */
+  private revokePreview(): void {
+    const preview = this.selectedImagePreview();
+    if (preview) {
+      URL.revokeObjectURL(preview);
+    }
   }
 
   reload(): void {

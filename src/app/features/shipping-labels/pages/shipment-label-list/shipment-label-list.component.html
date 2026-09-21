@@ -14,16 +14,31 @@
     </app-action-button>
   </div>
 
-  @if (status() === 'loading') {
-    <app-loading-block [label]="'shippingLabels.loading' | translate" />
-  } @else if (status() === 'error') {
-    <app-error-state
-      [title]="'shippingLabels.error.title' | translate"
-      [message]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="reload()"
-    />
-  } @else if (labels().length > 0) {
+  <!--
+    Unfiltered by construction: the label set belongs to one shipment and is
+    never narrowed, so `isFiltered` is false and only the true-empty branch is
+    reachable — the required filtered-empty copy reuses the same strings
+    rather than adding never-rendered keys to both catalogues.
+  -->
+  <app-list-page
+    [status]="status()"
+    [hasData]="loaded()"
+    [hasItems]="labels().length > 0"
+    [isFiltered]="false"
+    [loadingLabel]="'shippingLabels.loading' | translate"
+    [errorTitle]="'shippingLabels.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    filteredEmptyTestId="shipment-labels-filtered-empty"
+    [filteredEmptyTitle]="'shippingLabels.empty.title' | translate"
+    [filteredEmptyDescription]="'shippingLabels.empty.description' | translate"
+    [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+    emptyIcon="ri-file-list-3-line"
+    emptyTestId="shipment-labels-empty"
+    [emptyTitle]="'shippingLabels.empty.title' | translate"
+    [emptyDescription]="'shippingLabels.empty.description' | translate"
+    (retry)="reload()"
+  >
     <app-data-table
       [columns]="columns()"
       [rows]="labels()"
@@ -40,11 +55,5 @@
         }
       </ng-template>
     </app-data-table>
-  } @else {
-    <app-empty-state
-      icon="ri-file-list-3-line"
-      [title]="'shippingLabels.empty.title' | translate"
-      [description]="'shippingLabels.empty.description' | translate"
-    />
-  }
+  </app-list-page>
 </app-entity-card>

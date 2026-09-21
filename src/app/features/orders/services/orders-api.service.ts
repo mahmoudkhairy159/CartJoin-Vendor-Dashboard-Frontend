@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
+import { rangeQueryParams } from '@shared/utils/list-query';
 import { Paginated } from '@core/models/paginated.model';
 import { OrderStatus } from '@domain/enums/order-status';
 import { Order, OrderStatusPayload } from '@domain/models/order.model';
@@ -16,6 +17,14 @@ export interface OrderListQuery {
   page?: number;
   search?: string;
   status?: OrderStatus;
+  /**
+   * `OrderFilter::dateRange()` on `created_at`. Declared in
+   * `ORDER_FILTER_SPEC`, so it round-trips through the URL and arrives here
+   * from `ListPageController` — it used to stop at this interface and be
+   * dropped silently, which made a bookmarked/shared filtered URL return the
+   * unfiltered list.
+   */
+  dateRange?: readonly [string, string];
 }
 
 /**
@@ -52,6 +61,7 @@ export class OrdersApiService {
         page: query.page,
         search: query.search,
         status: query.status,
+        ...rangeQueryParams('dateRange', query.dateRange),
       }),
     });
   }

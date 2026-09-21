@@ -17,7 +17,41 @@
     <div class="d-flex align-items-center gap-2 mb-15">
       <app-status-chip [value]="invoice.status" [labelMap]="statusLabels()" [variant]="statusVariant" />
       <span class="muted-color">{{ issuedAt() }}</span>
+      @if (invoice.order_id) {
+        <!--
+          The vendor's OWN child order on this umbrella invoice — the backend
+          eager-loads `orders` constrained to this vendor, so this can never
+          point at another vendor's order. `order` is a registered destination
+          in `shared/utils/entity-destinations.ts`.
+        -->
+        <app-entity-link type="order" [id]="invoice.order_id">
+          <bdi dir="ltr">{{ 'invoices.details.viewOrder' | translate }}</bdi>
+        </app-entity-link>
+      }
     </div>
+
+    <section class="mb-20">
+      <h5 class="mb-12">{{ 'invoices.details.totalsSection' | translate }}</h5>
+      <p class="mb-4">
+        <strong>{{ 'invoices.details.yourTotal' | translate }}:</strong>
+        <bdi dir="ltr">{{ invoice.vendor_line_subtotal | money: currencyCode() }}</bdi>
+      </p>
+      <!--
+        Explicitly labelled as the WHOLE invoice. On a multi-vendor checkout
+        this is larger than the vendor's share above, and presenting it as
+        "your total" would overstate what the vendor is owed.
+      -->
+      <p class="mb-4 muted-color">
+        {{ 'invoices.details.invoiceTotal' | translate }}:
+        <bdi dir="ltr">{{ invoice.invoice_grand_total | money: currencyCode() }}</bdi>
+      </p>
+      @if (dueAt()) {
+        <p class="mb-4 muted-color">{{ 'invoices.details.dueAt' | translate }}: {{ dueAt() }}</p>
+      }
+      @if (paidAt()) {
+        <p class="mb-0 muted-color">{{ 'invoices.details.paidAt' | translate }}: {{ paidAt() }}</p>
+      }
+    </section>
 
     <section class="mb-20">
       <h5 class="mb-12">{{ 'invoices.details.buyerSection' | translate }}</h5>
@@ -34,28 +68,38 @@
     <section>
       <h5 class="mb-12">{{ 'invoices.details.itemsSection' | translate }}</h5>
       @if (invoice.items.length > 0) {
-        <table class="w-100 invoice-details-dialog__items">
-          <thead>
-            <tr>
-              <th>{{ 'invoices.details.columns.sku' | translate }}</th>
-              <th>{{ 'invoices.details.columns.name' | translate }}</th>
-              <th class="text-end">{{ 'invoices.details.columns.quantity' | translate }}</th>
-              <th class="text-end">{{ 'invoices.details.columns.unitPrice' | translate }}</th>
-              <th class="text-end">{{ 'invoices.details.columns.lineTotal' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of invoice.items; track item.sku) {
-              <tr>
-                <td>{{ item.sku }}</td>
-                <td>{{ item.name }}</td>
-                <td class="text-end">{{ item.quantity }}</td>
-                <td class="text-end"><bdi dir="ltr">{{ item.unit_price | money }}</bdi></td>
-                <td class="text-end"><bdi dir="ltr">{{ item.line_total | money }}</bdi></td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <!--
+          A6: `app-data-table` owns the contained horizontal scroll at every
+          width and the `.tagus-table-cards` mobile stack, neither of which the
+          hand-rolled table had. `rows` is the complete embedded line set, so no
+          pager renders.
+
+          Each line now carries a stable `id` (BaseInvoiceResource emits it),
+          and `app-data-table`'s `trackRow` already prefers `id` over the row
+          index — so these rows are tracked by identity, not position. The old
+          positional fallback existed only because the payload had no key, and
+          the same SKU can legitimately appear on two lines at different
+          prices.
+        -->
+        <app-data-table
+          [rows]="invoice.items"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'invoices.details.itemsSection' | translate"
+        >
+          <ng-template appDataTableCell="sku" let-item>
+            <bdi dir="ltr">{{ item.sku }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="name" let-item>
+            <bdi dir="auto">{{ item.name }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="unit_price" let-item>
+            <bdi dir="ltr">{{ item.unit_price | money: currencyCode() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="line_total" let-item>
+            <bdi dir="ltr">{{ item.line_total | money: currencyCode() }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <p class="muted-color mb-0">{{ 'invoices.details.noItems' | translate }}</p>
       }

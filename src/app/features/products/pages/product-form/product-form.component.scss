@@ -12,7 +12,12 @@
   margin-bottom: 8px;
 }
 
-.app-link-button {
+// Renamed from `.app-link-button`, which LOOKED like a global `app-`
+// utility but was scoped to this component by view encapsulation — so
+// `vendor-admin-invite-list`, which also writes `class="app-link-button"`,
+// got no styling at all from it. This is the product form's own control;
+// a genuinely shared link-button belongs in `src/styles/_ui-kit.scss`.
+.product-form__link-button {
   padding: 0;
   border: none;
   background: none;

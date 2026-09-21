@@ -84,7 +84,18 @@ export function commissionColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => `#${row.order_id}`,
+      // The eager-loaded order number, falling back to the bare id when the
+      // embed is absent (the resource gates it with whenLoaded).
+      cell: (row) => row.order?.order_number ?? `#${row.order_id}`,
+    },
+    {
+      // The product that earned the commission, from the `order_items`
+      // snapshot. `product` is a registered entity destination on this guard;
+      // the link degrades to plain text when the id is absent.
+      reference: (row) => ({ type: 'product' as const, id: row.product_id ?? null }),
+      key: 'product',
+      header: i18n.instant('commissions.columns.product'),
+      cell: (row) => row.product_name ?? `#${row.order_item_id}`,
     },
     {
       key: 'gross_amount',
@@ -131,10 +142,26 @@ export function adjustmentColumns(
       header: i18n.instant('commissions.adjustments.columns.reason'),
       cell: (row) => row.reason ?? dash,
     },
+    // What the entry was written against. Each id is independently nullable —
+    // a refund-driven reversal carries `refund_id` + `order_item_id`, a
+    // manual/goodwill entry may carry none — so each cell falls back to the
+    // dash rather than printing "#null".
+    {
+      reference: (row) => ({ type: 'order' as const, id: row.order_id }),
+      key: 'order_id',
+      header: i18n.instant('commissions.adjustments.columns.order'),
+      cell: (row) => (row.order_id !== null ? `#${row.order_id}` : dash),
+    },
+    {
+      reference: (row) => ({ type: 'refund' as const, id: row.refund_id }),
+      key: 'refund_id',
+      header: i18n.instant('commissions.adjustments.columns.refund'),
+      cell: (row) => (row.refund_id !== null ? `#${row.refund_id}` : dash),
+    },
     {
       key: 'order_item_id',
       header: i18n.instant('commissions.adjustments.columns.orderItem'),
-      cell: (row) => `#${row.order_item_id}`,
+      cell: (row) => (row.order_item_id !== null ? `#${row.order_item_id}` : dash),
     },
     {
       key: 'created_at',

@@ -38,7 +38,7 @@
                   variant="secondary"
                   icon="ri-notification-off-line"
                   [testId]="'unsubscribe-' + row.topic.key"
-                  [disabled]="busyTopic() !== null"
+                  [disabled]="isBusy(row.topic.key)"
                   (clicked)="unsubscribe(row.topic)"
                 >
                   {{ 'notifications.preferences.unsubscribe' | translate }}
@@ -48,7 +48,7 @@
                   variant="primary"
                   icon="ri-notification-3-line"
                   [testId]="'subscribe-' + row.topic.key"
-                  [disabled]="busyTopic() !== null"
+                  [disabled]="isBusy(row.topic.key)"
                   (clicked)="subscribe(row.topic)"
                 >
                   {{ 'notifications.preferences.subscribe' | translate }}
@@ -69,7 +69,7 @@
                 @for (channel of channels; track channel) {
                   <mat-checkbox
                     [checked]="isChannelOn(row.topic.key, channel)"
-                    [disabled]="busyTopic() !== null"
+                    [disabled]="isBusy(row.topic.key)"
                     [attr.data-testid]="'channel-' + row.topic.key + '-' + channel"
                     (change)="toggleChannel(row.topic.key, channel, $event.checked)"
                   >

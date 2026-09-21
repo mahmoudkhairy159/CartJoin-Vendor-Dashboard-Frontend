@@ -1,4 +1,5 @@
 import { InvoiceStatus } from '@domain/enums/invoice-status';
+import { MoneyCurrency } from '@domain/models/currency.model';
 
 /**
  * An invoice, as seen through the vendor-api surface —
@@ -24,11 +25,40 @@ export interface InvoiceBuyer {
 }
 
 export interface InvoiceItem {
+  /**
+   * Stable key for `@for` / table tracking. The vendor resource emits it now;
+   * these rows used to be tracked positionally because it did not, and the
+   * same SKU can legitimately appear twice at different prices.
+   */
+  id: number;
   sku: string;
   name: string;
   quantity: number;
   unit_price: string;
   line_total: string;
+}
+
+/** `Vendor/Invoice/InvoiceResource` (detail read) widens each line with these. */
+export interface InvoiceDetailItem extends InvoiceItem {
+  order_item_id: number | null;
+  product_id: number | null;
+  line_subtotal: string;
+  discount_amount: string;
+  tax_amount: string;
+  tax_rate: string;
+}
+
+/** This vendor's own child order on the umbrella invoice, on the detail read. */
+export interface InvoiceVendorOrder {
+  id: number;
+  order_number: string;
+  status: number | null;
+  status_label: string | null;
+  shipping_status: number | null;
+  subtotal: string;
+  tax_total: string;
+  shipping_total: string;
+  grand_total: string;
 }
 
 export interface Invoice {
@@ -38,6 +68,40 @@ export interface Invoice {
   /** Resolved server-side; the enum's own `label()` returns a translation key. */
   status_label: string | null;
   issued_at: string | null;
+  due_at: string | null;
+  paid_at: string | null;
+  /**
+   * 079-multi-vendor-checkout: an umbrella invoice has one child order per
+   * vendor, and the backend eager-loads `orders` constrained to the calling
+   * vendor — so this is always THIS vendor's order, never another's. Feeds
+   * `<app-entity-link type="order">`.
+   */
+  order_id: number | null;
+  currency_id: number | null;
+  /** `whenLoaded` — absent rather than null when the relation was not loaded. */
+  currency?: MoneyCurrency | null;
+  /**
+   * **This vendor's share.** A bcmath sum (scale 2) of this vendor's own
+   * lines' `line_total`, computed server-side. Never a float, never another
+   * vendor's money.
+   */
+  vendor_line_subtotal: string;
+  /**
+   * **The whole invoice, every vendor on it.** Named so it can never be
+   * mistaken for `vendor_line_subtotal` — on a multi-vendor checkout the two
+   * legitimately differ, and showing this one as "your total" would overstate
+   * what the vendor is owed.
+   */
+  invoice_grand_total: string;
   buyer: InvoiceBuyer;
   items: InvoiceItem[];
+}
+
+/** `GET /invoices/{id}` — `Vendor/Invoice/InvoiceResource`. */
+export interface InvoiceDetail extends Invoice {
+  issuer_snapshot: Record<string, unknown> | null;
+  items: InvoiceDetailItem[];
+  orders: InvoiceVendorOrder[];
+  created_at: string | null;
+  updated_at: string | null;
 }

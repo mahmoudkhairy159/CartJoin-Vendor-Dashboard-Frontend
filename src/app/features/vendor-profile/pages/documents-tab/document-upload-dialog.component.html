@@ -14,9 +14,9 @@
   <div mat-dialog-content>
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
-        <p class="app-field-error" role="alert" data-testid="document-form__summary">
+        <app-alert tone="danger" data-testid="document-form__summary">
           {{ summary | translate }}
-        </p>
+        </app-alert>
       }
 
       <div class="tagus-form-group">
@@ -42,10 +42,20 @@
           type="file"
           class="input-control"
           [accept]="accept"
-          [attr.aria-describedby]="fileError() ? 'document-file-error' : null"
+          [attr.aria-invalid]="fileError() ? 'true' : null"
+          [attr.aria-describedby]="fileError() ? 'document-file-error document-file-hint' : 'document-file-hint'"
           data-testid="document-file-input"
           (change)="onFileChange($event)"
         />
+        <p class="muted-color mt-8 mb-0" id="document-file-hint" data-testid="document-file-hint">
+          {{ 'vendorProfile.documents.form.fileHint' | translate: fileHintParams }}
+        </p>
+        @if (selectedFile(); as chosen) {
+          <p class="mt-8 mb-0" data-testid="document-file-selected">
+            <i class="ri-attachment-2" aria-hidden="true"></i>
+            <bdi dir="auto">{{ chosen.name }}</bdi>
+          </p>
+        }
         @if (fileError(); as message) {
           <p class="app-field-error" role="alert" id="document-file-error">
             {{ message | translate }}
@@ -56,19 +66,17 @@
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="document-form-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-upload-2-line"
+      testId="document-form-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-upload-2-line" aria-hidden="true"></i>
       {{ 'vendorProfile.documents.actions.upload' | translate }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

@@ -1,4 +1,7 @@
-import { PERMISSION_KEYS } from '@core/authorization/permission-keys';
+import {
+  PERMISSION_KEYS,
+  REFERENCE_SURFACE_PERMISSION_KEYS,
+} from '@core/authorization/permission-keys';
 import { NavItem } from '@core/models/nav-item.model';
 import { NAV_ITEMS } from './nav.config';
 
@@ -8,20 +11,43 @@ function flatten(items: readonly NavItem[]): NavItem[] {
 
 /**
  * The routes that are deliberately **not** gated, because the backend gates
- * nothing behind them.
+ * nothing behind them. Inventing a key here would hide from a vendor something
+ * the API will happily serve them.
  *
- * `Modules/Notification/routes/tenant-api.php` wraps every route in a single
- * `auth:tenant-api` group and the module ships no `tenant_acl.php`, so an
- * operator's own inbox and their own subscription preferences have no key to
- * check — inventing one would hide an operator's own messages from them
- * (CLAUDE.md, "Surfaces with no permission gate").
+ * `Modules/Notification/routes/vendor-api.php:20` wraps every route in a single
+ * `auth:vendor-api` group with no permission middleware, and the module ships
+ * only `config/acl.php` — no `vendor_acl.php` — so a vendor's own inbox and
+ * their own subscription preferences have no key to check.
+ *
+ * `Modules/Tax/routes/vendor-api.php` exposes a read-only `index`/`show` pair
+ * with no permission middleware, and `Modules/Tax/config/` ships `acl.php` and
+ * `tenant_acl.php` but no `vendor_acl.php`. Tax rates are reference data every
+ * vendor needs in order to read their own orders, so this is intentional on the
+ * backend's part; `app.routes.ts` carries the matching note on the route itself.
  *
  * Anything added here must be justified against the module's route file.
  */
-const UNGATED_ROUTES: readonly string[] = ['/notifications/inbox', '/notifications/preferences'];
+const UNGATED_ROUTES: readonly string[] = [
+  '/notifications/inbox',
+  '/notifications/preferences',
+  '/taxes',
+];
 
-describe('NAV_ITEMS tenant information architecture', () => {
-  it('gates every routed entry on a generated tenant permission key', () => {
+/**
+ * Both generated catalogues. `permission-keys.ts` deliberately keeps the
+ * reference-surface keys (`vendor.configs.show`, `faqs.show`, `settings.show`…)
+ * in a second const rather than widening `PermissionKey`, and exposes
+ * `AnyPermissionKey` for consumers that accept either. A nav entry may
+ * legitimately be gated on either catalogue, so this assertion spans both —
+ * checking only `PERMISSION_KEYS` would reject a real, backend-verified key.
+ */
+const KNOWN_PERMISSION_KEYS: readonly string[] = [
+  ...PERMISSION_KEYS,
+  ...REFERENCE_SURFACE_PERMISSION_KEYS,
+];
+
+describe('NAV_ITEMS vendor information architecture', () => {
+  it('gates every routed entry on a generated vendor permission key', () => {
     const routed = flatten(NAV_ITEMS).filter(
       (item) => item.route && !UNGATED_ROUTES.includes(item.route),
     );
@@ -36,7 +62,7 @@ describe('NAV_ITEMS tenant information architecture', () => {
 
       expect(keys.length, `${item.route} has no permission`).toBeGreaterThan(0);
       for (const key of keys) {
-        expect(PERMISSION_KEYS, `${item.route} -> ${key}`).toContain(key);
+        expect(KNOWN_PERMISSION_KEYS, `${item.route} -> ${key}`).toContain(key);
       }
     }
   });

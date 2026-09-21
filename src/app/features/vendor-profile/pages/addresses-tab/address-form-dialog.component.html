@@ -16,9 +16,9 @@
   <div mat-dialog-content>
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
-        <p class="app-field-error" role="alert" data-testid="address-form__summary">
+        <app-alert tone="danger" data-testid="address-form__summary">
           {{ summary | translate }}
-        </p>
+        </app-alert>
       }
 
       <div class="tagus-form-group">
@@ -35,41 +35,11 @@
         </mat-form-field>
       </div>
 
-      <div class="row">
-        <div class="col-lg-4">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="address-country">
-              {{ 'vendorProfile.addresses.form.fields.countryId' | translate }}
-            </label>
-            <mat-form-field appearance="fill">
-              <mat-label>{{ 'vendorProfile.addresses.form.fields.countryId' | translate }}</mat-label>
-              <input id="address-country" matInput type="number" formControlName="country_id" />
-            </mat-form-field>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="address-state">
-              {{ 'vendorProfile.addresses.form.fields.stateId' | translate }}
-            </label>
-            <mat-form-field appearance="fill">
-              <mat-label>{{ 'vendorProfile.addresses.form.fields.stateId' | translate }}</mat-label>
-              <input id="address-state" matInput type="number" formControlName="state_id" />
-            </mat-form-field>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="address-city">
-              {{ 'vendorProfile.addresses.form.fields.cityId' | translate }}
-            </label>
-            <mat-form-field appearance="fill">
-              <mat-label>{{ 'vendorProfile.addresses.form.fields.cityId' | translate }}</mat-label>
-              <input id="address-city" matInput type="number" formControlName="city_id" />
-            </mat-form-field>
-          </div>
-        </div>
-      </div>
+      <app-geo-cascade
+        [countryControl]="form.controls.country_id"
+        [stateControl]="form.controls.state_id"
+        [cityControl]="form.controls.city_id"
+      />
 
       <div class="tagus-form-group">
         <label class="d-block mb-12 fw-semibold gray-color" for="address-line1">
@@ -131,19 +101,17 @@
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="address-form-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-save-line"
+      testId="address-form-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-save-line" aria-hidden="true"></i>
       {{ 'vendorProfile.addresses.form.actions.save' | translate }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

@@ -45,6 +45,27 @@
           [tableLabel]="'inventory.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            The product a stock row belongs to. `product` is a registered
+            destination in `shared/utils/entity-destinations.ts`, so
+            `app-entity-link` routes to `/products/:id` when this vendor holds
+            `vendor.products.show` and renders plain text otherwise. Rows used
+            to read "#12 / #3" with no way to tell which product they were.
+          -->
+          <ng-template appDataTableCell="product" let-row>
+            @if (row.product_id) {
+              <app-entity-link type="product" [id]="row.product_id">
+                <bdi dir="auto">{{ row.product_name ?? '#' + row.product_id }}</bdi>
+              </app-entity-link>
+            } @else {
+              <span class="muted-color">{{ 'invoices.emptyValue' | translate }}</span>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="sku" let-row>
+            <bdi dir="ltr">{{ row.sku ?? ('invoices.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
           <ng-template appDataTableCell="lowStock" let-row>
             <app-status-chip
               [value]="lowStockValue(row)"

@@ -564,6 +564,8 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
     .filter-bar__search-input:focus-visible {
       border-color: var(--heraBlueColor);
+      /* Same halo as the boxed form-field ring in _form.scss. */
+      box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
     }
 
     .filter-bar__search-icon {

@@ -114,6 +114,61 @@ export class CommissionDetailComponent {
     id: this.commission()?.order_id ?? null,
   }));
 
+  /**
+   * The order's human number, falling back to "#id" when the `order` embed is
+   * absent (the resource gates it with whenLoaded).
+   */
+  readonly orderLabel = computed(() => {
+    const record = this.commission();
+    return record ? (record.order?.order_number ?? `#${record.order_id}`) : '';
+  });
+
+  /**
+   * Two keys, not one: the existing `orderSubtitle` hardcodes a `#` prefix
+   * that reads wrong against a real order number ("Order #ORD-7"), so a
+   * resolved number uses `orderSubtitleNamed` and only the id fallback keeps
+   * the `#`.
+   */
+  readonly orderSubtitle = translatedComputed(() => {
+    const record = this.commission();
+    if (!record) {
+      return '';
+    }
+
+    return record.order?.order_number
+      ? this.i18n.instant('commissions.detail.orderSubtitleNamed', {
+          orderNumber: record.order.order_number,
+        })
+      : this.i18n.instant('commissions.detail.orderSubtitle', { orderId: record.order_id });
+  });
+
+  /**
+   * The product that earned the commission, from the `order_items` snapshot —
+   * the line used to read only "#4711". Falls back to the bare order-line id.
+   */
+  readonly productLabel = computed(() => {
+    const record = this.commission();
+    if (!record) {
+      return '';
+    }
+    if (record.product_name) {
+      return record.variant_name
+        ? `${record.product_name} — ${record.variant_name}`
+        : record.product_name;
+    }
+    return `#${record.order_item_id}`;
+  });
+
+  readonly productId = computed(() => this.commission()?.product_id ?? null);
+  readonly sku = computed(() => this.commission()?.sku ?? null);
+
+  /**
+   * The currency code for `| money`, mirroring order-detail's `currencyCode()`.
+   * Null when the embed is absent, in which case the figure renders without a
+   * code rather than guessing one.
+   */
+  readonly currencyCode = computed(() => this.commission()?.currency?.code ?? null);
+
   readonly hasNetAfterAdjustments = computed(() => this.commission()?.net_after_adjustments != null);
 
   readonly resolutionSourceLabel = computed(() => {

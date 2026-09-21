@@ -34,7 +34,13 @@
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="product-form__summary">
+          <!--
+            `[autofocus]="false"`: a danger alert takes focus when it appears,
+            and `submit()` calls `focusFirstInvalidControl` on the same failed
+            submit — the alert won the race and focus never reached the field
+            the reader has to fix. Same collision, same fix, as profile/settings.
+          -->
+          <app-alert tone="danger" [autofocus]="false" data-testid="product-form__summary">
             {{ summary | translate }}
           </app-alert>
         }
@@ -64,7 +70,14 @@
                 dir="ltr"
                 formControlName="slug"
                 data-testid="product-slug"
+                [attr.aria-invalid]="error('slug') ? 'true' : null"
+                [attr.aria-describedby]="error('slug') ? 'product-slug-error' : null"
               />
+              @if (error('slug'); as message) {
+                <p class="app-field-error" id="product-slug-error" role="alert">
+                  {{ message | translate }}
+                </p>
+              }
               <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.slug' | translate }}</p>
             </div>
           </div>
@@ -81,7 +94,14 @@
                 dir="ltr"
                 formControlName="sku"
                 data-testid="product-sku"
+                [attr.aria-invalid]="error('sku') ? 'true' : null"
+                [attr.aria-describedby]="error('sku') ? 'product-sku-error' : null"
               />
+              @if (error('sku'); as message) {
+                <p class="app-field-error" id="product-sku-error" role="alert">
+                  {{ message | translate }}
+                </p>
+              }
             </div>
           </div>
 
@@ -100,6 +120,11 @@
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
                 }
               </mat-select>
+              @if (error('type'); as message) {
+                <p class="app-field-error" id="product-type-error" role="alert">
+                  {{ message | translate }}
+                </p>
+              }
             </div>
           </div>
         </div>
@@ -153,7 +178,7 @@
               @if (selectedImagePreview()) {
                 <button
                   type="button"
-                  class="app-link-button"
+                  class="product-form__link-button"
                   data-testid="product-image-clear"
                   (click)="clearSelectedImage(imageInput)"
                 >
@@ -222,7 +247,14 @@
                   dir="ltr"
                   formControlName="weight"
                   data-testid="product-weight"
+                  [attr.aria-invalid]="error('weight') ? 'true' : null"
+                  [attr.aria-describedby]="error('weight') ? 'product-weight-error' : null"
                 />
+                @if (error('weight'); as message) {
+                  <p class="app-field-error" id="product-weight-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -240,6 +272,11 @@
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   }
                 </mat-select>
+                @if (error('weight_unit'); as message) {
+                  <p class="app-field-error" id="product-weight-unit-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -256,7 +293,14 @@
                   dir="ltr"
                   formControlName="sort_order"
                   data-testid="product-sort-order"
+                  [attr.aria-invalid]="error('sort_order') ? 'true' : null"
+                  [attr.aria-describedby]="error('sort_order') ? 'product-sort-order-error' : null"
                 />
+                @if (error('sort_order'); as message) {
+                  <p class="app-field-error" id="product-sort-order-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -282,7 +326,14 @@
                   dir="ltr"
                   formControlName="width"
                   data-testid="product-width"
+                  [attr.aria-invalid]="error('width') ? 'true' : null"
+                  [attr.aria-describedby]="error('width') ? 'product-width-error' : null"
                 />
+                @if (error('width'); as message) {
+                  <p class="app-field-error" id="product-width-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -298,7 +349,14 @@
                   dir="ltr"
                   formControlName="height"
                   data-testid="product-height"
+                  [attr.aria-invalid]="error('height') ? 'true' : null"
+                  [attr.aria-describedby]="error('height') ? 'product-height-error' : null"
                 />
+                @if (error('height'); as message) {
+                  <p class="app-field-error" id="product-height-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -314,7 +372,14 @@
                   dir="ltr"
                   formControlName="depth"
                   data-testid="product-depth"
+                  [attr.aria-invalid]="error('depth') ? 'true' : null"
+                  [attr.aria-describedby]="error('depth') ? 'product-depth-error' : null"
                 />
+                @if (error('depth'); as message) {
+                  <p class="app-field-error" id="product-depth-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -330,7 +395,14 @@
                   maxlength="10"
                   formControlName="dimension_unit"
                   data-testid="product-dimension-unit"
+                  [attr.aria-invalid]="error('dimension_unit') ? 'true' : null"
+                  [attr.aria-describedby]="error('dimension_unit') ? 'product-dimension-unit-error' : null"
                 />
+                @if (error('dimension_unit'); as message) {
+                  <p class="app-field-error" id="product-dimension-unit-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
               </div>
             </div>
           </div>

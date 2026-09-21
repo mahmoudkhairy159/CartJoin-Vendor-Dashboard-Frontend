@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,16 +20,14 @@ import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { ListStatus } from '@shared/utils/list-page';
 import { ShipmentLabel } from '../../models/shipment-label.model';
 import { ShippingLabelsApiService } from '../../services/shipping-labels-api.service';
 import { SHIPPING_LABEL_PERMISSIONS } from '../../shipping-labels.permissions';
 import { UploadLabelDialogComponent, UploadLabelDialogData } from './upload-label-dialog.component';
 
-type ListStatus = 'loading' | 'ready' | 'error';
 
 /**
  * Embedded, unpaginated section on `shipment-detail` — labels always belong
@@ -42,15 +48,13 @@ type ListStatus = 'loading' | 'ready' | 'error';
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
     HasPermissionDirective,
-    LoadingBlockComponent,
+    ListPageComponent,
   ],
   templateUrl: './shipment-label-list.component.html',
 })
-export class ShipmentLabelListComponent {
+export class ShipmentLabelListComponent implements OnInit {
   private readonly api = inject(ShippingLabelsApiService);
   private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18nService);
@@ -61,6 +65,12 @@ export class ShipmentLabelListComponent {
 
   readonly status = signal<ListStatus>('loading');
   readonly labels = signal<readonly ShipmentLabel[]>([]);
+  /**
+   * Whether a load has ever completed. `app-list-page` keys its "keep the
+   * stale table, dimmed" behaviour off this, so re-uploading a label refreshes
+   * in place instead of blanking the section back to a skeleton.
+   */
+  readonly loaded = signal(false);
   readonly errorMessage = signal('errors.generic');
 
   readonly columns = translatedComputed<readonly DataTableColumn<ShipmentLabel>[]>(() => [
@@ -78,7 +88,13 @@ export class ShipmentLabelListComponent {
     { key: 'created_at', header: this.i18n.instant('table.columns.createdAt') },
   ]);
 
-  constructor() {
+  /**
+   * `load()` reads the REQUIRED `shipmentId` input. Required inputs are not
+   * bound yet while the constructor runs, so calling this from a field
+   * initializer/constructor threw NG0950 ("Input is required but no value is
+   * available yet"); `ngOnInit` is the first hook where the binding exists.
+   */
+  ngOnInit(): void {
     this.load();
   }
 
@@ -93,10 +109,13 @@ export class ShipmentLabelListComponent {
       })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((saved) => {
-        if (saved) {
-          this.reload();
-        }
+      .subscribe({
+        next: (saved) => {
+          if (saved) {
+            this.reload();
+          }
+        },
+        error: () => undefined,
       });
   }
 
@@ -108,6 +127,7 @@ export class ShipmentLabelListComponent {
       .pipe(
         tap((labels) => {
           this.labels.set(labels ?? []);
+          this.loaded.set(true);
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {

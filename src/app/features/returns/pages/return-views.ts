@@ -5,7 +5,7 @@ import {
   VendorReturnRecommendation,
   VendorReturnRecommendationValues,
 } from '@domain/enums/vendor-return-recommendation';
-import { OrderReturn } from '../models/return.model';
+import { OrderReturn, ReturnItem } from '../models/return.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -25,6 +25,9 @@ export function returnColumns(i18n: I18nService, locale: string): readonly DataT
       key: 'order_id',
       header: i18n.instant('returns.columns.order'),
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
+      // The eager-loaded order number, falling back to the bare id when the
+      // embed is absent (the resource gates it with whenLoaded).
+      cell: (row) => row.order?.order_number ?? `#${row.order_id}`,
     },
     { key: 'status', header: i18n.instant('returns.columns.status') },
     {
@@ -38,6 +41,56 @@ export function returnColumns(i18n: I18nService, locale: string): readonly DataT
       cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+/**
+ * The read-only view of a return's lines, for a vendor without
+ * `returns.inspect`. Rendered through `app-data-table`'s `rows` input.
+ *
+ * A return line's own id still has no detail route, so no column declares a
+ * `reference`. The `line` cell template links to the PRODUCT instead — the
+ * vendor resource now carries the `order_items` snapshot (`product_id`,
+ * `product_name`, `variant_name`, `sku`), and `product` is a registered
+ * entity destination on this guard.
+ */
+export function returnItemColumns(i18n: I18nService): readonly DataTableColumn<ReturnItem>[] {
+  return [
+    { key: 'line', header: i18n.instant('returns.items.line') },
+    { key: 'quantity_requested', header: i18n.instant('returns.items.requested'), align: 'end' },
+    { key: 'quantity_received', header: i18n.instant('returns.items.received'), align: 'end' },
+    { key: 'condition_label', header: i18n.instant('returns.items.condition') },
+    {
+      key: 'vendor_recommendation_label',
+      header: i18n.instant('returns.items.recommendation'),
+    },
+  ];
+}
+
+/**
+ * The editable inspection grid, for a vendor WITH `returns.inspect`.
+ *
+ * Every editable column renders its control through a cell template that
+ * binds the row's own `FormGroup` explicitly — a `formGroupName` would
+ * resolve lexically to the outer `<form>`'s container rather than to the
+ * per-row group, because `ng-template` content is declared on the host but
+ * rendered inside `app-data-table`.
+ *
+ * Six columns overflowed on mobile as a raw table; `app-data-table` collapses
+ * them into the `.tagus-table-cards` stack below its breakpoint and scrolls
+ * inside the card above it.
+ */
+export function returnInspectColumns(i18n: I18nService): readonly DataTableColumn<ReturnItem>[] {
+  return [
+    { key: 'line', header: i18n.instant('returns.items.line') },
+    { key: 'quantity_requested', header: i18n.instant('returns.items.requested'), align: 'end' },
+    { key: 'condition', header: i18n.instant('returns.inspect.fields.condition') },
+    { key: 'restock', header: i18n.instant('returns.inspect.fields.restock') },
+    {
+      key: 'vendor_recommendation',
+      header: i18n.instant('returns.inspect.fields.recommendation'),
+    },
+    { key: 'inspection_notes', header: i18n.instant('returns.inspect.fields.notes') },
   ];
 }
 

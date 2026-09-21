@@ -1,6 +1,7 @@
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { OrderStatus } from '@domain/enums/order-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
+import { MoneyCurrency } from '@domain/models/currency.model';
 
 /**
  * A (possibly multi-vendor) order, as seen through the vendor-api surface —
@@ -98,7 +99,25 @@ export interface Order {
   /** The whole order's total, not just this vendor's line items. */
   grand_total: string;
 
+  // Vendor-scoped money: bcmath sums over THIS vendor's `items` only, so they
+  // are the figures a vendor reconciles against. Present only when `items`
+  // were loaded (`whenLoaded`), hence optional — absent, never zero.
+  //
+  // `vendor_total` is Σ(line_total), which is customer-paid and tax-inclusive
+  // but excludes order-level shipping, coupon and loyalty, so it does not
+  // reconcile to `grand_total` and must never be labelled as the order total.
+  /** Σ(unit_price × quantity) — gross of line discount, exclusive of tax. */
+  vendor_subtotal?: string;
+  /** Σ(unit_discount × quantity) — `unit_discount` is per-unit. */
+  vendor_discount_total?: string;
+  /** Σ(tax_amount × quantity) — `tax_amount` is per-unit. */
+  vendor_tax_total?: string;
+  /** Σ(line_total) — tax-inclusive; excludes shipping/coupon/loyalty. */
+  vendor_total?: string;
+
   currency_id: number | null;
+  /** `whenLoaded` — absent when the relation was not eager-loaded. */
+  currency?: MoneyCurrency | null;
   placed_at: string | null;
 
   /** PII-redacted: name only, never email or phone. */

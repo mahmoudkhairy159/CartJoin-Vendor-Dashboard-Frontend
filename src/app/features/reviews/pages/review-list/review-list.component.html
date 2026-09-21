@@ -45,6 +45,19 @@
             />
           </ng-template>
 
+          <!--
+            "Replied / awaiting reply" — the vendor's own job state, decided
+            server-side (`has_vendor_response`) so it is correct across the
+            whole result set, not just the rows on this page.
+          -->
+          <ng-template appDataTableCell="has_vendor_response" let-row>
+            <app-status-chip
+              [value]="replied(row) ? 1 : 0"
+              [labelMap]="repliedLabels()"
+              [variant]="replied(row) ? 'success' : 'warning'"
+            />
+          </ng-template>
+
           <ng-template appDataTableCell="is_verified_purchase" let-row>
             <app-status-chip
               [value]="row.is_verified_purchase ? 1 : 0"

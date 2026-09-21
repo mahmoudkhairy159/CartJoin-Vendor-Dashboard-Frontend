@@ -40,6 +40,9 @@ export class ReviewsApiService {
         status: query.status,
         rating: query.rating,
         isVerifiedPurchase: query.isVerifiedPurchase,
+        // "replied / awaiting reply" — decided by the server, not by counting
+        // `responses` on a page the client happens to be holding.
+        hasResponse: query.hasResponse,
         ...rangeQueryParams('dateRange', query.dateRange),
       }),
     });

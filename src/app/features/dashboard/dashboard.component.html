@@ -1,16 +1,38 @@
 <!--
-  The vendor dashboard: a period filter, then one tile per widget key. Each
-  tile owns its own loading/ready/unavailable/error state (see
-  `DashboardTileComponent`); `overview` renders all four figures from its own
-  envelope alone (see the class doc), the other four exist for independent
-  retry.
+  The vendor landing screen: a greeting header that says when the figures are
+  from and which workspace they belong to, then ONE KPI row — four figures,
+  each rendered once, each stating its own basis and each drilling through to
+  the list it summarises. The page's `<h1>` is the shared `app-page-header`'s;
+  this `<h2>` never repeats it.
 -->
 <header class="dashboard-header mb-25">
   <div class="dashboard-header__copy">
-    <h2 class="mb-0" id="dashboard-title">{{ 'dashboard.title' | translate }}</h2>
+    <h2 class="mb-0" id="dashboard-title">
+      @if (greetingName(); as name) {
+        {{ 'dashboard.header.greeting' | translate: { name } }}
+      } @else {
+        {{ 'dashboard.header.welcome' | translate }}
+      }
+    </h2>
+
+    <!-- Cached figures: say when they were computed rather than implying "live". -->
+    @if (generatedAt(); as timestamp) {
+      <p class="gray-color mb-0" data-testid="dashboard-generated">
+        {{ 'dashboard.header.generatedAt' | translate: { timestamp } }}
+      </p>
+    }
+
+    <!-- A vendor may be approved on several marketplaces; every figure below
+         belongs to exactly one of them. -->
+    @if (workspace.activeWorkspace(); as active) {
+      <p class="dashboard-header__scope mb-0" data-testid="dashboard-workspace-scope">
+        <i class="ri-store-2-line" aria-hidden="true"></i>
+        <span>{{ 'dashboard.header.scopedTo' | translate: { workspace: active.name } }}</span>
+      </p>
+    }
   </div>
 
-  <div class="dashboard-header__controls">
+  <div class="dashboard-header__controls" *appHasPermission="permissionKeys.show">
     <mat-button-toggle-group
       class="dashboard-header__period"
       data-testid="dashboard-period"
@@ -38,132 +60,141 @@
   </div>
 </header>
 
-<!-- ------------------------------------------------------------- Overview -->
-<div class="row">
-  <div class="col-12">
-    <app-dashboard-tile
-      widgetKey="overview"
-      [status]="overviewStatus()"
-      [title]="'dashboard.widgets.overview.title' | translate"
-      [subtitle]="'dashboard.period.' + period() | translate"
-      [skeletonRows]="2"
-      [errorMessage]="overviewErrorMessage()"
+<ng-container *appHasPermission="permissionKeys.show">
+  @if (hasFailed()) {
+    <!-- One request backs every figure, so there is exactly one failure and
+         exactly one retry, and it reloads the page it belongs to. -->
+    <app-error-state
+      data-testid="dashboard-error"
+      [title]="'dashboard.widgets.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'dashboard.retryAll' | translate"
       (retry)="retry()"
-    >
-      <div class="dashboard-stat-grid dashboard-stagger">
-        <app-stat-card
-          data-testid="dashboard-metric-sales"
-          icon="ri-money-dollar-circle-line"
-          tone="success"
-          [label]="'dashboard.widgets.sales.title' | translate"
-          [value]="money(overviewData()?.sales)"
-        />
-        <app-stat-card
-          data-testid="dashboard-metric-open_orders"
-          icon="ri-time-line"
-          tone="warning"
-          [label]="'dashboard.widgets.openOrders.count' | translate"
-          [value]="counter(overviewData()?.open_orders)"
-        />
-        <app-stat-card
-          data-testid="dashboard-metric-low_stock"
-          icon="ri-alert-line"
-          [tone]="(overviewData()?.low_stock ?? 0) > 0 ? 'danger' : 'neutral'"
-          [label]="'dashboard.widgets.lowStock.count' | translate"
-          [value]="counter(overviewData()?.low_stock)"
-        />
-        <app-stat-card
-          data-testid="dashboard-metric-product_review"
-          icon="ri-star-line"
-          [label]="'dashboard.widgets.productReview.count' | translate"
-          [value]="counter(overviewData()?.product_review)"
-        />
+    />
+  } @else if (!hasVisibleWidgets()) {
+    <app-empty-state
+      data-testid="dashboard-no-widgets"
+      icon="ri-eye-off-line"
+      [title]="'dashboard.widgets.empty.title' | translate"
+      [description]="'dashboard.widgets.empty.description' | translate"
+    />
+  } @else {
+    <div class="row dashboard-kpis dashboard-stagger">
+      <!-- -------------------------------------------------------- Sales --
+           The one period-scoped figure on the page. -->
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile widgetKey="sales" [status]="salesStatus()" [skeletonRows]="2">
+          <app-stat-card
+            class="dashboard-kpi"
+            [flat]="true"
+            data-testid="dashboard-metric-sales"
+            icon="ri-money-dollar-circle-line"
+            tone="success"
+            [label]="'dashboard.widgets.sales.title' | translate"
+            [hint]="
+              'dashboard.widgets.basis.period'
+                | translate: { period: 'dashboard.period.' + period() | translate }
+            "
+            [value]="money(salesData()?.sales)"
+          >
+            <a
+              *appHasPermission="links.sales.permission"
+              class="dashboard-kpi__link main-color"
+              data-testid="dashboard-link-sales"
+              [routerLink]="links.sales.route"
+            >
+              {{ links.sales.labelKey | translate }}
+              <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </a>
+          </app-stat-card>
+        </app-dashboard-tile>
       </div>
-    </app-dashboard-tile>
-  </div>
-</div>
 
-<div class="row dashboard-stagger">
-  <!-- -------------------------------------------------------------- Sales -->
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="sales"
-      [status]="salesStatus()"
-      [title]="'dashboard.widgets.sales.title' | translate"
-      [subtitle]="'dashboard.period.' + period() | translate"
-      [skeletonRows]="2"
-      [errorMessage]="salesErrorMessage()"
-      (retry)="retry()"
-    >
-      <app-stat-card
-        data-testid="dashboard-metric-sales-tile"
-        icon="ri-money-dollar-circle-line"
-        tone="success"
-        [label]="'dashboard.widgets.sales.title' | translate"
-        [value]="money(salesData()?.sales)"
-      />
-    </app-dashboard-tile>
-  </div>
+      <!-- --------------------------------------------------- Open orders --
+           Current state: `pending|confirmed|processing`, never period-scoped. -->
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile widgetKey="open_orders" [status]="openOrdersStatus()" [skeletonRows]="2">
+          <app-stat-card
+            class="dashboard-kpi"
+            [flat]="true"
+            data-testid="dashboard-metric-open_orders"
+            icon="ri-time-line"
+            tone="warning"
+            [label]="'dashboard.widgets.openOrders.count' | translate"
+            [hint]="'dashboard.widgets.basis.current' | translate"
+            [value]="counter(openOrdersData()?.open_orders)"
+          >
+            <a
+              *appHasPermission="links.openOrders.permission"
+              class="dashboard-kpi__link main-color"
+              data-testid="dashboard-link-open_orders"
+              [routerLink]="links.openOrders.route"
+            >
+              {{ links.openOrders.labelKey | translate }}
+              <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </a>
+          </app-stat-card>
+        </app-dashboard-tile>
+      </div>
 
-  <!-- --------------------------------------------------------- Open orders -->
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="open_orders"
-      [status]="openOrdersStatus()"
-      [title]="'dashboard.widgets.openOrders.title' | translate"
-      [subtitle]="'dashboard.widgets.currentState' | translate"
-      [skeletonRows]="2"
-      [errorMessage]="openOrdersErrorMessage()"
-      (retry)="retry()"
-    >
-      <app-stat-card
-        data-testid="dashboard-metric-open_orders-tile"
-        icon="ri-time-line"
-        tone="warning"
-        [label]="'dashboard.widgets.openOrders.count' | translate"
-        [value]="counter(openOrdersData()?.open_orders)"
-      />
-    </app-dashboard-tile>
-  </div>
+      <!-- ----------------------------------------------------- Low stock -->
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile widgetKey="low_stock" [status]="lowStockStatus()" [skeletonRows]="2">
+          <app-stat-card
+            class="dashboard-kpi"
+            [flat]="true"
+            data-testid="dashboard-metric-low_stock"
+            icon="ri-alert-line"
+            [tone]="(lowStockData()?.low_stock ?? 0) > 0 ? 'danger' : 'neutral'"
+            [label]="'dashboard.widgets.lowStock.count' | translate"
+            [hint]="'dashboard.widgets.basis.current' | translate"
+            [value]="counter(lowStockData()?.low_stock)"
+          >
+            <a
+              *appHasPermission="links.lowStock.permission"
+              class="dashboard-kpi__link main-color"
+              data-testid="dashboard-link-low_stock"
+              [routerLink]="links.lowStock.route"
+              [queryParams]="links.lowStock.queryParams"
+            >
+              {{ links.lowStock.labelKey | translate }}
+              <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </a>
+          </app-stat-card>
+        </app-dashboard-tile>
+      </div>
 
-  <!-- ----------------------------------------------------------- Low stock -->
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="low_stock"
-      [status]="lowStockStatus()"
-      [title]="'dashboard.widgets.lowStock.title' | translate"
-      [subtitle]="'dashboard.widgets.currentState' | translate"
-      [skeletonRows]="2"
-      [errorMessage]="lowStockErrorMessage()"
-      (retry)="retry()"
-    >
-      <app-stat-card
-        data-testid="dashboard-metric-low_stock-tile"
-        icon="ri-alert-line"
-        [tone]="(lowStockData()?.low_stock ?? 0) > 0 ? 'danger' : 'neutral'"
-        [label]="'dashboard.widgets.lowStock.count' | translate"
-        [value]="counter(lowStockData()?.low_stock)"
-      />
-    </app-dashboard-tile>
-  </div>
-
-  <!-- ------------------------------------------------------ Product review -->
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="product_review"
-      [status]="productReviewStatus()"
-      [title]="'dashboard.widgets.productReview.title' | translate"
-      [subtitle]="'dashboard.widgets.currentState' | translate"
-      [skeletonRows]="2"
-      [errorMessage]="productReviewErrorMessage()"
-      (retry)="retry()"
-    >
-      <app-stat-card
-        data-testid="dashboard-metric-product_review-tile"
-        icon="ri-star-line"
-        [label]="'dashboard.widgets.productReview.count' | translate"
-        [value]="counter(productReviewData()?.product_review)"
-      />
-    </app-dashboard-tile>
-  </div>
-</div>
+      <!-- ------------------------------------------- Products in review --
+           The vendor's own products at `ProductStatus.UNDER_REVIEW` — not
+           customer reviews, which is why this links to /products. -->
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile
+          widgetKey="product_review"
+          [status]="productReviewStatus()"
+          [skeletonRows]="2"
+        >
+          <app-stat-card
+            class="dashboard-kpi"
+            [flat]="true"
+            data-testid="dashboard-metric-product_review"
+            icon="ri-file-list-3-line"
+            [label]="'dashboard.widgets.productReview.count' | translate"
+            [hint]="'dashboard.widgets.basis.current' | translate"
+            [value]="counter(productReviewData()?.product_review)"
+          >
+            <a
+              *appHasPermission="links.productReview.permission"
+              class="dashboard-kpi__link main-color"
+              data-testid="dashboard-link-product_review"
+              [routerLink]="links.productReview.route"
+              [queryParams]="links.productReview.queryParams"
+            >
+              {{ links.productReview.labelKey | translate }}
+              <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </a>
+          </app-stat-card>
+        </app-dashboard-tile>
+      </div>
+    </div>
+  }
+</ng-container>

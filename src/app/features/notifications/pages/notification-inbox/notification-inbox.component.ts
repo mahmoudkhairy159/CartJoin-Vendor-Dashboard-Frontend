@@ -23,15 +23,13 @@ import {
   DataTableColumn,
   DataTableComponent,
 } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
@@ -80,11 +78,9 @@ import {
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
     FilterBarComponent,
-    LoadingBlockComponent,
+    ListPageComponent,
     StatusChipComponent,
   ],
   templateUrl: './notification-inbox.component.html',
@@ -135,11 +131,9 @@ export class NotificationInboxComponent implements OnInit {
 
     return [
       { key: 'title', header: this.i18n.instant('notifications.columns.title') },
-      {
-        key: 'message',
-        header: this.i18n.instant('notifications.columns.message'),
-        cell: (row) => row.message || dash,
-      },
+      // Rendered by the template above, clamped — a raw `cell` here would
+      // spill the whole body into the row.
+      { key: 'message', header: this.i18n.instant('notifications.columns.message') },
       { key: 'channel', header: this.i18n.instant('notifications.columns.channel') },
       { key: 'status', header: this.i18n.instant('notifications.columns.status') },
       { key: 'is_read', header: this.i18n.instant('notifications.columns.readState') },

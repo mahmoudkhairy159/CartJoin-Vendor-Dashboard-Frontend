@@ -9,9 +9,20 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  * compile. When a feature ships its own `<feature>.permissions.ts`, replace the
  * literal here with that constant.
  *
- * Phase 1 only implements Products and Orders as independently-linkable
- * entities. Later phases (Inventory, Returns, Refunds, Shipping, Commission,
- * Settlements, Invoices, Reviews) add their own entries here as they ship.
+ * Every entry below is backed by a route that exists in this app's route tree
+ * and a key that exists on the vendor guard — both verified before the entry
+ * was added. Admin-side kinds the vendor guard cannot reach (brand, category,
+ * user, tenant, payment, invoice…) are deliberately absent: a vendor sees a
+ * narrower slice of the marketplace, and `app-entity-link` degrades to plain
+ * text rather than offering a link that would 403 or 404.
+ *
+ * Deliberately NOT registered:
+ * - `invoice` — `Modules/Invoice/routes/vendor-api.php` exposes `GET /invoices`
+ *   only; there is no show route and `invoices.routes.ts` declares no `:id`.
+ * - `tax` (`/taxes/:id`) and `notification` (`/notifications/inbox/:id`) — both
+ *   are real routes, but neither has a permission key on this guard
+ *   (`Modules/Tax` ships no `config/vendor_acl.php`; notifications are
+ *   actor-scoped), and `permission` is required by the `satisfies` clause.
  */
 export const ENTITY_DESTINATIONS = {
   product: { path: ['/products'], permission: 'vendor.products.show' },
@@ -21,6 +32,11 @@ export const ENTITY_DESTINATIONS = {
   vendorRole: { path: ['/vendor-roles'], permission: 'vendor-roles.show' },
   payout: { path: ['/payouts'], permission: 'payouts.show' },
   settlement: { path: ['/settlements'], permission: 'settlements.show' },
+  commission: { path: ['/commissions'], permission: 'commission.show' },
+  refund: { path: ['/refunds'], permission: 'refunds.show' },
+  return: { path: ['/returns'], permission: 'returns.show' },
+  review: { path: ['/reviews'], permission: 'reviews.show' },
+  question: { path: ['/questions'], permission: 'reviews.show' },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;
@@ -43,10 +59,18 @@ export function entityCommands(
  * Maps a polymorphic actor type to a destination.
  *
  * Resources emit `Str::snake(class_basename($actor))`; never infer a route from
- * an arbitrary morph string. No actor type resolves to a detail page on this
- * surface yet — a `vendor_admin` actor is real and should still render its
- * name, but has no vendor-side detail page to link to in Phase 1.
+ * an arbitrary morph string — this is a closed allow-list, so an unrecognised
+ * or spoofed morph value resolves to `null` and renders as plain text.
+ *
+ * A `vendor_admin` actor is the vendor's own staff member and resolves to
+ * `/vendor-staff/:id`. Every other actor a vendor can observe (platform admins,
+ * tenant admins, buyers) has no vendor-side detail page by design.
  */
-export function auditEntityType(_type: string | null | undefined): EntityType | null {
-  return null;
+export function auditEntityType(type: string | null | undefined): EntityType | null {
+  switch (type) {
+    case 'vendor_admin':
+      return 'vendorStaff';
+    default:
+      return null;
+  }
 }

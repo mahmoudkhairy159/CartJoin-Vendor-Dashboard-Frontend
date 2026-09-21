@@ -6,6 +6,7 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -47,6 +48,7 @@ const REFERENCE_PAGE_SIZE = 200;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
+    AlertComponent,
     DataTableComponent,
     EmptyStateComponent,
     EntityCardComponent,
@@ -87,6 +89,16 @@ export class CoreConfigComponent {
 
   readonly colorItems = computed(() => this.colors());
   readonly tagItems = computed(() => this.tags());
+
+  /**
+   * What the server says exists. These sections fetch one fixed page and
+   * render no pager, so anything past {@link REFERENCE_PAGE_SIZE} would be
+   * invisible — the templates surface a notice instead of dropping it.
+   */
+  readonly colorsTotal = signal(0);
+  readonly tagsTotal = signal(0);
+  readonly colorsCapped = computed(() => this.colorsTotal() > this.colorItems().length);
+  readonly tagsCapped = computed(() => this.tagsTotal() > this.tagItems().length);
 
   readonly colorColumns = translatedComputed<readonly DataTableColumn<Color>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), cell: (row) => String(row.id) },
@@ -152,7 +164,9 @@ export class CoreConfigComponent {
       .subscribe(({ configs, colors, tags }) => {
         this.configs.set(configs ?? {});
         this.colors.set(colors?.items ?? []);
+        this.colorsTotal.set(colors?.pagination.total ?? colors?.items.length ?? 0);
         this.tags.set(tags?.items ?? []);
+        this.tagsTotal.set(tags?.pagination.total ?? tags?.items.length ?? 0);
 
         if (this.configsFailed() && this.colorsFailed() && this.tagsFailed()) {
           this.errorMessage.set('errors.generic');

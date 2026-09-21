@@ -54,8 +54,33 @@
               [class.commission-adjustment-list__negative]="isNegative(row)"
               [class.commission-adjustment-list__positive]="!isNegative(row)"
             >
-              {{ row.amount | money }}
+              {{ row.amount | money: currencyCodeFor(row) }}
             </bdi>
+          </ng-template>
+
+          <!--
+            Each reference is independently nullable, so the link is only
+            rendered when its id is present; otherwise the column's own cell
+            fallback (a dash) shows through.
+          -->
+          <ng-template appDataTableCell="order_id" let-row>
+            @if (row.order_id !== null) {
+              <app-entity-link type="order" [id]="row.order_id">
+                <bdi dir="ltr">#{{ row.order_id }}</bdi>
+              </app-entity-link>
+            } @else {
+              {{ dash() }}
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="refund_id" let-row>
+            @if (row.refund_id !== null) {
+              <app-entity-link type="refund" [id]="row.refund_id">
+                <bdi dir="ltr">#{{ row.refund_id }}</bdi>
+              </app-entity-link>
+            } @else {
+              {{ dash() }}
+            }
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

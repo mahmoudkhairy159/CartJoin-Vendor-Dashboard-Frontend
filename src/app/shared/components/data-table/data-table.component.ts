@@ -29,7 +29,7 @@ import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.
 
 /** Elements a row click must not hijack — they already do their own thing. */
 const INTERACTIVE_SELECTOR =
-  'a, button, input, textarea, select, label, [role="button"], [role="menuitem"], [role="switch"], [role="checkbox"], .mat-mdc-menu-trigger, mat-checkbox, mat-slide-toggle';
+  'a, button, input, textarea, select, label, [role="button"], [role="menuitem"], [role="switch"], [role="checkbox"], [mat-menu-trigger], .mat-mdc-menu-trigger, mat-checkbox, mat-slide-toggle, app-entity-link, .mat-mdc-select';
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
@@ -479,6 +479,18 @@ export class DataTableComponent<T extends object> {
 
     const commands = this.rowCommands(row);
     if (!commands) {
+      return;
+    }
+
+    // Text selection inside a cell must not be hijacked into a navigation.
+    if (event.type === 'click' && (document.getSelection()?.toString() ?? '') !== '') {
+      return;
+    }
+
+    // Ctrl/Cmd-click keeps the list open and sends the row to a new tab.
+    if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      window.open(this.router.serializeUrl(this.router.createUrlTree(commands)), '_blank');
       return;
     }
 

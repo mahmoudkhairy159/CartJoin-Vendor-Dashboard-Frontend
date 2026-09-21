@@ -1,6 +1,8 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { SettlementStatus, SettlementStatusValues } from '@domain/enums/settlement-status';
-import { Settlement } from '../models/settlement.model';
+import { Settlement, SettlementLine } from '../models/settlement.model';
+import { Payout } from '../models/payout.model';
+import { EntityReference } from '@shared/utils/entity-destinations';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -33,6 +35,56 @@ export function settlementColumns(
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
+}
+
+/**
+ * The statement's own line columns, rendered through `app-data-table`'s
+ * `rows` input. `amount` is `align: 'end'` and stays the decimal STRING the
+ * API sent.
+ */
+export function settlementLineColumns(i18n: I18nService): readonly DataTableColumn<SettlementLine>[] {
+  return [
+    { key: 'line_type_label', header: i18n.instant('settlements.lines.type') },
+    { key: 'source', header: i18n.instant('settlements.lines.source') },
+    { key: 'description', header: i18n.instant('settlements.lines.description') },
+    { key: 'amount', header: i18n.instant('settlements.lines.amount'), align: 'end' },
+    { key: 'effective_at', header: i18n.instant('settlements.lines.effectiveAt') },
+  ];
+}
+
+/** The payouts embedded on a settlement's `show` payload. */
+export function settlementPayoutColumns(i18n: I18nService): readonly DataTableColumn<Payout>[] {
+  return [
+    {
+      key: 'payout_number',
+      header: i18n.instant('settlements.payouts.columns.payoutNumber'),
+      reference: (row) => ({ type: 'payout' as const, id: row.id }),
+    },
+    { key: 'status', header: i18n.instant('settlements.payouts.columns.status') },
+    { key: 'amount', header: i18n.instant('settlements.payouts.columns.amount'), align: 'end' },
+    { key: 'provider', header: i18n.instant('settlements.payouts.columns.provider') },
+  ];
+}
+
+/**
+ * Where a settlement line came from, as a linkable destination.
+ *
+ * `source_type` is a closed backend vocabulary written by
+ * `SettlementGenerationService` — `commission` (source_id = the commission
+ * row), `carry_forward` (source_id = the PRIOR settlement that carried the
+ * balance) and `adjustment` (source_id = a manual adjustment row, which has
+ * no vendor-side detail route, so it renders as plain text). Anything else is
+ * an unrecognised value and resolves to `null` rather than being guessed at.
+ */
+export function settlementLineSourceReference(line: SettlementLine): EntityReference | null {
+  switch (line.source_type) {
+    case 'commission':
+      return { type: 'commission', id: line.source_id };
+    case 'carry_forward':
+      return { type: 'settlement', id: line.source_id };
+    default:
+      return null;
+  }
 }
 
 export function settlementFilters(i18n: I18nService): readonly FilterDefinition[] {

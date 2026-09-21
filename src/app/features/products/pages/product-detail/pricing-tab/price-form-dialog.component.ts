@@ -17,6 +17,7 @@ import { ProductPriceType, ProductPriceTypeValues } from '@domain/enums/product-
 import { ProductVariantSummary } from '@domain/models/product.model';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { MoneyInputComponent, moneyStringValidator } from '@shared/components/money-input/money-input.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { fieldError } from '@shared/forms/form-errors';
@@ -51,6 +52,7 @@ export interface PriceFormDialogData {
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    AlertComponent,
     MatButtonModule,
     MatDialogTitle,
     MatDialogContent,

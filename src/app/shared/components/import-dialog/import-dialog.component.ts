@@ -127,7 +127,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
   template: `
     <div class="create-dialog-box app-dialog">
       <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ data.titleKey ?? 'export.import.title' | translate }}</h4>
+        <h4 class="mb-0">{{ (data.titleKey ?? 'export.import.title') | translate }}</h4>
         <button
           type="button"
           class="close-btn bg-transparent p-0 border-none"
@@ -233,7 +233,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
               [checked]="override()"
               (change)="onOverrideChange($event)"
             >
-              {{ data.overrideLabelKey ?? 'export.import.fields.override' | translate }}
+              {{ (data.overrideLabelKey ?? 'export.import.fields.override') | translate }}
             </mat-checkbox>
           </div>
 
@@ -432,7 +432,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
     .app-dialog__drop:has(.app-dialog__file-input:focus-visible) {
       border-color: var(--heraBlueColor);
-      background: rgba(20, 184, 166, 0.06);
+      background: var(--appNeutralTintColor);
     }
 
     .app-dialog__drop.is-invalid {
@@ -557,10 +557,10 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 8px;
       margin: 0;
       padding: 12px 15px;
-      border: 1px solid rgba(20, 184, 166, 0.45);
+      border: 1px solid color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
       border-radius: 10px;
       color: var(--heraBlueColor);
-      background: rgba(20, 184, 166, 0.09);
+      background: var(--appNeutralSoftColor);
       font-size: 0.875rem;
     }
 

@@ -8,15 +8,18 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { VendorRoleDetail } from '../../models/vendor-role-form.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { PermissionsApiService } from '../../services/permissions-api.service';
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
 import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-admin.permissions';
 import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-views';
@@ -33,6 +36,7 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
     DetailPageComponent,
     EntityCardComponent,
     HasPermissionDirective,
+    PermissionMatrixComponent,
     StatusChipComponent,
   ],
   template: `
@@ -95,11 +99,18 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
 
           @if (current.permission_type === 'custom' && current.permissions?.length) {
             <h6 class="mt-25 mb-15">{{ 'vendorRoles.detail.permissions' | translate }}</h6>
-            <ul class="vendor-role-detail__permissions">
-              @for (key of current.permissions; track key) {
-                <li><bdi dir="ltr">{{ key }}</bdi></li>
-              }
-            </ul>
+            <!--
+              The same matrix the role form renders, locked read-only: the raw
+              backend keys are untranslated and unreadable on their own, and
+              the catalogue is what carries their human labels and grouping.
+            -->
+            <app-permission-matrix
+              [groups]="permissionGroups()"
+              [selectedKeys]="current.permissions"
+              [selectAllLabel]="'vendorRoles.form.permissionMatrix.selectAll' | translate"
+              [unknownGroupLabel]="'vendorRoles.form.permissionMatrix.unknown' | translate"
+              [readOnly]="true"
+            />
           }
         </app-entity-card>
       }
@@ -108,6 +119,7 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
 })
 export class VendorRoleDetailComponent {
   private readonly api = inject(VendorRolesApiService);
+  private readonly permissionsApi = inject(PermissionsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
@@ -121,6 +133,7 @@ export class VendorRoleDetailComponent {
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<VendorRoleDetail | null>(null);
   readonly roleId = signal<number | null>(null);
+  readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
 
   readonly permissionLabels = translatedComputed(() => permissionTypeLabels(this.i18n));
   readonly permissionVariant = permissionTypeVariant;
@@ -184,6 +197,17 @@ export class VendorRoleDetailComponent {
 
   private load(id: number): void {
     this.status.set('loading');
+
+    // The catalogue only supplies labels and grouping for the matrix, so a
+    // failure degrades to the raw-key fallback panel instead of toasting or
+    // failing the page (CODING-STANDARDS: lookups degrade gracefully).
+    this.permissionsApi
+      .groups()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (groups) => this.permissionGroups.set(groups),
+        error: () => this.permissionGroups.set([]),
+      });
 
     this.api
       .showRecord(id)

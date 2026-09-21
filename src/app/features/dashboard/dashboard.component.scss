@@ -1,7 +1,11 @@
 /*
- * The vendor dashboard: a period header plus five widget tiles. Every value
- * here is a semantic token from `styles/_tokens.scss` — zero hardcoded
- * hex/px literals (CODING-STANDARDS.md).
+ * The vendor dashboard: a greeting header plus one four-up KPI row. Every
+ * colour, radius and duration here is a semantic token from
+ * `styles/_tokens.scss` / `styles/_motion.scss` (CODING-STANDARDS.md). The
+ * remaining px literals — gaps, font sizes, the 1px hairline and the 44px
+ * touch floor — have no token in the system to resolve to; there is no
+ * spacing or type scale in `_tokens.scss` today, and a media query cannot
+ * read a custom property, so `--app-bp-md` cannot be substituted into one.
  */
 
 /* ---- Page header --------------------------------------------------- */
@@ -17,6 +21,14 @@
   font-size: 26px;
 }
 
+.dashboard-header__scope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--appMutedTextColor);
+  font-size: 13px;
+}
+
 .dashboard-header__controls {
   display: flex;
   flex-wrap: wrap;
@@ -27,8 +39,10 @@
 .dashboard-header__refresh {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  /* WCAG 2.1 AA touch target floor (CODING-STANDARDS.md: >= 44x44). */
+  min-height: 44px;
   padding: 0 15px;
   border: 1px solid var(--appControlBorderColor);
   border-radius: var(--appRadiusButton);
@@ -52,16 +66,33 @@
   border-color: var(--heraBlueColor);
 }
 
-/* ---- Stat grid inside a tile ----------------------------------------- */
-.dashboard-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 15px;
+/* ---- KPI row ---------------------------------------------------------
+   A KPI tile is a state wrapper around one `app-stat-card`, so the tile's
+   own card chrome would double the card already inside it: the header is
+   absent by input (no `title`), and the content padding is zeroed here.
+
+   The card's own frame is dropped through its `[flat]` input rather than by
+   reaching in with `::ng-deep` — the component owns its chrome, this page
+   only says it is nested. */
+.dashboard-kpis ::ng-deep .dashboard-tile .mat-mdc-card-content {
+  padding: 0;
 }
 
-.dashboard-stat-grid ::ng-deep .app-stat-card {
-  margin-bottom: 0;
-  box-shadow: none;
+/* The drill-through inside each KPI card. Sized to the 44px touch floor —
+   it is the one interactive element in the tile. */
+.dashboard-kpi__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-kpi__link:hover,
+.dashboard-kpi__link:focus-visible {
+  text-decoration: underline;
 }
 
 /* ---- Staggered reveal on load -----------------------------------------
@@ -69,8 +100,9 @@
    (kept there, not redefined here, so there's one source of truth for the
    animation curve) and staggers its direct children by `nth-child` instead
    of a per-item binding, since this grid is a fixed, static template rather
-   than an `@for` loop. Capped at 6 children / 50ms apart so a 4-tile grid
-   settles in ~250ms — orchestrated, not sluggish. The global
+   than an `@for` loop. The step is the system's own
+   `--app-motion-stagger-step`, so a 4-tile row settles in about a tenth of a
+   second past the last card — orchestrated, not sluggish. The global
    `prefers-reduced-motion` guard in `_motion.scss` already zeroes
    `animation-delay`/`animation-duration` on every element via a `*`
    selector, so it covers this without a local override. */
@@ -79,11 +111,11 @@
 }
 
 .dashboard-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.dashboard-stagger > *:nth-child(2) { animation-delay: 50ms; }
-.dashboard-stagger > *:nth-child(3) { animation-delay: 100ms; }
-.dashboard-stagger > *:nth-child(4) { animation-delay: 150ms; }
-.dashboard-stagger > *:nth-child(5) { animation-delay: 200ms; }
-.dashboard-stagger > *:nth-child(n + 6) { animation-delay: 250ms; }
+.dashboard-stagger > *:nth-child(2) { animation-delay: var(--app-motion-stagger-step); }
+.dashboard-stagger > *:nth-child(3) { animation-delay: calc(var(--app-motion-stagger-step) * 2); }
+.dashboard-stagger > *:nth-child(4) { animation-delay: calc(var(--app-motion-stagger-step) * 3); }
+.dashboard-stagger > *:nth-child(5) { animation-delay: calc(var(--app-motion-stagger-step) * 4); }
+.dashboard-stagger > *:nth-child(n + 6) { animation-delay: calc(var(--app-motion-stagger-step) * 5); }
 
 /* ---- Responsive, motion ------------------------------------------- */
 @media (max-width: 767px) {
@@ -95,10 +127,6 @@
   .dashboard-header__period,
   .dashboard-header__refresh {
     width: 100%;
-  }
-
-  .dashboard-header__refresh {
-    justify-content: center;
   }
 }
 

@@ -28,6 +28,15 @@ export interface DashboardWidgetSlice<K extends DashboardWidgetKey> {
   readonly status: DashboardWidgetLoadStatus;
   readonly data: DashboardWidgetDataByKey[K] | null;
   readonly errorMessage: string | null;
+  /**
+   * The envelope's `generated_at` — the instant the backend computed these
+   * figures, which is **not** "now": every widget is cached for
+   * `config('dashboard.cache_ttl_seconds', 300)`, so a freshly loaded screen
+   * can legitimately be showing five-minute-old numbers. Surfaced so the page
+   * can say when the figures are from rather than implying they are live.
+   * `null` whenever there is no envelope (unavailable, or a failed request).
+   */
+  readonly generatedAt: string | null;
 }
 
 /** The whole screen's payload: one slice per vendor widget key. */
@@ -44,7 +53,7 @@ function errorSlice<K extends DashboardWidgetKey>(
   status: DashboardWidgetLoadStatus,
   message: string,
 ): DashboardWidgetSlice<K> {
-  return { status, data: null, errorMessage: message };
+  return { status, data: null, errorMessage: message, generatedAt: null };
 }
 
 /**
@@ -114,9 +123,14 @@ export class DashboardWidgetsApiService {
     envelope: DashboardWidgetEnvelope<K> | undefined,
   ): DashboardWidgetSlice<K> {
     if (!envelope || !envelope.available) {
-      return { status: 'unavailable', data: null, errorMessage: null };
+      return { status: 'unavailable', data: null, errorMessage: null, generatedAt: null };
     }
 
-    return { status: 'ready', data: envelope.data, errorMessage: null };
+    return {
+      status: 'ready',
+      data: envelope.data,
+      errorMessage: null,
+      generatedAt: typeof envelope.generated_at === 'string' ? envelope.generated_at : null,
+    };
   }
 }

@@ -37,6 +37,8 @@ export class QuestionsApiService {
         per_page: query.per_page,
         search: query.search,
         status: query.status,
+        // "answered / awaiting answer" — decided by the server.
+        hasAnswer: query.hasAnswer,
       }),
     });
   }

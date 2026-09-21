@@ -15,7 +15,7 @@
       detailPageHeader
       [title]="'commissions.detail.titleWithId' | translate: { id: record.id }"
       [subtitleReference]="orderReference()"
-      [subtitle]="'commissions.detail.orderSubtitle' | translate: { orderId: record.order_id }"
+      [subtitle]="orderSubtitle()"
       icon="ri-percent-line"
     >
       <ng-container detailHeaderChips>
@@ -39,7 +39,7 @@
       <app-entity-card [title]="'commissions.detail.amount' | translate">
         <app-stat-card
           [label]="'commissions.detail.amount' | translate"
-          [value]="(hasNetAfterAdjustments() ? record.net_after_adjustments : record.commission_amount) | money"
+          [value]="(hasNetAfterAdjustments() ? record.net_after_adjustments : record.commission_amount) | money: currencyCode()"
           [hint]="hasNetAfterAdjustments() ? ('commissions.detail.netAfterAdjustmentsHint' | translate) : null"
           tone="success"
           icon="ri-percent-line"
@@ -47,12 +47,12 @@
 
         <div class="mt-15">
           <bdi dir="ltr" class="commission-detail__amount-secondary">{{
-            'commissions.detail.commissionAmount' | translate: { amount: (record.commission_amount | money) }
+            'commissions.detail.commissionAmount' | translate: { amount: (record.commission_amount | money: currencyCode()) }
           }}</bdi>
         </div>
         <div>
           <bdi dir="ltr" class="commission-detail__amount-secondary">{{
-            'commissions.detail.grossAmount' | translate: { amount: (record.gross_amount | money) }
+            'commissions.detail.grossAmount' | translate: { amount: (record.gross_amount | money: currencyCode()) }
           }}</bdi>
         </div>
       </app-entity-card>
@@ -75,8 +75,29 @@
             </dt>
             <dd>
               <app-entity-link type="order" [id]="record.order_id">
-                <bdi dir="ltr">#{{ record.order_id }}</bdi>
+                <bdi dir="ltr">{{ orderLabel() }}</bdi>
               </app-entity-link>
+            </dd>
+          </div>
+          <!--
+            The product that earned the commission, from the `order_items`
+            snapshot. The link degrades to plain text without
+            `vendor.products.show` and when the snapshot has no product_id.
+          -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.product' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="product" [id]="productId()">
+                <bdi dir="auto">{{ productLabel() }}</bdi>
+              </app-entity-link>
+              @if (sku(); as skuValue) {
+                <small class="muted-color d-block" data-testid="commission-sku"
+                  ><bdi dir="ltr">{{ skuValue }}</bdi></small
+                >
+              }
             </dd>
           </div>
           <div class="entity-detail__fact">

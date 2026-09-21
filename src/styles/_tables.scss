@@ -116,6 +116,14 @@ body.dark-theme {
  * sits in a projected cell or stacked mobile card.
  */
 .dot-btn {
+  /* Touch-target floor (WCAG 2.1 AA / CODING-STANDARDS "≥ 44×44px"): the dot
+     stays a 30px chip visually, but Material's own `.mat-mdc-button-touch-target`
+     span is forced on and widened to 44px so the hit area clears the floor.
+     That span is `position: absolute`, so it adds nothing to the button's box
+     and the table row height is unchanged. */
+  --mat-button-text-touch-target-display: block;
+  --mat-button-text-touch-target-size: 44px;
+  position: relative;
   width: 30px;
   height: 30px !important;
   line-height: 30px;
@@ -129,6 +137,14 @@ body.dark-theme {
   border-radius: 8px !important;
   border: 1px solid transparent !important;
   background-color: var(--appMutedFillColor) !important;
+
+  .mat-mdc-button-touch-target {
+    left: 50%;
+    right: auto;
+    width: 44px;
+    min-width: 44px;
+    transform: translate(-50%, -50%);
+  }
 
   &:hover,
   &.is-open {

@@ -83,13 +83,25 @@
       "title": "Choose a marketplace",
       "subtitle": "Your account is approved to operate on more than one marketplace. Choose which one to work in.",
       "listTitle": "Approved marketplaces",
-      "signOut": "Sign out"
+      "chooseAria": "Work in {{name}}",
+      "loading": "Loading your marketplaces…",
+      "errorTitle": "We could not load your marketplaces",
+      "errorBody": "Something went wrong while reading the marketplaces you are approved on.",
+      "emptyTitle": "No approved marketplaces found",
+      "emptyBody": "We could not find a marketplace you are approved on. Try again, or sign out and sign back in.",
+      "signOut": "Sign out",
+      "signingOut": "Signing out…"
     },
     "noWorkspace": {
       "title": "No marketplace yet",
       "heading": "You are not approved on any marketplace yet",
-      "body": "Your account is signed in, but no marketplace has approved you to sell there yet. Contact the marketplace you applied to, or wait for approval.",
-      "signOut": "Sign out"
+      "body": "You are signed in, but no marketplace has approved your vendor account yet. We can only see approved marketplaces — an application that is still being reviewed will not show up here. Check with the marketplace you want to sell on.",
+      "checkAgain": "Check again",
+      "checking": "Checking for approved marketplaces…",
+      "stillNone": "Still no approved marketplace on this account.",
+      "checkFailed": "We could not check for approved marketplaces. Try again in a moment.",
+      "signOut": "Sign out",
+      "signingOut": "Signing out…"
     }
   },
   "accountSettings": {
@@ -114,7 +126,9 @@
       "body": "Deleting your account is permanent and cannot be undone.",
       "deleteAccount": "Delete account",
       "confirmTitle": "Delete account",
-      "confirmPrompt": "This is not reversible. Type your email exactly to continue."
+      "confirmPrompt": "This is not reversible. Type your email exactly to continue.",
+      "deleting": "Deleting account…",
+      "deleted": "Your account has been deleted. You have been signed out."
     }
   },
   "appearance": {
@@ -314,6 +328,12 @@
     "languageWithCurrent": "Language: {{language}}",
     "primary": "Primary navigation",
     "toggleSidebar": "Toggle sidebar",
+    "workspaceSwitcher": {
+      "loading": "Refreshing marketplaces…",
+      "error": "Could not refresh the list.",
+      "empty": "No approved marketplaces.",
+      "switched": "Now working in {{name}}."
+    },
     "sections": {
       "main": "Main"
     },
@@ -842,7 +862,8 @@
     "latLngRange": "Coordinates are outside the valid range.",
     "timezone": "Enter a valid IANA timezone.",
     "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab.",
-    "dateRange": "End date must be on or after the start date."
+    "dateRange": "End date must be on or after the start date.",
+    "decimal": "Enter a number, using a dot for decimals."
   },
   "workingHoursEditor": {
     "open": "Open",
@@ -872,6 +893,19 @@
   "dashboard": {
     "title": "Dashboard",
     "refresh": "Refresh",
+    "retryAll": "Reload the dashboard",
+    "header": {
+      "welcome": "Welcome back",
+      "greeting": "Welcome back, {{name}}",
+      "generatedAt": "Figures calculated at {{timestamp}}",
+      "scopedTo": "Workspace: {{workspace}}"
+    },
+    "links": {
+      "sales": "Open the revenue report",
+      "openOrders": "Go to orders",
+      "lowStock": "See low-stock items",
+      "productReview": "See products in review"
+    },
     "period": {
       "label": "Reporting period",
       "today": "Today",
@@ -879,29 +913,30 @@
       "30d": "30 days"
     },
     "widgets": {
-      "currentState": "Right now",
       "retry": "Retry",
       "unavailable": "This widget is not available right now.",
+      "basis": {
+        "current": "Right now — the period does not change this",
+        "period": "Paid orders, {{period}}"
+      },
       "error": {
         "title": "This could not load"
       },
-      "overview": {
-        "title": "Store overview"
+      "empty": {
+        "title": "No figures to show",
+        "description": "None of the dashboard figures are available on this workspace right now."
       },
       "sales": {
         "title": "Sales"
       },
       "openOrders": {
-        "title": "Open orders",
         "count": "Open orders"
       },
       "lowStock": {
-        "title": "Low stock",
         "count": "Low stock items"
       },
       "productReview": {
-        "title": "Product reviews",
-        "count": "Reviews"
+        "count": "Products in review"
       }
     }
   },
@@ -1010,7 +1045,15 @@
       "couponDiscount": "Coupon",
       "tax": "Tax",
       "shipping": "Shipping",
-      "grandTotal": "Order total"
+      "grandTotal": "Order total",
+      "wholeOrderNotice": "These totals are for the FULL order, including any other vendors' items. They are not your share — the lines above are yours.",
+      "vendorScope": "Your share of this order",
+      "orderScope": "Whole order",
+      "vendorSubtotal": "Your subtotal",
+      "vendorDiscount": "Your line discounts",
+      "vendorTax": "Your tax",
+      "vendorTotal": "Your total",
+      "bothScopesNotice": "Your share covers only your own line items. The whole-order figures include every vendor on this order, plus order-level shipping, coupon and loyalty, so the two do not add up to each other."
     },
     "transitions": {
       "title": "Change status",
@@ -1180,6 +1223,13 @@
       "tabs": {
         "overview": "Overview",
         "pricing": "Pricing"
+      },
+      "variantColumns": {
+        "name": "Variant",
+        "sku": "SKU",
+        "price": "Price",
+        "compareAtPrice": "Compare at",
+        "status": "Status"
       }
     },
     "pricing": {
@@ -1304,9 +1354,6 @@
         "editTitle": "Edit address",
         "fields": {
           "type": "Type",
-          "countryId": "Country ID",
-          "stateId": "State ID",
-          "cityId": "City ID",
           "line1": "Address line 1",
           "line2": "Address line 2",
           "postalCode": "Postal code",
@@ -1359,8 +1406,11 @@
           "fileRequired": "Choose a file to upload.",
           "invalidType": "Only PDF, JPG, PNG or WebP files are accepted.",
           "tooLarge": "This file is larger than 15 MB."
-        }
-      }
+        },
+        "fileHint": "{{formats}} up to {{maxSize}}."
+      },
+      "previewUnavailable": "File unavailable",
+      "rejectedNotice": "A rejected document does not carry a reason here. Contact the marketplace to find out what to change, then upload a replacement."
     },
     "payoutAccounts": {
       "title": "Payout accounts",
@@ -1402,6 +1452,18 @@
           "save": "Save payout account"
         }
       }
+    },
+    "shell": {
+      "loading": "Loading your store…",
+      "active": "Active",
+      "inactive": "Inactive",
+      "error": {
+        "title": "Your store could not be loaded"
+      },
+      "notFound": {
+        "title": "Your store could not be found",
+        "description": "We could not load your store profile. Try again, or contact the marketplace if this keeps happening."
+      }
     }
   },
   "geo": {
@@ -1412,7 +1474,8 @@
       "statePlaceholder": "Select a state",
       "city": "City",
       "cityPlaceholder": "Select a city",
-      "chooseCountryFirst": "Choose a country first"
+      "chooseCountryFirst": "Choose a country first",
+      "chooseStateFirst": "Choose a state first"
     }
   },
   "inventory": {
@@ -1438,13 +1501,16 @@
         "onHand": "On hand",
         "reserved": "Reserved",
         "available": "Available",
-        "lowStock": "Stock status"
+        "lowStock": "Stock status",
+        "product": "Product",
+        "sku": "SKU"
       },
       "filters": {
         "variantId": "Variant ID",
         "locationId": "Location ID",
         "lowStock": "Stock status",
-        "idPlaceholder": "Enter an ID"
+        "idPlaceholder": "Enter an ID",
+        "productId": "Product ID"
       },
       "lowStockLabel": "Low stock",
       "inStockLabel": "In stock"
@@ -1535,7 +1601,8 @@
         "createdAt": "Opened",
         "approvedAt": "Approved",
         "receivedAt": "Received"
-      }
+      },
+      "orderSubtitleNamed": "Order {{orderNumber}}"
     },
     "items": {
       "line": "Line",
@@ -1570,7 +1637,8 @@
         "notesPlaceholder": "Optional notes for the tenant admin",
         "unset": "Not set",
         "restockYes": "Yes",
-        "restockNo": "No"
+        "restockNo": "No",
+        "lineFieldLabel": "{{field}} — {{line}}"
       }
     }
   },
@@ -1643,7 +1711,8 @@
       "orderItem": "Order item",
       "quantity": "Qty",
       "amount": "Amount",
-      "taxAmount": "Tax"
+      "taxAmount": "Tax",
+      "product": "Product"
     }
   },
   "shipping": {
@@ -1724,7 +1793,6 @@
         "hint": "Add an event to this shipment's timeline. Choosing a status here will also update the shipment's current status.",
         "fields": {
           "status": "Status",
-          "statusUnchanged": "Leave status unchanged",
           "location": "Location",
           "occurredAt": "Occurred At",
           "description": "Description"
@@ -1910,6 +1978,10 @@
         "empty": {
           "title": "No invites yet",
           "description": "Send your first staff invite."
+        },
+        "filteredEmpty": {
+          "title": "No invites match your filters",
+          "description": "Try adjusting or clearing the filters."
         }
       },
       "form": {
@@ -1983,7 +2055,11 @@
         "title": "No roles yet",
         "description": "Create your first role."
       },
-      "actionsFor": "Actions for {{name}}"
+      "actionsFor": "Actions for {{name}}",
+      "filteredEmpty": {
+        "title": "No roles match your search",
+        "description": "Try a different search term or clear it."
+      }
     },
     "actions": {
       "create": "Add role",
@@ -2053,7 +2129,8 @@
       "commission": "Commission",
       "percentage": "Rate",
       "status": "Status",
-      "capturedAt": "Captured At"
+      "capturedAt": "Captured At",
+      "product": "Product"
     },
     "filters": {
       "status": "Status"
@@ -2121,7 +2198,8 @@
       },
       "error": {
         "title": "Couldn't load this commission"
-      }
+      },
+      "orderSubtitleNamed": "Order {{orderNumber}}"
     },
     "adjustments": {
       "title": "Commission Adjustments",
@@ -2131,7 +2209,9 @@
         "amount": "Amount",
         "reason": "Reason",
         "orderItem": "Order Item",
-        "recordedAt": "Recorded At"
+        "recordedAt": "Recorded At",
+        "order": "Order",
+        "refund": "Refund"
       },
       "filters": {
         "type": "Type"
@@ -2242,7 +2322,13 @@
       "type": "Type",
       "description": "Description",
       "amount": "Amount",
-      "effectiveAt": "Effective at"
+      "effectiveAt": "Effective at",
+      "source": "Source",
+      "sources": {
+        "commission": "Commission",
+        "adjustment": "Adjustment",
+        "carry_forward": "Carry-forward"
+      }
     },
     "payouts": {
       "title": "Payouts",
@@ -2303,7 +2389,8 @@
           "settlement": "Settlement",
           "provider": "Provider",
           "transferredAt": "Transferred at",
-          "paidAt": "Paid at"
+          "paidAt": "Paid at",
+          "transferReference": "Transfer reference"
         },
         "destination": "Destination",
         "destinationHint": "Destination details are masked for security.",
@@ -2332,7 +2419,8 @@
         "invoiceNumber": "Invoice #",
         "status": "Status",
         "buyer": "Buyer",
-        "issuedAt": "Issued"
+        "issuedAt": "Issued",
+        "yourTotal": "Your total"
       },
       "filters": {
         "status": "Status",
@@ -2362,13 +2450,20 @@
         "quantity": "Qty",
         "unitPrice": "Unit price",
         "lineTotal": "Line total"
-      }
+      },
+      "totalsSection": "Totals",
+      "yourTotal": "Your lines",
+      "invoiceTotal": "Invoice total (all vendors)",
+      "dueAt": "Due",
+      "paidAt": "Paid",
+      "viewOrder": "View order"
     },
     "columns": {
       "invoiceNumber": "Invoice #",
       "status": "Status",
       "buyer": "Buyer",
-      "issuedAt": "Issued"
+      "issuedAt": "Issued",
+      "yourTotal": "Your total"
     },
     "filters": {
       "status": "Status",
@@ -2397,7 +2492,8 @@
       "product": "Product",
       "status": "Status",
       "verified": "Purchase",
-      "submittedAt": "Submitted"
+      "submittedAt": "Submitted",
+      "replied": "Reply"
     },
     "fields": {
       "reply": "Your reply",
@@ -2410,7 +2506,10 @@
       "verified": "Purchase",
       "verifiedOnly": "Verified purchases",
       "unverifiedOnly": "Unverified",
-      "searchHint": "Searches the title and body."
+      "searchHint": "Searches the title and body.",
+      "replied": "Reply",
+      "repliedOnly": "Replied",
+      "awaitingReplyOnly": "Awaiting reply"
     },
     "actions": {
       "view": "View",
@@ -2458,10 +2557,14 @@
       "title": "Product questions",
       "columns": {
         "question": "Question",
-        "askedAt": "Asked"
+        "askedAt": "Asked",
+        "answered": "Answer"
       },
       "filters": {
-        "searchHint": "Searches the question text."
+        "searchHint": "Searches the question text.",
+        "answered": "Answer",
+        "answeredOnly": "Answered",
+        "awaitingAnswerOnly": "Awaiting answer"
       },
       "list": {
         "title": "Product questions",
@@ -2501,8 +2604,12 @@
         "description": "Post your answer to this question.",
         "confirm": "Post answer",
         "success": "Answer posted."
-      }
-    }
+      },
+      "answered": "Answered",
+      "awaitingAnswer": "Awaiting answer"
+    },
+    "replied": "Replied",
+    "awaitingReply": "Awaiting reply"
   },
   "reports": {
     "title": "Reports",
@@ -2558,6 +2665,60 @@
         "ready": "Export ready.",
         "failed": "Export failed."
       }
+    },
+    "metrics": {
+      "by_destination": "By destination",
+      "by_provider": "By provider",
+      "by_status": "By status",
+      "commission_adjustments": "Commission adjustments",
+      "commission_charged": "Commission charged",
+      "commission_earned": "Commission earned",
+      "commission_reversed": "Commission reversed",
+      "coupons": "Coupons",
+      "credit_note_count": "Credit notes",
+      "credit_note_total": "Credit note total",
+      "discount_total": "Discount total",
+      "discounts": "Discounts",
+      "first_party_sales": "First-party sales",
+      "gross_sales": "Gross sales",
+      "inventory": "Inventory",
+      "low_stock": "Low stock",
+      "name": "Name",
+      "net_commission": "Net commission",
+      "net_revenue": "Net revenue",
+      "net_sales": "Net sales",
+      "new_users": "New users",
+      "on_hand": "On hand",
+      "order_count": "Orders",
+      "orders": "Orders",
+      "out_of_stock": "Out of stock",
+      "paid_total": "Paid total",
+      "payment_count": "Payments",
+      "payments": "Payments",
+      "pending_total": "Pending total",
+      "platform_profit": "Platform profit",
+      "product_id": "Product",
+      "products": "Products",
+      "profit": "Profit",
+      "quantity": "Quantity",
+      "redemption_count": "Redemptions",
+      "refund_count": "Refunds",
+      "refunded": "Refunded",
+      "refunded_total": "Refunded total",
+      "refunds": "Refunds",
+      "reserved": "Reserved",
+      "revenue": "Revenue",
+      "shipment_count": "Shipments",
+      "shipping": "Shipping",
+      "shipping_collected": "Shipping collected",
+      "status": "Status",
+      "tax_collected": "Tax collected",
+      "tenant_profit": "Tenant profit",
+      "top_products": "Top products",
+      "total": "Total",
+      "users": "Users",
+      "vendor_earnings": "Vendor earnings",
+      "vendor_payable": "Vendor payable"
     }
   },
   "taxes": {
@@ -2570,6 +2731,7 @@
       "country": "Country"
     },
     "actions": {
+      "view": "View tax rate",
       "backToList": "Back to tax rates"
     },
     "list": {
@@ -2601,6 +2763,8 @@
     "uncategorized": "Uncategorized",
     "list": {
       "loading": "Loading FAQs…",
+      "categoriesUnavailable": "Category names could not be loaded, so some questions are grouped under \"Uncategorized\".",
+      "capped": "Showing the first {{shown}} of {{total}} questions. Narrow your search with your marketplace administrator to see the rest.",
       "error": {
         "title": "FAQs unavailable"
       },
@@ -2613,6 +2777,8 @@
   "coreConfig": {
     "title": "Store configuration",
     "loading": "Loading store configuration…",
+    "sectionErrorDescription": "This section could not be loaded. It may need a permission you don't have, or the request failed.",
+    "capped": "Showing the first {{shown}} of {{total}} entries.",
     "error": {
       "title": "Store configuration unavailable"
     },
