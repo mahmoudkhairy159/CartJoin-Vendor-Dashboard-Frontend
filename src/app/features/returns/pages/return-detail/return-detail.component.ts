@@ -43,11 +43,8 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import {
-  LaravelValidationErrors,
-  clearApiErrors,
-  mapLaravelErrorsToForm,
-} from '@shared/forms/form-errors';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -67,6 +64,9 @@ import {
 
 /** `''` stands for "not set" — the field is nullable, mat-select needs a scalar. */
 type TriState = '' | 'true' | 'false';
+
+/** The four editable fields on a line, i.e. the keys a 422 can carry. */
+type InspectField = 'condition' | 'restock' | 'vendor_recommendation' | 'inspection_notes';
 
 interface InspectItemControls {
   return_item_id: FormControl<number>;
@@ -122,6 +122,7 @@ export class ReturnDetailComponent {
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
+  private readonly submitState = createAsyncFormSubmit();
 
   readonly permissionsMap = RETURN_PERMISSIONS;
 
@@ -143,14 +144,24 @@ export class ReturnDetailComponent {
   readonly inspectColumns = translatedComputed(() => returnInspectColumns(this.i18n));
 
   /**
-   * The inspection form's own failure banner.
+   * The inspection form's own failure banner, owned by `createAsyncFormSubmit`
+   * like every other write form in the app.
    *
    * The submit used to hand `onError: () => false` to `confirm.run`, so a
    * rejected inspection produced a transient toast and nothing else: a 422 on
    * `items.N.<field>` never reached the control it belongs to, and by the time
    * the operator looked back at the grid there was no message left anywhere.
    */
-  readonly inspectError = signal<string | null>(null);
+  readonly inspectError = this.submitState.formError;
+
+  /**
+   * Both halves of the submit, because the request only starts once the
+   * confirmation is accepted: `submitState.busy` covers the validation gate,
+   * `confirm.busy` the in-flight request. The button bound neither before, so
+   * it stayed enabled through the whole round trip and a second click posted
+   * the inspection twice.
+   */
+  readonly inspectBusy = computed(() => this.submitState.busy() || this.confirm.busy());
 
   /**
    * `return_item_id` -> that line's own `FormGroup`. The grid's cell
@@ -303,6 +314,22 @@ export class ReturnDetailComponent {
     });
   }
 
+  /**
+   * The message for one line's one field, and the id it is rendered under.
+   *
+   * A 422 arrives keyed `items.<index>.<field>`, which is the dotted path the
+   * form already uses, so each message lands on its own control — these two
+   * put it beside that control instead of only in the banner, where the
+   * operator could not tell which of a dozen lines was rejected.
+   */
+  itemFieldError(item: ReturnItem, field: InspectField): string | null {
+    return fieldError(this.groupFor(item).controls[field]);
+  }
+
+  itemFieldErrorId(item: ReturnItem, field: InspectField): string {
+    return `return-item-${item.id}-${field}-error`;
+  }
+
   /** Opens a confirmation making clear this is advisory only, then submits. */
   submitInspection(): void {
     const id = this.returnId();
@@ -310,13 +337,16 @@ export class ReturnDetailComponent {
       return;
     }
 
-    this.inspectForm.markAllAsTouched();
-    clearApiErrors(this.inspectForm);
-    this.inspectError.set(null);
-    if (this.inspectForm.invalid) {
-      this.inspectError.set('validation.summary');
+    if (!this.submitState.begin(this.inspectForm)) {
       return;
     }
+
+    // Released again immediately: the request is not subscribed until the
+    // dialog is accepted, and a dismissal has no callback to clear a flag
+    // with — so `confirm.busy` owns the in-flight state from here on (see
+    // `inspectBusy`), and `begin()` above has already done its job of
+    // validating, clearing stale API errors and setting the summary.
+    this.submitState.finish();
 
     const payload = {
       items: this.itemForms.controls.map((group): InspectReturnItemPayload => {
@@ -343,7 +373,7 @@ export class ReturnDetailComponent {
       {
         success: 'returns.inspect.success',
         onSuccess: () => {
-          this.inspectError.set(null);
+          this.submitState.setFormError(null);
           this.load(id);
         },
         onError: (error) => this.handleInspectError(error),
@@ -352,23 +382,21 @@ export class ReturnDetailComponent {
   }
 
   /**
-   * A rejected inspection is a 422 keyed `items.<index>.<field>` — exactly the
-   * dotted path the form already uses, so `mapLaravelErrorsToForm` lands each
-   * message on its own control. Anything that maps nowhere becomes the
-   * banner's text, and the toast is suppressed (returning `true`) because the
-   * message is now on screen and stays there.
+   * A rejected inspection is a 422 keyed `items.<index>.<field>`, so
+   * `fail()` lands each message on its own control and answers the banner's
+   * text. The toast is suppressed (returning `true`) because the message is
+   * now on screen and stays there.
    */
   private handleInspectError(error: ApiError): boolean {
-    if (error.statusCode !== 422 || !error.errors) {
-      this.inspectError.set(apiErrorMessage(error));
-      return true;
+    const result = this.submitState.fail(error, { form: this.inspectForm });
+
+    if (!result.summary) {
+      // Everything mapped onto a line, and `fail()` leaves the banner empty in
+      // that case. The grid scrolls, so keep a banner at the top of the form
+      // rather than relying on the reader spotting a red cell further down.
+      this.submitState.setFormError('validation.summary');
     }
 
-    const mapped = mapLaravelErrorsToForm(
-      this.inspectForm,
-      error.errors as LaravelValidationErrors,
-    );
-    this.inspectError.set(mapped.unmapped[0] ?? 'validation.summary');
     return true;
   }
 

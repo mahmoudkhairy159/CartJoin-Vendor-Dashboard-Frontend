@@ -39,6 +39,7 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -245,6 +246,31 @@ export class OrderDetailComponent {
 
   statusText(status: OrderStatus): string {
     return this.statusLabels()[status] ?? status;
+  }
+
+  /**
+   * Spans the whole confirm → `PUT /orders/{id}/status` → reload round trip.
+   * `createConfirmAction` owns it, so the submit button reports the request
+   * rather than only the form's own validity — and `run()` refuses to start a
+   * second transition while one is in flight.
+   */
+  readonly statusBusy = this.confirm.busy;
+
+  /**
+   * `status` is `['required', 'string', 'in:…']` on `UpdateOrderStatusRequest`.
+   * The target select had no error surface at all: an empty one only ever
+   * greyed the submit button out, which said something was wrong without
+   * saying what.
+   */
+  targetError(): string | null {
+    return fieldError(this.statusForm.controls.target);
+  }
+
+  /** `comment` is `['nullable', 'string', 'max:500']`. */
+  commentError(): string | null {
+    return fieldError(this.statusForm.controls.comment, {
+      maxlength: 'orders.transitions.commentTooLong',
+    });
   }
 
   /** Opens a confirmation, then moves the order to the form's chosen target status. */

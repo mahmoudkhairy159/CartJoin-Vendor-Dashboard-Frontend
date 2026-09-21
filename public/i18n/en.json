@@ -435,7 +435,9 @@
     "referenceData": "Reference data",
     "allProducts": "All products",
     "staff": "Staff",
-    "roles": "Roles"
+    "roles": "Roles",
+    "stockBalances": "Stock balances",
+    "stockAdjustments": "Adjustments"
   },
   "notifications": {
     "title": "Notifications",
@@ -1068,7 +1070,9 @@
       "success": "Order status updated.",
       "illegal": "That change is no longer possible from the order's current status.",
       "none": "There is nothing to change from this status with your permissions.",
-      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again."
+      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again.",
+      "commentHint": "Optional. Up to 500 characters — the buyer does not see this.",
+      "commentTooLong": "Use no more than 500 characters."
     },
     "actions": {
       "view": "View"
@@ -1181,22 +1185,30 @@
       "hints": {
         "slug": "Leave blank to generate one from the name.",
         "categories": "The first category you add becomes the primary category.",
-        "image": "PNG or JPG. Replaces the current image on save.",
+        "image": "JPG, PNG or WEBP up to 5 MB. Replaces the current image on save.",
         "gallery": "Up to 10 images per save. JPG, PNG, WEBP up to 5 MB each."
       },
+      "basics": {
+        "title": "Product details",
+        "lede": "The name is required in both English and Arabic, and a type has to be chosen. Everything else on this page is optional."
+      },
       "classification": {
-        "title": "Classification"
+        "title": "Classification",
+        "lede": "Where this product sits in your catalogue. Both are optional, and the first category you add becomes the primary one."
       },
       "image": {
-        "title": "Image",
-        "remove": "Remove selected image"
+        "title": "Cover image",
+        "lede": "The single photo shown in listings and at the top of the product page. Saving replaces the current one."
       },
       "dimensions": {
-        "title": "Dimensions"
+        "title": "Weight and dimensions",
+        "lede": "Used for shipping rates and packaging. Leave any figure blank if you do not have it yet."
       },
       "gallery": {
         "title": "Gallery",
+        "lede": "Extra photos shown below the cover. These are added on save — images already in the gallery are kept.",
         "add": "Drop images here, or click to browse",
+        "full": "You have reached the limit of 10 images for this save",
         "remove": "Remove image"
       },
       "errors": {
@@ -1581,6 +1593,34 @@
       },
       "validation": {
         "quantityNonZero": "Quantity change cannot be zero."
+      }
+    },
+    "adjustments": {
+      "title": "Stock adjustments",
+      "lede": "Every adjustment posted against your stock, newest first. Only the lines covering your own variants are shown.",
+      "loading": "Loading adjustments…",
+      "lineCount": "{{count}} line(s)",
+      "error": {
+        "title": "Adjustments could not be loaded"
+      },
+      "empty": {
+        "title": "No adjustments yet",
+        "description": "Post an adjustment to correct a stock count; it will appear here with its outcome."
+      },
+      "filteredEmpty": {
+        "title": "No adjustments match these filters",
+        "description": "Try a different status or location, or clear the filters."
+      },
+      "columns": {
+        "createdAt": "Posted",
+        "status": "Status",
+        "reason": "Reason",
+        "items": "Lines",
+        "notes": "Notes"
+      },
+      "statuses": {
+        "pending": "Pending",
+        "applied": "Applied"
       }
     }
   },

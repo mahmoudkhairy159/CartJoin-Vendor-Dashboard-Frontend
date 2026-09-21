@@ -49,7 +49,11 @@
         >
           {{ 'orders.detail.createShipment.action' | translate }}
         </app-action-button>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'orders.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -270,11 +274,16 @@
                     formControlName="target"
                     data-testid="order-status-target"
                     [placeholder]="'orders.transitions.selectPlaceholder' | translate"
+                    [attr.aria-invalid]="targetError() ? 'true' : null"
+                    [attr.aria-describedby]="targetError() ? 'order-status-target-error' : null"
                   >
                     @for (target of availableTransitions(); track target) {
                       <mat-option [value]="target">{{ statusText(target) }}</mat-option>
                     }
                   </mat-select>
+                  @if (targetError(); as message) {
+                    <mat-error id="order-status-target-error">{{ message | translate }}</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
@@ -291,16 +300,38 @@
                   formControlName="comment"
                   data-testid="order-status-comment"
                   [placeholder]="'orders.transitions.commentPlaceholder' | translate"
+                  [attr.aria-invalid]="commentError() ? 'true' : null"
+                  [attr.aria-describedby]="
+                    commentError() ? 'order-status-comment-error' : 'order-status-comment-hint'
+                  "
                 ></textarea>
+                @if (commentError(); as message) {
+                  <p class="app-field-error" id="order-status-comment-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                } @else {
+                  <p class="muted-color mt-8 mb-0" id="order-status-comment-hint">
+                    {{ 'orders.transitions.commentHint' | translate }}
+                  </p>
+                }
               </div>
 
               <div class="mt-15">
+                <!--
+                  `[loading]` rather than `[disabled]="…target.invalid"`: a
+                  disabled button with no error beside the empty select said
+                  only that something was wrong, not what. The select now
+                  carries its own message, and the button reports the request
+                  it is actually waiting on — `confirm.busy()` spans the whole
+                  confirm → PUT → reload round trip, which previously showed
+                  nothing at all.
+                -->
                 <app-action-button
                   type="submit"
                   variant="primary"
                   icon="ri-arrow-right-line"
                   testId="order-status-submit"
-                  [disabled]="statusForm.controls.target.invalid"
+                  [loading]="statusBusy()"
                 >
                   {{ 'orders.transitions.confirm' | translate }}
                 </app-action-button>

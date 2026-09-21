@@ -171,9 +171,7 @@ describe('ReturnDetailComponent', () => {
     expect(fixture.componentInstance.itemLabel(item({ product_name: null }))).toBe(
       'returns.detail.itemLabel',
     );
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="return-item-sku-21"]'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="return-item-sku-21"]')).toBeNull();
   });
 
   // R2: the header and the order fact both used to read "#3".
@@ -208,5 +206,27 @@ describe('ReturnDetailComponent', () => {
     ) as HTMLElement | null;
     expect(alert).not.toBeNull();
     expect(alert?.tagName.toLowerCase()).toBe('app-alert');
+  });
+
+  // A rejected field used to be readable only in the banner, which cannot say
+  // WHICH of a dozen lines the backend refused.
+  it('renders a per-line field error the row s control points at', async () => {
+    const fixture = await build();
+    const component = fixture.componentInstance;
+
+    component.itemForms.at(0).controls.inspection_notes.setValue('x'.repeat(2001));
+    component.submitInspection();
+    fixture.detectChanges();
+
+    const error = fixture.nativeElement.querySelector(
+      '#return-item-21-inspection_notes-error',
+    ) as HTMLElement | null;
+    expect(error).not.toBeNull();
+    expect(error?.getAttribute('role')).toBe('alert');
+
+    const notes = fixture.nativeElement.querySelector('[data-testid="return-item-21-notes"]');
+    expect(notes?.getAttribute('aria-describedby')).toContain(
+      'return-item-21-inspection_notes-error',
+    );
   });
 });

@@ -1,7 +1,7 @@
-import { DestroyRef, inject } from '@angular/core';
+import { DestroyRef, Signal, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, filter, switchMap } from 'rxjs';
+import { Observable, filter, switchMap, tap } from 'rxjs';
 
 import { apiErrorMessage } from '@core/api/api-error-message';
 import { ApiError } from '@core/models/api-error.model';

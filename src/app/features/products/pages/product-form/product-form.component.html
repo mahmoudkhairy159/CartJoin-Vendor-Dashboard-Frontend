@@ -32,7 +32,7 @@
       <h5 class="mb-0">{{ titleKey() | translate }}</h5>
     </mat-card-header>
     <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form class="product-form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
           <!--
             `[autofocus]="false"`: a danger alert takes focus when it appears,
@@ -51,86 +51,101 @@
           </app-alert>
         }
 
-        <app-translatable-input
-          [form]="form"
-          [locales]="locales()"
-          [fields]="translatableFields()"
-        />
+        <section>
+          <h5 class="fw-semibold mb-8">{{ 'products.form.basics.title' | translate }}</h5>
+          <!--
+            `StoreProductRequest` generates `<locale>.name` as `required` for
+            every supported locale and `type` as `required`; every other field
+            on this form is `nullable`. The lede says so, because the Arabic
+            tab's error is not on screen while the English one is selected.
+          -->
+          <p class="muted-color">{{ 'products.form.basics.lede' | translate }}</p>
 
-        <div class="row mt-25">
-          <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="product-slug">
-                {{ 'products.form.fields.slug' | translate }}
-              </label>
-              <input
-                id="product-slug"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                formControlName="slug"
-                data-testid="product-slug"
-                [attr.aria-invalid]="error('slug') ? 'true' : null"
-                [attr.aria-describedby]="error('slug') ? 'product-slug-error' : null"
-              />
-              @if (error('slug'); as message) {
-                <p class="app-field-error" id="product-slug-error" role="alert">
-                  {{ message | translate }}
-                </p>
-              }
-              <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.slug' | translate }}</p>
-            </div>
-          </div>
+          <app-translatable-input
+            [form]="form"
+            [locales]="locales()"
+            [fields]="translatableFields()"
+          />
 
-          <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="product-sku">
-                {{ 'products.form.fields.sku' | translate }}
-              </label>
-              <input
-                id="product-sku"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                formControlName="sku"
-                data-testid="product-sku"
-                [attr.aria-invalid]="error('sku') ? 'true' : null"
-                [attr.aria-describedby]="error('sku') ? 'product-sku-error' : null"
-              />
-              @if (error('sku'); as message) {
-                <p class="app-field-error" id="product-sku-error" role="alert">
-                  {{ message | translate }}
-                </p>
-              }
-            </div>
-          </div>
-
-          <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="product-type">
-                {{ 'products.form.fields.type' | translate }}
-              </label>
-              <mat-select
-                id="product-type"
-                class="input-control"
-                formControlName="type"
-                data-testid="product-type"
-              >
-                @for (type of types; track type) {
-                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+          <div class="row mt-25">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-slug">
+                  {{ 'products.form.fields.slug' | translate }}
+                </label>
+                <input
+                  id="product-slug"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  formControlName="slug"
+                  data-testid="product-slug"
+                  [attr.aria-invalid]="error('slug') ? 'true' : null"
+                  [attr.aria-describedby]="error('slug') ? 'product-slug-error' : null"
+                />
+                @if (error('slug'); as message) {
+                  <p class="app-field-error" id="product-slug-error" role="alert">
+                    {{ message | translate }}
+                  </p>
                 }
-              </mat-select>
-              @if (error('type'); as message) {
-                <p class="app-field-error" id="product-type-error" role="alert">
-                  {{ message | translate }}
-                </p>
-              }
+                <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.slug' | translate }}</p>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-sku">
+                  {{ 'products.form.fields.sku' | translate }}
+                </label>
+                <input
+                  id="product-sku"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  formControlName="sku"
+                  data-testid="product-sku"
+                  [attr.aria-invalid]="error('sku') ? 'true' : null"
+                  [attr.aria-describedby]="error('sku') ? 'product-sku-error' : null"
+                />
+                @if (error('sku'); as message) {
+                  <p class="app-field-error" id="product-sku-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <!-- `type` is the only non-translatable `required` rule on `StoreProductRequest`. -->
+                <label class="d-block mb-12 fw-semibold gray-color" for="product-type">
+                  {{ 'products.form.fields.type' | translate }}
+                  <span>*</span>
+                </label>
+                <mat-select
+                  id="product-type"
+                  class="input-control"
+                  formControlName="type"
+                  data-testid="product-type"
+                >
+                  @for (type of types; track type) {
+                    <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                  }
+                </mat-select>
+                @if (error('type'); as message) {
+                  <p class="app-field-error" id="product-type-error" role="alert">
+                    {{ message | translate }}
+                  </p>
+                }
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <section class="mt-25">
-          <h6 class="mb-15">{{ 'products.form.classification.title' | translate }}</h6>
+        <section>
+          <h5 class="fw-semibold mb-8">{{ 'products.form.classification.title' | translate }}</h5>
+          <p class="muted-color">{{ 'products.form.classification.lede' | translate }}</p>
+
           <div class="row">
             <div class="col-lg-6">
               <app-entity-select
@@ -154,85 +169,99 @@
           </div>
         </section>
 
-        <section class="mt-25">
-          <h6 class="mb-15">{{ 'products.form.image.title' | translate }}</h6>
-          <div class="d-flex align-items-start flex-wrap gap-3">
-            @if (selectedImagePreview(); as preview) {
-              <img [src]="preview" alt="" class="product-form__image-preview" />
-            } @else if (currentImageUrl(); as url) {
-              <img [src]="url" alt="" class="product-form__image-preview" />
-            }
-            <div>
-              <input
-                #imageInput
-                type="file"
-                accept="image/*"
-                class="product-form__image-input"
-                id="product-image"
-                data-testid="product-image"
-                (change)="onImageSelected($event)"
-              />
-              <label for="product-image" class="d-block mb-12 fw-semibold gray-color">
-                {{ 'products.form.fields.image' | translate }}
-              </label>
-              @if (selectedImagePreview()) {
-                <button
-                  type="button"
-                  class="product-form__link-button"
-                  data-testid="product-image-clear"
-                  (click)="clearSelectedImage(imageInput)"
-                >
-                  {{ 'products.form.image.remove' | translate }}
-                </button>
-              }
-              <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.image' | translate }}</p>
+        <section>
+          <h5 class="fw-semibold mb-8">{{ 'products.form.image.title' | translate }}</h5>
+          <p class="muted-color">{{ 'products.form.image.lede' | translate }}</p>
+
+          <!--
+            The shared `app-avatar-field`, as on the vendor profile's logo:
+            a bare `input[type=file]` could not preview the pick, could not be
+            undone, and reported nothing until the server answered 422. The
+            validator and `accept` list are the product's own — `image` is
+            `mimes:jpeg,png,jpg,webp|max:5000`, which accepts webp and rejects
+            the svg the component's default avatar rules allow.
+          -->
+          <app-avatar-field
+            labelKey="products.form.fields.image"
+            hintKey="products.form.hints.image"
+            [accept]="imageAccept"
+            [currentImageUrl]="currentImageUrl()"
+            [validator]="validateImage"
+            [disabled]="busy()"
+            (fileChange)="onImageFile($event)"
+            (validationChange)="onImageValidation($event)"
+          />
+        </section>
+
+        <section data-testid="product-gallery">
+          <h5 class="fw-semibold mb-8" id="product-gallery-label">
+            {{ 'products.form.gallery.title' | translate }}
+          </h5>
+          <p class="muted-color">{{ 'products.form.gallery.lede' | translate }}</p>
+
+          <!--
+            The app-wide dropzone (`.app-dialog__drop` in `_overlays.scss`)
+            rather than a bare label-over-input: `images.*` is capped at 10
+            files of 5 MB each, and none of that was discoverable until a
+            rejected file came back from the server. Dragging a folderful onto
+            the page is also how photos actually arrive.
+          -->
+          <div
+            class="app-dialog__drop product-form__drop"
+            [class.is-dragging]="dragging()"
+            [class.product-form__drop--disabled]="galleryFull() || busy()"
+            (dragover)="onGalleryDragOver($event)"
+            (dragleave)="onGalleryDragLeave($event)"
+            (drop)="onGalleryDrop($event)"
+          >
+            <input
+              id="product-gallery"
+              class="app-dialog__file-input"
+              type="file"
+              multiple
+              [accept]="imageAccept"
+              [disabled]="galleryFull() || busy()"
+              aria-labelledby="product-gallery-label"
+              aria-describedby="product-gallery-hint"
+              data-testid="product-gallery-input"
+              (change)="onGalleryInput($event)"
+            />
+            <div class="app-dialog__drop-inner">
+              <i class="ri-upload-cloud-2-line app-dialog__drop-icon" aria-hidden="true"></i>
+              <p class="app-dialog__prompt">
+                {{
+                  (galleryFull() ? 'products.form.gallery.full' : 'products.form.gallery.add')
+                    | translate
+                }}
+              </p>
+              <p class="app-dialog__hint" id="product-gallery-hint">
+                {{ 'products.form.hints.gallery' | translate }}
+              </p>
             </div>
           </div>
-        </section>
 
-        <section class="mt-25" data-testid="product-gallery">
-          <h6 class="mb-15">{{ 'products.form.gallery.title' | translate }}</h6>
-          @if (galleryPreviews().length > 0) {
-            <div class="product-form__gallery">
-              @for (entry of galleryPreviews(); track entry.url; let i = $index) {
-                <figure class="product-form__gallery-item">
-                  <img [src]="entry.url" alt="" />
-                  <button
-                    type="button"
-                    class="product-form__gallery-remove"
-                    [attr.aria-label]="'products.form.gallery.remove' | translate"
-                    (click)="removeGalleryImage(i)"
-                  >
-                    <i class="ri-close-line" aria-hidden="true"></i>
-                  </button>
-                </figure>
-              }
-            </div>
+          @for (entry of galleryPreviews(); track entry.url; let i = $index) {
+            <p class="app-dialog__chosen product-form__chosen" data-testid="product-gallery-chosen">
+              <img class="product-form__chosen-thumb" [src]="entry.url" alt="" />
+              <bdi class="app-dialog__chosen-name" dir="auto">{{ entry.file.name }}</bdi>
+              <span class="app-dialog__chosen-size">{{ readableSize(entry.file.size) }}</span>
+              <button
+                type="button"
+                class="app-dialog__remove"
+                data-testid="product-gallery-remove"
+                [attr.aria-label]="'products.form.gallery.remove' | translate"
+                (click)="removeGalleryImage(i)"
+              >
+                {{ 'actions.remove' | translate }}
+              </button>
+            </p>
           }
-          <input
-            #galleryInput
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/jpg,image/webp"
-            class="product-form__image-input"
-            id="product-gallery"
-            data-testid="product-gallery-input"
-            [disabled]="galleryFull()"
-            (change)="onGallerySelected(galleryInput)"
-          />
-          <label
-            for="product-gallery"
-            class="product-form__gallery-dropzone"
-            [class.product-form__gallery-dropzone--full]="galleryFull()"
-          >
-            <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
-            {{ 'products.form.gallery.add' | translate }}
-          </label>
-          <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.gallery' | translate }}</p>
         </section>
 
-        <section class="mt-25">
-          <h6 class="mb-15">{{ 'products.form.dimensions.title' | translate }}</h6>
+        <section>
+          <h5 class="fw-semibold mb-8">{{ 'products.form.dimensions.title' | translate }}</h5>
+          <p class="muted-color">{{ 'products.form.dimensions.lede' | translate }}</p>
+
           <div class="row">
             <div class="col-lg-3 col-md-6">
               <div class="tagus-form-group">
@@ -396,7 +425,9 @@
                   formControlName="dimension_unit"
                   data-testid="product-dimension-unit"
                   [attr.aria-invalid]="error('dimension_unit') ? 'true' : null"
-                  [attr.aria-describedby]="error('dimension_unit') ? 'product-dimension-unit-error' : null"
+                  [attr.aria-describedby]="
+                    error('dimension_unit') ? 'product-dimension-unit-error' : null
+                  "
                 />
                 @if (error('dimension_unit'); as message) {
                   <p class="app-field-error" id="product-dimension-unit-error" role="alert">
@@ -408,7 +439,7 @@
           </div>
         </section>
 
-        <div class="d-flex flex-wrap gap-2 mt-25">
+        <div class="product-form__actions d-flex flex-wrap gap-2">
           <app-action-button
             type="submit"
             variant="primary"
@@ -418,11 +449,16 @@
           >
             {{ 'products.form.save' | translate }}
           </app-action-button>
+          <!--
+            A save in flight still owns the form's state; leaving mid-request
+            used to abandon the in-flight write with no feedback either way.
+          -->
           <app-action-button
             type="button"
             variant="secondary"
             icon="ri-arrow-go-back-line"
             testId="cancel-product"
+            [disabled]="busy()"
             (clicked)="backToList()"
           >
             {{ 'actions.cancel' | translate }}

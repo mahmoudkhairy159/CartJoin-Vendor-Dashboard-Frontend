@@ -27,7 +27,11 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'returns.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -95,7 +99,7 @@
         </dl>
       </app-entity-card>
 
-      <mat-card class="tagus-card">
+      <mat-card class="tagus-card mb-25">
         <mat-card-header class="border-bottom">
           <h5 class="mb-0">{{ 'returns.inspect.title' | translate }}</h5>
         </mat-card-header>
@@ -125,7 +129,9 @@
                   </app-entity-link>
                 </span>
                 @if (itemSku(item); as sku) {
-                  <small class="muted-color d-block" [attr.data-testid]="'return-item-sku-' + item.id"
+                  <small
+                    class="muted-color d-block"
+                    [attr.data-testid]="'return-item-sku-' + item.id"
                     ><bdi dir="ltr">{{ sku }}</bdi></small
                   >
                 }
@@ -168,7 +174,9 @@
                     </app-entity-link>
                   </span>
                   @if (itemSku(item); as sku) {
-                    <small class="muted-color d-block" [attr.data-testid]="'return-item-sku-' + item.id"
+                    <small
+                      class="muted-color d-block"
+                      [attr.data-testid]="'return-item-sku-' + item.id"
                       ><bdi dir="ltr">{{ sku }}</bdi></small
                     >
                   }
@@ -180,12 +188,40 @@
                   (template content is declared here but rendered inside
                   `app-data-table`), which is not this row's group.
                 -->
+                <!--
+                  Every cell control is a `.tagus-form-group` with a real
+                  `<mat-label>` and its own error paragraph.
+
+                  `<label for>` is not an option for a `mat-select`: the id
+                  lands on a `role="combobox"` div, which is not a labelable
+                  element — `mat-label` is the association Material wires up
+                  itself. The `[aria-label]` stays on top of it because it
+                  names the LINE as well as the field ("Condition — Cedar
+                  Desk"); a column header is not an accessible name, and four
+                  identical "Condition" comboboxes are indistinguishable
+                  without it.
+
+                  `aria-describedby` goes through Material's own
+                  `aria-describedby` input rather than `[attr.]`:
+                  `MatFormField._syncDescribedByIds()` rewrites the attribute
+                  on every error/hint change and would drop a value written
+                  straight onto the element. `aria-invalid` is host-bound by
+                  `MatSelect`/`MatInput` from `errorState`, which a mapped 422
+                  already raises (it sets the error AND touches the control),
+                  so binding it here would only be overwritten.
+                -->
                 <ng-template appDataTableCell="condition" let-item>
-                  <div [formGroup]="groupFor(item)">
+                  <div class="tagus-form-group" [formGroup]="groupFor(item)">
                     <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <mat-label>{{ 'returns.inspect.fields.condition' | translate }}</mat-label>
                       <mat-select
                         formControlName="condition"
                         [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.condition')"
+                        [aria-describedby]="
+                          itemFieldError(item, 'condition')
+                            ? itemFieldErrorId(item, 'condition')
+                            : ''
+                        "
                         [attr.data-testid]="'return-item-' + item.id + '-condition'"
                         [placeholder]="'returns.inspect.fields.unset' | translate"
                       >
@@ -197,15 +233,28 @@
                         }
                       </mat-select>
                     </mat-form-field>
+                    @if (itemFieldError(item, 'condition'); as message) {
+                      <p
+                        class="app-field-error"
+                        role="alert"
+                        [id]="itemFieldErrorId(item, 'condition')"
+                      >
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </ng-template>
 
                 <ng-template appDataTableCell="restock" let-item>
-                  <div [formGroup]="groupFor(item)">
+                  <div class="tagus-form-group" [formGroup]="groupFor(item)">
                     <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <mat-label>{{ 'returns.inspect.fields.restock' | translate }}</mat-label>
                       <mat-select
                         formControlName="restock"
                         [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.restock')"
+                        [aria-describedby]="
+                          itemFieldError(item, 'restock') ? itemFieldErrorId(item, 'restock') : ''
+                        "
                         [attr.data-testid]="'return-item-' + item.id + '-restock'"
                       >
                         <mat-option value="">{{
@@ -219,16 +268,31 @@
                         }}</mat-option>
                       </mat-select>
                     </mat-form-field>
+                    @if (itemFieldError(item, 'restock'); as message) {
+                      <p
+                        class="app-field-error"
+                        role="alert"
+                        [id]="itemFieldErrorId(item, 'restock')"
+                      >
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </ng-template>
 
                 <ng-template appDataTableCell="vendor_recommendation" let-item>
-                  <div [formGroup]="groupFor(item)">
+                  <div class="tagus-form-group" [formGroup]="groupFor(item)">
                     <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <mat-label>{{
+                        'returns.inspect.fields.recommendation' | translate
+                      }}</mat-label>
                       <mat-select
                         formControlName="vendor_recommendation"
-                        [aria-label]="
-                          itemFieldLabel(item, 'returns.inspect.fields.recommendation')
+                        [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.recommendation')"
+                        [aria-describedby]="
+                          itemFieldError(item, 'vendor_recommendation')
+                            ? itemFieldErrorId(item, 'vendor_recommendation')
+                            : ''
                         "
                         [attr.data-testid]="'return-item-' + item.id + '-recommendation'"
                       >
@@ -240,12 +304,22 @@
                         }
                       </mat-select>
                     </mat-form-field>
+                    @if (itemFieldError(item, 'vendor_recommendation'); as message) {
+                      <p
+                        class="app-field-error"
+                        role="alert"
+                        [id]="itemFieldErrorId(item, 'vendor_recommendation')"
+                      >
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </ng-template>
 
                 <ng-template appDataTableCell="inspection_notes" let-item>
-                  <div [formGroup]="groupFor(item)">
+                  <div class="tagus-form-group" [formGroup]="groupFor(item)">
                     <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <mat-label>{{ 'returns.inspect.fields.notes' | translate }}</mat-label>
                       <input
                         matInput
                         type="text"
@@ -254,10 +328,24 @@
                         formControlName="inspection_notes"
                         class="return-detail__notes"
                         [attr.aria-label]="itemFieldLabel(item, 'returns.inspect.fields.notes')"
+                        [aria-describedby]="
+                          itemFieldError(item, 'inspection_notes')
+                            ? itemFieldErrorId(item, 'inspection_notes')
+                            : ''
+                        "
                         [attr.data-testid]="'return-item-' + item.id + '-notes'"
                         [placeholder]="'returns.inspect.fields.notesPlaceholder' | translate"
                       />
                     </mat-form-field>
+                    @if (itemFieldError(item, 'inspection_notes'); as message) {
+                      <p
+                        class="app-field-error"
+                        role="alert"
+                        [id]="itemFieldErrorId(item, 'inspection_notes')"
+                      >
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </ng-template>
               </app-data-table>
@@ -268,6 +356,7 @@
                   variant="primary"
                   icon="ri-clipboard-line"
                   testId="return-inspect-submit"
+                  [loading]="inspectBusy()"
                 >
                   {{ 'returns.inspect.confirm' | translate }}
                 </app-action-button>

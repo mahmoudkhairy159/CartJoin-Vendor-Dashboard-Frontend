@@ -6,14 +6,14 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { InventoryBalance } from '@domain/models/inventory.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -27,11 +27,11 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { INVENTORY_FILTER_SPEC, InventoryFilters } from '../../models/inventory-filters.model';
 import {
-  INVENTORY_FILTER_SPEC,
-  InventoryFilters,
-} from '../../models/inventory-filters.model';
-import { INVENTORY_BALANCE_PAGE_SIZE, InventoryApiService } from '../../services/inventory-api.service';
+  INVENTORY_BALANCE_PAGE_SIZE,
+  InventoryApiService,
+} from '../../services/inventory-api.service';
 import { INVENTORY_PERMISSIONS } from '../../inventory.permissions';
 import {
   inventoryBalanceColumns,
@@ -51,9 +51,8 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     TranslatePipe,
-    MatButtonModule,
+    ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,

@@ -28,6 +28,7 @@ import { WeightUnit } from '@domain/enums/weight-unit';
 import { Product, ProductCreatePayload } from '@domain/models/product.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -55,6 +56,24 @@ import { productTypeLabels, weightUnitOptions } from '../product-views';
 
 /** `decimal` numeric fields — server validates `numeric|min:0`, sent as strings so no float is invented. */
 const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
+
+/**
+ * `image` and every `images.*` entry carry the same rule on both product
+ * requests — `image|mimes:jpeg,png,jpg,webp|max:5000`. One pair of constants
+ * for the cover and the gallery, because two copies are how the two limits
+ * drift apart.
+ */
+const PRODUCT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+/** Laravel's `max:5000` counts kilobytes, not megabytes. */
+const PRODUCT_IMAGE_MAX_BYTES = 5_000 * 1024;
+const PRODUCT_IMAGE_ACCEPT = PRODUCT_IMAGE_TYPES.join(',');
+
+/** Rejects a file the server would 422 on, before the multipart write goes out. */
+function validateProductImage(file: File): string | null {
+  return PRODUCT_IMAGE_TYPES.includes(file.type) && file.size <= PRODUCT_IMAGE_MAX_BYTES
+    ? null
+    : 'products.form.errors.imageInvalid';
+}
 
 /**
  * Create or edit a vendor-owned product draft.
@@ -96,6 +115,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    AvatarFieldComponent,
     EntityMultiPickerComponent,
     EntitySelectComponent,
     ErrorStateComponent,
@@ -127,30 +147,72 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
-  /** Current image, shown until a new one is picked; `null` once cleared/replaced. */
+  /** Current cover image, handed to `app-avatar-field` as its starting preview. */
   readonly currentImageUrl = signal<string | null>(null);
-  readonly selectedImagePreview = signal<string | null>(null);
+  /** Set when `app-avatar-field` rejects a pick; blocks the submit. */
+  readonly imageError = signal<string | null>(null);
   private selectedImageFile: File | null = null;
+
+  /** The cover picker's own rules and `accept` list, not the avatar defaults. */
+  readonly validateImage = validateProductImage;
+  readonly imageAccept = PRODUCT_IMAGE_ACCEPT;
 
   /** Gallery additions queued for this save: `file -> preview URL`. */
   readonly galleryPreviews = signal<{ file: File; url: string }[]>([]);
+  readonly dragging = signal(false);
 
-  /** House upload limits — mirrored from the backend's `images.*` rules. */
+  /** `images` is `array|max:10` on both product requests. */
   protected readonly maxImages = 10;
-  private readonly maxImageBytes = 5_000 * 1024; // `max:5000` = 5 MB (kilobytes)
-  private readonly acceptedMimes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
 
   galleryFull = computed(() => this.galleryPreviews().length >= this.maxImages);
 
-  onGallerySelected(input: HTMLInputElement): void {
-    const files = Array.from(input.files ?? []);
+  onGalleryInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.addGalleryFiles(input.files);
+    // Re-picking the same file after removing it fires no `change` unless the
+    // input is emptied first.
     input.value = '';
-    for (const file of files) {
+  }
+
+  onGalleryDragOver(event: DragEvent): void {
+    if (this.galleryFull() || this.busy()) {
+      return;
+    }
+
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  onGalleryDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+  }
+
+  onGalleryDrop(event: DragEvent): void {
+    // Always prevented: without it the browser navigates away from the
+    // half-filled form to render the dropped file.
+    event.preventDefault();
+    this.dragging.set(false);
+
+    if (this.galleryFull() || this.busy()) {
+      return;
+    }
+
+    this.addGalleryFiles(event.dataTransfer?.files ?? null);
+  }
+
+  readableSize(bytes: number): string {
+    const kb = bytes / 1024;
+    return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
+  }
+
+  private addGalleryFiles(list: FileList | null): void {
+    for (const file of Array.from(list ?? [])) {
       if (this.galleryPreviews().length >= this.maxImages) {
         this.toast.error('products.form.errors.tooManyImages');
         break;
       }
-      if (!this.acceptedMimes.includes(file.type) || file.size > this.maxImageBytes) {
+      if (validateProductImage(file)) {
         this.toast.error('products.form.errors.imageInvalid');
         continue;
       }
@@ -169,6 +231,12 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       }
       return [...entries];
     });
+  }
+
+  private revokeGalleryPreviews(): void {
+    for (const entry of this.galleryPreviews()) {
+      URL.revokeObjectURL(entry.url);
+    }
   }
 
   /** Stays false until the picker is touched, so an untouched edit omits `categories`. */
@@ -229,9 +297,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     // An object URL is a document-lifetime reference: navigating away from a
-    // half-filled form without submitting used to leak the last picked file
-    // for as long as the tab stayed open.
-    this.destroyRef.onDestroy(() => this.revokePreview());
+    // half-filled form without submitting used to leak every queued file for
+    // as long as the tab stayed open. The cover preview is `app-avatar-field`'s
+    // own URL and it revokes that itself; these gallery ones are this form's.
+    this.destroyRef.onDestroy(() => this.revokeGalleryPreviews());
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
@@ -245,7 +314,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty || this.categoriesTouched() || this.selectedImageFile !== null;
+    // Queued gallery files are not form state, so a reader who had dropped ten
+    // photos in and then navigated away lost all of them without a prompt.
+    return (
+      this.form.dirty ||
+      this.categoriesTouched() ||
+      this.selectedImageFile !== null ||
+      this.galleryPreviews().length > 0
+    );
   }
 
   onCategoriesChanged(): void {
@@ -279,30 +355,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     });
   }
 
-  onImageSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
+  /** `app-avatar-field` only emits files that already passed {@link validateImage}. */
+  onImageFile(file: File | null): void {
     this.selectedImageFile = file;
-
-    this.revokePreview();
-    this.selectedImagePreview.set(file ? URL.createObjectURL(file) : null);
     this.form.markAsDirty();
   }
 
-  clearSelectedImage(input: HTMLInputElement): void {
-    input.value = '';
-    this.selectedImageFile = null;
-    this.revokePreview();
-    this.selectedImagePreview.set(null);
-    this.form.markAsDirty();
-  }
-
-  /** Releases the current preview's object URL, if there is one. */
-  private revokePreview(): void {
-    const preview = this.selectedImagePreview();
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
+  onImageValidation(message: string | null): void {
+    this.imageError.set(message);
   }
 
   reload(): void {
@@ -317,7 +377,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
-    if (!this.submitState.begin(this.form)) {
+    // A cover image rejected by `validateImage` has no form control to fail
+    // on, so without this half the guard the save went out anyway and came
+    // back as a 422 on `image`. The message is already under the drop zone.
+    if (this.imageError() || !this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
@@ -367,6 +430,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         this.form.markAsPristine();
         this.categoriesTouched.set(false);
         this.selectedImageFile = null;
+        this.revokeGalleryPreviews();
         this.galleryPreviews.set([]);
         this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
         this.backToList();
@@ -443,7 +507,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     this.currentImageUrl.set(product.image_url);
     this.categoriesTouched.set(false);
     this.selectedImageFile = null;
-    this.selectedImagePreview.set(null);
+    this.imageError.set(null);
     this.form.markAsPristine();
   }
 }

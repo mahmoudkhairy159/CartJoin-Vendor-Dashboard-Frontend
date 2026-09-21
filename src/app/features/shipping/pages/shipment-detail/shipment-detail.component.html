@@ -27,7 +27,11 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'shipping.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -72,9 +76,13 @@
                 {{ 'shipping.detail.fields.trackingUrl' | translate }}
               </dt>
               <dd>
-                <a [href]="record.tracking_url" target="_blank" rel="noopener noreferrer" dir="ltr">{{
-                  record.tracking_url
-                }}</a>
+                <a
+                  [href]="record.tracking_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  >{{ record.tracking_url }}</a
+                >
               </dd>
             </div>
           }
@@ -127,6 +135,15 @@
               [formGroup]="trackingForm"
               (ngSubmit)="submitTracking()"
             >
+              <!--
+                No asterisks in this form on purpose: `AddTrackingRequest`
+                marks all three fields `sometimes|nullable`, so a blank save
+                (clearing a wrong tracking number) is a legitimate request.
+                Each field carries its own `aria-invalid`/`aria-describedby`
+                pair so a 422 on one of the three is announced on that one —
+                before this only the event description had it, and a rejected
+                carrier was readable nowhere but the banner.
+              -->
               <div class="row">
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
@@ -134,11 +151,23 @@
                       {{ 'shipping.detail.tracking.fields.carrier' | translate }}
                     </label>
                     <mat-form-field appearance="fill">
-                      <input id="tracking-carrier" matInput dir="auto" formControlName="carrier" />
-                      @if (fieldError('carrier'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
+                      <input
+                        id="tracking-carrier"
+                        matInput
+                        dir="auto"
+                        maxlength="255"
+                        formControlName="carrier"
+                        [attr.aria-invalid]="fieldError('carrier') ? 'true' : null"
+                        [attr.aria-describedby]="
+                          fieldError('carrier') ? 'tracking-carrier-error' : null
+                        "
+                      />
                     </mat-form-field>
+                    @if (fieldError('carrier'); as message) {
+                      <p class="app-field-error" id="tracking-carrier-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
                 <div class="col-lg-4">
@@ -151,12 +180,19 @@
                         id="tracking-number"
                         matInput
                         dir="ltr"
+                        maxlength="255"
                         formControlName="tracking_number"
+                        [attr.aria-invalid]="fieldError('tracking_number') ? 'true' : null"
+                        [attr.aria-describedby]="
+                          fieldError('tracking_number') ? 'tracking-number-error' : null
+                        "
                       />
-                      @if (fieldError('tracking_number'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
                     </mat-form-field>
+                    @if (fieldError('tracking_number'); as message) {
+                      <p class="app-field-error" id="tracking-number-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
                 <div class="col-lg-4">
@@ -165,11 +201,23 @@
                       {{ 'shipping.detail.tracking.fields.trackingUrl' | translate }}
                     </label>
                     <mat-form-field appearance="fill">
-                      <input id="tracking-url" matInput dir="ltr" formControlName="tracking_url" />
-                      @if (fieldError('tracking_url'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
+                      <input
+                        id="tracking-url"
+                        matInput
+                        dir="ltr"
+                        maxlength="255"
+                        formControlName="tracking_url"
+                        [attr.aria-invalid]="fieldError('tracking_url') ? 'true' : null"
+                        [attr.aria-describedby]="
+                          fieldError('tracking_url') ? 'tracking-url-error' : null
+                        "
+                      />
                     </mat-form-field>
+                    @if (fieldError('tracking_url'); as message) {
+                      <p class="app-field-error" id="tracking-url-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
               </div>
@@ -209,19 +257,33 @@
                       so the control had no accessible name. `mat-label` is the
                       association Material wires up itself.
                     -->
-                    <mat-form-field appearance="fill">
-                      <mat-label>{{
-                        'shipping.detail.events.fields.status' | translate
-                      }}</mat-label>
-                      <mat-select id="event-status" formControlName="status">
+                    <!--
+                      The asterisk lives in `mat-label` because there is no
+                      outer `<label>` to hang it on, and `hideRequiredMarker`
+                      stops Material adding a second one of its own (it infers
+                      `required` from the control's validator).
+                      `AddShipmentEventRequest` marks `status` `required`; it
+                      is the only required field on this page.
+                    -->
+                    <mat-form-field appearance="fill" hideRequiredMarker>
+                      <mat-label
+                        >{{ 'shipping.detail.events.fields.status' | translate }} <span>*</span>
+                      </mat-label>
+                      <mat-select
+                        id="event-status"
+                        formControlName="status"
+                        [aria-describedby]="eventFieldError('status') ? 'event-status-error' : ''"
+                      >
                         @for (option of statusOptions(); track option) {
                           <mat-option [value]="option">{{ statusText(option) }}</mat-option>
                         }
                       </mat-select>
-                      @if (eventFieldError('status'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
                     </mat-form-field>
+                    @if (eventFieldError('status'); as message) {
+                      <p class="app-field-error" id="event-status-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
                 <div class="col-lg-4">
@@ -230,16 +292,35 @@
                       {{ 'shipping.detail.events.fields.location' | translate }}
                     </label>
                     <mat-form-field appearance="fill">
-                      <input id="event-location" matInput dir="auto" formControlName="location" />
-                      @if (eventFieldError('location'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
+                      <input
+                        id="event-location"
+                        matInput
+                        dir="auto"
+                        maxlength="255"
+                        formControlName="location"
+                        [attr.aria-invalid]="eventFieldError('location') ? 'true' : null"
+                        [attr.aria-describedby]="
+                          eventFieldError('location') ? 'event-location-error' : null
+                        "
+                      />
                     </mat-form-field>
+                    @if (eventFieldError('location'); as message) {
+                      <p class="app-field-error" id="event-location-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
                 <div class="col-lg-4">
+                  <!--
+                    `app-date-field` renders its own `role="alert"` paragraph
+                    and wires the input's aria to it — it just needs to be
+                    handed the message, which it never was, so a 422 on
+                    `occurred_at` disappeared entirely.
+                  -->
                   <app-date-field
                     [label]="'shipping.detail.events.fields.occurredAt' | translate"
+                    [error]="eventFieldError('occurred_at')"
                     formControlName="occurred_at"
                   />
                 </div>
@@ -248,12 +329,17 @@
                 <label class="d-block mb-12 fw-semibold gray-color" for="event-description">
                   {{ 'shipping.detail.events.fields.description' | translate }}
                 </label>
+                <!--
+                  No `maxlength`: `AddShipmentEventRequest` puts no `max` on
+                  `description` at all (it is a `text` column), so the old cap
+                  of 1000 stopped an operator's keystrokes for a limit the
+                  backend does not have.
+                -->
                 <textarea
                   id="event-description"
                   class="input-control"
                   rows="3"
                   dir="auto"
-                  maxlength="1000"
                   formControlName="description"
                   [attr.aria-invalid]="eventFieldError('description') ? 'true' : null"
                   [attr.aria-describedby]="
@@ -332,8 +418,10 @@
         </mat-card-content>
       </mat-card>
 
-      <app-shipment-label-list *appHasPermission="labelPermissionsMap.show" [shipmentId]="record.id" />
-
+      <app-shipment-label-list
+        *appHasPermission="labelPermissionsMap.show"
+        [shipmentId]="record.id"
+      />
     </div>
   }
 </app-detail-page>

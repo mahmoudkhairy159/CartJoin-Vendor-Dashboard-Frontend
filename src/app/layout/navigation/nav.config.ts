@@ -78,9 +78,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     label: 'nav.inventory',
     icon: 'ri-archive-line',
-    route: '/inventory',
-    permission: INVENTORY_PERMISSIONS.balancesShow,
     section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.stockBalances',
+        icon: 'ri-archive-line',
+        route: '/inventory',
+        permission: INVENTORY_PERMISSIONS.balancesShow,
+      },
+      {
+        // Gated on `adjustments.create` because the backend gates its own
+        // `index` on that key — see `inventory-adjustment-list.component.ts`.
+        // A role without it would only reach a 403.
+        label: 'nav.stockAdjustments',
+        icon: 'ri-swap-box-line',
+        route: '/inventory/adjustments',
+        permission: INVENTORY_PERMISSIONS.adjustmentsCreate,
+      },
+    ],
   },
   {
     label: 'nav.shipping',

@@ -33,12 +33,8 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import {
-  LaravelValidationErrors,
-  clearApiErrors,
-  fieldError,
-  mapLaravelErrorsToForm,
-} from '@shared/forms/form-errors';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -139,13 +135,26 @@ export class ShipmentDetailComponent {
     this.permissions.has(this.session.vendorAdmin()?.role, SHIPPING_PERMISSIONS.events),
   );
 
+  /**
+   * `AddTrackingRequest::rules()` — every field `['sometimes', 'nullable',
+   * 'string', 'max:255']`, so nothing here is required and 255 is the only
+   * bound.
+   *
+   * `tracking_url` deliberately gets **no** URL validator: the rule is
+   * `string`, not `url` (unlike `UpdateVendorRequest::website`, which is where
+   * `httpUrlValidator` belongs). Carriers hand out tracking references that
+   * are not URLs at all, and rejecting a value the backend accepts would
+   * invent a client-only rule. The value is rendered through `[href]`, which
+   * Angular's URL sanitizer already neutralises.
+   */
   readonly trackingForm = this.fb.group({
     carrier: ['', Validators.maxLength(255)],
     tracking_number: ['', Validators.maxLength(255)],
     tracking_url: ['', Validators.maxLength(255)],
   });
-  readonly trackingBusy = signal(false);
-  readonly trackingError = signal<string | null>(null);
+  private readonly trackingSubmit = createAsyncFormSubmit();
+  readonly trackingBusy = this.trackingSubmit.busy;
+  readonly trackingError = this.trackingSubmit.formError;
 
   /**
    * `status` is REQUIRED, not optional.
@@ -155,15 +164,24 @@ export class ShipmentDetailComponent {
    * which submitted no `status` at all — was a guaranteed 422 every single
    * time it was chosen. The option is gone and the field validates here, so
    * the rejection is prevented rather than round-tripped.
+   *
+   * The rest of `AddShipmentEventRequest::rules()`, matched exactly:
+   * `description` is `['sometimes', 'nullable', 'string']` with **no** `max`
+   * against a `text` column — the old `maxLength(1000)` (and the matching
+   * `maxlength` attribute) was a client-only cap that silently stopped an
+   * operator mid-sentence on a long handover note. `location` keeps its
+   * `max:255`, and `occurred_at` is `nullable|date`, which `app-date-field`
+   * cannot produce an invalid value for.
    */
   readonly eventForm = this.fb.group({
     status: this.fb.control<ShipmentStatus | ''>('', Validators.required),
-    description: ['', Validators.maxLength(1000)],
+    description: [''],
     location: ['', Validators.maxLength(255)],
     occurred_at: this.fb.control<string | null>(null),
   });
-  readonly eventBusy = signal(false);
-  readonly eventError = signal<string | null>(null);
+  private readonly eventSubmit = createAsyncFormSubmit();
+  readonly eventBusy = this.eventSubmit.busy;
+  readonly eventError = this.eventSubmit.formError;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -215,14 +233,11 @@ export class ShipmentDetailComponent {
   /** Pure field update — no new timeline row. */
   submitTracking(): void {
     const id = this.shipmentId();
-    this.trackingError.set(null);
-    if (id === null || this.trackingForm.invalid || this.trackingBusy()) {
-      this.trackingForm.markAllAsTouched();
+    if (id === null || !this.trackingSubmit.begin(this.trackingForm)) {
       return;
     }
 
     const raw = this.trackingForm.getRawValue();
-    this.trackingBusy.set(true);
     this.api
       .addTracking(
         id,
@@ -236,13 +251,15 @@ export class ShipmentDetailComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.trackingBusy.set(false);
+          this.trackingSubmit.finish();
           this.toast.success('shipping.detail.tracking.success');
           this.load(id);
         },
+        // `fail()` lands a 422's `carrier`/`tracking_number`/`tracking_url`
+        // messages on those controls — the old `apiErrorMessage` put the whole
+        // rejection in the banner and left every field looking accepted.
         error: (error: ApiError) => {
-          this.trackingBusy.set(false);
-          this.trackingError.set(apiErrorMessage(error));
+          this.trackingSubmit.fail(error, { form: this.trackingForm });
         },
       });
   }
@@ -250,20 +267,11 @@ export class ShipmentDetailComponent {
   /** Creates a new timeline row; a chosen status also moves the shipment's own status. */
   submitEvent(): void {
     const id = this.shipmentId();
-    this.eventError.set(null);
-    clearApiErrors(this.eventForm);
-    if (id === null || this.eventBusy()) {
-      return;
-    }
-
-    if (this.eventForm.invalid) {
-      this.eventForm.markAllAsTouched();
-      this.eventError.set('validation.summary');
+    if (id === null || !this.eventSubmit.begin(this.eventForm)) {
       return;
     }
 
     const raw = this.eventForm.getRawValue();
-    this.eventBusy.set(true);
     this.api
       .addEvent(
         id,
@@ -279,30 +287,18 @@ export class ShipmentDetailComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.eventBusy.set(false);
+          this.eventSubmit.finish();
           this.toast.success('shipping.detail.events.success');
           this.eventForm.reset({ status: '', description: '', location: '', occurred_at: null });
           this.load(id);
         },
+        // Same taxonomy as every other write form: `fail()` maps a 422 onto
+        // `status`/`description`/`location`/`occurred_at` and keeps only what
+        // mapped nowhere for the banner.
         error: (error: ApiError) => {
-          this.eventBusy.set(false);
-          this.eventError.set(this.applyEventErrors(error));
+          this.eventSubmit.fail(error, { form: this.eventForm });
         },
       });
-  }
-
-  /**
-   * Lands a 422's field messages on the event form's own controls and answers
-   * the banner's text: the first message that mapped nowhere, or a generic
-   * summary when everything mapped (the fields say the rest).
-   */
-  private applyEventErrors(error: ApiError): string {
-    if (error.statusCode !== 422 || !error.errors) {
-      return apiErrorMessage(error);
-    }
-
-    const mapped = mapLaravelErrorsToForm(this.eventForm, error.errors as LaravelValidationErrors);
-    return mapped.unmapped[0] ?? 'validation.summary';
   }
 
   private load(id: number): void {

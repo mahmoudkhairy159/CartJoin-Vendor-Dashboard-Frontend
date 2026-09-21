@@ -1,111 +1,64 @@
-.product-form__image-preview {
-  width: 96px;
-  height: 96px;
+/*
+ * Five sections (details, classification, cover, gallery, dimensions) used to
+ * stack on whatever bottom margin each happened to carry, plus an `mt-25`
+ * sprinkled on some of them. One grid gap gives them a single rhythm — the
+ * same 25px `vendor-profile-form` uses.
+ */
+.product-form {
+  display: grid;
+  gap: 25px;
+
+  // A section's lede sits tight under its heading; the gap above belongs to
+  // the grid, not to the paragraph.
+  section > p.muted-color {
+    margin-block-end: 20px;
+  }
+
+  section > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+.product-form__actions {
+  gap: 10px;
+  padding-block-start: 5px;
+}
+
+/*
+ * The gallery drop zone is the only `.app-dialog__drop` on a full page rather
+ * than inside a dialog, so it gets the page's measure instead of a dialog's
+ * width, and a disabled state the dialog version never needed: the input is
+ * `disabled` once ten files are queued, and a pointer-events-off zone is what
+ * stops the dashed border still reading as clickable.
+ */
+.product-form__drop {
+  max-width: 640px;
+}
+
+.product-form__drop--disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/*
+ * Each queued file is echoed as an `.app-dialog__chosen` row. Images are the
+ * one upload where the name alone does not identify the file, so the row
+ * leads with the thumbnail the old preview grid carried.
+ */
+.product-form__chosen-thumb {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
   object-fit: cover;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: 6px;
   background-color: var(--appMutedSurfaceColor);
 }
 
-.product-form__image-input {
-  display: block;
-  margin-bottom: 8px;
-}
+.product-form__chosen {
+  max-width: 640px;
 
-// Renamed from `.app-link-button`, which LOOKED like a global `app-`
-// utility but was scoped to this component by view encapsulation — so
-// `vendor-admin-invite-list`, which also writes `class="app-link-button"`,
-// got no styling at all from it. This is the product form's own control;
-// a genuinely shared link-button belongs in `src/styles/_ui-kit.scss`.
-.product-form__link-button {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--appPrimaryColor, var(--blackColor));
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--dangerColor);
-  }
-}
-
-/* --- Gallery additions (multipart `images[]` riding on the write) --- */
-
-.product-form__gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 10px;
-  margin-block-end: 10px;
-}
-
-.product-form__gallery-item {
-  position: relative;
-  margin: 0;
-
-  img {
-    display: block;
-    inline-size: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border: 1px solid var(--appBorderColor);
-    border-radius: 8px;
-    background-color: var(--appMutedSurfaceColor);
-  }
-}
-
-.product-form__gallery-remove {
-  position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
-    outline-offset: 2px;
-  }
-}
-
-.product-form__gallery-dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 22px 14px;
-  border: 1px dashed var(--appBorderColor);
-  border-radius: 10px;
-  background-color: color-mix(in srgb, var(--heraBlueColor) 4%, transparent);
-  color: var(--paragraphColor);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--heraBlueColor) 45%, var(--appBorderColor));
-  }
-
-  i {
-    font-size: 20px;
-    color: var(--heraBlueColor);
-  }
-
-  &--full {
-    opacity: 0.5;
-    pointer-events: none;
+  + .product-form__chosen {
+    margin-block-start: 8px;
   }
 }
