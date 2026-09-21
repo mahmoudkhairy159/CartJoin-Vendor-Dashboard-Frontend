@@ -27,7 +27,11 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'reviews.questions.actions.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -79,12 +83,17 @@
         <mat-card-content>
           @if (hasAnswer()) {
             @for (answer of answers(); track answer.id) {
-              <div class="question-detail__answer" [attr.data-testid]="'question-answer-' + answer.id">
+              <div
+                class="question-detail__answer"
+                [attr.data-testid]="'question-answer-' + answer.id"
+              >
                 <p class="mb-0">{{ answer.answer }}</p>
               </div>
             }
           } @else {
-            <p class="muted-color mb-15">{{ 'reviews.questions.answer.description' | translate }}</p>
+            <p class="muted-color mb-15">
+              {{ 'reviews.questions.answer.description' | translate }}
+            </p>
 
             @if (answerError(); as summary) {
               <app-alert tone="danger" data-testid="question-answer-error">
@@ -101,6 +110,13 @@
                 <label class="d-block mb-12 fw-semibold gray-color" for="question-answer-body">
                   {{ 'reviews.questions.fields.answer' | translate }}<span>*</span>
                 </label>
+                <!--
+                  The page-level alert above is the 5xx/throttle surface; a 422
+                  on `answer` maps onto the control, and without this pair the
+                  only field-level error was an unassociated <span> — a screen
+                  reader heard nothing when the one field on the form was
+                  rejected.
+                -->
                 <textarea
                   id="question-answer-body"
                   class="input-control"
@@ -109,9 +125,13 @@
                   [maxlength]="answerMaxLength"
                   formControlName="answer"
                   data-testid="question-answer-body"
+                  [attr.aria-invalid]="answerFieldError() ? 'true' : null"
+                  [attr.aria-describedby]="answerFieldError() ? 'question-answer-body-error' : null"
                 ></textarea>
                 @if (answerFieldError(); as error) {
-                  <span class="form-text text-danger">{{ error | translate }}</span>
+                  <p class="app-field-error" id="question-answer-body-error" role="alert">
+                    {{ error | translate }}
+                  </p>
                 }
               </div>
 
@@ -121,7 +141,7 @@
                   variant="primary"
                   icon="ri-reply-line"
                   testId="question-answer-submit"
-                  [disabled]="answerBusy()"
+                  [loading]="answerBusy()"
                 >
                   {{ 'reviews.questions.answer.confirm' | translate }}
                 </app-action-button>

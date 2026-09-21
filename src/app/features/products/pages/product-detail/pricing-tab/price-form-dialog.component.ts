@@ -15,8 +15,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { ProductPriceType, ProductPriceTypeValues } from '@domain/enums/product-price-type';
 import { ProductVariantSummary } from '@domain/models/product.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
-import { MoneyInputComponent, moneyStringValidator } from '@shared/components/money-input/money-input.component';
+import {
+  MoneyInputComponent,
+  moneyStringValidator,
+} from '@shared/components/money-input/money-input.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { dateRangeValidator } from '@shared/forms/date-range.validator';
@@ -58,10 +62,12 @@ export interface PriceFormDialogData {
     MatDialogContent,
     MatDialogActions,
     MatSelectModule,
+    ActionButtonComponent,
     DateFieldComponent,
     MoneyInputComponent,
   ],
   templateUrl: './price-form-dialog.component.html',
+  styleUrl: './price-form-dialog.component.scss',
 })
 export class PriceFormDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -101,7 +107,9 @@ export class PriceFormDialogComponent {
     { validators: [dateRangeValidator('start_at', 'end_at', { allowEqual: true })] },
   );
 
-  error(controlName: 'variant_id' | 'type' | 'price' | 'min_quantity' | 'start_at' | 'end_at'): string | null {
+  error(
+    controlName: 'variant_id' | 'type' | 'price' | 'min_quantity' | 'start_at' | 'end_at',
+  ): string | null {
     if (controlName === 'price') {
       return fieldError(this.form.controls.price, { pattern: 'validation.moneyFormat' });
     }

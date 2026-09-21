@@ -21,11 +21,20 @@ import { VendorAdminInvite } from '../../models/vendor-admin-invite.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableColumn,
+} from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { FilterBarComponent, FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+} from '@shared/components/filter-bar/filter-bar.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
-import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusChipComponent,
+  StatusChipVariant,
+} from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import {
@@ -75,7 +84,7 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
       [title]="'vendorStaff.invites.list.title' | translate"
       [count]="page()?.pagination.total ?? null"
     >
-      <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
+      <div entityCardActions class="d-flex align-items-center vendor-admin-invite-list__toolbar">
         <!--
           app-action-button renders its anchor branch when routerLink is set, so
           this stays a real link while picking up the shared toolbar styling —
@@ -146,7 +155,7 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
             </ng-template>
 
             <ng-template appDataTableCell="actions" let-row>
-              <span class="d-inline-flex align-items-center gap-2">
+              <span class="d-inline-flex align-items-center vendor-admin-invite-list__row-actions">
                 <button
                   *appHasPermission="permissionsMap.create"
                   type="button"
@@ -172,6 +181,7 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
       </app-list-page>
     </app-entity-card>
   `,
+  styleUrl: './vendor-admin-invite-list.component.scss',
 })
 export class VendorAdminInviteListComponent implements OnInit {
   private readonly api = inject(VendorAdminsApiService);

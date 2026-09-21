@@ -1,12 +1,19 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogActions,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -41,12 +48,14 @@ export interface InvoiceDetailsDialogData {
     MatDialogContent,
     MatDialogActions,
     MoneyPipe,
+    ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
     EntityLinkComponent,
     StatusChipComponent,
   ],
   templateUrl: './invoice-details-dialog.component.html',
+  styleUrl: './invoice-details-dialog.component.scss',
 })
 export class InvoiceDetailsDialogComponent {
   private readonly i18n = inject(I18nService);
@@ -61,8 +70,12 @@ export class InvoiceDetailsDialogComponent {
   readonly statusLabels = computed(() => invoiceStatusLabels(this.i18n));
 
   readonly issuedAt = computed(() => this.formatDate(this.invoice.issued_at));
-  readonly dueAt = computed(() => (this.invoice.due_at ? this.formatDate(this.invoice.due_at) : null));
-  readonly paidAt = computed(() => (this.invoice.paid_at ? this.formatDate(this.invoice.paid_at) : null));
+  readonly dueAt = computed(() =>
+    this.invoice.due_at ? this.formatDate(this.invoice.due_at) : null,
+  );
+  readonly paidAt = computed(() =>
+    this.invoice.paid_at ? this.formatDate(this.invoice.paid_at) : null,
+  );
 
   /**
    * The invoice's currency code, or `null` when the relation was not eager

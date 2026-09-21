@@ -1,0 +1,25 @@
+/*
+ * Read-only dialog, so the rhythm is set here rather than by the form-group
+ * rules in `_overlays.scss` (which only reach `.tagus-form-group`). The
+ * sections themselves are spaced by `.app-dialog__section + .app-dialog__section`;
+ * what that leaves undefined is the spacing *inside* a section, which was
+ * carried by a per-paragraph `mb-4` / `mb-0` pair that had to be re-picked
+ * every time a line became conditional.
+ */
+.invoice-details-dialog__row {
+  margin: 0 0 4px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/*
+ * The status chip, the issue date and the order link read as one line of
+ * identity above the first section, not as a section of their own — so they
+ * sit above the first section rule with the lede's own spacing.
+ */
+.invoice-details-dialog__meta {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}

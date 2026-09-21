@@ -1,3 +1,23 @@
+/* One rhythm for the two sections and the action bar, rather than the `mt-25`
+   utilities they were held together with. Same 25px the other forms use. */
+form {
+  display: grid;
+  gap: 25px;
+}
+
+form section > p.muted-color {
+  margin-block-end: 20px;
+}
+
+form section > :last-child {
+  margin-block-end: 0;
+}
+
+.inventory-adjustment-form__actions {
+  gap: 10px;
+  padding-block-start: 5px;
+}
+
 .inventory-adjustment-form__row {
   margin-block-end: 8px;
   padding-block-end: 8px;

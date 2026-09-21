@@ -82,7 +82,7 @@ import {
       [title]="'vendorStaff.list.title' | translate"
       [count]="page()?.pagination.total ?? null"
     >
-      <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
+      <div entityCardActions class="d-flex align-items-center vendor-admin-list__toolbar">
         <app-filter-bar
           [searchLabel]="'nav.searchPlaceholder' | translate"
           [searchHint]="'vendorStaff.filters.searchHint' | translate"
@@ -144,7 +144,14 @@ import {
           (retry)="retry()"
         />
       } @else if (page(); as staffPage) {
+        <!--
+          The body needs a __body class for the shared dim-while-refetching
+          rule in _list-toolbar.scss, which matches
+          [class*='__body'].is-refreshing — without one, is-refreshing landed
+          on an element no rule selected and a refetch gave no feedback.
+        -->
         <div
+          class="vendor-admin-list__body"
           [class.is-refreshing]="status() === 'loading'"
           [attr.aria-busy]="status() === 'loading' ? 'true' : null"
         >
@@ -181,12 +188,18 @@ import {
                     #rowMenuTrigger="matMenuTrigger"
                     [class.is-open]="rowMenuTrigger.menuOpen"
                     [attr.data-testid]="'vendor-staff-row-menu-' + row.id"
-                    [attr.aria-label]="'vendorStaff.list.actionsFor' | translate: { name: row.name ?? row.id }"
+                    [attr.aria-label]="
+                      'vendorStaff.list.actionsFor' | translate: { name: row.name ?? row.id }
+                    "
                     [matMenuTriggerFor]="rowActionsMenu"
                   >
                     <i class="ri-more-2-fill" aria-hidden="true"></i>
                   </button>
-                  <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                  <mat-menu
+                    #rowActionsMenu="matMenu"
+                    class="dotMenu two monthMenu"
+                    xPosition="before"
+                  >
                     <a mat-menu-item class="position-relative" [routerLink]="detailLink(row)">
                       <i class="ri-eye-line" aria-hidden="true"></i>
                       <span>{{ 'vendorStaff.actions.view' | translate }}</span>
@@ -209,8 +222,10 @@ import {
                     >
                       <i class="ri-toggle-line" aria-hidden="true"></i>
                       <span>{{
-                        (row.is_active ? 'vendorStaff.actions.deactivate' : 'vendorStaff.actions.activate')
-                          | translate
+                        (row.is_active
+                          ? 'vendorStaff.actions.deactivate'
+                          : 'vendorStaff.actions.activate'
+                        ) | translate
                       }}</span>
                     </button>
                     <button
@@ -248,6 +263,7 @@ import {
       }
     </app-entity-card>
   `,
+  styleUrl: './vendor-admin-list.component.scss',
 })
 export class VendorAdminListComponent implements OnInit {
   private readonly api = inject(VendorAdminsApiService);

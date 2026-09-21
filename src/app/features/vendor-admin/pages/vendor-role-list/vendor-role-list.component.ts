@@ -69,7 +69,7 @@ import {
       [title]="'vendorRoles.list.title' | translate"
       [count]="page()?.pagination.total ?? null"
     >
-      <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
+      <div entityCardActions class="d-flex align-items-center vendor-role-list__toolbar">
         <app-filter-bar
           [searchLabel]="'nav.searchPlaceholder' | translate"
           [clearLabel]="'filters.clearAll' | translate"
@@ -181,6 +181,7 @@ import {
       </app-list-page>
     </app-entity-card>
   `,
+  styleUrl: './vendor-role-list.component.scss',
 })
 export class VendorRoleListComponent implements OnInit {
   private readonly api = inject(VendorRolesApiService);

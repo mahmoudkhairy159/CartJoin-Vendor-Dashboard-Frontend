@@ -6,8 +6,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
@@ -22,6 +22,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
+  REPORT_DATE_PATTERN,
   REPORT_GRANULARITIES,
   REPORT_TYPES,
   ReportExportStatus,
@@ -30,7 +31,6 @@ import {
   ReportType,
   isReportType,
   isTerminalReportExportStatus,
-  isValidReportRange,
   splitReportData,
 } from '@domain/models/report.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -44,6 +44,8 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { dateRangeValidator } from '@shared/forms/date-range.validator';
+import { fieldError } from '@shared/forms/form-errors';
 import { PageStatus } from '@shared/utils/page-status';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import { ReportsApiService } from '../../services/reports-api.service';
@@ -94,7 +96,7 @@ const POLL_TIMEOUT_MS = 120000;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule,
+    ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
@@ -113,6 +115,7 @@ const POLL_TIMEOUT_MS = 120000;
   styleUrl: './report-view.component.scss',
 })
 export class ReportViewComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ReportsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -126,13 +129,57 @@ export class ReportViewComponent {
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
-  readonly rangeError = signal<string | null>(null);
   readonly record = signal<ReportPayload | null>(null);
 
   readonly type = signal<ReportType>('revenue');
   readonly period = signal<ReportGranularity>('daily');
-  readonly from = signal(today());
-  readonly to = signal(today());
+
+  /**
+   * The period is a real form group, so its messages come from `fieldError`
+   * and the shared `dateRangeValidator` instead of the one ad-hoc string this
+   * screen used to set for every kind of bad range.
+   *
+   * The rules mirror `ReportController::period()`'s own `abort_unless`:
+   * `preg_match('/^\d{4}-\d{2}-\d{2}$/')` per date and `$start <= $end` across
+   * the pair — `allowEqual`, because a single-day period is legal and is the
+   * default. They are enforced client-side because that `abort_unless` answers
+   * a **bare 422 with no validation body**: there would be nothing to map onto
+   * a field.
+   *
+   * Neither date carries the required asterisk: the backend defaults `from` to
+   * today and `to` to `from`, so both are optional there. `Validators.required`
+   * stays anyway because the *default only applies to an absent key* — this
+   * screen always sends both, and an empty `from=` would fail the pattern and
+   * come back as that same bodyless 422.
+   */
+  readonly rangeForm = this.fb.group(
+    {
+      from: this.fb.control(today(), [
+        Validators.required,
+        Validators.pattern(REPORT_DATE_PATTERN),
+      ]),
+      to: this.fb.control(today(), [Validators.required, Validators.pattern(REPORT_DATE_PATTERN)]),
+    },
+    { validators: dateRangeValidator('from', 'to', { allowEqual: true }) },
+  );
+
+  private readonly rangeValue = toSignal(this.rangeForm.valueChanges, {
+    initialValue: this.rangeForm.getRawValue(),
+  });
+
+  readonly from = computed(() => this.rangeValue().from ?? '');
+  readonly to = computed(() => this.rangeValue().to ?? '');
+
+  /**
+   * The ordering failure is a GROUP error — it belongs to neither date on its
+   * own, so it stays the card-level alert rather than a field message. A
+   * `FormGroup`'s error state is not reactive, hence the read of the value
+   * signal to drive recomputation.
+   */
+  readonly rangeError = computed<string | null>(() => {
+    const { from, to } = this.rangeValue();
+    return from && to && this.rangeForm.hasError('dateRange') ? 'validation.dateRange' : null;
+  });
 
   readonly exportStatus = signal<ReportExportStatus | null>(null);
   readonly exporting = signal(false);
@@ -189,6 +236,12 @@ export class ReportViewComponent {
       this.reload();
     });
 
+    // The dates are controls now, so re-reading on change is a subscription
+    // rather than two setter methods.
+    this.rangeForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.destroyRef.onDestroy(() => this.poll?.unsubscribe());
   }
 
@@ -202,32 +255,25 @@ export class ReportViewComponent {
     this.reload();
   }
 
-  setFrom(value: string): void {
-    this.from.set(value);
-    // The server defaults `to` to `from`; keeping them in step avoids an
-    // accidental backwards range, which is a 422.
-    if (this.to() < value) {
-      this.to.set(value);
-    }
-    this.reload();
+  fromError(): string | null {
+    return fieldError(this.rangeForm.controls.from);
   }
 
-  setTo(value: string): void {
-    this.to.set(value);
-    this.reload();
+  toError(): string | null {
+    return fieldError(this.rangeForm.controls.to);
   }
 
   reload(): void {
-    // `abort_unless` answers a bare 422 with no body, so the rules are checked
-    // here to produce a message worth reading.
-    if (!isValidReportRange(this.from(), this.to())) {
-      this.rangeError.set('reports.errors.range');
+    // A backwards range used to be silently clamped forward on `from`; it is
+    // now reported, because `dateRangeValidator` gives the reader a message
+    // instead of moving the date they just picked.
+    if (this.rangeForm.invalid) {
+      this.rangeForm.markAllAsTouched();
       this.status.set('ready');
       this.record.set(null);
       return;
     }
 
-    this.rangeError.set(null);
     this.status.set('loading');
 
     this.api
@@ -286,7 +332,7 @@ export class ReportViewComponent {
 
   /** Queues an export of exactly what is on screen, then polls for it. */
   startExport(): void {
-    if (this.exporting() || !isValidReportRange(this.from(), this.to())) {
+    if (this.exporting() || this.rangeForm.invalid) {
       return;
     }
 

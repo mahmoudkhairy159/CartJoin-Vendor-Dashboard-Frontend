@@ -26,12 +26,19 @@
         />
         <app-status-chip
           [value]="record.is_verified_purchase ? 1 : 0"
-          [labelMap]="{ '1': ('reviews.verified' | translate), '0': ('reviews.unverified' | translate) }"
+          [labelMap]="{
+            '1': ('reviews.verified' | translate),
+            '0': ('reviews.unverified' | translate),
+          }"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'reviews.actions.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -112,7 +119,10 @@
               response, ever.
             -->
             @for (response of responses(); track response.id) {
-              <div class="review-detail__response" [attr.data-testid]="'review-response-' + response.id">
+              <div
+                class="review-detail__response"
+                [attr.data-testid]="'review-response-' + response.id"
+              >
                 <p class="mb-0">{{ response.body }}</p>
               </div>
             }
@@ -134,6 +144,13 @@
                 <label class="d-block mb-12 fw-semibold gray-color" for="review-response-body">
                   {{ 'reviews.fields.reply' | translate }}<span>*</span>
                 </label>
+                <!--
+                  The page-level alert above is the 5xx/throttle surface; a 422
+                  on `body` maps onto the control, and without this pair the
+                  only field-level error was an unassociated <span> — a screen
+                  reader heard nothing when the one field on the form was
+                  rejected.
+                -->
                 <textarea
                   id="review-response-body"
                   class="input-control"
@@ -142,9 +159,13 @@
                   [maxlength]="responseMaxLength"
                   formControlName="body"
                   data-testid="review-response-body"
+                  [attr.aria-invalid]="bodyError() ? 'true' : null"
+                  [attr.aria-describedby]="bodyError() ? 'review-response-body-error' : null"
                 ></textarea>
                 @if (bodyError(); as error) {
-                  <span class="form-text text-danger">{{ error | translate }}</span>
+                  <p class="app-field-error" id="review-response-body-error" role="alert">
+                    {{ error | translate }}
+                  </p>
                 }
               </div>
 
@@ -154,7 +175,7 @@
                   variant="primary"
                   icon="ri-reply-line"
                   testId="review-respond-submit"
-                  [disabled]="respondBusy()"
+                  [loading]="respondBusy()"
                 >
                   {{ 'reviews.respond.confirm' | translate }}
                 </app-action-button>

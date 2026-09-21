@@ -32,7 +32,7 @@
       <h5 class="mb-0">{{ titleKey() | translate }}</h5>
     </mat-card-header>
     <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form class="vendor-staff-form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="vendor-admin-form__summary">
             {{ summary | translate }}
@@ -40,12 +40,13 @@
         }
 
         <section>
-          <h6 class="mb-15">{{ 'vendorStaff.form.sections.account' | translate }}</h6>
+          <h5 class="fw-semibold mb-8">{{ 'vendorStaff.form.sections.account' | translate }}</h5>
+          <p class="muted-color">{{ 'vendorStaff.form.sections.accountLede' | translate }}</p>
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-semibold gray-color" for="staff-name">
-                  {{ 'vendorStaff.form.fields.name' | translate }} *
+                  {{ 'vendorStaff.form.fields.name' | translate }} <span>*</span>
                 </label>
                 <input
                   id="staff-name"
@@ -68,7 +69,7 @@
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-semibold gray-color" for="staff-email">
-                  {{ 'vendorStaff.form.fields.email' | translate }} *
+                  {{ 'vendorStaff.form.fields.email' | translate }} <span>*</span>
                 </label>
                 <input
                   id="staff-email"
@@ -103,8 +104,10 @@
               <app-password-field
                 formControlName="password"
                 [label]="
-                  (isCreateMode() ? 'vendorStaff.form.fields.password' : 'vendorStaff.form.fields.newPassword')
-                    | translate
+                  (isCreateMode()
+                    ? 'vendorStaff.form.fields.password'
+                    : 'vendorStaff.form.fields.newPassword'
+                  ) | translate
                 "
                 [required]="isCreateMode()"
                 [showPolicy]="true"
@@ -132,8 +135,9 @@
           </div>
         </section>
 
-        <section class="mt-25" [formGroup]="form.controls.profile">
-          <h6 class="mb-15">{{ 'vendorStaff.form.sections.profile' | translate }}</h6>
+        <section [formGroup]="form.controls.profile">
+          <h5 class="fw-semibold mb-8">{{ 'vendorStaff.form.sections.profile' | translate }}</h5>
+          <p class="muted-color">{{ 'vendorStaff.form.sections.profileLede' | translate }}</p>
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
@@ -195,7 +199,9 @@
                   formControlName="date_of_birth"
                   data-testid="staff-dob"
                   [attr.aria-invalid]="error('profile.date_of_birth') ? 'true' : null"
-                  [attr.aria-describedby]="error('profile.date_of_birth') ? 'staff-dob-error' : null"
+                  [attr.aria-describedby]="
+                    error('profile.date_of_birth') ? 'staff-dob-error' : null
+                  "
                 />
                 @if (error('profile.date_of_birth'); as message) {
                   <p class="app-field-error" id="staff-dob-error" role="alert">
@@ -264,8 +270,16 @@
           </div>
         </section>
 
-        <section class="mt-25" [formGroup]="form.controls.address">
-          <h6 class="mb-15">{{ 'vendorStaff.form.sections.address' | translate }}</h6>
+        <section [formGroup]="form.controls.address">
+          <h5 class="fw-semibold mb-8">{{ 'vendorStaff.form.sections.address' | translate }}</h5>
+          <!--
+            `address.address` is `required_with:address` in
+            Store/UpdateVendorAdminRequest, and the payload ships the whole
+            `address{}` bag as soon as one of its fields is filled — so the
+            street address flips from optional to required with its siblings.
+            The lede says so before the 422 does.
+          -->
+          <p class="muted-color">{{ 'vendorStaff.form.sections.addressLede' | translate }}</p>
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
@@ -279,7 +293,9 @@
                   formControlName="type"
                   data-testid="staff-address-type"
                   [aria-label]="'vendorStaff.form.fields.addressType' | translate"
-                  [attr.aria-describedby]="error('address.type') ? 'staff-address-type-error' : null"
+                  [attr.aria-describedby]="
+                    error('address.type') ? 'staff-address-type-error' : null
+                  "
                 >
                   @for (type of addressTypes; track type) {
                     <mat-option [value]="type">
@@ -379,6 +395,9 @@
               <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-semibold gray-color" for="staff-address-line">
                   {{ 'vendorStaff.form.fields.addressLine' | translate }}
+                  @if (addressLineRequired()) {
+                    <span>*</span>
+                  }
                 </label>
                 <input
                   id="staff-address-line"
@@ -387,6 +406,7 @@
                   dir="auto"
                   formControlName="address"
                   data-testid="staff-address-line"
+                  [attr.aria-required]="addressLineRequired() ? 'true' : null"
                   [attr.aria-invalid]="error('address.address') ? 'true' : null"
                   [attr.aria-describedby]="
                     error('address.address') ? 'staff-address-line-error' : null
@@ -407,7 +427,7 @@
           />
         </section>
 
-        <div class="d-flex flex-wrap gap-2 mt-25">
+        <div class="vendor-staff-form__actions d-flex flex-wrap gap-2">
           <app-action-button
             type="submit"
             variant="primary"
@@ -422,6 +442,7 @@
             variant="secondary"
             icon="ri-arrow-go-back-line"
             testId="cancel-vendor-staff"
+            [disabled]="busy()"
             (clicked)="backToList()"
           >
             {{ 'actions.cancel' | translate }}

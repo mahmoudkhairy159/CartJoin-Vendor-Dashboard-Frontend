@@ -12,6 +12,10 @@
   </div>
 
   <div mat-dialog-content>
+    <p class="app-dialog__lede muted-color">
+      {{ 'shippingLabels.form.lede' | translate }}
+    </p>
+
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (purchaseDisabled()) {
         <app-alert tone="warning" data-testid="label-form__purchase-disabled">
@@ -23,74 +27,163 @@
         </app-alert>
       }
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="label-provider-id">
-          {{ 'shippingLabels.form.fields.providerId' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <input
-            id="label-provider-id"
-            matInput
-            type="number"
-            dir="ltr"
-            formControlName="provider_id"
-          />
-          @if (error('provider_id'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
-        <p class="muted-color mb-0">{{ 'shippingLabels.form.providerIdHint' | translate }}</p>
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'shippingLabels.form.sections.carrier' | translate }}
+        </h5>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="label-provider-id">
+            {{ 'shippingLabels.form.fields.providerId' | translate }}
+            <!-- `provider_id` => `required|integer|exists:shipping_providers,id`. -->
+            <span>*</span>
+          </label>
+          <mat-form-field appearance="fill">
+            <input
+              id="label-provider-id"
+              matInput
+              type="number"
+              min="1"
+              step="1"
+              dir="ltr"
+              formControlName="provider_id"
+              [attr.aria-invalid]="error('provider_id') ? 'true' : null"
+              [attr.aria-describedby]="
+                error('provider_id')
+                  ? 'label-provider-id-error label-provider-id-hint'
+                  : 'label-provider-id-hint'
+              "
+            />
+            @if (error('provider_id'); as message) {
+              <mat-error id="label-provider-id-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="app-dialog__hint" id="label-provider-id-hint">
+            {{ 'shippingLabels.form.providerIdHint' | translate }}
+          </p>
+        </div>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="label-tracking-number">
+            {{ 'shippingLabels.form.fields.trackingNumber' | translate }}
+          </label>
+          <mat-form-field appearance="fill">
+            <input
+              id="label-tracking-number"
+              matInput
+              dir="ltr"
+              formControlName="tracking_number"
+              [maxlength]="trackingNumberMaxLength"
+              autocomplete="off"
+              [attr.aria-invalid]="error('tracking_number') ? 'true' : null"
+              [attr.aria-describedby]="
+                error('tracking_number')
+                  ? 'label-tracking-number-error label-tracking-number-hint'
+                  : 'label-tracking-number-hint'
+              "
+            />
+            @if (error('tracking_number'); as message) {
+              <mat-error id="label-tracking-number-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="app-dialog__hint" id="label-tracking-number-hint">
+            {{ 'shippingLabels.form.trackingNumberHint' | translate }}
+          </p>
+        </div>
       </div>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="label-tracking-number">
-          {{ 'shippingLabels.form.fields.trackingNumber' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <input
-            id="label-tracking-number"
-            matInput
-            dir="ltr"
-            formControlName="tracking_number"
-          />
-          @if (error('tracking_number'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
-      </div>
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'shippingLabels.form.sections.file' | translate }}
+        </h5>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="label-file">
-          {{ 'shippingLabels.form.fields.file' | translate }}
-        </label>
-        <input
-          id="label-file"
-          type="file"
-          class="input-control"
-          [accept]="accept"
-          (change)="onFileChange($event)"
-        />
-        @if (fileError(); as message) {
-          <p class="app-field-error" role="alert">{{ message | translate }}</p>
-        }
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="label-file">
+            {{ 'shippingLabels.form.fields.file' | translate }}
+            <!--
+              No required marker: `label` is `sometimes|file|...` in
+              `StoreVendorShipmentLabelRequest`. The carrier-driven path
+              (REQ-048-002) populates the file from `purchaseLabel()`, so an
+              upload with no file attached is a legitimate request.
+            -->
+          </label>
+
+          <!--
+            The app's shared dropzone (`.app-dialog__drop` in `_overlays.scss`)
+            rather than a bare `input[type=file]`: drag-and-drop, the five
+            accepted extensions and the 10 MB cap (`mimes:pdf,zpl,png,jpg,jpeg`,
+            `max:10240` KB) stated before the pick, and the chosen file echoed
+            back with its size so an over-cap file is obvious without a 422.
+          -->
+          <div
+            class="app-dialog__drop"
+            [class.is-dragging]="dragging()"
+            [class.is-invalid]="!!fileError()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+          >
+            <input
+              id="label-file"
+              class="app-dialog__file-input"
+              type="file"
+              [accept]="accept"
+              [attr.aria-invalid]="fileError() ? 'true' : null"
+              [attr.aria-describedby]="
+                fileError() ? 'label-file-error label-file-hint' : 'label-file-hint'
+              "
+              data-testid="label-file-input"
+              (change)="onFileChange($event)"
+            />
+            <div class="app-dialog__drop-inner">
+              <i class="ri-upload-cloud-2-line app-dialog__drop-icon" aria-hidden="true"></i>
+              <p class="app-dialog__prompt">
+                {{ 'shippingLabels.form.dropPrompt' | translate }}
+              </p>
+              <p class="app-dialog__hint" id="label-file-hint" data-testid="label-file-hint">
+                {{ 'shippingLabels.form.fileHint' | translate: fileHintParams }}
+              </p>
+            </div>
+          </div>
+
+          @if (selectedFile(); as chosen) {
+            <p class="app-dialog__chosen" data-testid="label-file-selected">
+              <i class="ri-attachment-2" aria-hidden="true"></i>
+              <bdi class="app-dialog__chosen-name" dir="auto">{{ chosen.name }}</bdi>
+              <span class="app-dialog__chosen-size">{{ readableSize(chosen.size) }}</span>
+              <button
+                type="button"
+                class="app-dialog__remove"
+                data-testid="label-file-remove"
+                (click)="clearFile()"
+              >
+                {{ 'actions.remove' | translate }}
+              </button>
+            </p>
+          }
+
+          @if (fileError(); as message) {
+            <p class="app-field-error" role="alert" id="label-file-error">
+              {{ message | translate }}
+            </p>
+          }
+        </div>
       </div>
     </form>
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="label-form-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-upload-2-line"
+      testId="label-form-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-upload-2-line" aria-hidden="true"></i>
       {{ 'shippingLabels.form.actions.upload' | translate }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

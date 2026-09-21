@@ -19,6 +19,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ToastService } from '@core/notifications/toast.service';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { Settlement } from '../../models/settlement.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -56,6 +57,7 @@ import {
     TranslatePipe,
     MatButtonModule,
     MoneyPipe,
+    ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,

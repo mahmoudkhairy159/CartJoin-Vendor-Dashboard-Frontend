@@ -1,88 +1,117 @@
 <mat-card class="mb-25 tagus-card">
-  <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
+  <!--
+    `border-bottom` is the card chrome every other screen's header has; it was
+    traded away for `d-flex flex-wrap gap-2` to fit the export button in. The
+    action goes in the same `.tagus-card-header-actions` row `app-entity-card`
+    projects into instead, so the rule stays.
+  -->
+  <mat-card-header class="border-bottom">
     <h5 class="mb-0">{{ 'reports.title' | translate }}</h5>
 
-    <app-action-button
-      *appHasPermission="permissions.export"
-      variant="secondary"
-      icon="ri-download-2-line"
-      testId="export-report"
-      [disabled]="exporting()"
-      (clicked)="startExport()"
-    >
-      {{ 'reports.export.action' | translate }}
-    </app-action-button>
+    <div class="d-flex align-items-center tagus-card-header-actions">
+      <app-action-button
+        *appHasPermission="permissions.export"
+        variant="secondary"
+        icon="ri-download-2-line"
+        testId="export-report"
+        [loading]="exporting()"
+        (clicked)="startExport()"
+      >
+        {{ 'reports.export.action' | translate }}
+      </app-action-button>
+    </div>
   </mat-card-header>
 
   <mat-card-content>
-    <div class="row">
-      <div class="col-lg-4">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="report-type">
-            {{ 'reports.fields.type' | translate }}
-          </label>
-          <mat-select
-            id="report-type"
-            class="input-control"
-            [value]="type()"
-            data-testid="report-type"
-            (valueChange)="selectType($event)"
-          >
-            @for (value of types; track value) {
-              <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
-            }
-          </mat-select>
+    <section>
+      <h5 class="fw-semibold mb-8">{{ 'reports.sections.selection' | translate }}</h5>
+      <!-- The period must match a generated snapshot exactly. -->
+      <p class="muted-color" id="report-period-hint">{{ 'reports.periodHint' | translate }}</p>
+
+      <form [formGroup]="rangeForm">
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="report-type">
+                {{ 'reports.fields.type' | translate }}
+              </label>
+              <!--
+                `<label for>` cannot name a `mat-select`: the id lands on a
+                `role="combobox"` div, which is not a labelable element — so
+                `[aria-label]` carries the accessible name. `aria-describedby`
+                goes through Material's own input, not `[attr.]`, because
+                `MatFormField._syncDescribedByIds()` rewrites the attribute.
+                `aria-invalid` is deliberately not bound: `MatSelect`
+                host-binds it from `errorState`, and neither of these two can
+                be invalid — their option lists are closed, and the only
+                failure on this card is the cross-field date range, which the
+                two date fields own.
+              -->
+              <mat-select
+                id="report-type"
+                class="input-control"
+                [value]="type()"
+                [aria-label]="'reports.fields.type' | translate"
+                aria-describedby="report-period-hint"
+                data-testid="report-type"
+                (valueChange)="selectType($event)"
+              >
+                @for (value of types; track value) {
+                  <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-2">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="report-period">
+                {{ 'reports.fields.period' | translate }}
+              </label>
+              <mat-select
+                id="report-period"
+                class="input-control"
+                [value]="period()"
+                [aria-label]="'reports.fields.period' | translate"
+                aria-describedby="report-period-hint"
+                data-testid="report-period"
+                (valueChange)="setPeriod($event)"
+              >
+                @for (value of granularities; track value) {
+                  <mat-option [value]="value">{{ granularityLabels()[value] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <app-date-field
+              formControlName="from"
+              inputId="report-from"
+              testId="report-from"
+              [label]="'reports.fields.from' | translate"
+              [error]="fromError()"
+            />
+          </div>
+
+          <div class="col-lg-3">
+            <app-date-field
+              formControlName="to"
+              inputId="report-to"
+              testId="report-to"
+              [label]="'reports.fields.to' | translate"
+              [error]="toError()"
+            />
+          </div>
         </div>
-      </div>
+      </form>
 
-      <div class="col-lg-2">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="report-period">
-            {{ 'reports.fields.period' | translate }}
-          </label>
-          <mat-select
-            id="report-period"
-            class="input-control"
-            [value]="period()"
-            data-testid="report-period"
-            (valueChange)="setPeriod($event)"
-          >
-            @for (value of granularities; track value) {
-              <mat-option [value]="value">{{ granularityLabels()[value] }}</mat-option>
-            }
-          </mat-select>
-        </div>
-      </div>
-
-      <div class="col-lg-3">
-        <app-date-field
-          [ngModel]="from()"
-          (ngModelChange)="setFrom($event)"
-          inputId="report-from"
-          testId="report-from"
-          [label]="'reports.fields.from' | translate"
-        />
-      </div>
-
-      <div class="col-lg-3">
-        <app-date-field
-          [ngModel]="to()"
-          (ngModelChange)="setTo($event)"
-          inputId="report-to"
-          testId="report-to"
-          [label]="'reports.fields.to' | translate"
-        />
-      </div>
-    </div>
-
-    <!-- The period must match a generated snapshot exactly. -->
-    <p class="muted-color mb-15">{{ 'reports.periodHint' | translate }}</p>
-
-    @if (rangeError(); as error) {
-      <app-alert tone="danger" data-testid="report-range-error">
-        {{ error | translate }}
-      </app-alert>
-    }
+      @if (rangeError(); as error) {
+        <app-alert tone="danger" data-testid="report-range-error">
+          {{ error | translate }}
+        </app-alert>
+      }
+    </section>
 
     @if (exportStatus(); as job) {
       <!-- This module's own vocabulary: queued / processing / ready / failed. -->
@@ -132,14 +161,19 @@
 
       <!-- Scalars as metrics; the keys are the generator's own. -->
       @if (metrics().length > 0) {
-        <dl class="reports__metrics">
-          @for (metric of metrics(); track metric.key) {
-            <div class="reports__metric">
-              <dt class="muted-color">{{ metricLabel(metric.key) }}</dt>
-              <dd class="mb-0">{{ formatValue(metric.value) }}</dd>
-            </div>
-          }
-        </dl>
+        <section class="mt-25">
+          <h5 class="fw-semibold mb-8">{{ 'reports.sections.totals' | translate }}</h5>
+          <p class="muted-color">{{ 'reports.sections.totalsLede' | translate }}</p>
+
+          <dl class="reports__metrics">
+            @for (metric of metrics(); track metric.key) {
+              <div class="reports__metric">
+                <dt class="muted-color">{{ metricLabel(metric.key) }}</dt>
+                <dd class="mb-0">{{ formatValue(metric.value) }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
       }
 
       <!--
@@ -150,7 +184,8 @@
       -->
       @for (table of tableViews(); track table.key) {
         <section class="mt-25">
-          <h6 class="mb-8">{{ table.label }}</h6>
+          <h5 class="fw-semibold mb-8">{{ table.label }}</h5>
+          <p class="muted-color">{{ 'reports.sections.tableLede' | translate }}</p>
 
           @if (table.rows.length > 0) {
             <app-data-table
@@ -168,7 +203,10 @@
       @if (rest(); as extra) {
         <!-- Anything neither scalar nor a list of records. -->
         <section class="mt-25">
-          <app-json-viewer [title]="'reports.otherData' | translate" [data]="extra" />
+          <h5 class="fw-semibold mb-8">{{ 'reports.otherData' | translate }}</h5>
+          <p class="muted-color">{{ 'reports.sections.otherLede' | translate }}</p>
+
+          <app-json-viewer [title]="'reports.otherDataToggle' | translate" [data]="extra" />
         </section>
       }
     }

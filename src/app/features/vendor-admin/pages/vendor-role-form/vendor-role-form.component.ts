@@ -36,6 +36,7 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -74,6 +75,7 @@ import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-admin.permissions';
     TranslatableInputComponent,
   ],
   templateUrl: './vendor-role-form.component.html',
+  styleUrl: './vendor-role-form.component.scss',
 })
 export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -122,14 +124,24 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
+  // Store/UpdateVendorRoleRequest, per supported locale:
+  //   `<locale>.name`        => required|string|max:255
+  //   `<locale>.description` => nullable|string|max:5000|min:3
+  // `minLength` skips empty values, so it stays compatible with `nullable`.
   readonly form = this.fb.group({
     en: this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]],
-      description: this.fb.control<string>('', Validators.maxLength(5000)),
+      name: ['', [Validators.required, Validators.maxLength(255)]],
+      description: this.fb.control<string>('', [
+        Validators.minLength(3),
+        Validators.maxLength(5000),
+      ]),
     }),
     ar: this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]],
-      description: this.fb.control<string>('', Validators.maxLength(5000)),
+      name: ['', [Validators.required, Validators.maxLength(255)]],
+      description: this.fb.control<string>('', [
+        Validators.minLength(3),
+        Validators.maxLength(5000),
+      ]),
     }),
     permission_type: this.fb.control<VendorRolePermissionType>(VendorRolePermissionType.ALL),
     permissions: this.fb.control<PermissionKey[]>([]),
@@ -137,13 +149,20 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     // Selecting 'all' clears the selection outright — a stale custom list must
-    // never ride along with an 'all' payload.
+    // never ride along with an 'all' payload. The validator follows
+    // `permissions => array|required_if:permission_type,custom`, so it exists
+    // only while the matrix is the thing being submitted.
     this.form.controls.permission_type.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
+        const permissions = this.form.controls.permissions;
         if (value === VendorRolePermissionType.ALL) {
-          this.form.controls.permissions.setValue([]);
+          permissions.clearValidators();
+          permissions.setValue([]);
+        } else {
+          permissions.setValidators(Validators.required);
         }
+        permissions.updateValueAndValidity();
       });
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -155,6 +174,20 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
 
   hasUnsavedChanges(): boolean {
     return this.form.dirty;
+  }
+
+  /**
+   * "This field is required" reads wrong for an accordion of checkboxes, so
+   * the `required_if` case gets its own wording; anything else (including a
+   * mapped 422 on `permissions` or `permissions.*`) falls through to the
+   * shared resolver.
+   */
+  permissionsError(): string | null {
+    const control = this.form.controls.permissions;
+    if ((control.touched || control.dirty) && control.hasError('required')) {
+      return 'vendorRoles.form.errors.permissionsRequired';
+    }
+    return fieldError(control);
   }
 
   onPermissionsChange(keys: readonly string[]): void {

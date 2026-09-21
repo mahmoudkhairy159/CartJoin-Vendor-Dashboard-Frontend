@@ -1,0 +1,13 @@
+/*
+ * Search + Create only, which is the case `_list-toolbar.scss` calls out: a
+ * search-only header shrinks to fit and drops Create onto a second line
+ * unless the cluster claims the leftover width. The `flex-wrap gap-3`
+ * utilities this replaced never did that.
+ */
+.vendor-role-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}

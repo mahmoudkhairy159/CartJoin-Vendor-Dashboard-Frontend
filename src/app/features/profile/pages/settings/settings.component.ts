@@ -61,9 +61,10 @@ import {
         <h5 class="mb-0">{{ 'accountSettings.title' | translate }}</h5>
       </mat-card-header>
 
-      <mat-card-content>
+      <mat-card-content class="account-settings">
         <form autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
           <h5 class="fw-semibold mb-8">{{ 'accountSettings.changePassword.title' | translate }}</h5>
+          <p class="muted-color">{{ 'accountSettings.changePassword.lede' | translate }}</p>
 
           @if (message(); as summary) {
             <!--
@@ -130,7 +131,13 @@ import {
           </app-action-button>
         </form>
 
-        <div class="mt-30 pt-25 border-top">
+        <!--
+          A section with its rule in the stylesheet, rather than the
+          mt-30/pt-25/border-top utilities that used to sit here: the two
+          groups on this card were held apart by spacing picked for this one
+          spot instead of by the page's own rhythm.
+        -->
+        <section class="account-settings__danger">
           <h5 class="fw-semibold mb-8 danger-color">
             {{ 'accountSettings.dangerZone.title' | translate }}
           </h5>
@@ -148,10 +155,11 @@ import {
               ) | translate
             }}
           </app-action-button>
-        </div>
+        </section>
       </mat-card-content>
     </mat-card>
   `,
+  styleUrl: './settings.component.scss',
 })
 export class SettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);

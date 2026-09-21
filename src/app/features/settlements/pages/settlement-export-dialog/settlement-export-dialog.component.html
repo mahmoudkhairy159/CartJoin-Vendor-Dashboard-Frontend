@@ -12,7 +12,7 @@
   </div>
 
   <div mat-dialog-content>
-    <p class="muted-color">{{ 'settlements.export.description' | translate }}</p>
+    <p class="app-dialog__lede muted-color">{{ 'settlements.export.description' | translate }}</p>
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
@@ -21,66 +21,96 @@
         </app-alert>
       }
 
-      <app-entity-select
-        [label]="'settlements.export.fields.currency' | translate"
-        [placeholder]="'settlements.export.fields.currencyPlaceholder' | translate"
-        [source]="currencySource"
-        [required]="true"
-        formControlName="currency_id"
-      />
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'settlements.export.sections.scope' | translate }}
+        </h5>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-from">
-          {{ 'settlements.export.fields.from' | translate }}
-        </label>
-        <input
-          id="settlement-export-from"
-          class="input-control"
-          type="date"
-          dir="ltr"
-          formControlName="from"
+        <!-- `currency_id` => `required|integer|min:1`; the picker renders its own marker. -->
+        <app-entity-select
+          [label]="'settlements.export.fields.currency' | translate"
+          [placeholder]="'settlements.export.fields.currencyPlaceholder' | translate"
+          [source]="currencySource"
+          [required]="true"
+          formControlName="currency_id"
         />
-        @if (error('from'); as message) {
-          <p class="app-field-error" role="alert">{{ message | translate }}</p>
-        }
       </div>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-to">
-          {{ 'settlements.export.fields.to' | translate }}
-        </label>
-        <input
-          id="settlement-export-to"
-          class="input-control"
-          type="date"
-          dir="ltr"
-          formControlName="to"
-        />
-        @if (error('to'); as message) {
-          <p class="app-field-error" role="alert">{{ message | translate }}</p>
-        }
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'settlements.export.sections.period' | translate }}
+        </h5>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-from">
+            {{ 'settlements.export.fields.from' | translate }}
+            <!-- `from` => `required|date`. -->
+            <span>*</span>
+          </label>
+          <input
+            id="settlement-export-from"
+            class="input-control"
+            type="date"
+            dir="ltr"
+            formControlName="from"
+            [attr.aria-invalid]="error('from') ? 'true' : null"
+            [attr.aria-describedby]="error('from') ? 'settlement-export-from-error' : null"
+          />
+          @if (error('from'); as message) {
+            <p class="app-field-error" role="alert" id="settlement-export-from-error">
+              {{ message | translate }}
+            </p>
+          }
+        </div>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-to">
+            {{ 'settlements.export.fields.to' | translate }}
+            <!-- `to` => `required|date|after:from`. -->
+            <span>*</span>
+          </label>
+          <input
+            id="settlement-export-to"
+            class="input-control"
+            type="date"
+            dir="ltr"
+            formControlName="to"
+            [attr.aria-invalid]="error('to') || rangeOrderError() ? 'true' : null"
+            [attr.aria-describedby]="
+              error('to') || rangeOrderError()
+                ? 'settlement-export-to-error settlement-export-to-hint'
+                : 'settlement-export-to-hint'
+            "
+          />
+          @if (error('to') || rangeOrderError(); as message) {
+            <p class="app-field-error" role="alert" id="settlement-export-to-error">
+              {{ message | translate }}
+            </p>
+          }
+          <p class="app-dialog__hint" id="settlement-export-to-hint">
+            {{ 'settlements.export.rangeHint' | translate }}
+          </p>
+        </div>
       </div>
 
-      <p class="muted-color settlement-export-dialog__hint">
+      <p class="app-dialog__hint settlement-export-dialog__notice">
         {{ 'settlements.export.notifyHint' | translate }}
       </p>
     </form>
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="settlement-export-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-file-download-line"
+      testId="settlement-export-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-file-download-line" aria-hidden="true"></i>
       {{ 'settlements.export.submit' | translate }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

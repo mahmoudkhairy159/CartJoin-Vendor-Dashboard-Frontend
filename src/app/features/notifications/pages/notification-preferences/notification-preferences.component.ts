@@ -23,6 +23,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { PageStatus } from '@shared/utils/page-status';
 import {
   NOTIFICATION_CHANNELS,
@@ -54,6 +55,16 @@ import { describeChannels, notificationChannelLabels } from '../notification-vie
  * defaults, which is why "all channels" is left unsent rather than
  * enumerated. There is no dedicated "update channels" endpoint — changing
  * channels re-subscribes with the full new list, it never diffs/patches.
+ *
+ * Payload shapes verified against `BaseUserNotificationController` (the vendor
+ * `NotificationController` only overrides `guard()`):
+ * - `TopicSubscriptionRequest` — `topic_key => ['required','string','max:191']`,
+ *   `channels => ['nullable','array','min:1']`, `channels.* => Rule::in(driver
+ *   keys)`. `min:1` is why an emptied channel set is refused here rather than
+ *   sent: `[]` would read as "defaults", not as "none".
+ * - `TopicUnsubscriptionRequest` — `topic_key` only, same rules.
+ * Both trim `topic_key` in `prepareForValidation()`; the keys come straight
+ * from `GET /notifications/topics`, so there is nothing to trim on this side.
  */
 @Component({
   selector: 'app-notification-preferences',
@@ -78,8 +89,18 @@ export class NotificationPreferencesComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  /**
+   * Used for its failure taxonomy only — `fail()` resolves offline / 403 /
+   * tenant-scope 404 / 429 / 5xx the same way every form in the app does.
+   * `begin()` is deliberately NOT used: its `busy` is a single flag, and one
+   * global flag is exactly the regression `busyTopics` below exists to
+   * prevent. There is no `FormGroup` here either — the toggles write straight
+   * through — so there is no control for `fieldError` to read.
+   */
+  private readonly saveSubmit = createAsyncFormSubmit();
 
   readonly channels = NOTIFICATION_CHANNELS;
+  readonly saveError = this.saveSubmit.formError;
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
@@ -141,6 +162,24 @@ export class NotificationPreferencesComponent {
     return this.channelLabels()[channel] ?? channel;
   }
 
+  /**
+   * A topic key is backend-supplied (`order.created`) — anything that is not
+   * alphanumeric is folded to `-` so the id stays usable as an
+   * `aria-labelledby` / `aria-describedby` token.
+   */
+  topicHeadingId(topicKey: string): string {
+    return `notification-topic-${this.slug(topicKey)}`;
+  }
+
+  channelsLedeId(topicKey: string): string {
+    return `notification-channels-${this.slug(topicKey)}-lede`;
+  }
+
+  /** "Email — Orders": the channel alone repeats once per topic on the page. */
+  channelToggleLabel(topic: NotificationTopic, channel: NotificationChannel): string {
+    return `${this.channelLabel(channel)} — ${topic.name || topic.key}`;
+  }
+
   describe(channels: readonly string[]): string {
     return describeChannels(channels, this.channelLabels(), this.dash());
   }
@@ -175,9 +214,10 @@ export class NotificationPreferencesComponent {
       : row.channels.filter((value) => value !== channel);
 
     if (next.length === 0) {
-      // An empty array would read as "defaults", not as "none" — so the
-      // honest way to receive nothing is to unsubscribe.
-      this.toast.error('notifications.preferences.errors.noChannels');
+      // `channels => ['nullable','array','min:1']`: an empty array would read
+      // as "defaults", not as "none" — so the honest way to receive nothing is
+      // to unsubscribe. Routed through the same alert as every other failure.
+      this.saveSubmit.setFormError('notifications.preferences.errors.noChannels');
       return;
     }
 
@@ -221,6 +261,7 @@ export class NotificationPreferencesComponent {
     }
 
     this.setBusy(topicKey, true);
+    this.saveSubmit.setFormError(null);
     request()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -233,8 +274,12 @@ export class NotificationPreferencesComponent {
         },
         error: (error: ApiError) => {
           this.setBusy(topicKey, false);
-          this.toast.error(apiErrorMessage(error));
+          this.saveSubmit.fail(error, { defaultMessage: 'errors.generic' });
         },
       });
+  }
+
+  private slug(topicKey: string): string {
+    return topicKey.replace(/[^a-zA-Z0-9]+/g, '-');
   }
 }

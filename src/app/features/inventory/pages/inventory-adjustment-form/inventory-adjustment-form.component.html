@@ -10,41 +10,56 @@
         </app-alert>
       }
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
-          {{ 'inventory.adjustmentForm.fields.reason' | translate }}
-        </label>
-        <input
-          id="adjustment-reason"
-          class="input-control"
-          type="text"
-          formControlName="reason"
-          [attr.aria-invalid]="reasonError() ? 'true' : null"
-          [attr.aria-describedby]="reasonError() ? 'adjustment-reason-error' : null"
-          data-testid="adjustment-reason"
-        />
-        @if (reasonError(); as message) {
-          <p class="app-field-error" id="adjustment-reason-error" role="alert">
-            {{ message | translate }}
-          </p>
-        }
-      </div>
+      <section>
+        <h5 class="fw-semibold mb-8">
+          {{ 'inventory.adjustmentForm.sections.why' | translate }}
+        </h5>
+        <p class="muted-color">{{ 'inventory.adjustmentForm.sections.whyLede' | translate }}</p>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-notes">
-          {{ 'inventory.adjustmentForm.fields.notes' | translate }}
-        </label>
-        <textarea
-          id="adjustment-notes"
-          class="input-control"
-          rows="3"
-          formControlName="notes"
-          data-testid="adjustment-notes"
-        ></textarea>
-      </div>
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+            {{ 'inventory.adjustmentForm.fields.reason' | translate }}
+            <span>*</span>
+          </label>
+          <input
+            id="adjustment-reason"
+            class="input-control"
+            type="text"
+            formControlName="reason"
+            [maxlength]="reasonMaxLength"
+            [attr.aria-invalid]="reasonError() ? 'true' : null"
+            [attr.aria-describedby]="reasonError() ? 'adjustment-reason-error' : null"
+            data-testid="adjustment-reason"
+          />
+          @if (reasonError(); as message) {
+            <p class="app-field-error" id="adjustment-reason-error" role="alert">
+              {{ message | translate }}
+            </p>
+          }
+        </div>
 
-      <section class="mt-25">
-        <h6 class="mb-15">{{ 'inventory.adjustmentForm.itemsTitle' | translate }}</h6>
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-notes">
+            {{ 'inventory.adjustmentForm.fields.notes' | translate }}
+          </label>
+          <!--
+            No `maxlength`: the rule is `nullable|string` against a `text`
+            column, so a cap here would stop typing at a limit the backend
+            does not have.
+          -->
+          <textarea
+            id="adjustment-notes"
+            class="input-control"
+            rows="3"
+            formControlName="notes"
+            data-testid="adjustment-notes"
+          ></textarea>
+        </div>
+      </section>
+
+      <section>
+        <h5 class="fw-semibold mb-8">{{ 'inventory.adjustmentForm.itemsTitle' | translate }}</h5>
+        <p class="muted-color">{{ 'inventory.adjustmentForm.itemsLede' | translate }}</p>
 
         @for (row of itemRows(); track row; let index = $index) {
           <div class="row inventory-adjustment-form__row" [formGroup]="row">
@@ -142,7 +157,7 @@
         </button>
       </section>
 
-      <div class="d-flex flex-wrap gap-2 mt-25">
+      <div class="inventory-adjustment-form__actions d-flex flex-wrap gap-2">
         <app-action-button
           type="submit"
           variant="primary"
@@ -157,6 +172,7 @@
           variant="secondary"
           icon="ri-arrow-go-back-line"
           testId="cancel-adjustment"
+          [disabled]="busy()"
           (clicked)="backToList()"
         >
           {{ 'actions.cancel' | translate }}

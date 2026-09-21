@@ -23,3 +23,10 @@
   font-weight: 600;
   color: var(--appHeadingColor);
 }
+
+/* Each block is read-only and set elsewhere; the lede says by whom, so the
+   absence of an edit control reads as deliberate rather than missing. */
+.workspace-terms__section-lede {
+  margin-top: 0;
+  margin-bottom: 16px;
+}

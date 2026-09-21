@@ -119,7 +119,8 @@
       "submit": "Change password",
       "submitting": "Updating password…",
       "changed": "Password changed.",
-      "currentIncorrect": "Current password is incorrect."
+      "currentIncorrect": "Current password is incorrect.",
+      "lede": "Choose a new password for signing in. You will stay signed in on this device."
     },
     "dangerZone": {
       "title": "Danger zone",
@@ -550,6 +551,7 @@
       "channelsSaved": "Channels updated.",
       "defaultChannels": "Default channels:",
       "channelNote": "This dashboard can only show in-app messages. Email, SMS and push copies are delivered but cannot be browsed here.",
+      "channelsLede": "Pick the channels for this topic. Saving re-subscribes you — there is no separate update, and keeping at least one channel is required.",
       "errors": {
         "noChannels": "Keep at least one channel, or turn the topic off entirely."
       },
@@ -1033,7 +1035,15 @@
           "carrier": "Carrier",
           "trackingNumber": "Tracking Number",
           "trackingUrl": "Tracking URL"
-        }
+        },
+        "lede": "Create the shipment for this order now; carrier and tracking details can be added later from the shipment page.",
+        "sections": {
+          "dispatch": "Dispatch",
+          "tracking": "Tracking"
+        },
+        "shippingMethodIdHint": "Optional. The numeric ID of the shipping method used for this shipment.",
+        "carrierHint": "Optional. The company carrying the parcel, e.g. DHL.",
+        "trackingUrlHint": "Optional. The carrier's tracking page for this parcel."
       }
     },
     "items": {
@@ -1297,7 +1307,16 @@
         },
         "actions": {
           "save": "Save price"
-        }
+        },
+        "lede": "One price row for one variant. Rows can overlap by type and by minimum quantity, so a wholesale tier can sit alongside the regular price.",
+        "sections": {
+          "scope": "Applies to",
+          "amount": "Amount",
+          "schedule": "Schedule"
+        },
+        "typeHint": "Regular is the default price; wholesale and member prices apply only to those buyers.",
+        "minQuantityHint": "The smallest quantity this price applies from. Use 1 for a normal price.",
+        "scheduleHint": "Leave both dates empty for a price that never expires. The end date may be the same day as the start date."
       }
     }
   },
@@ -1593,7 +1612,12 @@
       },
       "validation": {
         "quantityNonZero": "Quantity change cannot be zero."
-      }
+      },
+      "sections": {
+        "why": "Why",
+        "whyLede": "Recorded against every line below, so the movement can be explained later."
+      },
+      "itemsLede": "One line per variant. A change of zero is rejected — use a positive number to add stock, a negative one to remove it."
     },
     "adjustments": {
       "title": "Stock adjustments",
@@ -1927,7 +1951,15 @@
       "errors": {
         "invalidType": "Only PDF, ZPL, PNG or JPG files are allowed.",
         "tooLarge": "The file must be 10 MB or smaller."
-      }
+      },
+      "lede": "Attach a label file you already have from the carrier, or record the tracking number for one that was purchased outside the dashboard.",
+      "sections": {
+        "carrier": "Carrier",
+        "file": "Label file"
+      },
+      "trackingNumberHint": "Optional. Leave blank when the carrier assigns it on purchase.",
+      "dropPrompt": "Drop a label here, or click to choose one",
+      "fileHint": "{{formats}} up to {{maxSize}}."
     }
   },
   "vendorStaff": {
@@ -1986,8 +2018,11 @@
       "updated": "Staff member updated.",
       "sections": {
         "account": "Account",
+        "accountLede": "Sign-in credentials and the role that decides what this person can reach.",
         "profile": "Profile",
-        "address": "Address"
+        "profileLede": "Optional personal details. Leave anything you don't have blank.",
+        "address": "Address",
+        "addressLede": "Optional — but once you fill in any address detail, the street address becomes required."
       },
       "fields": {
         "name": "Name",
@@ -2077,7 +2112,10 @@
         "email": "Email",
         "role": "Role",
         "submit": "Send invite",
-        "success": "Invite sent."
+        "success": "Invite sent.",
+        "lede": "The invitee sets their own name and password from the link in the email, so neither is entered here.",
+        "emailHint": "Where the invitation link is sent.",
+        "roleHint": "Optional. Without a role the new member can sign in but cannot act until one is assigned."
       },
       "filters": {
         "status": "Status"
@@ -2170,10 +2208,20 @@
         "en": "English",
         "ar": "Arabic"
       },
+      "sections": {
+        "details": "Role details",
+        "detailsLede": "The name is required in English and in Arabic — fill in both tabs before saving.",
+        "permissions": "Permissions",
+        "permissionsLede": "Grant every permission, or pick exactly which ones this role carries."
+      },
       "fields": {
         "name": "Name",
         "description": "Description",
-        "permissionType": "Permission type"
+        "permissionType": "Permission type",
+        "permissions": "Custom permissions"
+      },
+      "errors": {
+        "permissionsRequired": "Select at least one permission, or switch back to all permissions."
       },
       "permissionMatrix": {
         "selectAll": "Select all",
@@ -2370,7 +2418,15 @@
       },
       "notifyHint": "You'll be notified once your statement is ready.",
       "submit": "Export",
-      "success": "Your export has been queued."
+      "success": "Your export has been queued.",
+      "sections": {
+        "scope": "Statement",
+        "period": "Period"
+      },
+      "rangeHint": "Must be a later date than \"From\" — a single-day range is not accepted.",
+      "errors": {
+        "rangeOrder": "The end date must be after the start date."
+      }
     },
     "detail": {
       "title": "Settlement",
@@ -2544,7 +2600,8 @@
       "invoiceTotal": "Invoice total (all vendors)",
       "dueAt": "Due",
       "paidAt": "Paid",
-      "viewOrder": "View order"
+      "viewOrder": "View order",
+      "lede": "Read-only summary of this invoice, showing your own lines alongside the whole-invoice total."
     },
     "columns": {
       "invoiceNumber": "Invoice #",
@@ -2707,6 +2764,14 @@
     "coverage": "Coverage:",
     "emptySection": "No rows in this section.",
     "otherData": "Other data",
+    "otherDataToggle": "Raw payload",
+    "sections": {
+      "selection": "Report and period",
+      "totals": "Totals",
+      "totalsLede": "Single values from this snapshot, exactly as the generator computed them.",
+      "tableLede": "Every column the generator returned for this section.",
+      "otherLede": "Fields that are neither a single value nor a list of rows, shown as the generator returned them."
+    },
     "fields": {
       "type": "Report type",
       "period": "Period",
@@ -2929,7 +2994,8 @@
         "marketplaceEnabled": "Marketplace enabled",
         "autoPublish": "Vendor products auto-publish",
         "returnWindowDays": "Return window (days)"
-      }
+      },
+      "lede": "The commercial terms this marketplace applies to your store. Set by the marketplace — read-only here."
     },
     "payoutAccounts": {
       "title": "Payout accounts",
@@ -2938,7 +3004,8 @@
         "provider": "Provider",
         "reference": "Reference",
         "verified": "Verified"
-      }
+      },
+      "lede": "The accounts this marketplace can pay out to for this workspace. Manage them under My Store."
     }
   }
 }

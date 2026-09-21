@@ -42,6 +42,9 @@ interface AdjustmentItemControls {
   quantity_change: FormControl<number | null>;
 }
 
+/** `StoreInventoryAdjustmentRequest`: `reason` is `['required','string','max:255']`. */
+const REASON_MAX_LENGTH = 255;
+
 /** `StoreInventoryAdjustmentRequest`: `quantity_change` must not be `0` (a no-op the backend rejects). */
 function nonZeroValidator(control: AbstractControl): ValidationErrors | null {
   return control.value === 0 ? { nonZero: true } : null;
@@ -94,8 +97,14 @@ export class InventoryAdjustmentFormComponent {
 
   readonly items = new FormArray<FormGroup<AdjustmentItemControls>>([this.createItemGroup()]);
 
+  /** Mirrored onto the input so the cap applies at the keyboard, not only on submit. */
+  readonly reasonMaxLength = REASON_MAX_LENGTH;
+
   readonly form = this.fb.group({
-    reason: this.fb.control<string>('', [Validators.required, Validators.maxLength(255)]),
+    reason: this.fb.control<string>('', [
+      Validators.required,
+      Validators.maxLength(REASON_MAX_LENGTH),
+    ]),
     notes: this.fb.control<string>(''),
     items: this.items,
   });

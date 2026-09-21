@@ -1,0 +1,25 @@
+/*
+ * The date pair is laid out on the full-page grid (`col-md-6`), which inside a
+ * dialog collapses each picker to roughly half of a ~520px panel and clips the
+ * calendar toggle against the formatted value. Same trap `_overlays.scss`
+ * documents for `geo-cascade`: flex instead of the page grid, so the two
+ * pickers wrap to one-per-row rather than shrinking below a usable width.
+ */
+.price-form-dialog__dates {
+  display: flex;
+  flex-wrap: wrap;
+
+  > [class*='col-'] {
+    flex: 1 1 200px;
+    max-width: 100%;
+  }
+}
+
+/*
+ * `.app-dialog .tagus-form-group` zeroes the bottom margin on the last group in
+ * the dialog. Here the last group is a date picker followed by a section hint,
+ * which would otherwise sit flush against the picker's own subscript.
+ */
+.price-form-dialog__dates + .app-dialog__hint {
+  margin-top: 4px;
+}

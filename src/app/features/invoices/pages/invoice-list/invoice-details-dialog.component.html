@@ -1,8 +1,6 @@
-<div class="create-dialog-box app-dialog">
+<div class="create-dialog-box app-dialog invoice-details-dialog">
   <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-    <h4 class="mb-0">
-      {{ 'invoices.details.title' | translate }} — {{ invoice.invoice_number }}
-    </h4>
+    <h4 class="mb-0">{{ 'invoices.details.title' | translate }} — {{ invoice.invoice_number }}</h4>
     <button
       type="button"
       class="close-btn bg-transparent p-0 border-none"
@@ -14,8 +12,16 @@
   </div>
 
   <div mat-dialog-content>
-    <div class="d-flex align-items-center gap-2 mb-15">
-      <app-status-chip [value]="invoice.status" [labelMap]="statusLabels()" [variant]="statusVariant" />
+    <p class="app-dialog__lede muted-color">
+      {{ 'invoices.details.lede' | translate }}
+    </p>
+
+    <div class="d-flex align-items-center gap-2 mb-15 invoice-details-dialog__meta">
+      <app-status-chip
+        [value]="invoice.status"
+        [labelMap]="statusLabels()"
+        [variant]="statusVariant"
+      />
       <span class="muted-color">{{ issuedAt() }}</span>
       @if (invoice.order_id) {
         <!--
@@ -30,9 +36,9 @@
       }
     </div>
 
-    <section class="mb-20">
-      <h5 class="mb-12">{{ 'invoices.details.totalsSection' | translate }}</h5>
-      <p class="mb-4">
+    <div class="app-dialog__section">
+      <h5 class="app-dialog__section-title">{{ 'invoices.details.totalsSection' | translate }}</h5>
+      <p class="invoice-details-dialog__row">
         <strong>{{ 'invoices.details.yourTotal' | translate }}:</strong>
         <bdi dir="ltr">{{ invoice.vendor_line_subtotal | money: currencyCode() }}</bdi>
       </p>
@@ -41,32 +47,38 @@
         this is larger than the vendor's share above, and presenting it as
         "your total" would overstate what the vendor is owed.
       -->
-      <p class="mb-4 muted-color">
+      <p class="invoice-details-dialog__row app-dialog__hint">
         {{ 'invoices.details.invoiceTotal' | translate }}:
         <bdi dir="ltr">{{ invoice.invoice_grand_total | money: currencyCode() }}</bdi>
       </p>
       @if (dueAt()) {
-        <p class="mb-4 muted-color">{{ 'invoices.details.dueAt' | translate }}: {{ dueAt() }}</p>
+        <p class="invoice-details-dialog__row app-dialog__hint">
+          {{ 'invoices.details.dueAt' | translate }}: {{ dueAt() }}
+        </p>
       }
       @if (paidAt()) {
-        <p class="mb-0 muted-color">{{ 'invoices.details.paidAt' | translate }}: {{ paidAt() }}</p>
+        <p class="invoice-details-dialog__row app-dialog__hint">
+          {{ 'invoices.details.paidAt' | translate }}: {{ paidAt() }}
+        </p>
       }
-    </section>
+    </div>
 
-    <section class="mb-20">
-      <h5 class="mb-12">{{ 'invoices.details.buyerSection' | translate }}</h5>
-      <p class="mb-4">{{ invoice.buyer.name ?? ('invoices.emptyValue' | translate) }}</p>
+    <div class="app-dialog__section">
+      <h5 class="app-dialog__section-title">{{ 'invoices.details.buyerSection' | translate }}</h5>
+      <p class="invoice-details-dialog__row">
+        {{ invoice.buyer.name ?? ('invoices.emptyValue' | translate) }}
+      </p>
       @if (invoice.buyer.address_line_1) {
-        <p class="mb-4">{{ invoice.buyer.address_line_1 }}</p>
+        <p class="invoice-details-dialog__row">{{ invoice.buyer.address_line_1 }}</p>
       }
       @if (invoice.buyer.address_line_2) {
-        <p class="mb-4">{{ invoice.buyer.address_line_2 }}</p>
+        <p class="invoice-details-dialog__row">{{ invoice.buyer.address_line_2 }}</p>
       }
-      <p class="mb-0 muted-color">{{ buyerRegionLine() }}</p>
-    </section>
+      <p class="invoice-details-dialog__row app-dialog__hint">{{ buyerRegionLine() }}</p>
+    </div>
 
-    <section>
-      <h5 class="mb-12">{{ 'invoices.details.itemsSection' | translate }}</h5>
+    <div class="app-dialog__section">
+      <h5 class="app-dialog__section-title">{{ 'invoices.details.itemsSection' | translate }}</h5>
       @if (invoice.items.length > 0) {
         <!--
           A6: `app-data-table` owns the contained horizontal scroll at every
@@ -101,14 +113,14 @@
           </ng-template>
         </app-data-table>
       } @else {
-        <p class="muted-color mb-0">{{ 'invoices.details.noItems' | translate }}</p>
+        <p class="app-dialog__hint mb-0">{{ 'invoices.details.noItems' | translate }}</p>
       }
-    </section>
+    </div>
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="tagus" type="button" (click)="close()">
-      {{ 'dialog.close' | translate }}
-    </button>
+    <app-action-button variant="secondary" testId="invoice-details-close" (clicked)="close()">
+      {{ 'actions.close' | translate }}
+    </app-action-button>
   </mat-dialog-actions>
 </div>

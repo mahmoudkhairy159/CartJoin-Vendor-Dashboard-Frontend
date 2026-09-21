@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,6 +20,10 @@ import { PasswordFieldComponent } from '@shared/components/password-field/passwo
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import {
+  adminPasswordConfirmationValidators,
+  adminPasswordValidators,
+} from '@shared/validators/admin-auth.validators';
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
 
 /**
@@ -47,7 +58,7 @@ import { VendorAdminsApiService } from '../../services/vendor-admins-api.service
 
           <div class="tagus-form-group without-icon">
             <label class="d-block mb-12 fw-semibold gray-color" for="accept-invite-name">
-              {{ 'vendorStaff.acceptInvite.fields.name' | translate }} *
+              {{ 'vendorStaff.acceptInvite.fields.name' | translate }} <span>*</span>
             </label>
             <input
               id="accept-invite-name"
@@ -56,9 +67,13 @@ import { VendorAdminsApiService } from '../../services/vendor-admins-api.service
               dir="auto"
               formControlName="name"
               data-testid="accept-invite-name"
+              [attr.aria-invalid]="nameError() ? 'true' : null"
+              [attr.aria-describedby]="nameError() ? 'accept-invite-name-error' : null"
             />
             @if (nameError(); as message) {
-              <p class="app-field-error" role="alert">{{ message | translate }}</p>
+              <p class="app-field-error" id="accept-invite-name-error" role="alert">
+                {{ message | translate }}
+              </p>
             }
           </div>
 
@@ -103,10 +118,17 @@ export class AcceptInviteComponent {
   readonly formError = this.submitState.formError;
   readonly token = signal<string | null>(null);
 
+  /**
+   * `AcceptVendorAdminInviteRequest`: `name` is `required|string|min:3|max:255`
+   * and `password` runs `VendorAdminPasswordRules::rules(required: true,
+   * confirmed: true)` — min:8, max:256, one lower + upper + digit + symbol,
+   * and equal to the confirmation. `min:8` alone let an all-lowercase password
+   * through the client and bounced the invitee at a 422.
+   */
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(255)]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
-    password_confirmation: ['', Validators.required],
+    password: ['', adminPasswordValidators('password_confirmation')],
+    password_confirmation: ['', adminPasswordConfirmationValidators()],
   });
 
   constructor() {
@@ -130,6 +152,11 @@ export class AcceptInviteComponent {
     if (!token) {
       return;
     }
+
+    // The policy validator reads the confirmation off its sibling, so editing
+    // only the confirmation leaves `password`'s verdict stale until asked
+    // again (same one-liner as `reset-password.component.ts`).
+    this.form.controls.password.updateValueAndValidity();
 
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);

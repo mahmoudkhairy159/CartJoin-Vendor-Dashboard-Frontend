@@ -116,9 +116,9 @@ describe('VendorAdminFormComponent', () => {
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('#staff-gender-error')?.textContent).toContain('Pick one.');
-    expect(host.querySelector('[data-testid="staff-gender"]')?.getAttribute('aria-describedby')).toBe(
-      'staff-gender-error',
-    );
+    expect(
+      host.querySelector('[data-testid="staff-gender"]')?.getAttribute('aria-describedby'),
+    ).toBe('staff-gender-error');
   });
 
   // `<label for>` on a mat-select is inert: the host is a role="combobox" div,
@@ -142,12 +142,15 @@ describe('VendorAdminFormComponent', () => {
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('#staff-email-error')?.getAttribute('role')).toBe('alert');
-    expect(host.querySelector('[data-testid="staff-email"]')?.getAttribute('aria-describedby')).toBe(
-      'staff-email-error',
-    );
+    expect(
+      host.querySelector('[data-testid="staff-email"]')?.getAttribute('aria-describedby'),
+    ).toBe('staff-email-error');
   });
 
-  it('still submits the nested payload when the request succeeds', async () => {
+  // `address.address` is `required_with:address` and Laravel counts the bag as
+  // present as soon as it is sent, so an all-null `address{}` turned every
+  // address-less submit into a 422 on a field left deliberately empty.
+  it('omits the address bag entirely when no address field was filled', async () => {
     const fixture = await build();
     fillRequired(fixture);
     api.createRecord.mockReturnValue(of({ id: 12 }));
@@ -155,12 +158,65 @@ describe('VendorAdminFormComponent', () => {
     fixture.componentInstance.submit();
     await fixture.whenStable();
 
-    expect(api.createRecord).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: 'Amal Farouk',
-        profile: expect.any(Object),
-        address: expect.any(Object),
-      }),
+    const payload = api.createRecord.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(payload).toEqual(
+      expect.objectContaining({ name: 'Amal Farouk', profile: expect.any(Object) }),
     );
+    expect('address' in payload).toBe(false);
+  });
+
+  it('still submits the nested address bag once any address field is filled', async () => {
+    const fixture = await build();
+    fillRequired(fixture);
+    // The street line comes along because a filled sibling makes it required.
+    fixture.componentInstance.form.controls.address.patchValue({
+      postal_code: '11311',
+      address: '15 Nile St',
+    });
+    api.createRecord.mockReturnValue(of({ id: 12 }));
+
+    fixture.componentInstance.submit();
+    await fixture.whenStable();
+
+    expect(api.createRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ address: expect.objectContaining({ postal_code: '11311' }) }),
+    );
+  });
+
+  // A filled sibling is what flips the street line from optional to required,
+  // so the `*` marker has to appear with it rather than being always-on or
+  // never-on.
+  it('requires the street line only once a sibling address field is filled', async () => {
+    const fixture = await build();
+    expect(fixture.componentInstance.addressLineRequired()).toBe(false);
+
+    fixture.componentInstance.form.controls.address.patchValue({ phone: '+201234567890' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.addressLineRequired()).toBe(true);
+    expect(fixture.componentInstance.form.controls.address.controls.address.valid).toBe(false);
+    expect(
+      fixture.nativeElement
+        .querySelector('[data-testid="staff-address-line"]')
+        ?.getAttribute('aria-required'),
+    ).toBe('true');
+  });
+
+  // Create runs `VendorAdminPasswordRules::rules(required: true, confirmed:
+  // true)`: min:8 alone let an all-lowercase password reach the API.
+  it('rejects a password that misses the backend composition rules', async () => {
+    const fixture = await build();
+    fixture.componentInstance.form.patchValue({
+      name: 'Amal Farouk',
+      email: 'amal@example.test',
+      password: 'lowercaseonly',
+      password_confirmation: 'lowercaseonly',
+    });
+
+    fixture.componentInstance.submit();
+    await fixture.whenStable();
+
+    expect(api.createRecord).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.form.controls.password.hasError('passwordPolicy')).toBe(true);
   });
 });

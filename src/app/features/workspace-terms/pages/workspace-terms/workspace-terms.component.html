@@ -1,9 +1,18 @@
 <app-entity-card [title]="'workspaceTerms.title' | translate">
-  <ng-container entityCardActions>
+  <!--
+    A `div`, not an `ng-container`: the card lays its action row out with
+    flexbox, and a container projects no box for that row to align — the chip
+    sat wherever the surrounding text flow left it. Every other list header in
+    the app projects a real element here.
+  -->
+  <div entityCardActions class="d-flex align-items-center">
     @if (terms(); as record) {
-      <app-status-chip [value]="record.status_label || record.status || dash()" [variant]="statusVariant()" />
+      <app-status-chip
+        [value]="record.status_label || record.status || dash()"
+        [variant]="statusVariant()"
+      />
     }
-  </ng-container>
+  </div>
 
   @if (status() === 'loading') {
     <app-loading-block [label]="'workspaceTerms.loading' | translate" />
@@ -38,7 +47,12 @@
     </div>
 
     <div class="workspace-terms__content">
-      <h6 class="workspace-terms__section-title">{{ 'workspaceTerms.tenantTerms.title' | translate }}</h6>
+      <h6 class="workspace-terms__section-title">
+        {{ 'workspaceTerms.tenantTerms.title' | translate }}
+      </h6>
+      <p class="muted-color workspace-terms__section-lede">
+        {{ 'workspaceTerms.tenantTerms.lede' | translate }}
+      </p>
       <dl class="entity-detail__facts">
         <div class="entity-detail__fact">
           <dt>
@@ -101,6 +115,9 @@
       <h6 class="workspace-terms__section-title">
         {{ 'workspaceTerms.payoutAccounts.title' | translate }}
       </h6>
+      <p class="muted-color workspace-terms__section-lede">
+        {{ 'workspaceTerms.payoutAccounts.lede' | translate }}
+      </p>
       @if (payoutAccounts().length > 0) {
         <app-data-table
           [columns]="payoutColumns()"

@@ -32,22 +32,40 @@
       <h5 class="mb-0">{{ titleKey() | translate }}</h5>
     </mat-card-header>
     <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form class="vendor-role-form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="vendor-role-form__summary">
             {{ summary | translate }}
           </app-alert>
         }
 
-        <app-translatable-input
-          [form]="form"
-          [locales]="locales()"
-          [fields]="translatableFields()"
-        />
+        <section>
+          <h5 class="fw-semibold mb-8">{{ 'vendorRoles.form.sections.details' | translate }}</h5>
+          <!--
+            Store/UpdateVendorRoleRequest generates `<locale>.name` as
+            `required` for every supported locale, so both tabs must be filled
+            — and the Arabic tab's error is off screen while English is open.
+          -->
+          <p class="muted-color">{{ 'vendorRoles.form.sections.detailsLede' | translate }}</p>
 
-        <section class="mt-25">
-          <h6 class="mb-15">{{ 'vendorRoles.form.fields.permissionType' | translate }}</h6>
-          <mat-radio-group formControlName="permission_type" class="d-flex gap-25">
+          <app-translatable-input
+            [form]="form"
+            [locales]="locales()"
+            [fields]="translatableFields()"
+          />
+        </section>
+
+        <section>
+          <h5 class="fw-semibold mb-8">
+            {{ 'vendorRoles.form.sections.permissions' | translate }}
+          </h5>
+          <p class="muted-color">{{ 'vendorRoles.form.sections.permissionsLede' | translate }}</p>
+
+          <mat-radio-group
+            formControlName="permission_type"
+            class="vendor-role-form__types d-flex"
+            [attr.aria-label]="'vendorRoles.form.fields.permissionType' | translate"
+          >
             <mat-radio-button [value]="permissionType.ALL" data-testid="permission-type-all">
               {{ 'vendorRoles.permissionType.all' | translate }}
             </mat-radio-button>
@@ -57,19 +75,49 @@
           </mat-radio-group>
 
           @if (isCustom()) {
-            <div class="mt-15">
-              <app-permission-matrix
-                [groups]="catalogueGroups()"
-                [selectedKeys]="form.controls.permissions.value"
-                [selectAllLabel]="'vendorRoles.form.permissionMatrix.selectAll' | translate"
-                [unknownGroupLabel]="'vendorRoles.form.permissionMatrix.unknown' | translate"
-                (selectionChange)="onPermissionsChange($event)"
-              />
+            <div class="tagus-form-group vendor-role-form__permissions">
+              <!--
+                A `<label for>` cannot name the matrix: it is an accordion of
+                checkboxes, not one labelable control. The visible text is a
+                span and the grouping carries `aria-labelledby` instead.
+              -->
+              <span
+                class="vendor-role-form__group-label d-block mb-12 fw-semibold gray-color"
+                id="vendor-role-permissions-label"
+              >
+                {{ 'vendorRoles.form.fields.permissions' | translate }} <span>*</span>
+              </span>
+              <div
+                role="group"
+                aria-labelledby="vendor-role-permissions-label"
+                [attr.aria-invalid]="permissionsError() ? 'true' : null"
+                [attr.aria-describedby]="
+                  permissionsError() ? 'vendor-role-permissions-error' : null
+                "
+              >
+                <app-permission-matrix
+                  [groups]="catalogueGroups()"
+                  [selectedKeys]="form.controls.permissions.value"
+                  [selectAllLabel]="'vendorRoles.form.permissionMatrix.selectAll' | translate"
+                  [unknownGroupLabel]="'vendorRoles.form.permissionMatrix.unknown' | translate"
+                  (selectionChange)="onPermissionsChange($event)"
+                />
+              </div>
+              <!--
+                `permissions` is `required_if:permission_type,custom`, so an
+                empty custom selection is a 422 on `permissions` — mapped onto
+                the control and then rendered nowhere at all before this.
+              -->
+              @if (permissionsError(); as message) {
+                <p class="app-field-error" id="vendor-role-permissions-error" role="alert">
+                  {{ message | translate }}
+                </p>
+              }
             </div>
           }
         </section>
 
-        <div class="d-flex flex-wrap gap-2 mt-25">
+        <div class="vendor-role-form__actions d-flex flex-wrap gap-2">
           <app-action-button
             type="submit"
             variant="primary"
@@ -84,6 +132,7 @@
             variant="secondary"
             icon="ri-arrow-go-back-line"
             testId="cancel-vendor-role"
+            [disabled]="busy()"
             (clicked)="backToList()"
           >
             {{ 'actions.cancel' | translate }}

@@ -117,6 +117,11 @@ export class QuestionDetailComponent {
     formatBackendUtcDateTime(this.question()?.created_at ?? null, this.locale, 'long', this.dash()),
   );
 
+  /**
+   * `VendorAnswerQuestionRequest::rules()` — `answer => ['required', 'string',
+   * 'max:3000']`. Both rules are mirrored exactly: the asterisk on the label
+   * is real, and `QUESTION_ANSWER_MAX_LENGTH` is the server's own 3000.
+   */
   readonly answerForm = this.fb.group({
     answer: this.fb.control<string>('', [
       Validators.required,

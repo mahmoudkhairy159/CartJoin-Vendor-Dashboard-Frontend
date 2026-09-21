@@ -1,0 +1,45 @@
+/*
+ * The bilingual tab panel, the permission-type radios and the matrix stacked
+ * on `mt-25`/`mt-15`/`gap-25` utilities, so each gap was its own decision.
+ * One grid gap owns the section rhythm — the same 25px as
+ * `profile-tab.component.scss`.
+ */
+.vendor-role-form {
+  display: grid;
+  gap: 25px;
+
+  section > p.muted-color {
+    margin-block-end: 20px;
+  }
+
+  section > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+// The two radios read as one choice, so they sit on a row and wrap together
+// rather than splitting mid-label on a narrow card.
+.vendor-role-form__types {
+  flex-wrap: wrap;
+  gap: 10px 25px;
+  margin-block-end: 20px;
+}
+
+.vendor-role-form__permissions {
+  margin-block-end: 0;
+}
+
+/*
+ * The global required-marker colour is scoped to `.tagus-form-group label
+ * span`, and the matrix's group label cannot be a `<label>` (no labelable
+ * control to point at) — so the marker needs the token restated here rather
+ * than falling back to inherited body text.
+ */
+.vendor-role-form__group-label > span {
+  color: var(--appRequiredMarkerColor);
+}
+
+.vendor-role-form__actions {
+  gap: 10px;
+  padding-block-start: 5px;
+}

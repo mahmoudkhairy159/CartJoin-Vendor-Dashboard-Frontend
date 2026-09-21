@@ -1,0 +1,14 @@
+/*
+ * Delivery note for the whole form, not a hint on the "To" field above it.
+ * The section rule in `_overlays.scss` only spaces one section from the next,
+ * so without this the notice reads as a second line of the date field's hint.
+ */
+.settlement-export-dialog__notice {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f3f9;
+}
+
+:host-context(body.dark-theme) .settlement-export-dialog__notice {
+  border-top-color: #1f2226;
+}

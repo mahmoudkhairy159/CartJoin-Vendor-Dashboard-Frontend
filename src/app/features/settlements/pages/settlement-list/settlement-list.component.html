@@ -12,16 +12,20 @@
       [initialQuery]="filterQuery()"
       (queryChange)="applyFilters($event)"
     />
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="settlement-export-open"
-      (click)="openExportDialog()"
+    <!--
+      No `*appHasPermission` on purpose. `POST /settlements/export` is gated by
+      `settlements.show` alone (the dead `settlements.export` key was removed
+      from the backend config), and the route this page sits on already
+      requires `settlements.show` — so a gate here could only ever be true.
+    -->
+    <app-action-button
+      variant="primary"
+      icon="ri-file-download-line"
+      testId="settlement-export-open"
+      (clicked)="openExportDialog()"
     >
-      <i class="ri-file-download-line" aria-hidden="true"></i>
-      <span>{{ 'settlements.export.action' | translate }}</span>
-    </button>
+      {{ 'settlements.export.action' | translate }}
+    </app-action-button>
   </div>
 
   @if (status() === 'loading' && !page()) {
