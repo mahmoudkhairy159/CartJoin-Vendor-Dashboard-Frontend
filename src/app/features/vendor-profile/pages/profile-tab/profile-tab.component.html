@@ -1,91 +1,192 @@
-@if (status() === 'loading') {
-  <app-loading-block [label]="'vendorProfile.form.loading' | translate" />
-} @else if (status() === 'error') {
-  <app-error-state
-    [title]="'vendorProfile.form.error.title' | translate"
-    [message]="errorMessage() | translate"
-    [retryLabel]="'actions.retry' | translate"
-    (retry)="reload()"
-  />
-} @else if (profile()) {
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    @if (formError(); as summary) {
-      <app-alert tone="danger" data-testid="vendor-profile-form__summary">
-        {{ summary | translate }}
-      </app-alert>
-    }
+<div class="app-detail-tabs__panel">
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'vendorProfile.form.title' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      @if (status() === 'loading') {
+        <app-loading-block [label]="'vendorProfile.form.loading' | translate" />
+      } @else if (status() === 'error') {
+        <app-error-state
+          [title]="'vendorProfile.form.error.title' | translate"
+          [message]="errorMessage() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="reload()"
+        />
+      } @else if (profile()) {
+        <form class="vendor-profile-form" [formGroup]="form" (ngSubmit)="submit()">
+          @if (formError(); as summary) {
+            <app-alert tone="danger" data-testid="vendor-profile-form__summary">
+              {{ summary | translate }}
+            </app-alert>
+          }
 
-    <app-avatar-field
-      labelKey="vendorProfile.form.fields.logo"
-      hintKey="vendorProfile.form.logoHint"
-      [currentImageUrl]="currentImageUrl()"
-      [validator]="validateLogo"
-      (fileChange)="onLogoFile($event)"
-      (validationChange)="onLogoValidation($event)"
-    />
+          <section>
+            <h5 class="fw-semibold mb-8">
+              {{ 'vendorProfile.form.sections.branding' | translate }}
+            </h5>
+            <p class="muted-color">{{ 'vendorProfile.form.sections.brandingLede' | translate }}</p>
 
-    <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
-
-    <div class="row">
-      <div class="col-lg-6 col-md-6">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="vendor-profile-phone">
-            {{ 'vendorProfile.form.fields.phone' | translate }}
-          </label>
-          <mat-form-field appearance="fill">
-            <i class="ri-phone-line" aria-hidden="true"></i>
-            <mat-label>{{ 'vendorProfile.form.fields.phone' | translate }}</mat-label>
-            <input
-              id="vendor-profile-phone"
-              matInput
-              type="tel"
-              dir="ltr"
-              formControlName="phone"
-              autocomplete="tel"
-              data-testid="vendor-profile-phone"
+            <app-avatar-field
+              labelKey="vendorProfile.form.fields.logo"
+              hintKey="vendorProfile.form.logoHint"
+              [currentImageUrl]="currentImageUrl()"
+              [validator]="validateLogo"
+              [disabled]="busy()"
+              (fileChange)="onLogoFile($event)"
+              (validationChange)="onLogoValidation($event)"
             />
-            @if (error('phone'); as message) {
-              <mat-error>{{ message | translate }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="col-lg-6 col-md-6">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="vendor-profile-website">
-            {{ 'vendorProfile.form.fields.website' | translate }}
-          </label>
-          <mat-form-field appearance="fill">
-            <i class="ri-global-line" aria-hidden="true"></i>
-            <mat-label>{{ 'vendorProfile.form.fields.website' | translate }}</mat-label>
-            <input
-              id="vendor-profile-website"
-              matInput
-              type="url"
-              dir="ltr"
-              formControlName="website"
-              autocomplete="url"
-              data-testid="vendor-profile-website"
-            />
-            @if (error('website'); as message) {
-              <mat-error>{{ message | translate }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-      </div>
-    </div>
+          </section>
 
-    <div class="d-flex flex-wrap gap-2 mt-15">
-      <app-action-button
-        *appHasPermission="permissionKeys.profileUpdate"
-        type="submit"
-        variant="primary"
-        icon="ri-save-line"
-        testId="save-vendor-profile"
-        [disabled]="busy()"
-      >
-        {{ 'vendorProfile.form.actions.save' | translate }}
-      </app-action-button>
-    </div>
-  </form>
-}
+          <section>
+            <h5 class="fw-semibold mb-8">
+              {{ 'vendorProfile.form.sections.storefront' | translate }}
+            </h5>
+            <!--
+              `UpdateVendorRequest` generates `<locale>.name` as `required` for
+              every supported locale, so both tabs must be filled — the lede
+              says so, because the Arabic tab's error is not on screen while the
+              English one is selected.
+            -->
+            <p class="muted-color">
+              {{ 'vendorProfile.form.sections.storefrontLede' | translate }}
+            </p>
+
+            <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
+          </section>
+
+          <section>
+            <h5 class="fw-semibold mb-8">
+              {{ 'vendorProfile.form.sections.contact' | translate }}
+            </h5>
+            <p class="muted-color">{{ 'vendorProfile.form.sections.contactLede' | translate }}</p>
+
+            <div class="row">
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="vendor-profile-phone">
+                    {{ 'vendorProfile.form.fields.phone' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <i class="ri-phone-line" aria-hidden="true"></i>
+                    <mat-label>{{ 'vendorProfile.form.fields.phone' | translate }}</mat-label>
+                    <input
+                      id="vendor-profile-phone"
+                      matInput
+                      type="tel"
+                      dir="ltr"
+                      formControlName="phone"
+                      autocomplete="tel"
+                      placeholder="+201234567890"
+                      [maxlength]="textMaxLength"
+                      data-testid="vendor-profile-phone"
+                      [attr.aria-invalid]="error('phone') ? 'true' : null"
+                      [attr.aria-describedby]="
+                        error('phone') ? 'vendor-profile-phone-error' : 'vendor-profile-phone-hint'
+                      "
+                    />
+                    @if (error('phone'); as message) {
+                      <mat-error id="vendor-profile-phone-error">{{
+                        message | translate
+                      }}</mat-error>
+                    }
+                  </mat-form-field>
+                  <p class="muted-color mt-8 mb-0" id="vendor-profile-phone-hint">
+                    {{ 'vendorProfile.form.phoneHint' | translate }}
+                  </p>
+                </div>
+              </div>
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="vendor-profile-website">
+                    {{ 'vendorProfile.form.fields.website' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <i class="ri-global-line" aria-hidden="true"></i>
+                    <mat-label>{{ 'vendorProfile.form.fields.website' | translate }}</mat-label>
+                    <input
+                      id="vendor-profile-website"
+                      matInput
+                      type="url"
+                      dir="ltr"
+                      formControlName="website"
+                      autocomplete="url"
+                      placeholder="https://example.com"
+                      [maxlength]="textMaxLength"
+                      data-testid="vendor-profile-website"
+                      [attr.aria-invalid]="error('website') ? 'true' : null"
+                      [attr.aria-describedby]="
+                        error('website')
+                          ? 'vendor-profile-website-error'
+                          : 'vendor-profile-website-hint'
+                      "
+                    />
+                    @if (error('website'); as message) {
+                      <mat-error id="vendor-profile-website-error">{{
+                        message | translate
+                      }}</mat-error>
+                    }
+                  </mat-form-field>
+                  <p class="muted-color mt-8 mb-0" id="vendor-profile-website-hint">
+                    {{ 'vendorProfile.form.websiteHint' | translate }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!--
+            `slug` and `email` are shown read-only rather than omitted:
+            `UpdateVendorRequest` accepts neither, and before this the vendor's
+            own account email appeared nowhere on the page they came to to check
+            their details.
+          -->
+          @if (profile(); as store) {
+            <section>
+              <h5 class="fw-semibold mb-8">
+                {{ 'vendorProfile.form.sections.identity' | translate }}
+              </h5>
+              <p class="muted-color">
+                {{ 'vendorProfile.form.sections.identityLede' | translate }}
+              </p>
+
+              <dl class="vendor-profile-form__facts">
+                <div>
+                  <dt class="fw-semibold gray-color">
+                    {{ 'vendorProfile.form.fields.email' | translate }}
+                  </dt>
+                  <dd data-testid="vendor-profile-email">
+                    <a [href]="'mailto:' + store.email"
+                      ><bdi dir="ltr">{{ store.email }}</bdi></a
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold gray-color">
+                    {{ 'vendorProfile.form.fields.slug' | translate }}
+                  </dt>
+                  <dd data-testid="vendor-profile-slug">
+                    <bdi dir="ltr">{{ store.slug }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          }
+
+          <div class="vendor-profile-form__actions d-flex flex-wrap gap-2">
+            <app-action-button
+              *appHasPermission="permissionKeys.profileUpdate"
+              type="submit"
+              variant="primary"
+              icon="ri-save-line"
+              testId="save-vendor-profile"
+              [loading]="busy()"
+            >
+              {{ 'vendorProfile.form.actions.save' | translate }}
+            </app-action-button>
+          </div>
+        </form>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

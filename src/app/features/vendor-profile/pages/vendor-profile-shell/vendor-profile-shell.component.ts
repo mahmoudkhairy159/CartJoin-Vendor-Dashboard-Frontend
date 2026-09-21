@@ -27,6 +27,7 @@ import {
 import { PageStatus } from '@shared/utils/page-status';
 import { VendorProfile } from '../../models/vendor-profile.model';
 import { VendorProfileApiService } from '../../services/vendor-profile-api.service';
+import { vendorProfileErrorMessage } from '../../vendor-profile-errors';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 import { AddressesTabComponent } from '../addresses-tab/addresses-tab.component';
 import { DocumentsTabComponent } from '../documents-tab/documents-tab.component';
@@ -205,7 +206,7 @@ export class VendorProfileShellComponent implements CanLeaveWithUnsavedChanges {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(vendorProfileErrorMessage(error));
           this.status.set(error.statusCode === 404 ? 'not-found' : 'error');
           return of(undefined);
         }),

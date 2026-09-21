@@ -70,4 +70,129 @@ describe('PayoutAccountFormDialogComponent', () => {
 
     expect(save?.closest('app-action-button')).not.toBeNull();
   });
+
+  it('trims the pair before sending, so a padded reference is not stored padded', () => {
+    component.form.setValue({
+      provider: '  Stripe  ',
+      external_account_reference: '  acct_1  ',
+    });
+    component.submit();
+
+    expect(api.create).toHaveBeenCalledWith({
+      provider: 'Stripe',
+      external_account_reference: 'acct_1',
+    });
+  });
+
+  /**
+   * `DuplicatePayoutAccountException` is rendered as `errorResponse([], msg, 422)`
+   * — a 422 with a `message` and **no `errors` object**. The generic 422 path
+   * maps nothing and would echo raw backend English, so the dialog names it.
+   */
+  it('translates the duplicate-account 422, which carries no field errors', () => {
+    api.create = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'A payout account already exists for this vendor and tenant.',
+            }) as ApiError,
+        ),
+    );
+    component.form.setValue({ provider: 'Stripe', external_account_reference: 'acct_1' });
+    component.submit();
+
+    expect(component.formError()).toBe('vendorProfile.payoutAccounts.form.errors.duplicate');
+  });
+
+  it('still maps a real 422 onto the field it names', () => {
+    api.create = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'Validation Error, Please check your input',
+              errors: { provider: ['The provider field is required.'] },
+            }) as ApiError,
+        ),
+    );
+    component.form.setValue({ provider: 'Stripe', external_account_reference: 'acct_1' });
+    component.submit();
+
+    expect(component.form.controls.provider.getError('api')).toBe(
+      'The provider field is required.',
+    );
+  });
+
+  describe('editing a verified account', () => {
+    const verified = {
+      id: 7,
+      vendor_id: 1,
+      tenant_id: 1,
+      provider: 'Stripe',
+      external_account_reference: 'acct_12345678',
+      is_verified: true,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    };
+
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      api = {
+        create: vi.fn((): Observable<unknown> => of(undefined)),
+        update: vi.fn((): Observable<unknown> => of(undefined)),
+      };
+      dialogRef = { close: vi.fn() };
+
+      await TestBed.configureTestingModule({
+        imports: [PayoutAccountFormDialogComponent],
+        providers: [
+          provideNoopAnimations(),
+          provideTranslateStub(),
+          { provide: VendorPayoutAccountsApiService, useFactory: () => api },
+          { provide: MAT_DIALOG_DATA, useValue: { account: verified } },
+          { provide: MatDialogRef, useValue: dialogRef },
+        ],
+      }).compileComponents();
+
+      fixture = TestBed.createComponent(PayoutAccountFormDialogComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('seeds the full, unmasked reference the `show` response carries', () => {
+      expect(component.form.controls.external_account_reference.value).toBe('acct_12345678');
+    });
+
+    it('stays quiet while the destination is unchanged', () => {
+      expect(component.willResetVerification()).toBe(false);
+      expect(
+        root().querySelector('[data-testid="payout-account-verification-reset"]'),
+      ).toBeNull();
+    });
+
+    /**
+     * `VendorPayoutAccountService::updateForVendor` force-sets `is_verified`
+     * to false whenever provider or reference changes, and answers a
+     * message-only envelope — so the reset is invisible after the fact.
+     */
+    it('warns before a save that would send the account back for verification', () => {
+      component.form.controls.external_account_reference.setValue('acct_87654321');
+      fixture.detectChanges();
+
+      expect(component.willResetVerification()).toBe(true);
+      expect(
+        root().querySelector('[data-testid="payout-account-verification-reset"]'),
+      ).not.toBeNull();
+    });
+
+    it('does not warn over whitespace alone', () => {
+      component.form.controls.provider.setValue('  Stripe  ');
+      fixture.detectChanges();
+
+      expect(component.willResetVerification()).toBe(false);
+    });
+  });
 });

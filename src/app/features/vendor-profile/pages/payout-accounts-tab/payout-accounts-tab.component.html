@@ -1,94 +1,115 @@
-<div class="d-flex justify-content-space-between align-items-center flex-wrap gap-2 mb-15">
-  <h5 class="mb-0">{{ 'vendorProfile.payoutAccounts.title' | translate }}</h5>
-
-  <app-action-button
-    *appHasPermission="permissionKeys.payoutAccountsCreate"
-    variant="primary"
-    icon="ri-add-fill"
-    testId="create-vendor-payout-account"
-    (clicked)="create()"
+<div class="app-detail-tabs__panel">
+  <app-entity-card
+    [title]="'vendorProfile.payoutAccounts.title' | translate"
+    [count]="total()"
   >
-    {{ 'vendorProfile.payoutAccounts.actions.add' | translate }}
-  </app-action-button>
-</div>
+    <div entityCardActions>
+      <app-action-button
+        *appHasPermission="permissionKeys.payoutAccountsCreate"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-vendor-payout-account"
+        (clicked)="create()"
+      >
+        {{ 'vendorProfile.payoutAccounts.actions.add' | translate }}
+      </app-action-button>
+    </div>
 
-<app-list-page
-  [status]="status()"
-  [hasData]="!!page()"
-  [hasItems]="hasItems()"
-  [isFiltered]="false"
-  [loadingLabel]="'vendorProfile.payoutAccounts.loading' | translate"
-  [errorTitle]="'vendorProfile.payoutAccounts.error.title' | translate"
-  [errorMessage]="errorMessage() | translate"
-  [retryLabel]="'actions.retry' | translate"
-  [filteredEmptyTitle]="'vendorProfile.payoutAccounts.empty.title' | translate"
-  [filteredEmptyDescription]="'vendorProfile.payoutAccounts.empty.description' | translate"
-  [filteredEmptyActionLabel]="'vendorProfile.payoutAccounts.actions.add' | translate"
-  emptyIcon="ri-bank-card-line"
-  emptyTestId="vendor-payout-accounts-empty"
-  [emptyTitle]="'vendorProfile.payoutAccounts.empty.title' | translate"
-  [emptyDescription]="'vendorProfile.payoutAccounts.empty.description' | translate"
-  [emptyActionLabel]="'vendorProfile.payoutAccounts.actions.add' | translate"
-  (retry)="reload()"
-  (emptyAction)="create()"
->
-  @if (page(); as current) {
-    <app-data-table
-      [columns]="columns()"
-      [data]="current"
-      [tableLabel]="'vendorProfile.payoutAccounts.title' | translate"
-      (pageChange)="applyPage($event)"
+    <!--
+      `external_account_reference` only ever arrives in full from `show`; the
+      list masks it. Saying so once, above the table, is cheaper than a reader
+      wondering whether their account number was stored as asterisks.
+    -->
+    <p class="muted-color mb-15">
+      {{ 'vendorProfile.payoutAccounts.maskedNotice' | translate }}
+    </p>
+
+    <app-list-page
+      [status]="status()"
+      [hasData]="!!page()"
+      [hasItems]="hasItems()"
+      [isFiltered]="false"
+      [loadingLabel]="'vendorProfile.payoutAccounts.loading' | translate"
+      [errorTitle]="'vendorProfile.payoutAccounts.error.title' | translate"
+      [errorMessage]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      [filteredEmptyTitle]="'vendorProfile.payoutAccounts.empty.title' | translate"
+      [filteredEmptyDescription]="'vendorProfile.payoutAccounts.empty.description' | translate"
+      [filteredEmptyActionLabel]="'vendorProfile.payoutAccounts.actions.add' | translate"
+      emptyIcon="ri-bank-card-line"
+      emptyTestId="vendor-payout-accounts-empty"
+      [emptyTitle]="'vendorProfile.payoutAccounts.empty.title' | translate"
+      [emptyDescription]="'vendorProfile.payoutAccounts.empty.description' | translate"
+      [emptyActionLabel]="'vendorProfile.payoutAccounts.actions.add' | translate"
+      (retry)="reload()"
+      (emptyAction)="create()"
     >
-      <ng-template appDataTableCell="provider" let-row>
-        <bdi dir="auto">{{ row.provider }}</bdi>
-      </ng-template>
-
-      <ng-template appDataTableCell="external_account_reference" let-row>
-        <span dir="ltr">{{ row.external_account_reference }}</span>
-      </ng-template>
-
-      <ng-template appDataTableCell="is_verified" let-row>
-        <app-status-chip
-          [value]="row.is_verified ? 1 : 0"
-          [labelMap]="verifiedLabels()"
-          [variant]="row.is_verified ? 'success' : 'muted'"
-        />
-      </ng-template>
-
-      <ng-template appDataTableCell="actions" let-row>
-        <button
-          mat-icon-button
-          type="button"
-          [matMenuTriggerFor]="menu"
-          [attr.data-testid]="'vendor-payout-account-row-menu-' + row.id"
-          [attr.aria-label]="'table.columns.actions' | translate"
+      @if (page(); as current) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="current"
+          [tableLabel]="'vendorProfile.payoutAccounts.title' | translate"
+          (pageChange)="applyPage($event)"
         >
-          <i class="ri-more-2-fill" aria-hidden="true"></i>
-        </button>
-        <mat-menu #menu="matMenu">
-          <button
-            *appHasPermission="permissionKeys.payoutAccountsUpdate"
-            mat-menu-item
-            type="button"
-            [attr.data-testid]="'edit-vendor-payout-account-' + row.id"
-            (click)="edit(row)"
-          >
-            <i class="ri-pencil-line" aria-hidden="true"></i>
-            <span>{{ 'vendorProfile.payoutAccounts.actions.edit' | translate }}</span>
-          </button>
-          <button
-            *appHasPermission="permissionKeys.payoutAccountsDelete"
-            mat-menu-item
-            type="button"
-            class="menu-item--danger"
-            [attr.data-testid]="'delete-vendor-payout-account-' + row.id"
-            (click)="confirmDelete(row)"
-          >
-            <i class="ri-delete-bin-line" aria-hidden="true"></i>
-            <span>{{ 'vendorProfile.payoutAccounts.actions.delete' | translate }}</span>
-          </button>
-        </mat-menu>
-      </ng-template>
-    </app-data-table>
-  }
-</app-list-page>
+          <ng-template appDataTableCell="provider" let-row>
+            <bdi dir="auto">{{ row.provider }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="external_account_reference_masked" let-row>
+            <span class="app-masked-reference" dir="ltr">
+              {{ row.external_account_reference_masked }}
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_verified" let-row>
+            <app-status-chip
+              [value]="row.is_verified ? 1 : 0"
+              [labelMap]="verifiedLabels()"
+              [variant]="row.is_verified ? 'success' : 'muted'"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="menu"
+              [disabled]="loadingRowId() !== null"
+              [attr.data-testid]="'vendor-payout-account-row-menu-' + row.id"
+              [attr.aria-label]="'table.columns.actions' | translate"
+            >
+              @if (loadingRowId() === row.id) {
+                <i class="ri-loader-4-line app-spin" aria-hidden="true"></i>
+              } @else {
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              }
+            </button>
+            <mat-menu #menu="matMenu">
+              <button
+                *appHasPermission="permissionKeys.payoutAccountsUpdate"
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'edit-vendor-payout-account-' + row.id"
+                (click)="edit(row)"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i>
+                <span>{{ 'vendorProfile.payoutAccounts.actions.edit' | translate }}</span>
+              </button>
+              <button
+                *appHasPermission="permissionKeys.payoutAccountsDelete"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                [attr.data-testid]="'delete-vendor-payout-account-' + row.id"
+                (click)="confirmDelete(row)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'vendorProfile.payoutAccounts.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      }
+    </app-list-page>
+  </app-entity-card>
+</div>

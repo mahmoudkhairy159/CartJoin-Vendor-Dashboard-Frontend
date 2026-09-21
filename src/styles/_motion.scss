@@ -170,6 +170,25 @@ body.rtl-enabled .tagus-table-card.app-datatable__row--clickable:focus-visible {
     --app-drawer-offset: -16px;
 }
 
+/*
+ * Inline "this row is fetching" cue, for a control that has to make a request
+ * before it can do anything visible — the payout-account row menu has to read
+ * the unmasked record before it can open an editor. `app-action-button` owns
+ * the spinner for buttons that submit; this is for the icon-only triggers it
+ * does not cover. Reduced-motion collapses the animation below, which leaves a
+ * static glyph — still a state change, just not a moving one.
+ */
+@keyframes app-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.app-spin {
+    display: inline-block;
+    animation: app-spin 900ms linear infinite;
+}
+
 .app-dialog-panel .mat-mdc-dialog-surface {
     animation: app-dialog-in var(--app-motion-duration) var(--app-motion-ease);
     box-shadow: var(--appOverlayShadow) !important;

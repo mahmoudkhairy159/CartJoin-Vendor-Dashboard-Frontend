@@ -1,90 +1,101 @@
-<div class="d-flex justify-content-space-between align-items-center flex-wrap gap-2 mb-15">
-  <h5 class="mb-0">{{ 'vendorProfile.addresses.title' | translate }}</h5>
+<div class="app-detail-tabs__panel">
+  <app-entity-card [title]="'vendorProfile.addresses.title' | translate" [count]="total()">
+    <div entityCardActions>
+      <app-action-button
+        *appHasPermission="permissionKeys.addressesCreate"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-vendor-address"
+        (clicked)="create()"
+      >
+        {{ 'vendorProfile.addresses.actions.add' | translate }}
+      </app-action-button>
+    </div>
 
-  <app-action-button
-    *appHasPermission="permissionKeys.addressesCreate"
-    variant="primary"
-    icon="ri-add-fill"
-    testId="create-vendor-address"
-    (clicked)="create()"
-  >
-    {{ 'vendorProfile.addresses.actions.add' | translate }}
-  </app-action-button>
-</div>
-
-<app-list-page
-  [status]="status()"
-  [hasData]="!!page()"
-  [hasItems]="hasItems()"
-  [isFiltered]="false"
-  [loadingLabel]="'vendorProfile.addresses.loading' | translate"
-  [errorTitle]="'vendorProfile.addresses.error.title' | translate"
-  [errorMessage]="errorMessage() | translate"
-  [retryLabel]="'actions.retry' | translate"
-  [filteredEmptyTitle]="'vendorProfile.addresses.empty.title' | translate"
-  [filteredEmptyDescription]="'vendorProfile.addresses.empty.description' | translate"
-  [filteredEmptyActionLabel]="'vendorProfile.addresses.actions.add' | translate"
-  emptyIcon="ri-map-pin-line"
-  emptyTestId="vendor-addresses-empty"
-  [emptyTitle]="'vendorProfile.addresses.empty.title' | translate"
-  [emptyDescription]="'vendorProfile.addresses.empty.description' | translate"
-  [emptyActionLabel]="'vendorProfile.addresses.actions.add' | translate"
-  (retry)="reload()"
-  (emptyAction)="create()"
->
-  @if (page(); as current) {
-    <app-data-table
-      [columns]="columns()"
-      [data]="current"
-      [tableLabel]="'vendorProfile.addresses.title' | translate"
-      (pageChange)="applyPage($event)"
+    <app-list-page
+      [status]="status()"
+      [hasData]="!!page()"
+      [hasItems]="hasItems()"
+      [isFiltered]="false"
+      [loadingLabel]="'vendorProfile.addresses.loading' | translate"
+      [errorTitle]="'vendorProfile.addresses.error.title' | translate"
+      [errorMessage]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      [filteredEmptyTitle]="'vendorProfile.addresses.empty.title' | translate"
+      [filteredEmptyDescription]="'vendorProfile.addresses.empty.description' | translate"
+      [filteredEmptyActionLabel]="'vendorProfile.addresses.actions.add' | translate"
+      emptyIcon="ri-map-pin-line"
+      emptyTestId="vendor-addresses-empty"
+      [emptyTitle]="'vendorProfile.addresses.empty.title' | translate"
+      [emptyDescription]="'vendorProfile.addresses.empty.description' | translate"
+      [emptyActionLabel]="'vendorProfile.addresses.actions.add' | translate"
+      (retry)="reload()"
+      (emptyAction)="create()"
     >
-      <ng-template appDataTableCell="type" let-row>
-        {{ row.type !== null ? (typeLabels()[row.type] ?? row.type) : '—' }}
-      </ng-template>
-
-      <ng-template appDataTableCell="line1" let-row>
-        <bdi dir="auto">{{ row.line1 || '—' }}</bdi>
-      </ng-template>
-
-      <ng-template appDataTableCell="phone" let-row>
-        <span dir="ltr">{{ row.phone || '—' }}</span>
-      </ng-template>
-
-      <ng-template appDataTableCell="actions" let-row>
-        <button
-          mat-icon-button
-          type="button"
-          [matMenuTriggerFor]="menu"
-          [attr.data-testid]="'vendor-address-row-menu-' + row.id"
-          [attr.aria-label]="'table.columns.actions' | translate"
+      @if (page(); as current) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="current"
+          [tableLabel]="'vendorProfile.addresses.title' | translate"
+          (pageChange)="applyPage($event)"
         >
-          <i class="ri-more-2-fill" aria-hidden="true"></i>
-        </button>
-        <mat-menu #menu="matMenu">
-          <button
-            *appHasPermission="permissionKeys.addressesUpdate"
-            mat-menu-item
-            type="button"
-            [attr.data-testid]="'edit-vendor-address-' + row.id"
-            (click)="edit(row)"
-          >
-            <i class="ri-pencil-line" aria-hidden="true"></i>
-            <span>{{ 'vendorProfile.addresses.actions.edit' | translate }}</span>
-          </button>
-          <button
-            *appHasPermission="permissionKeys.addressesDelete"
-            mat-menu-item
-            type="button"
-            class="menu-item--danger"
-            [attr.data-testid]="'delete-vendor-address-' + row.id"
-            (click)="confirmDelete(row)"
-          >
-            <i class="ri-delete-bin-line" aria-hidden="true"></i>
-            <span>{{ 'vendorProfile.addresses.actions.delete' | translate }}</span>
-          </button>
-        </mat-menu>
-      </ng-template>
-    </app-data-table>
-  }
-</app-list-page>
+          <ng-template appDataTableCell="type" let-row>
+            @if (row.type !== null) {
+              <app-status-chip
+                [value]="row.type"
+                [labelMap]="typeLabels()"
+                variant="neutral"
+                [outline]="true"
+              />
+            } @else {
+              <span class="muted-color">{{ 'vendorProfile.addresses.untyped' | translate }}</span>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="line1" let-row>
+            <bdi dir="auto">{{ row.line1 || '—' }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="phone" let-row>
+            <span dir="ltr">{{ row.phone || '—' }}</span>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="menu"
+              [attr.data-testid]="'vendor-address-row-menu-' + row.id"
+              [attr.aria-label]="'table.columns.actions' | translate"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button
+                *appHasPermission="permissionKeys.addressesUpdate"
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'edit-vendor-address-' + row.id"
+                (click)="edit(row)"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i>
+                <span>{{ 'vendorProfile.addresses.actions.edit' | translate }}</span>
+              </button>
+              <button
+                *appHasPermission="permissionKeys.addressesDelete"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                [attr.data-testid]="'delete-vendor-address-' + row.id"
+                (click)="confirmDelete(row)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'vendorProfile.addresses.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      }
+    </app-list-page>
+  </app-entity-card>
+</div>

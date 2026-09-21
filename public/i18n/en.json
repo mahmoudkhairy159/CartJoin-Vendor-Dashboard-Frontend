@@ -863,7 +863,8 @@
     "timezone": "Enter a valid IANA timezone.",
     "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab.",
     "dateRange": "End date must be on or after the start date.",
-    "decimal": "Enter a number, using a dot for decimals."
+    "decimal": "Enter a number, using a dot for decimals.",
+    "url": "Enter a full web address, including https://"
   },
   "workingHoursEditor": {
     "open": "Open",
@@ -1309,13 +1310,31 @@
         "description": "Description",
         "phone": "Phone",
         "website": "Website",
-        "logo": "Logo"
+        "logo": "Logo",
+        "email": "Account email",
+        "slug": "Storefront URL"
       },
       "logoHint": "JPG, PNG, SVG or WebP, up to 15 MB.",
       "actions": {
         "save": "Save changes"
       },
-      "updated": "Profile updated."
+      "updated": "Profile updated.",
+      "title": "Store profile",
+      "phoneHint": "Include the country code, e.g. +201234567890.",
+      "websiteHint": "The full address, starting with https://",
+      "sections": {
+        "branding": "Branding",
+        "brandingLede": "The logo shown beside your store name across the marketplace.",
+        "storefront": "Storefront details",
+        "storefrontLede": "Your store name is required in both languages. Shoppers see the version matching their own language.",
+        "contact": "Contact",
+        "contactLede": "How the marketplace and its shoppers reach you. Both are optional.",
+        "identity": "Identity",
+        "identityLede": "Set by the marketplace — these cannot be changed here."
+      },
+      "errors": {
+        "saveFailed": "Your profile could not be saved. Try again in a moment."
+      }
     },
     "addresses": {
       "title": "Addresses",
@@ -1361,8 +1380,20 @@
         },
         "actions": {
           "save": "Save address"
+        },
+        "lede": "Every field here is optional — fill in as much as applies.",
+        "typeHint": "What this address is used for. Leave blank if none of these fit.",
+        "sections": {
+          "purpose": "Purpose",
+          "location": "Location",
+          "details": "Street details"
+        },
+        "errors": {
+          "empty": "Fill in at least one detail before saving this address.",
+          "tooLong": "This is longer than the marketplace accepts — shorten it."
         }
-      }
+      },
+      "untyped": "No type"
     },
     "documents": {
       "title": "Documents",
@@ -1407,10 +1438,13 @@
           "invalidType": "Only PDF, JPG, PNG or WebP files are accepted.",
           "tooLarge": "This file is larger than 15 MB."
         },
-        "fileHint": "{{formats}} up to {{maxSize}}."
+        "fileHint": "{{formats}} up to {{maxSize}}.",
+        "lede": "The marketplace reviews every upload; new documents start as pending.",
+        "dropPrompt": "Drop a file here, or click to choose one"
       },
       "previewUnavailable": "File unavailable",
-      "rejectedNotice": "A rejected document does not carry a reason here. Contact the marketplace to find out what to change, then upload a replacement."
+      "rejectedNotice": "A rejected document does not carry a reason here. Contact the marketplace to find out what to change, then upload a replacement.",
+      "appendOnlyNotice": "Documents cannot be edited or removed once uploaded. To correct one, upload a replacement."
     },
     "payoutAccounts": {
       "title": "Payout accounts",
@@ -1450,8 +1484,21 @@
         "verifiedHint": "Verification is reviewed and set by the marketplace — it cannot be changed here.",
         "actions": {
           "save": "Save payout account"
+        },
+        "lede": "Where this marketplace sends your earnings for this workspace.",
+        "providerHint": "The bank or wallet holding the account, e.g. Stripe or Vodafone Cash.",
+        "referenceHint": "The account number, IBAN or wallet id the marketplace should pay out to.",
+        "sections": {
+          "destination": "Payout destination"
+        },
+        "verificationResetWarning": "Changing the provider or reference sends this account back for verification, and payouts pause until the marketplace approves it again.",
+        "errors": {
+          "duplicate": "You already have a payout account for this workspace. Edit that one instead of adding another.",
+          "providerTooLong": "Use no more than 100 characters.",
+          "referenceTooLong": "Use no more than 1000 characters."
         }
-      }
+      },
+      "maskedNotice": "Account references are shown masked here. Open an account to edit its full reference."
     },
     "shell": {
       "loading": "Loading your store…",
@@ -1464,6 +1511,10 @@
         "title": "Your store could not be found",
         "description": "We could not load your store profile. Try again, or contact the marketplace if this keeps happening."
       }
+    },
+    "errors": {
+      "forbidden": "Your role on this store cannot view this. Ask whoever manages your store’s users for access.",
+      "workspaceScope": "This store is not an approved vendor of the workspace you are signed in to. Switch workspace, or contact the marketplace."
     }
   },
   "geo": {

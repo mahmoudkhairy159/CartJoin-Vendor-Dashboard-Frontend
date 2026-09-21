@@ -11,15 +11,21 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
+import { ToastService } from '@core/notifications/toast.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListStatus } from '@shared/utils/list-page';
-import { VendorPayoutAccount } from '../../models/vendor-payout-account.model';
+import {
+  VendorPayoutAccount,
+  VendorPayoutAccountListItem,
+} from '../../models/vendor-payout-account.model';
 import { VendorPayoutAccountsApiService } from '../../services/vendor-payout-accounts-api.service';
+import { vendorProfileErrorMessage } from '../../vendor-profile-errors';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 import {
   PayoutAccountFormDialogComponent,
@@ -39,6 +45,7 @@ import {
     ActionButtonComponent,
     DataTableComponent,
     DataTableCellDirective,
+    EntityCardComponent,
     ListPageComponent,
     StatusChipComponent,
   ],
@@ -48,18 +55,26 @@ export class PayoutAccountsTabComponent {
   private readonly api = inject(VendorPayoutAccountsApiService);
   private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
 
   readonly permissionKeys = VENDOR_PROFILE_PERMISSIONS;
 
   readonly status = signal<ListStatus>('loading');
-  readonly page = signal<Paginated<VendorPayoutAccount> | null>(null);
+  readonly page = signal<Paginated<VendorPayoutAccountListItem> | null>(null);
   readonly errorMessage = signal('errors.generic');
+  /**
+   * The row whose full record is being fetched for the edit dialog. Opening an
+   * editor now costs a `show` round trip, so the row that is waiting says so
+   * rather than the menu appearing to have done nothing.
+   */
+  readonly loadingRowId = signal<number | null>(null);
   private readonly pageIndex = signal(1);
   private readonly perPage = signal(10);
 
   readonly hasItems = computed(() => (this.page()?.items.length ?? 0) > 0);
+  readonly total = computed(() => this.page()?.pagination.total ?? null);
 
   readonly verifiedLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
     1: this.i18n.instant('vendorProfile.payoutAccounts.verified'),
@@ -69,7 +84,7 @@ export class PayoutAccountsTabComponent {
   readonly columns = translatedComputed(() => [
     { key: 'provider', header: this.i18n.instant('vendorProfile.payoutAccounts.columns.provider') },
     {
-      key: 'external_account_reference',
+      key: 'external_account_reference_masked',
       header: this.i18n.instant('vendorProfile.payoutAccounts.columns.reference'),
     },
     {
@@ -97,11 +112,40 @@ export class PayoutAccountsTabComponent {
     this.openDialog(null);
   }
 
-  edit(account: VendorPayoutAccount): void {
-    this.openDialog(account);
+  /**
+   * A list row cannot seed the form. It carries only
+   * `external_account_reference_masked` (`****1234`) and the reference is a
+   * required field, so editing re-reads the record through `show` — the one
+   * response that returns it in full. Without this the dialog opened with an
+   * empty required field, and saving either 422'd or, once retyped from the
+   * mask, overwrote a real account reference with asterisks.
+   */
+  edit(account: VendorPayoutAccountListItem): void {
+    if (this.loadingRowId() !== null) {
+      return;
+    }
+    this.loadingRowId.set(account.id);
+
+    this.api
+      .show(account.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (full) => {
+          this.loadingRowId.set(null);
+          if (!full) {
+            this.toast.error('errors.generic');
+            return;
+          }
+          this.openDialog(full);
+        },
+        error: (error: ApiError) => {
+          this.loadingRowId.set(null);
+          this.toast.error(vendorProfileErrorMessage(error));
+        },
+      });
   }
 
-  confirmDelete(account: VendorPayoutAccount): void {
+  confirmDelete(account: VendorPayoutAccountListItem): void {
     this.confirm.run(
       {
         title: 'vendorProfile.payoutAccounts.delete.title',
@@ -145,7 +189,7 @@ export class PayoutAccountsTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(vendorProfileErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

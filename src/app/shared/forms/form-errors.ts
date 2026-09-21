@@ -20,6 +20,7 @@ export interface FieldErrorOptions {
   pattern?: string;
   passwordPolicy?: string;
   e164?: string;
+  url?: string;
   beforeToday?: string;
   timezone?: string;
   api?: string;
@@ -110,6 +111,9 @@ export function fieldError(
   }
   if (control.hasError('e164')) {
     return options.e164 ?? 'validation.e164';
+  }
+  if (control.hasError('url')) {
+    return options.url ?? 'validation.url';
   }
   if (control.hasError('beforeToday')) {
     return options.beforeToday ?? 'validation.beforeToday';

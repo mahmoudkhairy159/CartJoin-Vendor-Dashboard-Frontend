@@ -14,6 +14,10 @@
   </div>
 
   <div mat-dialog-content>
+    <p class="app-dialog__lede muted-color">
+      {{ 'vendorProfile.payoutAccounts.form.lede' | translate }}
+    </p>
+
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
         <app-alert tone="danger" data-testid="payout-account-form__summary">
@@ -22,53 +26,108 @@
       }
 
       @if (isEdit) {
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color">
+        <div class="app-dialog__section">
+          <h5 class="app-dialog__section-title">
             {{ 'vendorProfile.payoutAccounts.form.fields.verified' | translate }}
-          </label>
+          </h5>
           <app-status-chip
+            data-testid="payout-account-verified-chip"
             [value]="data.account!.is_verified ? 1 : 0"
             [variant]="verifiedVariant"
             [labelMap]="verifiedLabelMap"
           />
-          <p class="muted-color mt-8 mb-0">
+          <p class="app-dialog__hint mt-8">
             {{ 'vendorProfile.payoutAccounts.form.verifiedHint' | translate }}
           </p>
+
+          <!--
+            The backend clears `is_verified` whenever the destination changes
+            and answers a message-only envelope, so the reset is invisible
+            afterwards. Warn while it can still be undone by cancelling.
+          -->
+          @if (willResetVerification()) {
+            <app-alert
+              tone="warning"
+              class="mt-15"
+              data-testid="payout-account-verification-reset"
+            >
+              {{ 'vendorProfile.payoutAccounts.form.verificationResetWarning' | translate }}
+            </app-alert>
+          }
         </div>
       }
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="payout-provider">
-          {{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}</mat-label>
-          <input id="payout-provider" matInput formControlName="provider" />
-          @if (error('provider'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
-      </div>
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'vendorProfile.payoutAccounts.form.sections.destination' | translate }}
+        </h5>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="payout-reference">
-          {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <mat-label>
+        <div class="tagus-form-group without-icon">
+          <label class="d-block mb-12 fw-semibold gray-color" for="payout-provider">
+            {{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}
+            <span>*</span>
+          </label>
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}</mat-label>
+            <input
+              id="payout-provider"
+              matInput
+              dir="auto"
+              formControlName="provider"
+              [maxlength]="providerMaxLength"
+              data-testid="payout-provider"
+              [attr.aria-invalid]="error('provider') ? 'true' : null"
+              [attr.aria-describedby]="
+                error('provider') ? 'payout-provider-error' : 'payout-provider-hint'
+              "
+            />
+            @if (error('provider'); as message) {
+              <mat-error id="payout-provider-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="app-dialog__hint" id="payout-provider-hint">
+            {{ 'vendorProfile.payoutAccounts.form.providerHint' | translate }}
+          </p>
+        </div>
+
+        <div class="tagus-form-group without-icon">
+          <label class="d-block mb-12 fw-semibold gray-color" for="payout-reference">
             {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}
-          </mat-label>
-          <input id="payout-reference" matInput dir="ltr" formControlName="external_account_reference" />
-          @if (error('external_account_reference'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
+            <span>*</span>
+          </label>
+          <mat-form-field appearance="fill">
+            <mat-label>
+              {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}
+            </mat-label>
+            <input
+              id="payout-reference"
+              matInput
+              dir="ltr"
+              formControlName="external_account_reference"
+              [maxlength]="referenceMaxLength"
+              autocomplete="off"
+              data-testid="payout-reference"
+              [attr.aria-invalid]="error('external_account_reference') ? 'true' : null"
+              [attr.aria-describedby]="
+                error('external_account_reference')
+                  ? 'payout-reference-error'
+                  : 'payout-reference-hint'
+              "
+            />
+            @if (error('external_account_reference'); as message) {
+              <mat-error id="payout-reference-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="app-dialog__hint" id="payout-reference-hint">
+            {{ 'vendorProfile.payoutAccounts.form.referenceHint' | translate }}
+          </p>
+        </div>
       </div>
     </form>
   </div>
 
   <mat-dialog-actions align="end">
-    <app-action-button variant="secondary" (clicked)="close()">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
     </app-action-button>
     <app-action-button

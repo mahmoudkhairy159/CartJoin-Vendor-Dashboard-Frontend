@@ -88,6 +88,75 @@ describe('DocumentUploadDialogComponent', () => {
     expect(summary?.querySelector('.app-alert--danger')).not.toBeNull();
   });
 
+  /**
+   * `path` is the file field's name on the wire and has no form control, so a
+   * server-rejected file used to land in the form-level summary — pointing at
+   * nothing. It belongs under the dropzone, beside the file it is about.
+   */
+  it('puts a rejected `path` under the file field, not in the summary', () => {
+    api.store = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'Validation Error, Please check your input',
+              errors: { path: ['The path must be a file of type: pdf, jpg, jpeg, png, webp.'] },
+            }) as ApiError,
+        ),
+    );
+    component.form.controls.type.setValue(1);
+    component.onFileChange(changeEvent(file('licence.pdf', 'application/pdf', 1024)));
+    component.submit();
+    fixture.detectChanges();
+
+    expect(component.fileError()).toBe(
+      'The path must be a file of type: pdf, jpg, jpeg, png, webp.',
+    );
+    expect(component.formError()).toBeNull();
+    expect(root().querySelector('#document-file-error')?.textContent).toContain(
+      'must be a file of type',
+    );
+  });
+
+  it('keeps a `type` error on its own field while the file error stands', () => {
+    api.store = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'Validation Error, Please check your input',
+              errors: {
+                path: ['Too large.'],
+                type: ['The selected type is invalid.'],
+              },
+            }) as ApiError,
+        ),
+    );
+    component.form.controls.type.setValue(1);
+    component.onFileChange(changeEvent(file('licence.pdf', 'application/pdf', 1024)));
+    component.submit();
+
+    expect(component.fileError()).toBe('Too large.');
+    expect(component.form.controls.type.getError('api')).toBe('The selected type is invalid.');
+  });
+
+  it('clears the chosen file on request', () => {
+    component.onFileChange(changeEvent(file('licence.pdf', 'application/pdf', 1024)));
+    expect(component.selectedFile()).not.toBeNull();
+
+    component.clearFile();
+
+    expect(component.selectedFile()).toBeNull();
+    expect(component.fileError()).toBeNull();
+  });
+
+  it('offers a drop target rather than a bare file input', () => {
+    expect(root().querySelector('.app-dialog__drop')).not.toBeNull();
+    expect(root().querySelector('.app-dialog__file-input')).not.toBeNull();
+  });
+
   it('drives the upload button through app-action-button so it carries a loading state', () => {
     const save = root().querySelector('[data-testid="document-form-save"]');
 

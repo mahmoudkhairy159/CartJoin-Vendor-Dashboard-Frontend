@@ -13,12 +13,14 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListStatus } from '@shared/utils/list-page';
 import { VendorDocument } from '../../models/vendor-document.model';
 import { VendorDocumentsApiService } from '../../services/vendor-documents-api.service';
+import { vendorProfileErrorMessage } from '../../vendor-profile-errors';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 import { DocumentUploadDialogComponent } from './document-upload-dialog.component';
 
@@ -46,6 +48,7 @@ const STATUS_VARIANTS: Readonly<Record<number, StatusChipVariant>> = {
     AlertComponent,
     DataTableComponent,
     DataTableCellDirective,
+    EntityCardComponent,
     ListPageComponent,
     LocalDateTimePipe,
     StatusChipComponent,
@@ -67,6 +70,7 @@ export class DocumentsTabComponent {
   private readonly perPage = signal(10);
 
   readonly hasItems = computed(() => (this.page()?.items.length ?? 0) > 0);
+  readonly total = computed(() => this.page()?.pagination.total ?? null);
 
   /**
    * Drives the standing notice above the table. `VendorDocumentResource`
@@ -145,7 +149,7 @@ export class DocumentsTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(vendorProfileErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

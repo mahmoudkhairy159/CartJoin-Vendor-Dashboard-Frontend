@@ -1,88 +1,105 @@
-<div class="d-flex justify-content-space-between align-items-center flex-wrap gap-2 mb-15">
-  <h5 class="mb-0">{{ 'vendorProfile.documents.title' | translate }}</h5>
+<div class="app-detail-tabs__panel">
+  <app-entity-card [title]="'vendorProfile.documents.title' | translate" [count]="total()">
+    <div entityCardActions>
+      <app-action-button
+        *appHasPermission="permissionKeys.documentsCreate"
+        variant="primary"
+        icon="ri-upload-2-line"
+        testId="upload-vendor-document"
+        (clicked)="upload()"
+      >
+        {{ 'vendorProfile.documents.actions.upload' | translate }}
+      </app-action-button>
+    </div>
 
-  <app-action-button
-    *appHasPermission="permissionKeys.documentsCreate"
-    variant="primary"
-    icon="ri-upload-2-line"
-    testId="upload-vendor-document"
-    (clicked)="upload()"
-  >
-    {{ 'vendorProfile.documents.actions.upload' | translate }}
-  </app-action-button>
-</div>
-
-<app-list-page
-  [status]="status()"
-  [hasData]="!!page()"
-  [hasItems]="hasItems()"
-  [isFiltered]="false"
-  [loadingLabel]="'vendorProfile.documents.loading' | translate"
-  [errorTitle]="'vendorProfile.documents.error.title' | translate"
-  [errorMessage]="errorMessage() | translate"
-  [retryLabel]="'actions.retry' | translate"
-  [filteredEmptyTitle]="'vendorProfile.documents.empty.title' | translate"
-  [filteredEmptyDescription]="'vendorProfile.documents.empty.description' | translate"
-  [filteredEmptyActionLabel]="'vendorProfile.documents.actions.upload' | translate"
-  emptyIcon="ri-file-list-3-line"
-  emptyTestId="vendor-documents-empty"
-  [emptyTitle]="'vendorProfile.documents.empty.title' | translate"
-  [emptyDescription]="'vendorProfile.documents.empty.description' | translate"
-  [emptyActionLabel]="'vendorProfile.documents.actions.upload' | translate"
-  (retry)="reload()"
-  (emptyAction)="upload()"
->
-  @if (hasRejected()) {
     <!--
-      `VendorDocumentResource` carries `status` and nothing else: there is no
-      `rejection_reason` / `notes` field on the wire, so the UI cannot show why
-      a document was rejected. Rather than imply an explanation is on its way,
-      say plainly that the reason lives with the marketplace.
+      `VendorDocumentController` declares only `index`/`store`/`show` — there is
+      no update or destroy route. Saying so is kinder than leaving a reader to
+      hunt for an edit action that was never built.
     -->
-    <app-alert tone="warning" data-testid="vendor-documents-rejected-notice">
-      {{ 'vendorProfile.documents.rejectedNotice' | translate }}
-    </app-alert>
-  }
+    <p class="muted-color mb-15">
+      {{ 'vendorProfile.documents.appendOnlyNotice' | translate }}
+    </p>
 
-  @if (page(); as current) {
-    <app-data-table
-      [columns]="columns()"
-      [data]="current"
-      [tableLabel]="'vendorProfile.documents.title' | translate"
-      (pageChange)="applyPage($event)"
+    <app-list-page
+      [status]="status()"
+      [hasData]="!!page()"
+      [hasItems]="hasItems()"
+      [isFiltered]="false"
+      [loadingLabel]="'vendorProfile.documents.loading' | translate"
+      [errorTitle]="'vendorProfile.documents.error.title' | translate"
+      [errorMessage]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      [filteredEmptyTitle]="'vendorProfile.documents.empty.title' | translate"
+      [filteredEmptyDescription]="'vendorProfile.documents.empty.description' | translate"
+      [filteredEmptyActionLabel]="'vendorProfile.documents.actions.upload' | translate"
+      emptyIcon="ri-file-list-3-line"
+      emptyTestId="vendor-documents-empty"
+      [emptyTitle]="'vendorProfile.documents.empty.title' | translate"
+      [emptyDescription]="'vendorProfile.documents.empty.description' | translate"
+      [emptyActionLabel]="'vendorProfile.documents.actions.upload' | translate"
+      (retry)="reload()"
+      (emptyAction)="upload()"
     >
-      <ng-template appDataTableCell="type" let-row>
-        <app-status-chip
-          [value]="row.type"
-          [labelMap]="typeLabels()"
-          variant="muted"
-          [outline]="true"
-        />
-      </ng-template>
+      @if (hasRejected()) {
+        <!--
+          `VendorDocumentResource` carries `status` and nothing else: there is no
+          `rejection_reason` / `notes` field on the wire, so the UI cannot show why
+          a document was rejected. Rather than imply an explanation is on its way,
+          say plainly that the reason lives with the marketplace.
+        -->
+        <app-alert tone="warning" data-testid="vendor-documents-rejected-notice">
+          {{ 'vendorProfile.documents.rejectedNotice' | translate }}
+        </app-alert>
+      }
 
-      <ng-template appDataTableCell="status" let-row>
-        <app-status-chip
-          [value]="row.status"
-          [labelMap]="statusLabels()"
-          [variant]="statusVariants[row.status] ?? 'neutral'"
-        />
-      </ng-template>
+      @if (page(); as current) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="current"
+          [tableLabel]="'vendorProfile.documents.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="type" let-row>
+            <app-status-chip
+              [value]="row.type"
+              [labelMap]="typeLabels()"
+              variant="muted"
+              [outline]="true"
+            />
+          </ng-template>
 
-      <ng-template appDataTableCell="file" let-row>
-        @if (row.url) {
-          <a [href]="row.url" target="_blank" rel="noopener noreferrer" dir="ltr">
-            {{ 'vendorProfile.documents.viewFile' | translate }}
-          </a>
-        } @else {
-          <span class="muted-color">
-            {{ 'vendorProfile.documents.previewUnavailable' | translate }}
-          </span>
-        }
-      </ng-template>
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariants[row.status] ?? 'neutral'"
+            />
+          </ng-template>
 
-      <ng-template appDataTableCell="created_at" let-row>
-        {{ row.created_at | localDateTime }}
-      </ng-template>
-    </app-data-table>
-  }
-</app-list-page>
+          <ng-template appDataTableCell="file" let-row>
+            @if (row.url) {
+              <a
+                class="d-inline-flex align-items-center gap-1"
+                [href]="row.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="ri-external-link-line" aria-hidden="true"></i>
+                <span>{{ 'vendorProfile.documents.viewFile' | translate }}</span>
+              </a>
+            } @else {
+              <span class="muted-color">
+                {{ 'vendorProfile.documents.previewUnavailable' | translate }}
+              </span>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="created_at" let-row>
+            {{ row.created_at | localDateTime }}
+          </ng-template>
+        </app-data-table>
+      }
+    </app-list-page>
+  </app-entity-card>
+</div>
