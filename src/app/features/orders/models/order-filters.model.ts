@@ -3,6 +3,7 @@ import {
   FilterSpec,
   ListQuery,
   enumQueryValue,
+  positiveIntegerQueryValue,
   twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
 
@@ -32,11 +33,39 @@ import {
  */
 export interface OrderFilters {
   status: OrderStatus;
+  /**
+   * `OrderFilter::productId()` (`Modules/Order/App/Filters/OrderFilter.php:79`)
+   * — a `whereHas('items', fn ($q) => $q->where('product_id', …))` existence
+   * check, applied **server-side**.
+   *
+   * It reaches the query on this guard: `OrderController::index` forwards
+   * `$request->query()` whole into `OrderService::listForVendor`, which
+   * `array_merge`s `tenantId`/`vendorId` in **last**, so a caller-supplied
+   * `productId` can only narrow inside the vendor's own scope.
+   *
+   * Narrowing only, and only over *which orders are listed*: the response's
+   * `items[]` stay constrained to this vendor's own lines by the eager-load
+   * (`'items' => fn ($q) => $q->where('vendor_id', $vendorId)`), NOT to the
+   * filtered product — a matched order still shows the vendor's other lines
+   * on it, which is the correct reading of "orders containing this product".
+   *
+   * No filter-bar control: it is a relationship scope key a product detail
+   * page supplies through `RELATED_LIST_SCOPE`, not a hand-picked filter.
+   *
+   * `OrdersApiService.list()` forwards it (it enumerates its query keys
+   * explicitly, so the key used to stop at the request boundary), and
+   * `OrderListComponent` pins it through `ListPageController`'s
+   * `fixedFilters` when embedded — the two halves a product-scoped orders
+   * tab needs in order not to render the vendor's entire order list under a
+   * product's name.
+   */
+  productId: number;
   dateRange: readonly [string, string];
 }
 
 export const ORDER_FILTER_SPEC: FilterSpec<OrderFilters> = {
   status: enumQueryValue(OrderStatusValues),
+  productId: positiveIntegerQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
 

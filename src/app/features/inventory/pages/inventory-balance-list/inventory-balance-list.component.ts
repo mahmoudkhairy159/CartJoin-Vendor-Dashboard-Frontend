@@ -27,6 +27,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   INVENTORY_FILTER_SPEC,
   InventoryFilters,
@@ -45,6 +46,12 @@ import {
  * The vendor's own stock, one row per variant/location pair. Read-only —
  * every change to a balance happens by posting an adjustment, offered here
  * only as a link to `/inventory/adjust` (this list has no inline edit).
+ *
+ * Also embeddable, scoped to one product, via {@link RELATED_LIST_SCOPE}
+ * (`{ productId }`) — the product-detail page's Inventory tab provides it, so
+ * this same component backs both the standalone `/inventory` route and that
+ * tab. The scope goes in as `fixedFilters`, which are re-applied over the URL
+ * query on every request, so a hand-written `?productId=` cannot widen it.
  */
 @Component({
   selector: 'app-inventory-balance-list',
@@ -69,6 +76,9 @@ import {
   styleUrl: './inventory-balance-list.component.scss',
 })
 export class InventoryBalanceListComponent implements OnInit {
+  /** Lets a product-detail page embed this list scoped to itself. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(InventoryApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -77,6 +87,9 @@ export class InventoryBalanceListComponent implements OnInit {
 
   readonly permissionsMap = INVENTORY_PERMISSIONS;
   readonly pageSize = INVENTORY_BALANCE_PAGE_SIZE;
+
+  /** The embedded (scoped) presentation hides the toolbar's filter bar and page title. */
+  readonly isEmbedded = Boolean(this.relatedScope);
 
   private list!: ListPageController<InventoryBalance, InventoryFilters>;
 
@@ -105,6 +118,7 @@ export class InventoryBalanceListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<InventoryBalance, InventoryFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: INVENTORY_FILTER_SPEC,
         fetch: (query) => this.api.listBalances(query),
       },

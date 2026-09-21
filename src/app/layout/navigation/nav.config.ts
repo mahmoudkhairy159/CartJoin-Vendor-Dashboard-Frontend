@@ -24,34 +24,81 @@ import { VENDOR_PROFILE_PERMISSIONS } from '@features/vendor-profile/vendor-prof
 import { WORKSPACE_TERMS_PERMISSIONS } from '@features/workspace-terms/workspace-terms.permissions';
 
 /**
- * Single source of truth for the sidebar, driven entirely by what Phase 1
- * actually implements — every `route` here resolves to a real lazy-loaded
- * feature, so the sidebar never offers a link that dead-ends.
+ * Single source of truth for the sidebar. Every `route` here resolves to a real
+ * lazy-loaded feature in `app.routes.ts`, so the sidebar never offers a link
+ * that dead-ends.
  *
- * "My Store" links to the one Vendor Profile route (`/vendor-profile`); its
- * four sub-screens (profile, addresses, documents, payout accounts) are tabs
- * *within* that page (`app-detail-tabs`, query-param-driven), not separate
- * nav destinations — `NavItem` has no `queryParams` field, and the tabbed
- * page already exposes all four on entry.
+ * ## Why this order
  *
- * Groups still to come as later phases land: Inventory, Returns, Refunds,
- * Shipping, Commission, Settlements, Invoices, Reviews, Reports,
- * Notifications, and staff/roles management — see the Phase 1 plan.
+ * The tree follows the **order a vendor's money actually moves**, not the
+ * alphabet and not the order the features happened to be built in:
+ *
+ * ```
+ *   list something  →  sell it  →  fulfil it  →  get paid  →  hear about it
+ *     Catalogue        Sell        Sell          Finance      Customers
+ * ```
+ *
+ * Each of those phases is a `section` heading; the destinations inside a phase
+ * are nested under the noun they belong to rather than being flattened into one
+ * long rail. That is why the tree is genuinely **three levels deep** in two
+ * places — `Finance ▸ Earnings ▸ Settlements & payouts` and
+ * `Insights ▸ Reports ▸ Sales` — and why `SidebarComponent` renders branches
+ * recursively instead of assuming parent/leaf.
+ *
+ * Phases, in order:
+ *
+ * | Section     | Answers                                           |
+ * |-------------|---------------------------------------------------|
+ * | Overview    | "How is the store doing right now?"                |
+ * | Catalogue   | "What am I selling, and do I have it in stock?"    |
+ * | Sell        | "What has been ordered, and where is it?"          |
+ * | Finance     | "What have I earned, and when do I get it?"        |
+ * | Customers   | "What are buyers saying about me?"                 |
+ * | Insights    | "What do the numbers say over time?"               |
+ * | Store       | "Who and what is this shop?"                       |
+ * | Account     | "What needs my attention, and where is the help?"  |
+ *
+ * ## Conventions
+ *
+ * - A **group** (no `route`, has `children`) is a container only; it is hidden
+ *   entirely when permission filtering empties it, at any depth.
+ * - "My store" links to the one Vendor Profile route (`/vendor-profile`); its
+ *   four sub-screens (profile, addresses, documents, payout accounts) are tabs
+ *   *within* that page, not separate nav destinations.
+ * - The Reports children address `/reports/:type` directly. The ten types are a
+ *   client-side list (`REPORT_TYPES`) with no index endpoint, so surfacing them
+ *   in the rail is the only place a vendor can discover them without knowing
+ *   the URL — the report screen's own type picker is one click deeper.
+ * - `/taxes` and the two `/notifications/*` routes carry **no** `permission` on
+ *   purpose: their backend modules ship no `vendor_acl.php` and gate nothing.
+ *   `nav.config.spec.ts` whitelists exactly those three.
  */
-const MAIN_SECTION = 'nav.sections.main';
+const SECTIONS = {
+  overview: 'nav.sections.overview',
+  catalogue: 'nav.sections.catalogue',
+  sell: 'nav.sections.sell',
+  finance: 'nav.sections.finance',
+  customers: 'nav.sections.customers',
+  insights: 'nav.sections.insights',
+  store: 'nav.sections.store',
+  account: 'nav.sections.account',
+} as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
+  // ---------------------------------------------------------------- Overview
   {
     label: 'nav.dashboard',
     icon: 'ri-dashboard-line',
     route: '/dashboard',
     permission: DASHBOARD_PERMISSIONS.show,
-    section: MAIN_SECTION,
+    section: SECTIONS.overview,
   },
+
+  // --------------------------------------------------------------- Catalogue
   {
     label: 'nav.products',
     icon: 'ri-shopping-bag-3-line',
-    section: MAIN_SECTION,
+    section: SECTIONS.catalogue,
     children: [
       {
         label: 'nav.allProducts',
@@ -59,73 +106,82 @@ export const NAV_ITEMS: readonly NavItem[] = [
         route: '/products',
         permission: PRODUCT_PERMISSIONS.show,
       },
+      {
+        label: 'nav.inventory',
+        icon: 'ri-archive-line',
+        route: '/inventory',
+        permission: INVENTORY_PERMISSIONS.balancesShow,
+      },
     ],
   },
+
+  // -------------------------------------------------------------------- Sell
   {
     label: 'nav.orders',
     icon: 'ri-shopping-cart-2-line',
     route: '/orders',
     permission: ORDER_PERMISSIONS.show,
-    section: MAIN_SECTION,
+    section: SECTIONS.sell,
   },
   {
-    label: 'nav.myStore',
-    icon: 'ri-store-2-line',
-    route: '/vendor-profile',
-    permission: VENDOR_PROFILE_PERMISSIONS.profileView,
-    section: MAIN_SECTION,
-  },
-  {
-    label: 'nav.inventory',
-    icon: 'ri-archive-line',
-    route: '/inventory',
-    permission: INVENTORY_PERMISSIONS.balancesShow,
-    section: MAIN_SECTION,
-  },
-  {
-    label: 'nav.shipping',
+    // Everything that happens to an order *after* it is placed, in the order it
+    // happens: it ships, it may come back, it may be paid back.
+    label: 'nav.fulfilment',
     icon: 'ri-truck-line',
-    route: '/shipping',
-    permission: SHIPPING_PERMISSIONS.show,
-    section: MAIN_SECTION,
-  },
-  {
-    label: 'nav.returns',
-    icon: 'ri-arrow-go-back-line',
-    route: '/returns',
-    permission: RETURN_PERMISSIONS.show,
-    section: MAIN_SECTION,
-  },
-  {
-    label: 'nav.refunds',
-    icon: 'ri-refund-2-line',
-    route: '/refunds',
-    permission: REFUND_PERMISSIONS.show,
-    section: MAIN_SECTION,
-  },
-  {
-    label: 'nav.commissions',
-    icon: 'ri-percent-line',
-    route: '/commissions',
-    permission: COMMISSION_PERMISSIONS.show,
-    section: MAIN_SECTION,
-  },
-  {
-    label: 'nav.settlements',
-    icon: 'ri-wallet-3-line',
-    section: MAIN_SECTION,
+    section: SECTIONS.sell,
     children: [
       {
-        label: 'nav.settlements',
-        icon: 'ri-file-list-3-line',
-        route: '/settlements',
-        permission: SETTLEMENT_PERMISSIONS.show,
+        label: 'nav.shipping',
+        icon: 'ri-truck-line',
+        route: '/shipping',
+        permission: SHIPPING_PERMISSIONS.show,
       },
       {
-        label: 'nav.payouts',
-        icon: 'ri-bank-card-line',
-        route: '/payouts',
-        permission: PAYOUT_PERMISSIONS.show,
+        label: 'nav.returns',
+        icon: 'ri-arrow-go-back-line',
+        route: '/returns',
+        permission: RETURN_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.refunds',
+        icon: 'ri-refund-2-line',
+        route: '/refunds',
+        permission: REFUND_PERMISSIONS.show,
+      },
+    ],
+  },
+
+  // ----------------------------------------------------------------- Finance
+  {
+    // Three levels: what the marketplace takes (commissions), then what it
+    // pays out and when (settlement runs → the payouts they produce).
+    label: 'nav.earnings',
+    icon: 'ri-line-chart-line',
+    section: SECTIONS.finance,
+    children: [
+      {
+        label: 'nav.commissions',
+        icon: 'ri-percent-line',
+        route: '/commissions',
+        permission: COMMISSION_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.settlementsAndPayouts',
+        icon: 'ri-wallet-3-line',
+        children: [
+          {
+            label: 'nav.settlements',
+            icon: 'ri-file-list-3-line',
+            route: '/settlements',
+            permission: SETTLEMENT_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.payouts',
+            icon: 'ri-bank-card-line',
+            route: '/payouts',
+            permission: PAYOUT_PERMISSIONS.show,
+          },
+        ],
       },
     ],
   },
@@ -134,38 +190,131 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'ri-bill-line',
     route: '/invoices',
     permission: INVOICE_PERMISSIONS.show,
-    section: MAIN_SECTION,
+    section: SECTIONS.finance,
   },
+
+  // --------------------------------------------------------------- Customers
   {
-    label: 'nav.reviews',
+    label: 'nav.feedback',
     icon: 'ri-star-line',
-    section: MAIN_SECTION,
+    section: SECTIONS.customers,
     children: [
       {
-        label: 'reviews.title',
+        label: 'nav.reviews',
         icon: 'ri-chat-quote-line',
         route: '/reviews',
         permission: REVIEW_PERMISSIONS.show,
       },
       {
-        label: 'reviews.questions.title',
+        label: 'nav.questions',
         icon: 'ri-question-answer-line',
         route: '/questions',
         permission: REVIEW_PERMISSIONS.show,
       },
     ],
   },
+
+  // ---------------------------------------------------------------- Insights
   {
+    // The ten report types, grouped the way a vendor thinks about them rather
+    // than the flat alphabetical list `REPORT_TYPES` happens to declare.
     label: 'nav.reports',
     icon: 'ri-bar-chart-box-line',
-    route: '/reports',
-    permission: REPORT_PERMISSIONS.show,
-    section: MAIN_SECTION,
+    section: SECTIONS.insights,
+    children: [
+      {
+        label: 'nav.reportGroups.sales',
+        icon: 'ri-money-dollar-circle-line',
+        children: [
+          {
+            label: 'reports.types.revenue',
+            icon: 'ri-funds-line',
+            route: '/reports/revenue',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.types.orders',
+            icon: 'ri-shopping-cart-2-line',
+            route: '/reports/orders',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.types.profit',
+            icon: 'ri-pie-chart-line',
+            route: '/reports/profit',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.types.coupons',
+            icon: 'ri-coupon-3-line',
+            route: '/reports/coupons',
+            permission: REPORT_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.reportGroups.catalogue',
+        icon: 'ri-shopping-bag-3-line',
+        children: [
+          {
+            label: 'reports.types.products',
+            icon: 'ri-price-tag-3-line',
+            route: '/reports/products',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.types.inventory',
+            icon: 'ri-archive-line',
+            route: '/reports/inventory',
+            permission: REPORT_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.reportGroups.operations',
+        icon: 'ri-settings-5-line',
+        children: [
+          {
+            label: 'reports.types.payments',
+            icon: 'ri-bank-card-line',
+            route: '/reports/payments',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.types.shipping',
+            icon: 'ri-truck-line',
+            route: '/reports/shipping',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.types.refunds',
+            icon: 'ri-refund-2-line',
+            route: '/reports/refunds',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.types.users',
+            icon: 'ri-user-3-line',
+            route: '/reports/users',
+            permission: REPORT_PERMISSIONS.show,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------- Store
+  {
+    label: 'nav.myStore',
+    icon: 'ri-store-2-line',
+    route: '/vendor-profile',
+    permission: VENDOR_PROFILE_PERMISSIONS.profileView,
+    section: SECTIONS.store,
   },
   {
     label: 'nav.team',
     icon: 'ri-team-line',
-    section: MAIN_SECTION,
+    section: SECTIONS.store,
     children: [
       {
         label: 'nav.staff',
@@ -182,13 +331,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   {
-    // Read-only reference/configuration surfaces added once each backend
-    // module got vendor-api coverage: tax rates, the platform-wide storefront
-    // config (+ colors/tags reference tables), and this workspace's
-    // commercial terms.
+    // Read-only reference/configuration surfaces: tax rates, the platform-wide
+    // storefront config, and this workspace's commercial terms.
     label: 'nav.reference',
     icon: 'ri-database-2-line',
-    section: MAIN_SECTION,
+    section: SECTIONS.store,
     children: [
       {
         label: 'nav.taxes',
@@ -209,13 +356,33 @@ export const NAV_ITEMS: readonly NavItem[] = [
       },
     ],
   },
+
+  // ----------------------------------------------------------------- Account
   {
-    // Help/support, kept last — no header/footer help menu exists in this
-    // app to project it into instead (header is out of scope for this pass).
+    // Ungated on purpose — a vendor admin owns their own inbox and their own
+    // subscription preferences, and `Modules/Notification` ships no
+    // `vendor_acl.php` to check.
+    label: 'nav.notifications',
+    icon: 'ri-notification-3-line',
+    section: SECTIONS.account,
+    children: [
+      {
+        label: 'nav.notificationsInbox',
+        icon: 'ri-inbox-line',
+        route: '/notifications/inbox',
+      },
+      {
+        label: 'nav.notificationPreferences',
+        icon: 'ri-equalizer-line',
+        route: '/notifications/preferences',
+      },
+    ],
+  },
+  {
     label: 'nav.faqs',
-    icon: 'ri-question-answer-line',
+    icon: 'ri-question-line',
     route: '/faqs',
     permission: FAQ_PERMISSIONS.show,
-    section: MAIN_SECTION,
+    section: SECTIONS.account,
   },
 ];

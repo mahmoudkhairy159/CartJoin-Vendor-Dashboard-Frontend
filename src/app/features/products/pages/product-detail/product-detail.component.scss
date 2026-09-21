@@ -1,14 +1,94 @@
+/* Shared composition (entity-detail hooks) comes from src/styles/_entity-detail.scss. */
+
 .product-detail__content {
   display: grid;
-  gap: 20px;
-}
-
-.product-detail__facts {
-  display: grid;
-  gap: 12px;
+  gap: 25px;
 }
 
 .product-detail__numeric {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/*
+ * Read-only gallery for `product.images[]`.
+ *
+ * `auto-fill` rather than a fixed column count: the panel sits inside a card
+ * inside the collapsible sidebar layout, so the available width is not
+ * predictable from the viewport alone. Colours come from the design tokens,
+ * which already carry their own dark-theme values — no `.dark-theme` override
+ * belongs here. Logical properties throughout, because the page mirrors in RTL.
+ */
+.product-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-media__item {
+  margin: 0;
+}
+
+.product-media__figure {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+  block-size: 100%;
+}
+
+.product-media__image {
+  display: block;
+  inline-size: 100%;
+  /* Fixed box + `contain`: a gallery of mixed aspect ratios stays a tidy grid,
+     and nothing is cropped away from the vendor who uploaded it. */
+  block-size: 160px;
+  object-fit: contain;
+  border-radius: var(--appRadiusControl);
+  background: var(--appTintSurfaceColor);
+}
+
+.product-media__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.product-media__badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--appRadiusPill);
+  background: var(--appWarningSoftColor);
+  color: var(--appWarningColor);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.product-media__alt {
+  color: var(--appMutedColor);
+  /* Alt text is free-form vendor input; a long unbroken token must not widen
+     the grid track it sits in. */
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .product-media {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+  }
+
+  .product-media__image {
+    block-size: 130px;
+  }
 }

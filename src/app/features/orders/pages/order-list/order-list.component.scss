@@ -13,3 +13,19 @@
 .order-list__body {
   position: relative;
 }
+
+/* Order numbers and money read as one token and scan against a shared edge;
+   tabular figures keep the two money columns aligned digit-for-digit. */
+.order-list__number {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.order-list__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.order-list__actions {
+  gap: 6px;
+}

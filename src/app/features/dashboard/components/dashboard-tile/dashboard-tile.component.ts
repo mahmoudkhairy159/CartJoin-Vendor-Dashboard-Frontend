@@ -35,7 +35,11 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCardModule, TranslatePipe, ErrorStateComponent, SkeletonComponent],
   template: `
-    <mat-card class="tagus-card mb-25 dashboard-tile" [attr.data-testid]="'dashboard-widget-' + widgetKey()">
+    <mat-card
+      class="tagus-card mb-25 dashboard-tile"
+      [class.dashboard-tile--flush]="flush()"
+      [attr.data-testid]="'dashboard-widget-' + widgetKey()"
+    >
       @if (title(); as heading) {
         <mat-card-header class="border-bottom">
           <div class="dashboard-tile__heading">
@@ -43,6 +47,9 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
             @if (subtitle(); as copy) {
               <span class="dashboard-tile__subtitle gray-color">{{ copy }}</span>
             }
+          </div>
+          <div class="dashboard-tile__actions">
+            <ng-content select="[tileActions]" />
           </div>
         </mat-card-header>
       }
@@ -97,6 +104,30 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
       min-width: 0;
     }
 
+    /*
+     * The header is a flex row so a "view all" link sits opposite the title.
+     * An auto inline-start margin rather than space-between, because the
+     * header is also used with no actions at all and a lone title should not
+     * be pushed anywhere.
+     */
+    .dashboard-tile__actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-inline-start: auto;
+    }
+
+    /*
+     * A tile whose whole body is a table: the table draws its own row rules
+     * to the card's edge, so the content padding that suits a chart or a KPI
+     * would leave a visible gutter beside every rule.
+     */
+    .dashboard-tile--flush mat-card-content {
+      padding-left: 0;
+      padding-right: 0;
+      padding-bottom: 0;
+    }
+
     .dashboard-tile__subtitle {
       font-size: 12.5px;
     }
@@ -120,6 +151,8 @@ export class DashboardTileComponent {
    */
   readonly title = input<string | null>(null);
   readonly subtitle = input<string | null>(null);
+  /** Drops the body's horizontal padding, for a tile whose body is a table. */
+  readonly flush = input(false);
   readonly errorMessage = input('errors.generic');
   readonly skeletonRows = input(3);
   readonly retry = output<void>();

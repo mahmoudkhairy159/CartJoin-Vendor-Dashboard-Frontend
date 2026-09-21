@@ -39,7 +39,22 @@
         }
       </ng-container>
 
+      <!--
+        The lifecycle action lives here, above the tabs, not inside one: it
+        acts on the whole order, and a tab body is lazily stamped — an action
+        parked in a tab the operator never opens is an action they never see.
+      -->
       <ng-container detailHeaderActions>
+        @if (availableTransitions().length > 0) {
+          <app-action-button
+            variant="primary"
+            icon="ri-loop-right-line"
+            testId="order-status-action"
+            (clicked)="openStatusDialog()"
+          >
+            {{ 'orders.transitions.action' | translate }}
+          </app-action-button>
+        }
         <app-action-button
           *appHasPermission="shippingPermissions.create"
           variant="secondary"
@@ -55,299 +70,347 @@
       </ng-container>
     </app-detail-header>
   }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
   @if (order(); as record) {
-    <div class="order-detail__content">
-      <app-entity-card [title]="'orders.detail.summary' | translate">
-        <dl class="entity-detail__facts order-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-hashtag" aria-hidden="true"></i>
-              {{ 'table.columns.id' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ record.id }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-file-list-3-line" aria-hidden="true"></i>
-              {{ 'orders.columns.number' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ record.order_number }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-user-line" aria-hidden="true"></i>
-              {{ 'orders.detail.fields.buyer' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="auto">{{ record.buyer_name ?? dash() }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-calendar-check-line" aria-hidden="true"></i>
-              {{ 'orders.detail.fields.placedAt' | translate }}
-            </dt>
-            <dd>{{ placedAt() }}</dd>
-          </div>
-          @if (record.coupon_code) {
-            <div class="entity-detail__fact">
-              <dt>
-                <i class="ri-coupon-line" aria-hidden="true"></i>
-                {{ 'orders.detail.fields.coupon' | translate }}
-              </dt>
-              <dd>
-                <bdi dir="ltr">{{ record.coupon_code }}</bdi>
-              </dd>
-            </div>
-          }
-        </dl>
-      </app-entity-card>
-
-      <app-entity-card [title]="'orders.detail.items' | translate" [count]="items().length">
-        @if (items().length === 0) {
-          <p class="muted-color mb-0" data-testid="order-items-empty">
-            {{ 'orders.detail.noItems' | translate }}
-          </p>
-        } @else {
-          <!--
-            `app-data-table` owns the contained horizontal scroll at every
-            width and the `.tagus-table-cards` mobile stack; `rows` is the
-            complete, embedded line set, so no pager renders.
-          -->
-          <app-data-table
-            [rows]="items()"
-            [columns]="itemColumns()"
-            [compact]="true"
-            [tableLabel]="'orders.detail.items' | translate"
-          >
-            <ng-template appDataTableCell="product" let-item>
-              <span [attr.data-testid]="'order-item-' + item.id">
+    <app-detail-tabs [tabs]="tabs()" testId="order-detail-tabs">
+      <!-- ------------------------------------------------------------ -->
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="order-detail__content">
+            <app-entity-card [title]="'orders.detail.summary' | translate">
+              <dl class="entity-detail__facts order-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
+                    {{ 'orders.columns.number' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.order_number }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.fields.buyer' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ record.buyer_name ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.fields.placedAt' | translate }}
+                  </dt>
+                  <dd>{{ placedAt() }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.fields.units' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr" class="order-detail__numeric">{{ unitCount() ?? dash() }}</bdi>
+                  </dd>
+                </div>
                 <!--
-                  The NAME is a snapshot taken at checkout: the product may
-                  since have been renamed, so it is rendered verbatim and is
-                  never replaced with the current catalog title. The link
-                  only carries navigation — `app-entity-link` projects this
-                  text unchanged, and degrades to plain text when the
-                  product was deleted (no id) or the vendor lacks
-                  `vendor.products.show`.
+                  `currency` is `whenLoaded`; an absent embed is shown as a dash
+                  rather than guessed from the tenant's default.
                 -->
-                <app-entity-link type="product" [id]="item.product_id">
-                  <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
-                </app-entity-link>
-                @if (item.variant_name) {
-                  <span class="muted-color">
-                    — <bdi dir="auto">{{ item.variant_name }}</bdi>
-                  </span>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.fields.currency' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ currencyCode() ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                @if (record.coupon_code) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-coupon-line" aria-hidden="true"></i>
+                      {{ 'orders.detail.fields.coupon' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ record.coupon_code }}</bdi>
+                    </dd>
+                  </div>
                 }
-              </span>
-            </ng-template>
-            <ng-template appDataTableCell="sku" let-item>
-              <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
-            </ng-template>
-            <ng-template appDataTableCell="unit_price" let-item>
-              <bdi dir="ltr" class="order-detail__numeric">{{ item.unit_price | money }}</bdi>
-            </ng-template>
-            <ng-template appDataTableCell="quantity" let-item>
-              <bdi dir="ltr" class="order-detail__numeric">{{ item.quantity }}</bdi>
-            </ng-template>
-            <ng-template appDataTableCell="line_total" let-item>
-              <bdi dir="ltr" class="order-detail__numeric">{{ item.line_total | money }}</bdi>
-            </ng-template>
-          </app-data-table>
-        }
+              </dl>
+            </app-entity-card>
 
-        <!--
-          Every figure is the decimal string the API sent. Nothing is summed or
-          reformatted client-side.
+            <!--
+              Every figure is the decimal string the API sent. Nothing is summed
+              or reformatted client-side.
 
-          TWO SCOPES, never interchangeable, so each gets its own labelled
-          block: the vendor block sums ONLY this vendor's lines (the ones in
-          the table above) and is what the vendor is owed against; the order
-          block is the whole multi-vendor order the buyer paid. They do not
-          reconcile — the vendor figure excludes order-level shipping, coupon
-          and loyalty — and presenting either one alone invites the reader to
-          take it for the other.
-        -->
-        @if (vendorTotals().length > 0) {
-          <h6 class="order-detail__totals-heading">
-            {{ 'orders.totals.vendorScope' | translate }}
-          </h6>
-          <dl class="order-detail__totals" data-testid="order-vendor-totals">
-            @for (row of vendorTotals(); track row.labelKey) {
-              <div [class.order-detail__total--emphasis]="row.emphasis">
-                <dt>{{ row.labelKey | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr" class="order-detail__numeric">{{
-                    row.value | money: currencyCode()
-                  }}</bdi>
-                </dd>
-              </div>
-            }
-          </dl>
-        }
-
-        <h6 class="order-detail__totals-heading">
-          {{ 'orders.totals.orderScope' | translate }}
-        </h6>
-        <dl class="order-detail__totals" data-testid="order-whole-totals">
-          @for (row of totals(); track row.labelKey) {
-            <div [class.order-detail__total--emphasis]="row.emphasis">
-              <dt>{{ row.labelKey | translate }}</dt>
-              <dd>
-                <bdi dir="ltr" class="order-detail__numeric">{{
-                  row.value | money: currencyCode()
-                }}</bdi>
-              </dd>
-            </div>
-          }
-        </dl>
-
-        <app-alert tone="info" [autofocus]="false" data-testid="order-totals-scope-notice">
-          {{
-            (vendorTotals().length > 0
-              ? 'orders.totals.bothScopesNotice'
-              : 'orders.totals.wholeOrderNotice'
-            ) | translate
-          }}
-        </app-alert>
-      </app-entity-card>
-
-      <app-entity-card [title]="'orders.detail.shippingAddress' | translate">
-        @if (shippingAddress(); as address) {
-          <address class="mb-0" [attr.data-testid]="'order-address-' + address.id">
-            <bdi dir="auto">
-              {{ address.first_name }} {{ address.last_name }}<br />
-              {{ address.address_line_1 }}<br />
-              @if (address.address_line_2) {
-                {{ address.address_line_2 }}<br />
+              TWO SCOPES, never interchangeable, so each gets its own labelled
+              block: the vendor block sums ONLY this vendor's lines (the ones in
+              the Items tab) and is what the vendor is owed against; the order
+              block is the whole multi-vendor order the buyer paid. They do not
+              reconcile — the vendor figure excludes order-level shipping,
+              coupon and loyalty — and presenting either one alone invites the
+              reader to take it for the other.
+            -->
+            <app-entity-card [title]="'orders.totals.orderScope' | translate">
+              @if (vendorTotals().length > 0) {
+                <h6 class="order-detail__totals-heading">
+                  {{ 'orders.totals.vendorScope' | translate }}
+                </h6>
+                <dl class="order-detail__totals" data-testid="order-vendor-totals">
+                  @for (row of vendorTotals(); track row.labelKey) {
+                    <div [class.order-detail__total--emphasis]="row.emphasis">
+                      <dt>{{ row.labelKey | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr" class="order-detail__numeric">{{
+                          row.value | money: currencyCode()
+                        }}</bdi>
+                      </dd>
+                    </div>
+                  }
+                </dl>
               }
-              {{ address.city }} {{ address.state }} {{ address.postal_code }}<br />
-              {{ address.country }}
-            </bdi>
-          </address>
-        } @else {
-          <p class="muted-color mb-0" data-testid="order-address-empty">
-            {{ 'orders.detail.noShippingAddress' | translate }}
-          </p>
-        }
-      </app-entity-card>
 
-      <mat-card class="tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'orders.detail.lifecycle' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
+              <h6 class="order-detail__totals-heading">
+                {{ 'orders.totals.orderScope' | translate }}
+              </h6>
+              <dl class="order-detail__totals" data-testid="order-whole-totals">
+                @for (row of totals(); track row.labelKey) {
+                  <div [class.order-detail__total--emphasis]="row.emphasis">
+                    <dt>{{ row.labelKey | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr" class="order-detail__numeric">{{
+                        row.value | money: currencyCode()
+                      }}</bdi>
+                    </dd>
+                  </div>
+                }
+              </dl>
+
+              <app-alert tone="info" [autofocus]="false" data-testid="order-totals-scope-notice">
+                {{
+                  (vendorTotals().length > 0
+                    ? 'orders.totals.bothScopesNotice'
+                    : 'orders.totals.wholeOrderNotice'
+                  ) | translate
+                }}
+              </app-alert>
+            </app-entity-card>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- ------------------------------------------------------------ -->
+      <ng-template appDetailTabContent="items">
+        <div class="app-detail-tabs__panel">
+          @if (items().length === 0) {
+            <app-empty-state
+              icon="ri-shopping-bag-line"
+              data-testid="order-items-empty"
+              [title]="'orders.detail.noItems' | translate"
+            />
+          } @else {
+            <!--
+              `app-data-table` owns the contained horizontal scroll at every
+              width and the `.tagus-table-cards` mobile stack; `rows` is the
+              complete, embedded line set, so no pager renders.
+            -->
+            <app-data-table
+              [rows]="items()"
+              [columns]="itemColumns()"
+              [compact]="true"
+              [tableLabel]="'orders.detail.items' | translate"
+            >
+              <ng-template appDataTableCell="product" let-item>
+                <span [attr.data-testid]="'order-item-' + item.id">
+                  <!--
+                    The NAME is a snapshot taken at checkout: the product may
+                    since have been renamed, so it is rendered verbatim and is
+                    never replaced with the current catalog title. The link
+                    only carries navigation — `app-entity-link` projects this
+                    text unchanged, and degrades to plain text when the
+                    product was deleted (no id) or the vendor lacks
+                    `vendor.products.show`.
+                  -->
+                  <app-entity-link type="product" [id]="item.product_id">
+                    <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
+                  </app-entity-link>
+                  @if (item.variant_name) {
+                    <span class="muted-color">
+                      — <bdi dir="auto">{{ item.variant_name }}</bdi>
+                    </span>
+                  }
+                </span>
+              </ng-template>
+              <ng-template appDataTableCell="sku" let-item>
+                <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="unit_price" let-item>
+                <bdi dir="ltr" class="order-detail__numeric">{{
+                  item.unit_price | money: currencyCode()
+                }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="quantity" let-item>
+                <bdi dir="ltr" class="order-detail__numeric">{{ item.quantity }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="line_total" let-item>
+                <bdi dir="ltr" class="order-detail__numeric">{{
+                  item.line_total | money: currencyCode()
+                }}</bdi>
+              </ng-template>
+            </app-data-table>
+          }
+        </div>
+      </ng-template>
+
+      <!-- ------------------------------------------------------------ -->
+      <ng-template appDetailTabContent="shipping">
+        <div class="app-detail-tabs__panel">
+          <div class="order-detail__content">
+            <app-entity-card [title]="'orders.detail.shippingAddress' | translate">
+              @if (shippingAddress(); as address) {
+                <address class="mb-0" [attr.data-testid]="'order-address-' + address.id">
+                  <bdi dir="auto">
+                    {{ address.first_name }} {{ address.last_name }}<br />
+                    {{ address.address_line_1 }}<br />
+                    @if (address.address_line_2) {
+                      {{ address.address_line_2 }}<br />
+                    }
+                    {{ address.city }} {{ address.state }} {{ address.postal_code }}<br />
+                    {{ address.country }}
+                  </bdi>
+                </address>
+              } @else {
+                <!--
+                  No phone anywhere: `OrderAddressResource` (vendor) redacts it,
+                  so there is no field to show and none is faked.
+                -->
+                <app-empty-state
+                  icon="ri-map-pin-line"
+                  data-testid="order-address-empty"
+                  [title]="'orders.detail.noShippingAddress' | translate"
+                />
+              }
+            </app-entity-card>
+
+            <app-entity-card [title]="'orders.columns.shippingStatus' | translate">
+              <dl class="entity-detail__facts order-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-truck-line" aria-hidden="true"></i>
+                    {{ 'orders.columns.shippingStatus' | translate }}
+                  </dt>
+                  <dd>
+                    @if (record.shipping_status) {
+                      <app-status-chip
+                        [value]="record.shipping_status"
+                        [labelMap]="shippingLabels()"
+                        [variant]="shippingVariant(record.shipping_status)"
+                      />
+                    } @else {
+                      <bdi dir="auto">{{ dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-secure-payment-line" aria-hidden="true"></i>
+                    {{ 'orders.columns.paymentStatus' | translate }}
+                  </dt>
+                  <dd>
+                    @if (record.payment_status) {
+                      <app-status-chip
+                        [value]="record.payment_status"
+                        [labelMap]="paymentLabels()"
+                        [variant]="paymentVariant(record.payment_status)"
+                      />
+                    } @else {
+                      <bdi dir="auto">{{ dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+                    {{ 'orders.totals.shipping' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr" class="order-detail__numeric">{{
+                      record.shipping_total | money: currencyCode()
+                    }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- ------------------------------------------------------------ -->
+      <ng-template appDetailTabContent="timeline">
+        <div class="app-detail-tabs__panel">
           @if (isTerminal()) {
-            <app-alert tone="info" data-testid="order-terminal-notice">
+            <app-alert tone="info" [autofocus]="false" data-testid="order-terminal-notice">
               {{ 'orders.transitions.terminal' | translate: { status: statusText(record.status) } }}
             </app-alert>
           } @else if (availableTransitions().length === 0) {
-            <p class="muted-color" data-testid="order-no-actions">
+            <app-alert tone="info" [autofocus]="false" data-testid="order-no-actions">
               {{ 'orders.transitions.none' | translate }}
-            </p>
-          } @else {
-            <form
-              class="order-detail__status-form"
-              [formGroup]="statusForm"
-              (ngSubmit)="submitStatusChange()"
-            >
-              <div class="tagus-form-group">
-                <!--
-                  `<label for>` cannot name a `mat-select`: the id lands on a
-                  div with `role="combobox"`, and a label's `for` only
-                  associates with labelable form elements, so the control had
-                  no accessible name at all. `mat-label` inside the field is
-                  the association Material actually wires up (`aria-labelledby`).
-                -->
-                <mat-form-field appearance="fill">
-                  <mat-label>{{ 'orders.transitions.selectLabel' | translate }}</mat-label>
-                  <mat-select
-                    id="order-status-target"
-                    formControlName="target"
-                    data-testid="order-status-target"
-                    [placeholder]="'orders.transitions.selectPlaceholder' | translate"
-                  >
-                    @for (target of availableTransitions(); track target) {
-                      <mat-option [value]="target">{{ statusText(target) }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="order-status-comment">
-                  {{ 'orders.transitions.commentLabel' | translate }}
-                </label>
-                <textarea
-                  id="order-status-comment"
-                  class="input-control"
-                  rows="3"
-                  dir="auto"
-                  maxlength="500"
-                  formControlName="comment"
-                  data-testid="order-status-comment"
-                  [placeholder]="'orders.transitions.commentPlaceholder' | translate"
-                ></textarea>
-              </div>
-
-              <div class="mt-15">
-                <app-action-button
-                  type="submit"
-                  variant="primary"
-                  icon="ri-arrow-right-line"
-                  testId="order-status-submit"
-                  [disabled]="statusForm.controls.target.invalid"
-                >
-                  {{ 'orders.transitions.confirm' | translate }}
-                </app-action-button>
-              </div>
-            </form>
+            </app-alert>
           }
 
-          <section class="order-detail__history">
-            <h6>{{ 'orders.detail.history' | translate }}</h6>
-            @if (history().length === 0) {
-              <p class="muted-color mb-0" data-testid="order-history-empty">
-                {{ 'orders.detail.noHistory' | translate }}
-              </p>
-            } @else {
-              <ol class="order-detail__timeline">
-                @for (entry of history(); track entry.id) {
-                  <li
-                    class="order-detail__timeline-entry"
-                    [attr.data-testid]="'order-history-' + entry.id"
-                  >
-                    <span class="order-detail__timeline-dot" aria-hidden="true"></span>
-                    <div class="order-detail__timeline-head">
-                      <span class="d-flex align-items-center gap-2 flex-wrap">
-                        @if (entry.from_status) {
-                          <bdi dir="auto" class="muted-color">{{
-                            statusText(entry.from_status)
-                          }}</bdi>
-                          <i class="ri-arrow-right-line" aria-hidden="true"></i>
-                        }
-                        <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
-                      </span>
-                      <bdi dir="ltr" class="order-detail__timeline-time">{{
-                        formatDate(entry.created_at)
-                      }}</bdi>
-                    </div>
-                    @if (entry.comment) {
-                      <p class="order-detail__timeline-comment mb-0">
-                        <bdi dir="auto">{{ entry.comment }}</bdi>
-                      </p>
-                    }
-                  </li>
-                }
-              </ol>
-            }
-          </section>
-        </mat-card-content>
-      </mat-card>
-    </div>
+          @if (history().length === 0) {
+            <app-empty-state
+              icon="ri-time-line"
+              data-testid="order-history-empty"
+              [title]="'orders.detail.noHistory' | translate"
+            />
+          } @else {
+            <ol class="order-detail__timeline">
+              @for (entry of history(); track entry.id) {
+                <li
+                  class="order-detail__timeline-entry"
+                  [attr.data-testid]="'order-history-' + entry.id"
+                >
+                  <span class="order-detail__timeline-dot" aria-hidden="true"></span>
+                  <div class="order-detail__timeline-head">
+                    <span class="d-flex align-items-center gap-2 flex-wrap">
+                      @if (entry.from_status) {
+                        <bdi dir="auto" class="muted-color">{{
+                          statusText(entry.from_status)
+                        }}</bdi>
+                        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                      }
+                      <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
+                    </span>
+                    <bdi dir="ltr" class="order-detail__timeline-time">{{
+                      formatDate(entry.created_at)
+                    }}</bdi>
+                  </div>
+                  @if (entry.comment) {
+                    <p class="order-detail__timeline-comment mb-0">
+                      <bdi dir="auto">{{ entry.comment }}</bdi>
+                    </p>
+                  }
+                </li>
+              }
+            </ol>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

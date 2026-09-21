@@ -23,7 +23,11 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const fragmentsDir = join(root, 'tenant-dashboard-frontend-documentation', '.i18n-fragments');
+// The vendor repo's docs folder. This was `tenant-dashboard-frontend-...`
+// (carried over from the dashboard this script was ported from), a directory
+// that does not exist here — so the script short-circuited on "nothing to
+// merge" no matter how many fragments were written.
+const fragmentsDir = join(root, 'vendor-dashboard-frontend-documentation', '.i18n-fragments');
 const catalogues = {
   en: join(root, 'public', 'i18n', 'en.json'),
   ar: join(root, 'public', 'i18n', 'ar.json'),

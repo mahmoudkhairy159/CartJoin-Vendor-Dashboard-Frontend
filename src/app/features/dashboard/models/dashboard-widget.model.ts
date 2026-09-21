@@ -32,13 +32,32 @@
  *   `overview` lacks.
  */
 
-/** The five vendor widget keys — `DashboardService::KEYS['vendor-api']`, in declaration order. */
+/**
+ * The vendor widget keys — `DashboardService::KEYS['vendor-api']`, in
+ * declaration order.
+ *
+ * The first five are the original scalar counters. The last five are the
+ * **composite** keys added for the charts and tables on this screen: each one
+ * returns a list or a series rather than a single figure, and each is computed
+ * by its own repository method (the `VENDOR_COMPOSITE` map), not by slicing
+ * `vendorMetrics()`.
+ *
+ * ⚠️ **A composite key may legitimately be missing.** A deployment predating
+ * them answers `available: false` (or omits the entry from `summary`
+ * entirely), which this screen renders as that tile's own "unavailable" state
+ * rather than as a page error — see `DashboardWidgetsApiService.toSlice()`.
+ */
 export const DASHBOARD_WIDGET_KEYS = [
   'overview',
   'sales',
   'open_orders',
   'low_stock',
   'product_review',
+  'sales_trend',
+  'orders_by_status',
+  'top_products',
+  'recent_orders',
+  'low_stock_items',
 ] as const;
 
 export type DashboardWidgetKey = (typeof DASHBOARD_WIDGET_KEYS)[number];
@@ -82,12 +101,121 @@ export type DashboardOverviewData = DashboardVendorMetrics;
 /** `sales`/`open_orders`/`low_stock`/`product_review`'s `data` — a one-field slice of it. */
 export type DashboardWidgetSliceData = DashboardVendorMetrics;
 
+// ---------------------------------------------------------------------------
+// Composite payloads
+//
+// Every member is optional for the same reason the scalar ones are: these are
+// raw arrays built by `DashboardRepository`, with no `JsonResource` promising
+// a key, so a field added or renamed between deployments must degrade to the
+// em-dash rather than render `undefined`.
+// ---------------------------------------------------------------------------
+
+/** One bucket of the sales trend. `revenue` is a bcmath money string. */
+export interface DashboardTrendPoint {
+  readonly bucket?: string;
+  readonly orders?: number;
+  readonly revenue?: string;
+}
+
+/**
+ * `sales_trend` — zero-filled buckets, hourly for `today` and daily for
+ * `7d`/`30d`. `granularity` says which, so the screen can label the axis
+ * without re-deriving it from the period.
+ */
+export interface DashboardSalesTrendData {
+  readonly granularity?: 'hour' | 'day';
+  readonly points?: readonly DashboardTrendPoint[];
+}
+
+/** `orders_by_status` — one entry per order status present in the period. */
+export interface DashboardStatusBucket {
+  readonly status?: string;
+  readonly count?: number;
+  readonly amount?: string;
+}
+
+export interface DashboardOrdersByStatusData {
+  readonly items?: readonly DashboardStatusBucket[];
+}
+
+/**
+ * `top_products` — the five best-selling products of the period by revenue.
+ *
+ * `name`/`sku` come from the **frozen `order_items` snapshots**, not the live
+ * product row, so a line still reports after its product is deleted. That is
+ * also why `product_id` may point at nothing: treat it as a soft reference and
+ * only link when a row is actually reachable.
+ */
+export interface DashboardTopProduct {
+  readonly product_id?: number;
+  readonly name?: string | null;
+  readonly sku?: string | null;
+  readonly quantity?: number;
+  readonly revenue?: string;
+}
+
+export interface DashboardTopProductsData {
+  readonly items?: readonly DashboardTopProduct[];
+}
+
+/**
+ * `recent_orders` — the eight newest orders carrying a line of this vendor's,
+ * newest first. **Not** period-scoped: it is a "latest activity" feed, so it
+ * reads the same whatever the period toggle says.
+ *
+ * Both money fields are declared because the backend may report either: an
+ * order's `grand_total` (which on a multi-vendor order exceeds this vendor's
+ * own share) or the vendor's own `vendor_total` slice of it. The screen
+ * prefers `vendor_total` when present and labels the column accordingly, so a
+ * vendor is never shown someone else's money under their own name.
+ */
+export interface DashboardRecentOrder {
+  readonly id?: number;
+  readonly order_number?: string | null;
+  readonly status?: string;
+  readonly payment_status?: string;
+  readonly grand_total?: string;
+  readonly vendor_total?: string;
+  readonly customer?: string | null;
+  readonly created_at?: string | null;
+}
+
+export interface DashboardRecentOrdersData {
+  readonly items?: readonly DashboardRecentOrder[];
+}
+
+/**
+ * `low_stock_items` — the named rows behind the `low_stock` counter, worst
+ * first. `available` is the backend's own `on_hand - reserved`; it is not
+ * recomputed here, so the tile and the counter can never disagree.
+ */
+export interface DashboardLowStockItem {
+  readonly variant_id?: number;
+  readonly product_id?: number;
+  readonly product_name?: string | null;
+  readonly variant_name?: string | null;
+  readonly sku?: string | null;
+  readonly on_hand?: number;
+  readonly reserved?: number;
+  readonly available?: number;
+  readonly low_stock_threshold?: number;
+}
+
+export interface DashboardLowStockItemsData {
+  readonly items?: readonly DashboardLowStockItem[];
+}
+
 export interface DashboardWidgetDataByKey {
   overview: DashboardOverviewData;
   sales: DashboardWidgetSliceData;
   open_orders: DashboardWidgetSliceData;
   low_stock: DashboardWidgetSliceData;
   product_review: DashboardWidgetSliceData;
+  sales_trend: DashboardSalesTrendData;
+  orders_by_status: DashboardOrdersByStatusData;
+  top_products: DashboardTopProductsData;
+  recent_orders: DashboardRecentOrdersData;
+  low_stock_items: DashboardLowStockItemsData;
 }
 
 /**
@@ -121,6 +249,16 @@ export interface DashboardVendorSummary {
   readonly open_orders: DashboardWidgetEnvelope<'open_orders'>;
   readonly low_stock: DashboardWidgetEnvelope<'low_stock'>;
   readonly product_review: DashboardWidgetEnvelope<'product_review'>;
+  /**
+   * The composite keys. Optional at the type level, not out of caution but
+   * because a backend that predates them genuinely omits them — and this
+   * screen must still render its KPI row when that happens.
+   */
+  readonly sales_trend?: DashboardWidgetEnvelope<'sales_trend'>;
+  readonly orders_by_status?: DashboardWidgetEnvelope<'orders_by_status'>;
+  readonly top_products?: DashboardWidgetEnvelope<'top_products'>;
+  readonly recent_orders?: DashboardWidgetEnvelope<'recent_orders'>;
+  readonly low_stock_items?: DashboardWidgetEnvelope<'low_stock_items'>;
 }
 
 export function isDashboardWidgetKey(value: unknown): value is DashboardWidgetKey {

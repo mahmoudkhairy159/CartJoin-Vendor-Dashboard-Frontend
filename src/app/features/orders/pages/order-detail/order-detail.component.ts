@@ -9,11 +9,7 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -30,11 +26,16 @@ import { Order, canTransitionOrder, isTerminalOrderStatus } from '@domain/models
 import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -49,10 +50,16 @@ import {
   CreateShipmentDialogData,
 } from './create-shipment-dialog.component';
 import {
+  UpdateOrderStatusDialogComponent,
+  UpdateOrderStatusDialogData,
+  UpdateOrderStatusDialogResult,
+} from './update-status-dialog.component';
+import {
   orderItemColumns,
   orderStatusLabels,
   orderStatusVariant,
   orderTotalRows,
+  orderUnitCount,
   vendorTotalRows,
   paymentStatusLabels,
   paymentStatusVariant,
@@ -64,6 +71,19 @@ import {
  * One order, from this vendor's point of view: what this vendor sold on it,
  * what it cost, where it ships, and what the vendor can do about it.
  *
+ * **Header + horizontal tabs**, like every other detail screen here. The tab
+ * set is derived strictly from what the vendor `GET orders/{id}` response
+ * actually carries — summary/totals, the vendor-scoped `items[]`, the single
+ * `shipping_address`, and `status_history[]`. There is deliberately no
+ * Shipments, Returns, Refunds or Invoices tab: none of those vendor list
+ * endpoints exposes an `order_id` filter (see `SHIPMENT_FILTER_SPEC`,
+ * `RETURN_FILTER_SPEC`, `REFUND_FILTER_SPEC`, `INVOICE_FILTER_SPEC`), and the
+ * order payload embeds none of them, so such a tab could only show an
+ * unscoped list pretending to belong to this order.
+ *
+ * Tabs are lazily stamped by `matTabContent`, so each body reads only from the
+ * one `show()` response this page already holds — no tab fetches anything.
+ *
  * **PII-redacted.** `buyer_name` and `shipping_address` (phone stripped) are
  * the only buyer-identifying fields the backend sends — no email, no phone,
  * anywhere on this page. There is nothing to fall back to, so none is
@@ -72,9 +92,9 @@ import {
  * **Only legal, vendor-permitted status moves are offered**, mirroring
  * `OrderService::TRANSITION_MAP` intersected with the vendor-specific
  * cancellation restriction (`ORDER_TRANSITIONS` in the domain model). An
- * illegal move throws server-side (422) regardless, and the global error
- * interceptor toasts it; the order is reloaded afterwards so the page reflects
- * whatever the order's real current status turned out to be.
+ * illegal move throws server-side (422) regardless; the message is surfaced
+ * and the order is reloaded afterwards so the page reflects whatever the
+ * order's real current status turned out to be.
  */
 @Component({
   selector: 'app-order-detail',
@@ -82,17 +102,16 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MoneyPipe,
-    ReactiveFormsModule,
     TranslatePipe,
-    MatCardModule,
-    MatFormFieldModule,
-    MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
     DataTableCellDirective,
     DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
+    EmptyStateComponent,
     EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
@@ -102,7 +121,6 @@ import {
   styleUrl: './order-detail.component.scss',
 })
 export class OrderDetailComponent {
-  private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(OrdersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -113,7 +131,6 @@ export class OrderDetailComponent {
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
-  private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = ORDER_PERMISSIONS;
   readonly shippingPermissions = SHIPPING_PERMISSIONS;
@@ -135,6 +152,12 @@ export class OrderDetailComponent {
   readonly items = computed(() => this.order()?.items ?? []);
   readonly itemColumns = translatedComputed(() => orderItemColumns(this.i18n));
   readonly shippingAddress = computed(() => this.order()?.shipping_address ?? null);
+
+  /** Σ(quantity) over this vendor's lines; `null` when `items` was not loaded. */
+  readonly unitCount = computed(() => {
+    const current = this.order();
+    return current ? orderUnitCount(current) : null;
+  });
 
   /** Newest first: the most recent change is the one being acted on. */
   readonly history = computed(() => [...(this.order()?.status_history ?? [])].reverse());
@@ -189,10 +212,32 @@ export class OrderDetailComponent {
     );
   });
 
-  readonly statusForm = this.fb.group({
-    target: this.fb.control<OrderStatus | ''>('', Validators.required),
-    comment: ['', Validators.maxLength(500)],
-  });
+  /**
+   * Counts come from the already-loaded payload, so no tab costs a request to
+   * label itself. `shipping` counts the single embedded address (0 or 1), not
+   * shipments — the vendor order payload carries no shipments.
+   */
+  readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
+    { id: 'overview', labelKey: 'orders.detail.tabs.overview', icon: 'ri-information-line' },
+    {
+      id: 'items',
+      labelKey: 'orders.detail.tabs.items',
+      icon: 'ri-shopping-bag-line',
+      count: this.items().length,
+    },
+    {
+      id: 'shipping',
+      labelKey: 'orders.detail.tabs.shipping',
+      icon: 'ri-map-pin-line',
+      count: this.shippingAddress() ? 1 : 0,
+    },
+    {
+      id: 'timeline',
+      labelKey: 'orders.detail.tabs.timeline',
+      icon: 'ri-time-line',
+      count: this.history().length,
+    },
+  ]);
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -246,50 +291,65 @@ export class OrderDetailComponent {
     return this.statusLabels()[status] ?? status;
   }
 
-  /** Opens a confirmation, then moves the order to the form's chosen target status. */
-  submitStatusChange(): void {
+  /**
+   * Opens the status-change dialog; the dialog is the confirmation step, so a
+   * non-null result is a decision already taken and is applied straight away.
+   */
+  openStatusDialog(): void {
+    const record = this.order();
+    if (!record || this.availableTransitions().length === 0) {
+      return;
+    }
+
+    this.dialog
+      .open<
+        UpdateOrderStatusDialogComponent,
+        UpdateOrderStatusDialogData,
+        UpdateOrderStatusDialogResult | null
+      >(UpdateOrderStatusDialogComponent, {
+        data: {
+          orderNumber: record.order_number,
+          transitions: this.availableTransitions(),
+          labels: this.statusLabels(),
+        },
+        panelClass: 'app-dialog-panel',
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if (result) {
+          this.applyStatusChange(result);
+        }
+      });
+  }
+
+  formatDate(value: string | null): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
+  }
+
+  /** Moves the order to the chosen target status and re-reads it afterwards. */
+  private applyStatusChange(result: UpdateOrderStatusDialogResult): void {
     const id = this.orderId();
     if (id === null) {
       return;
     }
 
-    this.statusForm.markAllAsTouched();
-    if (this.statusForm.invalid) {
-      return;
-    }
-
-    const { target, comment } = this.statusForm.getRawValue();
-    if (!target) {
-      return;
-    }
-
-    this.confirm.run(
-      {
-        title: 'orders.transitions.title',
-        body: 'orders.transitions.prompt',
-        bodyParams: { status: this.statusText(target), number: this.order()?.order_number ?? '' },
-        confirmLabel: 'orders.transitions.confirm',
-        destructive: false,
-      },
-      () =>
-        this.api.updateStatus(
-          id,
-          { status: target, comment: comment.trim() || null },
-          formWriteOptions(),
-        ),
-      {
-        success: 'orders.transitions.success',
-        onSuccess: () => {
-          this.statusForm.reset({ target: '', comment: '' });
+    this.api
+      .updateStatus(id, { status: result.status, comment: result.comment }, formWriteOptions())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          // Status endpoints answer message-only envelopes, so "changed" and
+          // "already in that state" are indistinguishable here — both succeed.
+          this.toast.success('orders.transitions.success');
           this.load(id);
         },
-        onError: (error) => this.handleTransitionError(error, id),
-      },
-    );
-  }
-
-  formatDate(value: string | null): string {
-    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
+        error: (error: ApiError) => {
+          if (!this.handleTransitionError(error, id)) {
+            this.toast.error(error.message || 'errors.generic');
+          }
+        },
+      });
   }
 
   /**

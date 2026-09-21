@@ -1,19 +1,21 @@
 <app-entity-card
-  [title]="'reviews.questions.title' | translate"
+  [title]="(isEmbedded ? 'relatedTabs.headings.questions' : 'reviews.questions.title') | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center question-list__toolbar">
-    <app-filter-bar
-      class="question-list__filters"
-      [searchLabel]="'nav.searchPlaceholder' | translate"
-      [searchHint]="'reviews.questions.filters.searchHint' | translate"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-    <!-- No create control: a question is customer-authored, never by a vendor. -->
-  </div>
+  @if (!isEmbedded) {
+    <div entityCardActions class="d-flex align-items-center question-list__toolbar">
+      <app-filter-bar
+        class="question-list__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [searchHint]="'reviews.questions.filters.searchHint' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+      <!-- No create control: a question is customer-authored, never by a vendor. -->
+    </div>
+  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'reviews.questions.list.loading' | translate" />

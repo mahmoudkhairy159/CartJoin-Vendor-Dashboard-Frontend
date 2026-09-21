@@ -23,6 +23,15 @@ import {
  * so it is a numeric id control like its neighbours. Rows now LINK their
  * product, which is the discovery path that was actually missing.
  *
+ * `productId` also doubles as the immutable `RELATED_LIST_SCOPE` key a product
+ * detail page would inject to embed this list scoped to one product. The scope
+ * is applied **server-side** (the vendor controller whitelists `productId`
+ * before merging its own `vendorId`/`tenantId` in last, so a caller can only
+ * narrow), `InventoryApiService.listBalances()` forwards it, and
+ * `InventoryBalanceListComponent` reads `RELATED_LIST_SCOPE` into
+ * `ListPageController`'s `fixedFilters` — so an embedded balances list is
+ * pinned to its host product and a `?productId=` in the URL cannot loosen it.
+ *
  * `dateRange` (on `created_at`) round-trips through the URL and IS forwarded by
  * `InventoryApiService.listBalances()`, but is deliberately NOT exposed in the
  * filter bar — matching orders and audit logs, because `FilterDefinition` has

@@ -9,6 +9,34 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
+/**
+ * Σ(quantity) over the vendor-scoped `items`, i.e. how many units of THIS
+ * vendor's goods the order carries — not how many order lines it has.
+ *
+ * `null` when `items` was not loaded: the field is `whenLoaded`, so absent
+ * means "not sent", never zero, and a zero would understate the order.
+ */
+export function orderUnitCount(order: Order): number | null {
+  return order.items
+    ? order.items.reduce((total, item) => total + (item.quantity ?? 0), 0)
+    : null;
+}
+
+/**
+ * The orders list, matching the admin list's column set as far as the
+ * vendor resource goes: identity → buyer → size → the three statuses → money
+ * → date → actions.
+ *
+ * Two money columns, deliberately: `vendor_total` is Σ(line_total) over this
+ * vendor's own lines and `grand_total` is what the buyer paid for the whole
+ * (possibly multi-vendor) order. Showing only the latter is the single most
+ * misleading thing this list could do, so both are labelled and shown side by
+ * side. `vendor_total` is `whenLoaded('items')` — a dash, never a zero, when
+ * the backend did not compute it.
+ *
+ * Every money and numeric cell is `align: 'end'` and rendered through its own
+ * template so the value can be wrapped in `<bdi dir="ltr">`.
+ */
 export function orderColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Order>[] {
   const dash = i18n.instant('orders.emptyValue');
 
@@ -27,9 +55,13 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
       key: 'items',
       header: i18n.instant('orders.columns.items'),
       align: 'end',
-      cell: (row) => row.items?.length ?? 0,
+      cell: (row) => orderUnitCount(row) ?? dash,
     },
     { key: 'status', header: i18n.instant('orders.columns.status') },
+    { key: 'payment_status', header: i18n.instant('orders.columns.paymentStatus') },
+    { key: 'shipping_status', header: i18n.instant('orders.columns.shippingStatus') },
+    { key: 'vendor_total', header: i18n.instant('orders.columns.vendorTotal'), align: 'end' },
+    { key: 'grand_total', header: i18n.instant('orders.columns.grandTotal'), align: 'end' },
     {
       key: 'placed_at',
       header: i18n.instant('orders.columns.placedAt'),

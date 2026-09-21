@@ -139,6 +139,100 @@ describe('SidebarComponent', () => {
     expect(render(NAV_ITEMS)).toContain('nav.dashboard');
   });
 
+  /**
+   * The rail's information architecture is three levels deep in places
+   * (`Finance ▸ Earnings ▸ Settlements & payouts`), which the template renders
+   * by recursion. These cover the three ways that used to go wrong.
+   */
+  describe('nested levels', () => {
+    const deep: readonly NavItem[] = [
+      {
+        label: 'Finance',
+        icon: 'ri-line-chart-line',
+        section: 'Finance',
+        children: [
+          {
+            label: 'Earnings',
+            icon: 'ri-wallet-3-line',
+            children: [
+              {
+                label: 'Orders',
+                icon: 'ri-shopping-cart-2-line',
+                route: '/orders',
+                permission: ORDERS_SHOW,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    it('renders a third level, and drops a branch whose only leaf is denied', () => {
+      TestBed.inject(SessionStore).setVendorAdmin(vendorAdminWithPermissions([ORDERS_SHOW]));
+      expect(render(deep)).toContain('Earnings');
+
+      TestBed.inject(SessionStore).setVendorAdmin(vendorAdminWithPermissions([DASHBOARD_SHOW]));
+      const text = render(deep);
+      // The whole branch goes, not just the leaf — an empty container nested
+      // two levels down is worse than no entry at all.
+      expect(text).not.toContain('Earnings');
+      expect(text).not.toContain('Finance');
+    });
+
+    /**
+     * Regression: the leaves used `{ exact: true }`, which is
+     * `queryParams: 'exact'` as well as `paths: 'exact'`. The rail therefore
+     * stopped saying where the reader was the moment they filtered a list or
+     * opened a record — `aria-current` is the only programmatic "you are here"
+     * it exposes.
+     */
+    it('keeps the leaf marked on a child route and through a query string', async () => {
+      signInAsOwner();
+      const fixture = mount(deep);
+
+      await TestBed.inject(Router).navigateByUrl('/orders?status=2&page=3');
+      fixture.detectChanges();
+
+      const link = (fixture.nativeElement as HTMLElement).querySelector('a.sidemenu-link');
+      expect(link?.getAttribute('aria-current')).toBe('page');
+      expect(link?.classList.contains('active')).toBe(true);
+    });
+
+    /**
+     * Regression: expansion was snapshotted imperatively on `NavigationEnd`.
+     * On a cold deep link the session had not hydrated yet, so the permission
+     * filter returned an empty tree, the active path was empty, and nothing
+     * re-ran — the reader landed on a collapsed rail.
+     */
+    it('expands every ancestor even when the session arrives after navigation', async () => {
+      const fixture = mount(deep);
+      await TestBed.inject(Router).navigateByUrl('/orders');
+
+      // Session lands only now.
+      TestBed.inject(SessionStore).setVendorAdmin(vendorAdminWithPermissions([ORDERS_SHOW]));
+      fixture.detectChanges();
+
+      const panels = (fixture.nativeElement as HTMLElement).querySelectorAll(
+        'mat-expansion-panel.has-active-descendant',
+      );
+      // Both the group and the group inside it.
+      expect(panels).toHaveLength(2);
+    });
+
+    /** `NavItem.section` is optional; a sectionless entry must still render. */
+    it('renders an item that declares no section', () => {
+      signInAsOwner();
+
+      const text = render([
+        { label: 'Sectionless', icon: 'ri-home-line', route: '/dashboard', permission: DASHBOARD_SHOW },
+        { label: 'Grouped', icon: 'ri-home-line', route: '/orders', permission: ORDERS_SHOW, section: 'Main' },
+      ]);
+
+      expect(text).toContain('Sectionless');
+      expect(text).toContain('Grouped');
+    });
+  });
+
   describe('collapsed rail', () => {
     it('names every link and group header for assistive technology', () => {
       signInAsOwner();

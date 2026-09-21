@@ -1,27 +1,29 @@
 <app-entity-card
-  [title]="'inventory.list.title' | translate"
+  [title]="(isEmbedded ? 'relatedTabs.headings.inventoryBalances' : 'inventory.list.title') | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center inventory-balance-list__toolbar">
-    <app-filter-bar
-      class="inventory-balance-list__filters"
-      [searchLabel]="'nav.searchPlaceholder' | translate"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-    <a
-      mat-flat-button
-      class="tagus"
-      *appHasPermission="permissionsMap.adjustmentsCreate"
-      data-testid="new-adjustment"
-      routerLink="/inventory/adjust"
-    >
-      <i class="ri-add-line" aria-hidden="true"></i>
-      {{ 'inventory.list.newAdjustment' | translate }}
-    </a>
-  </div>
+  @if (!isEmbedded) {
+    <div entityCardActions class="d-flex align-items-center inventory-balance-list__toolbar">
+      <app-filter-bar
+        class="inventory-balance-list__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+      <a
+        mat-flat-button
+        class="tagus"
+        *appHasPermission="permissionsMap.adjustmentsCreate"
+        data-testid="new-adjustment"
+        routerLink="/inventory/adjust"
+      >
+        <i class="ri-add-line" aria-hidden="true"></i>
+        {{ 'inventory.list.newAdjustment' | translate }}
+      </a>
+    </div>
+  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'inventory.list.loading' | translate" />

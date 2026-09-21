@@ -1,19 +1,21 @@
 <app-entity-card
-  [title]="'orders.list.title' | translate"
+  [title]="(isEmbedded ? 'relatedTabs.headings.orders' : 'orders.list.title') | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center order-list__toolbar">
-    <app-filter-bar
-      class="order-list__filters"
-      [searchLabel]="'nav.searchPlaceholder' | translate"
-      [searchHint]="'orders.filters.searchHint' | translate"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-    <!-- No create control: a customer places an order, not a vendor. -->
-  </div>
+  @if (!isEmbedded) {
+    <div entityCardActions class="d-flex align-items-center order-list__toolbar">
+      <app-filter-bar
+        class="order-list__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [searchHint]="'orders.filters.searchHint' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+      <!-- No create control: a customer places an order, not a vendor. -->
+    </div>
+  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'orders.list.loading' | translate" />
@@ -34,11 +36,25 @@
         <app-data-table
           [columns]="columns()"
           [data]="orderPage"
+          [compact]="true"
           [tableLabel]="'orders.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            No inner anchor: the column's `reference` already wraps this cell in
+            `app-entity-link`, which emits the `/orders/{id}` anchor. Nesting a
+            second one would be invalid `<a><a>` markup.
+          -->
+          <ng-template appDataTableCell="order_number" let-row>
+            <bdi dir="ltr" class="order-list__number">{{ row.order_number }}</bdi>
+          </ng-template>
+
           <ng-template appDataTableCell="buyer_name" let-row>
             <bdi dir="auto">{{ row.buyer_name ?? dash() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="items" let-row>
+            <bdi dir="ltr" class="order-list__numeric">{{ unitCount(row) ?? dash() }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -49,15 +65,59 @@
             />
           </ng-template>
 
+          <ng-template appDataTableCell="payment_status" let-row>
+            @if (row.payment_status) {
+              <app-status-chip
+                [value]="row.payment_status"
+                [labelMap]="paymentLabels()"
+                [variant]="paymentVariant(row.payment_status)"
+              />
+            } @else {
+              <bdi dir="auto">{{ dash() }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="shipping_status" let-row>
+            @if (row.shipping_status) {
+              <app-status-chip
+                [value]="row.shipping_status"
+                [labelMap]="shippingLabels()"
+                [variant]="shippingVariant(row.shipping_status)"
+              />
+            } @else {
+              <bdi dir="auto">{{ dash() }}</bdi>
+            }
+          </ng-template>
+
+          <!--
+            This vendor's own share (Σ of their line totals), computed
+            server-side with bcmath. `whenLoaded('items')`, so an absent value
+            is a dash — printing 0.00 would misstate the vendor's earnings.
+          -->
+          <ng-template appDataTableCell="vendor_total" let-row>
+            <bdi dir="ltr" class="order-list__numeric">{{
+              row.vendor_total | money: row.currency?.code
+            }}</bdi>
+          </ng-template>
+
+          <!-- The WHOLE order, other vendors' items included — not this share. -->
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="order-list__numeric">{{
+              row.grand_total | money: row.currency?.code
+            }}</bdi>
+          </ng-template>
+
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              [attr.data-testid]="'view-order-' + row.id"
-              [routerLink]="detailLink(row)"
-            >
-              <i class="ri-eye-line" aria-hidden="true"></i>
-              <span>{{ 'orders.actions.view' | translate }}</span>
-            </a>
+            <span class="order-list__actions d-inline-flex align-items-center">
+              <a
+                class="dot-btn"
+                [attr.data-testid]="'view-order-' + row.id"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'orders.list.viewOrder' | translate: { number: row.order_number }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

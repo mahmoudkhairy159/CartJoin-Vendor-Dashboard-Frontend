@@ -1,0 +1,76 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ 'orders.transitions.title' | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div mat-dialog-content>
+    <p class="muted-color">
+      {{ 'orders.transitions.dialogIntro' | translate: { number: data.orderNumber } }}
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="tagus-form-group">
+        <!--
+          `<label for>` cannot name a `mat-select`: the id lands on a div with
+          `role="combobox"`, and a label's `for` only associates with labelable
+          form elements. `mat-label` is the association Material actually wires
+          up (`aria-labelledby`).
+        -->
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'orders.transitions.selectLabel' | translate }}</mat-label>
+          <mat-select
+            id="order-status-target"
+            formControlName="target"
+            data-testid="order-status-target"
+            [placeholder]="'orders.transitions.selectPlaceholder' | translate"
+          >
+            @for (target of data.transitions; track target) {
+              <mat-option [value]="target">{{ statusText(target) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="order-status-comment">
+          {{ 'orders.transitions.commentLabel' | translate }}
+        </label>
+        <textarea
+          id="order-status-comment"
+          class="input-control"
+          rows="3"
+          dir="auto"
+          maxlength="500"
+          formControlName="comment"
+          data-testid="order-status-comment"
+          [placeholder]="'orders.transitions.commentPlaceholder' | translate"
+        ></textarea>
+      </div>
+    </form>
+  </div>
+
+  <mat-dialog-actions align="end">
+    <button mat-flat-button class="gray" type="button" (click)="close()">
+      {{ 'orders.transitions.cancel' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      class="tagus"
+      type="button"
+      data-testid="order-status-submit"
+      [disabled]="form.controls.target.invalid"
+      (click)="submit()"
+    >
+      <i class="ri-arrow-right-line" aria-hidden="true"></i>
+      {{ 'orders.transitions.confirm' | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

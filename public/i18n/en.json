@@ -335,7 +335,15 @@
       "switched": "Now working in {{name}}."
     },
     "sections": {
-      "main": "Main"
+      "main": "Main",
+      "overview": "Overview",
+      "catalogue": "Catalogue",
+      "sell": "Sell",
+      "finance": "Finance",
+      "customers": "Customers",
+      "insights": "Insights",
+      "store": "Store",
+      "account": "Account"
     },
     "support": "Support",
     "faqs": "FAQs",
@@ -434,7 +442,16 @@
     "referenceData": "Reference data",
     "allProducts": "All products",
     "staff": "Staff",
-    "roles": "Roles"
+    "roles": "Roles",
+    "fulfilment": "Fulfilment",
+    "earnings": "Earnings",
+    "settlementsAndPayouts": "Settlements & payouts",
+    "feedback": "Feedback",
+    "reportGroups": {
+      "sales": "Sales",
+      "catalogue": "Catalogue",
+      "operations": "Operations"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -917,7 +934,8 @@
       "unavailable": "This widget is not available right now.",
       "basis": {
         "current": "Right now — the period does not change this",
-        "period": "Paid orders, {{period}}"
+        "period": "Paid orders, {{period}}",
+        "allOrders": "All orders, {{period}}"
       },
       "error": {
         "title": "This could not load"
@@ -938,6 +956,39 @@
       "productReview": {
         "count": "Products in review"
       }
+    },
+    "charts": {
+      "orders": "Orders",
+      "revenue": "Revenue",
+      "trend": {
+        "title": "Sales over time",
+        "empty": "No sales in this period yet"
+      },
+      "mix": {
+        "title": "Orders by status",
+        "empty": "No orders in this period yet",
+        "total": "{{count}} orders in total"
+      }
+    },
+    "recentOrders": {
+      "title": "Latest orders",
+      "viewAll": "View all orders",
+      "empty": "No orders yet",
+      "orderTotal": "Order total",
+      "vendorTotal": "Your share"
+    },
+    "topProducts": {
+      "title": "Best sellers",
+      "empty": "Nothing sold in this period yet",
+      "sold": "{{count}} sold"
+    },
+    "lowStockItems": {
+      "title": "Running low",
+      "viewAll": "Open stock levels",
+      "available": "Available",
+      "threshold": "Reorder at",
+      "empty": "Everything is in stock",
+      "emptyDescription": "No product is at or below its reorder point right now."
     }
   },
   "orders": {
@@ -982,14 +1033,19 @@
       "filteredEmpty": {
         "title": "No orders match these filters",
         "description": "Try a different status, or clear the filters to see everything."
-      }
+      },
+      "viewOrder": "View order {{number}}"
     },
     "columns": {
       "number": "Order",
       "buyer": "Buyer",
       "items": "Items",
       "status": "Status",
-      "placedAt": "Placed"
+      "placedAt": "Placed",
+      "paymentStatus": "Payment",
+      "shippingStatus": "Shipping",
+      "vendorTotal": "Your share",
+      "grandTotal": "Order total"
     },
     "filters": {
       "status": "Status",
@@ -1017,7 +1073,9 @@
       "fields": {
         "buyer": "Buyer",
         "placedAt": "Placed",
-        "coupon": "Coupon"
+        "coupon": "Coupon",
+        "currency": "Currency",
+        "units": "Units"
       },
       "createShipment": {
         "action": "Create Shipment",
@@ -1030,6 +1088,12 @@
           "trackingNumber": "Tracking Number",
           "trackingUrl": "Tracking URL"
         }
+      },
+      "tabs": {
+        "overview": "Overview",
+        "items": "Items",
+        "shipping": "Shipping",
+        "timeline": "Timeline"
       }
     },
     "items": {
@@ -1066,7 +1130,10 @@
       "success": "Order status updated.",
       "illegal": "That change is no longer possible from the order's current status.",
       "none": "There is nothing to change from this status with your permissions.",
-      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again."
+      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again.",
+      "action": "Change status",
+      "dialogIntro": "Move order {{number}} to a new status. Only the moves allowed from its current status are listed.",
+      "cancel": "Keep current status"
     },
     "actions": {
       "view": "View"
@@ -1222,7 +1289,9 @@
       "title": "Product details",
       "tabs": {
         "overview": "Overview",
-        "pricing": "Pricing"
+        "pricing": "Pricing",
+        "media": "Media",
+        "variants": "Variants"
       },
       "variantColumns": {
         "name": "Variant",
@@ -1230,6 +1299,23 @@
         "price": "Price",
         "compareAtPrice": "Compare at",
         "status": "Status"
+      },
+      "identity": "Product identity",
+      "translations": "Translations",
+      "image": "Main image",
+      "publishable": "Ready to publish",
+      "publishableYes": "Ready",
+      "publishableNo": "Not ready",
+      "publishedAt": "Published at",
+      "noVariants": "No variants yet",
+      "noVariantsHint": "Variants are created by the store team. Pricing becomes available once this product has at least one.",
+      "media": {
+        "title": "Gallery",
+        "hint": "Gallery images are managed by the store team and are shown here for reference only.",
+        "primary": "Primary",
+        "altMissing": "No alternative text",
+        "empty": "No gallery images",
+        "emptyHint": "Only the main image has been uploaded for this product so far."
       }
     },
     "pricing": {
@@ -2851,6 +2937,14 @@
         "reference": "Reference",
         "verified": "Verified"
       }
+    }
+  },
+  "relatedTabs": {
+    "headings": {
+      "orders": "Orders containing this product",
+      "inventoryBalances": "Stock levels for this product",
+      "reviews": "Reviews of this product",
+      "questions": "Questions about this product"
     }
   }
 }

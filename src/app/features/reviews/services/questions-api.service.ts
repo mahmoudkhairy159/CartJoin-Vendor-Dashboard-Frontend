@@ -37,6 +37,15 @@ export class QuestionsApiService {
         per_page: query.per_page,
         search: query.search,
         status: query.status,
+        // Product scope, applied **server-side** by
+        // `ProductQuestionFilter::productId()` inside the vendor-ownership
+        // scope `ProductQuestionRepository::listForVendor` establishes first,
+        // so it can only narrow.
+        //
+        // A backend without that filter method would silently ignore the
+        // parameter and return the vendor's WHOLE Q&A queue — an unscoped list
+        // presented under a product's name. The filter is load-bearing.
+        productId: query.productId,
         // "answered / awaiting answer" — decided by the server.
         hasAnswer: query.hasAnswer,
       }),

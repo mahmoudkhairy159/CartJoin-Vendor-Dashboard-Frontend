@@ -1,19 +1,21 @@
 <app-entity-card
-  [title]="'reviews.list.title' | translate"
+  [title]="(isEmbedded ? 'relatedTabs.headings.reviews' : 'reviews.list.title') | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center review-list__toolbar">
-    <app-filter-bar
-      class="review-list__filters"
-      [searchLabel]="'nav.searchPlaceholder' | translate"
-      [searchHint]="'reviews.filters.searchHint' | translate"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-    <!-- No create control: a review is customer-authored, never by a vendor. -->
-  </div>
+  @if (!isEmbedded) {
+    <div entityCardActions class="d-flex align-items-center review-list__toolbar">
+      <app-filter-bar
+        class="review-list__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [searchHint]="'reviews.filters.searchHint' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+      <!-- No create control: a review is customer-authored, never by a vendor. -->
+    </div>
+  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'reviews.list.loading' | translate" />

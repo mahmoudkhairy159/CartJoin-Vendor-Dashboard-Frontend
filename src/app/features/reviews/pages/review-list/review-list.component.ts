@@ -26,6 +26,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { REVIEW_FILTER_SPEC, ReviewFilters } from '../../models/review-filters.model';
 import { ReviewsApiService } from '../../services/reviews-api.service';
@@ -35,6 +36,12 @@ import { reviewColumns, reviewFilters, reviewStatusLabels, reviewStatusVariant }
  * Reviews that touch at least one of this vendor's products.
  *
  * **No create button** — a review is customer-authored, never by a vendor.
+ *
+ * Also embeddable, scoped to one product, via {@link RELATED_LIST_SCOPE}
+ * (`{ productId }`) — the product-detail page's Reviews tab provides it, so
+ * this same component backs both the standalone `/reviews` route and that
+ * tab. The scope goes in as `fixedFilters`, which are re-applied over the URL
+ * query on every request, so a hand-written `?productId=` cannot widen it.
  */
 @Component({
   selector: 'app-review-list',
@@ -57,6 +64,9 @@ import { reviewColumns, reviewFilters, reviewStatusLabels, reviewStatusVariant }
   styleUrl: './review-list.component.scss',
 })
 export class ReviewListComponent implements OnInit {
+  /** Lets a product-detail page embed this list scoped to itself. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(ReviewsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -65,6 +75,9 @@ export class ReviewListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
 
   readonly permissionsMap = REVIEW_PERMISSIONS;
+
+  /** The embedded (scoped) presentation hides the toolbar's filter bar and page title. */
+  readonly isEmbedded = Boolean(this.relatedScope);
 
   private list!: ListPageController<Review, ReviewFilters>;
 
@@ -109,6 +122,7 @@ export class ReviewListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<Review, ReviewFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: REVIEW_FILTER_SPEC,
         fetch: (query) => this.api.list(query),
       },

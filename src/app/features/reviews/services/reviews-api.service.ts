@@ -40,6 +40,15 @@ export class ReviewsApiService {
         status: query.status,
         rating: query.rating,
         isVerifiedPurchase: query.isVerifiedPurchase,
+        // Product scope, applied **server-side** by `ReviewFilter::productId()`
+        // inside the vendor-ownership scope the repository establishes first
+        // (`ReviewRepository::listForVendor`), so it can only narrow.
+        //
+        // A backend without that filter method would silently ignore the
+        // parameter and return the vendor's WHOLE review list — the caller
+        // would then be showing an unscoped list under a product's name. Any
+        // product-scoped presentation depends on this filter existing.
+        productId: query.productId,
         // "replied / awaiting reply" — decided by the server, not by counting
         // `responses` on a page the client happens to be holding.
         hasResponse: query.hasResponse,

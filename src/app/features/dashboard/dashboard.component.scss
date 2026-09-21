@@ -95,6 +95,237 @@
   text-decoration: underline;
 }
 
+/* ---- Tile header link -------------------------------------------------
+   The "view all" beside a tile's title. Same 44px touch floor as the KPI
+   drill-throughs, and the same affordance, so the two read as one control
+   type in two positions rather than two different things. */
+.dashboard-tile__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dashboard-tile__link:hover,
+.dashboard-tile__link:focus-visible {
+  text-decoration: underline;
+}
+
+/* The arrow points along the reading direction, so it mirrors in Arabic. */
+:host-context(body.rtl-enabled) .dashboard-tile__link i,
+:host-context(body.rtl-enabled) .dashboard-kpi__link i {
+  transform: scaleX(-1);
+}
+
+/* ---- Order mix donut --------------------------------------------------
+   ApexCharts' own donut centre label cannot be styled to match the app's
+   type scale, and its legend cannot carry a count — which is the reason a
+   vendor opens this chart. So the total is overlaid as ordinary markup and
+   the legend is rendered as a list below. The overlay is `aria-hidden`: the
+   same numbers are in the list beneath it, and announcing both would read
+   every figure twice. */
+.dashboard-donut {
+  position: relative;
+}
+
+.dashboard-donut__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.dashboard-donut__center strong {
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--appHeadingColor);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-donut__center span {
+  font-size: 12.5px;
+}
+
+.dashboard-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 15px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.dashboard-legend__swatch {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dashboard-legend__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-legend__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Top products ranking ---------------------------------------------
+   Tagus's "sales by locations" composition: a name, its figure, and a bar
+   showing the row's share of the best row. The bar is decorative — the
+   money string beside it is the fact — so it carries the product name as
+   its label rather than a percentage nobody quoted. */
+.dashboard-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-ranking__row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dashboard-ranking__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dashboard-ranking__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.dashboard-ranking__value {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-ranking__meta {
+  font-size: 12.5px;
+}
+
+/* Logical `inline-size` on the fill, so the bar grows from the reading edge
+   in Arabic as well as English. */
+.dashboard-ranking__bar {
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--appBorderColor);
+  overflow: hidden;
+}
+
+.dashboard-ranking__fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--heraBlueColor);
+}
+
+/* ---- Low stock rows ---------------------------------------------------
+   A list rather than a table: two figures per row is not a column set, and
+   a two-column table at this width would collapse into the same stack on a
+   phone anyway. A row with nothing sellable is called out — "low" and
+   "none" are different problems. */
+.dashboard-stock {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-stock__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--appBorderColor);
+}
+
+.dashboard-stock__row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.dashboard-stock__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.dashboard-stock__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.dashboard-stock__sku {
+  font-size: 12.5px;
+}
+
+.dashboard-stock__figures {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 0 0 auto;
+}
+
+.dashboard-stock__figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-stock__figure > span:first-child {
+  font-size: 12px;
+}
+
+.dashboard-stock__row.is-out .dashboard-stock__figure:first-child bdi {
+  color: var(--appNegativeColor);
+}
+
 /* ---- Staggered reveal on load -----------------------------------------
    Reuses the route-level `app-fade-rise` keyframe from `styles/_motion.scss`
    (kept there, not redefined here, so there's one source of truth for the
@@ -127,6 +358,17 @@
   .dashboard-header__period,
   .dashboard-header__refresh {
     width: 100%;
+  }
+
+  /* Two legend columns at 375px would truncate every label to an ellipsis. */
+  .dashboard-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The figures drop under the name rather than being squeezed beside it. */
+  .dashboard-stock__figures {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
 

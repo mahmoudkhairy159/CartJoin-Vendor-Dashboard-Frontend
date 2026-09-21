@@ -6,6 +6,12 @@
       "runtimeExecutable": "node_modules/.bin/ng.exe",
       "runtimeArgs": ["serve", "--port", "4200"],
       "port": 4200
+    },
+    {
+      "name": "vendor-dashboard-alt",
+      "runtimeExecutable": "node_modules/.bin/ng.exe",
+      "runtimeArgs": ["serve", "--port", "4300"],
+      "port": 4300
     }
   ]
 }

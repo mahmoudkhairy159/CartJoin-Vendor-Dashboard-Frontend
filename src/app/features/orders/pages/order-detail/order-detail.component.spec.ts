@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { OrderStatus } from '@domain/enums/order-status';
@@ -10,9 +11,11 @@ import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { OrdersApiService } from '../../services/orders-api.service';
 import { OrderDetailComponent } from './order-detail.component';
+import { UpdateOrderStatusDialogComponent } from './update-status-dialog.component';
 
 describe('OrderDetailComponent', () => {
   const api = { show: vi.fn(), updateStatus: vi.fn() };
+  let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const order = (overrides: Partial<Order> = {}): Order =>
     ({
@@ -57,7 +60,9 @@ describe('OrderDetailComponent', () => {
       ...overrides,
     }) as Order;
 
-  const build = async (): Promise<ComponentFixture<OrderDetailComponent>> => {
+  const build = async (tab?: string): Promise<ComponentFixture<OrderDetailComponent>> => {
+    queryParamMap$ = new BehaviorSubject(convertToParamMap(tab ? { tab } : {}));
+
     await TestBed.resetTestingModule()
       .configureTestingModule({
         imports: [OrderDetailComponent],
@@ -69,7 +74,13 @@ describe('OrderDetailComponent', () => {
           provideNoopAnimations(),
           provideTranslateStub(),
           { provide: OrdersApiService, useValue: api },
-          { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '7' })) } },
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              paramMap: of(convertToParamMap({ id: '7' })),
+              queryParamMap: queryParamMap$.asObservable(),
+            },
+          },
         ],
       })
       .compileComponents();
@@ -88,10 +99,30 @@ describe('OrderDetailComponent', () => {
     api.show.mockReturnValue(of(order()));
   });
 
+  // The page is a header + horizontal tabs composition, like every other
+  // detail screen here — not one long stacked column.
+  it('renders the order as tabs, labelled with counts from the loaded payload', async () => {
+    const fixture = await build();
+    const host: HTMLElement = fixture.nativeElement;
+
+    const tabs = host.querySelector('[data-testid="order-detail-tabs"]');
+    expect(tabs).not.toBeNull();
+
+    const labels = Array.from(host.querySelectorAll('.mat-mdc-tab .mdc-tab__text-label')).map(
+      (label) => label.textContent?.trim() ?? '',
+    );
+    expect(labels.length).toBe(4);
+    expect(labels[0]).toContain('orders.detail.tabs.overview');
+    // One line item, no address, no history.
+    expect(labels[1]).toContain('1');
+    expect(labels[2]).toContain('0');
+    expect(labels[3]).toContain('0');
+  });
+
   // A6: the hand-rolled <table> is gone; the lines render through
   // app-data-table, which owns the contained scroll and the mobile card stack.
   it('renders the line items through app-data-table, with no raw table left', async () => {
-    const fixture = await build();
+    const fixture = await build('items');
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('app-data-table')).not.toBeNull();
@@ -103,7 +134,7 @@ describe('OrderDetailComponent', () => {
   // The product link must survive the migration: the NAME is a checkout
   // snapshot projected verbatim, the link only carries navigation.
   it('keeps the product entity link around the snapshotted item name', async () => {
-    const fixture = await build();
+    const fixture = await build('items');
     const link = fixture.nativeElement.querySelector(
       'app-data-table app-entity-link a',
     ) as HTMLAnchorElement | null;
@@ -114,15 +145,25 @@ describe('OrderDetailComponent', () => {
   });
 
   it('gives the embedded line table an accessible name', async () => {
-    const fixture = await build();
+    const fixture = await build('items');
     const table = fixture.nativeElement.querySelector('app-data-table table');
 
     expect(table?.getAttribute('aria-label')).toBe('orders.detail.items');
   });
 
+  // A tab nobody opens is never stamped, so nothing outside Overview may be
+  // in the DOM on first paint.
+  it('stamps only the default tab body', async () => {
+    const fixture = await build();
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelector('[data-testid="order-whole-totals"]')).not.toBeNull();
+    expect(host.querySelector('app-data-table')).toBeNull();
+  });
+
   // The backend ships the WHOLE order's totals while `items` is vendor-scoped,
-  // so the totals block sits directly under a table of this vendor's lines
-  // only. Without this notice a vendor reads grand_total as their own payout.
+  // so the totals block sits next to a table of this vendor's lines only.
+  // Without this notice a vendor reads grand_total as their own payout.
   it('says the totals cover the full order, not this vendor s share', async () => {
     const fixture = await build();
     const notice = fixture.nativeElement.querySelector(
@@ -142,9 +183,9 @@ describe('OrderDetailComponent', () => {
 
     expect(host.querySelector('[data-testid="order-vendor-totals"]')).toBeNull();
     expect(host.querySelector('[data-testid="order-whole-totals"]')).not.toBeNull();
-    expect(
-      host.querySelector('[data-testid="order-totals-scope-notice"]')?.textContent,
-    ).toContain('orders.totals.wholeOrderNotice');
+    expect(host.querySelector('[data-testid="order-totals-scope-notice"]')?.textContent).toContain(
+      'orders.totals.wholeOrderNotice',
+    );
   });
 
   // Both scopes ship: the vendor's own share (summed over their lines) and the
@@ -178,9 +219,9 @@ describe('OrderDetailComponent', () => {
     // The order's grand total stays in its own block.
     expect(wholeBlock?.textContent).toContain('250.00');
 
-    expect(
-      host.querySelector('[data-testid="order-totals-scope-notice"]')?.textContent,
-    ).toContain('orders.totals.bothScopesNotice');
+    expect(host.querySelector('[data-testid="order-totals-scope-notice"]')?.textContent).toContain(
+      'orders.totals.bothScopesNotice',
+    );
   });
 
   // The currency embed is whenLoaded; when it is present every figure carries
@@ -200,15 +241,78 @@ describe('OrderDetailComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('EGP');
   });
 
-  // `<label for>` cannot name a mat-select — the id lands on a role="combobox"
-  // div, which is not a labelable element.
-  it('names the status select through mat-label rather than a label[for]', async () => {
+  // The lifecycle action acts on the whole record and must stay reachable from
+  // the header — parking it in a lazily stamped tab hides it behind a click.
+  it('offers the status change from the header, not from a tab body', async () => {
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
+    const action = host.querySelector('[data-testid="order-status-action"]');
 
-    expect(host.querySelector('label[for="order-status-target"]')).toBeNull();
-    expect(host.querySelector('mat-form-field mat-label')?.textContent).toContain(
-      'orders.transitions.selectLabel',
+    expect(action).not.toBeNull();
+    expect(host.querySelector('app-detail-header [data-testid="order-status-action"]')).not.toBeNull();
+    // The form moved into the dialog; nothing is left on the page.
+    expect(host.querySelector('[data-testid="order-status-target"]')).toBeNull();
+  });
+
+  // Only the legal, vendor-permitted moves are offered, and they are handed to
+  // the dialog rather than re-derived there.
+  it('opens the status dialog with the legal transitions for the current status', async () => {
+    const fixture = await build();
+    const dialog = TestBed.inject(MatDialog);
+    const open = vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () => of(null),
+    } as never);
+
+    fixture.componentInstance.openStatusDialog();
+
+    expect(open).toHaveBeenCalledOnce();
+    const [component, config] = open.mock.calls[0] as [
+      unknown,
+      { data: { orderNumber: string; transitions: readonly OrderStatus[] } },
+    ];
+    expect(component).toBe(UpdateOrderStatusDialogComponent);
+    expect(config.data.orderNumber).toBe('ORD-7');
+    // `processing` may only move to `shipped` for a vendor admin.
+    expect(config.data.transitions).toEqual([OrderStatus.SHIPPED]);
+  });
+
+  // A confirmed move is applied straight away and the record is re-read, so
+  // the page shows the status the server actually settled on.
+  it('applies the confirmed move and reloads the order', async () => {
+    const fixture = await build();
+    api.updateStatus.mockReturnValue(of(undefined));
+    const dialog = TestBed.inject(MatDialog);
+    vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () => of({ status: OrderStatus.SHIPPED, comment: 'Handed to courier' }),
+    } as never);
+
+    fixture.componentInstance.openStatusDialog();
+
+    expect(api.updateStatus).toHaveBeenCalledWith(
+      7,
+      { status: OrderStatus.SHIPPED, comment: 'Handed to courier' },
+      expect.anything(),
     );
+    expect(api.show).toHaveBeenCalledTimes(2);
+  });
+
+  // No shipments, returns, refunds or invoices tab: no vendor list endpoint
+  // filters by order id and the payload embeds none of them.
+  it('exposes only the tabs the show payload can fill', async () => {
+    const fixture = await build();
+
+    expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual([
+      'overview',
+      'items',
+      'shipping',
+      'timeline',
+    ]);
+  });
+
+  it('renders the timeline tab with an empty state when nothing was recorded', async () => {
+    const fixture = await build('timeline');
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelector('[data-testid="order-history-empty"]')).not.toBeNull();
   });
 });

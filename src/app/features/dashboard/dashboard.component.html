@@ -1,9 +1,14 @@
 <!--
-  The vendor landing screen: a greeting header that says when the figures are
-  from and which workspace they belong to, then ONE KPI row — four figures,
-  each rendered once, each stating its own basis and each drilling through to
-  the list it summarises. The page's `<h1>` is the shared `app-page-header`'s;
-  this `<h2>` never repeats it.
+  The vendor landing screen, top to bottom:
+
+    header      — who, when the figures were computed, which workspace
+    KPI row     — four figures, each rendered once, each drilling through
+    trend + mix — how this period is going, and what the orders are doing
+    orders      — the eight most recent, and the five best-selling products
+    low stock   — the named rows behind the low-stock counter
+
+  The page's `<h1>` is the shared `app-page-header`'s; this `<h2>` never
+  repeats it.
 -->
 <header class="dashboard-header mb-25">
   <div class="dashboard-header__copy">
@@ -193,6 +198,280 @@
               <i class="ri-arrow-right-line" aria-hidden="true"></i>
             </a>
           </app-stat-card>
+        </app-dashboard-tile>
+      </div>
+    </div>
+
+    <!-- ================================================ Trend + order mix ==
+         Both period-scoped, so they sit together directly under the toggle
+         that governs them. -->
+    <div class="row">
+      <div class="col-xxl-8">
+        <app-dashboard-tile
+          widgetKey="sales_trend"
+          [status]="salesTrendStatus()"
+          [skeletonRows]="6"
+          [title]="'dashboard.charts.trend.title' | translate"
+          [subtitle]="
+            'dashboard.widgets.basis.period'
+              | translate: { period: 'dashboard.period.' + period() | translate }
+          "
+        >
+          @if (hasTrend()) {
+            <!-- Two axes: a count and a money figure share no unit, so one
+                 axis would flatten whichever is smaller into the baseline. -->
+            <app-chart
+              data-testid="dashboard-chart-trend"
+              type="line"
+              [height]="320"
+              [series]="trendSeries()"
+              [categories]="trendCategories()"
+              [colors]="trendColors"
+              [yFormatter]="wholeNumber"
+              [tooltipFormatter]="trendTooltip"
+              [secondaryYAxis]="revenueAxis"
+              legend="top"
+            />
+          } @else {
+            <app-empty-state
+              data-testid="dashboard-chart-trend-empty"
+              icon="ri-line-chart-line"
+              [title]="'dashboard.charts.trend.empty' | translate"
+            />
+          }
+        </app-dashboard-tile>
+      </div>
+
+      <div class="col-xxl-4">
+        <app-dashboard-tile
+          widgetKey="orders_by_status"
+          [status]="ordersByStatusStatus()"
+          [skeletonRows]="6"
+          [title]="'dashboard.charts.mix.title' | translate"
+          [subtitle]="
+            'dashboard.widgets.basis.allOrders'
+              | translate: { period: 'dashboard.period.' + period() | translate }
+          "
+        >
+          @if (orderStatusBuckets().length > 0) {
+            <!-- The canvas legend is replaced by the list below it: ApexCharts
+                 cannot put a count beside a label, and the count is the
+                 reason a vendor reads this chart at all. -->
+            <div class="dashboard-donut">
+              <app-chart
+                data-testid="dashboard-chart-mix"
+                type="donut"
+                [height]="240"
+                [series]="orderStatusSeries()"
+                [labels]="orderStatusLabelsList()"
+                [colors]="orderStatusRoles()"
+                legend="none"
+              />
+              <div class="dashboard-donut__center" aria-hidden="true">
+                <strong><bdi dir="ltr">{{ orderStatusTotal() }}</bdi></strong>
+                <span class="gray-color">{{ 'dashboard.charts.orders' | translate }}</span>
+              </div>
+            </div>
+
+            <ul class="dashboard-legend">
+              <!-- The overlay above is aria-hidden, so the total would
+                   otherwise reach nobody: the legend lists per-status counts
+                   and never their sum. -->
+              <li class="visually-hidden">
+                {{ 'dashboard.charts.mix.total' | translate: { count: orderStatusTotal() } }}
+              </li>
+              @for (bucket of orderStatusBuckets(); track $index; let index = $index) {
+                <li class="dashboard-legend__item">
+                  <span
+                    class="dashboard-legend__swatch"
+                    aria-hidden="true"
+                    [style.background]="orderStatusColors()[index]"
+                  ></span>
+                  <span class="dashboard-legend__label">{{ orderStatusLabelsList()[index] }}</span>
+                  <bdi dir="ltr" class="dashboard-legend__value">{{ bucket.count ?? 0 }}</bdi>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state
+              data-testid="dashboard-chart-mix-empty"
+              icon="ri-pie-chart-line"
+              [title]="'dashboard.charts.mix.empty' | translate"
+            />
+          }
+        </app-dashboard-tile>
+      </div>
+    </div>
+
+    <!-- =========================================== Recent orders + leaders ==
+         The feed is current state; the leaderboard is period-scoped. Each
+         subtitle says which, because they sit side by side. -->
+    <div class="row">
+      <div class="col-xxl-8">
+        <app-dashboard-tile
+          widgetKey="recent_orders"
+          [status]="recentOrdersStatus()"
+          [skeletonRows]="5"
+          [flush]="recentOrders().length > 0"
+          [title]="'dashboard.recentOrders.title' | translate"
+          [subtitle]="'dashboard.widgets.basis.current' | translate"
+        >
+          <a
+            *appHasPermission="ordersPermission"
+            tileActions
+            class="dashboard-tile__link main-color"
+            data-testid="dashboard-link-recent-orders"
+            [routerLink]="ordersLink"
+          >
+            {{ 'dashboard.recentOrders.viewAll' | translate }}
+            <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </a>
+
+          @if (recentOrders().length > 0) {
+            <app-data-table
+              data-testid="dashboard-recent-orders"
+              [rows]="recentOrders()"
+              [columns]="recentOrderColumns()"
+              [compact]="true"
+              [tableLabel]="'dashboard.recentOrders.title' | translate"
+            >
+              <ng-template appDataTableCell="order_number" let-row>
+                <bdi dir="ltr" class="fw-semibold">{{ row.order_number ?? emptyValue() }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="status" let-row>
+                <app-status-chip
+                  [value]="row.status ?? ''"
+                  [labelMap]="orderStatusLabelMap()"
+                  [variant]="orderStatusVariant(row.status)"
+                />
+              </ng-template>
+              <ng-template appDataTableCell="total" let-row>
+                <bdi dir="ltr" class="fw-semibold">{{ recentOrderTotal(row) }}</bdi>
+              </ng-template>
+            </app-data-table>
+          } @else {
+            <app-empty-state
+              data-testid="dashboard-recent-orders-empty"
+              icon="ri-shopping-cart-2-line"
+              [title]="'dashboard.recentOrders.empty' | translate"
+            />
+          }
+        </app-dashboard-tile>
+      </div>
+
+      <div class="col-xxl-4">
+        <app-dashboard-tile
+          widgetKey="top_products"
+          [status]="topProductsStatus()"
+          [skeletonRows]="5"
+          [title]="'dashboard.topProducts.title' | translate"
+          [subtitle]="
+            'dashboard.widgets.basis.period'
+              | translate: { period: 'dashboard.period.' + period() | translate }
+          "
+        >
+          @if (topProducts().length > 0) {
+            <!-- A ranking, not a table: five rows where the bar carries the
+                 comparison and the money string carries the fact. The bar is
+                 sized against the best row, so it says "relative to my best
+                 seller", never "relative to a target". -->
+            <ul class="dashboard-ranking" data-testid="dashboard-top-products">
+              @for (product of topProducts(); track $index) {
+                <li class="dashboard-ranking__row">
+                  <div class="dashboard-ranking__head">
+                    <span class="dashboard-ranking__name">{{ productLabel(product) }}</span>
+                    <bdi dir="ltr" class="dashboard-ranking__value fw-semibold">
+                      {{ money(product.revenue) }}
+                    </bdi>
+                  </div>
+                  <!-- A plain bar, not `mat-progress-bar`. That component
+                       renders `role="progressbar"` with `aria-valuenow`, so a
+                       screen reader would announce "4 percent" for a row whose
+                       4% is a rendering floor, not a measurement. The figure
+                       of record is the money string above it; this is the
+                       comparison, and it is decorative. -->
+                  <div class="dashboard-ranking__bar" aria-hidden="true">
+                    <span
+                      class="dashboard-ranking__fill"
+                      [style.inline-size.%]="share(product, topProducts())"
+                    ></span>
+                  </div>
+                  <span class="dashboard-ranking__meta gray-color">
+                    {{ 'dashboard.topProducts.sold' | translate: { count: product.quantity ?? 0 } }}
+                    @if (product.sku) {
+                      · <bdi dir="ltr">{{ product.sku }}</bdi>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state
+              data-testid="dashboard-top-products-empty"
+              icon="ri-trophy-line"
+              [title]="'dashboard.topProducts.empty' | translate"
+            />
+          }
+        </app-dashboard-tile>
+      </div>
+    </div>
+
+    <!-- ===================================================== Low stock rows ==
+         The named rows behind the low-stock counter above. Current state, so
+         no period subtitle — the counter and this list can never disagree
+         because both come from the same backend predicate. -->
+    <div class="row">
+      <div class="col-12">
+        <app-dashboard-tile
+          widgetKey="low_stock_items"
+          [status]="lowStockItemsStatus()"
+          [skeletonRows]="4"
+          [title]="'dashboard.lowStockItems.title' | translate"
+          [subtitle]="'dashboard.widgets.basis.current' | translate"
+        >
+          <a
+            *appHasPermission="inventoryPermission"
+            tileActions
+            class="dashboard-tile__link main-color"
+            data-testid="dashboard-link-low-stock-items"
+            [routerLink]="inventoryLink"
+            [queryParams]="inventoryQueryParams"
+          >
+            {{ 'dashboard.lowStockItems.viewAll' | translate }}
+            <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </a>
+
+          @if (lowStockItems().length > 0) {
+            <ul class="dashboard-stock" data-testid="dashboard-low-stock-items">
+              @for (item of lowStockItems(); track $index) {
+                <li class="dashboard-stock__row" [class.is-out]="isOutOfStock(item)">
+                  <div class="dashboard-stock__identity">
+                    <span class="dashboard-stock__name">{{ stockLabel(item) }}</span>
+                    @if (item.sku) {
+                      <bdi dir="ltr" class="dashboard-stock__sku gray-color">{{ item.sku }}</bdi>
+                    }
+                  </div>
+                  <div class="dashboard-stock__figures">
+                    <span class="dashboard-stock__figure">
+                      <span class="gray-color">{{ 'dashboard.lowStockItems.available' | translate }}</span>
+                      <bdi dir="ltr" class="fw-semibold">{{ counter(item.available) }}</bdi>
+                    </span>
+                    <span class="dashboard-stock__figure">
+                      <span class="gray-color">{{ 'dashboard.lowStockItems.threshold' | translate }}</span>
+                      <bdi dir="ltr">{{ counter(item.low_stock_threshold) }}</bdi>
+                    </span>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state
+              data-testid="dashboard-low-stock-items-empty"
+              icon="ri-checkbox-circle-line"
+              [title]="'dashboard.lowStockItems.empty' | translate"
+              [description]="'dashboard.lowStockItems.emptyDescription' | translate"
+            />
+          }
         </app-dashboard-tile>
       </div>
     </div>

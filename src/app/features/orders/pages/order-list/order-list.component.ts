@@ -8,7 +8,6 @@ import {
   inject,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
@@ -25,11 +24,23 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { ORDER_FILTER_SPEC, OrderFilters } from '../../models/order-filters.model';
 import { ORDER_PAGE_SIZE, OrdersApiService } from '../../services/orders-api.service';
-import { orderColumns, orderFilters, orderStatusLabels, orderStatusVariant } from '../order-views';
+import {
+  orderColumns,
+  orderFilters,
+  orderStatusLabels,
+  orderStatusVariant,
+  orderUnitCount,
+  paymentStatusLabels,
+  paymentStatusVariant,
+  shippingStatusLabels,
+  shippingStatusVariant,
+} from '../order-views';
 
 /**
  * Orders that contain at least one item this vendor sold.
@@ -39,6 +50,12 @@ import { orderColumns, orderFilters, orderStatusLabels, orderStatusVariant } fro
  *
  * **No page-size selector either** — the backend hardcodes 15 and ignores
  * `per_page`, so a selector would be a control that silently does nothing.
+ *
+ * Also embeddable, scoped to one product, via {@link RELATED_LIST_SCOPE}
+ * (`{ productId }`) — the product-detail page's Orders tab provides it, so
+ * this same component backs both the standalone `/orders` route and that tab.
+ * The scope goes in as `fixedFilters`, which are re-applied over the URL
+ * query on every request, so a hand-written `?productId=` cannot widen it.
  */
 @Component({
   selector: 'app-order-list',
@@ -47,7 +64,7 @@ import { orderColumns, orderFilters, orderStatusLabels, orderStatusVariant } fro
   imports: [
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
+    MoneyPipe,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,
@@ -61,6 +78,9 @@ import { orderColumns, orderFilters, orderStatusLabels, orderStatusVariant } fro
   styleUrl: './order-list.component.scss',
 })
 export class OrderListComponent implements OnInit {
+  /** Lets a product-detail page embed this list scoped to itself. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(OrdersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -70,6 +90,9 @@ export class OrderListComponent implements OnInit {
 
   readonly permissionsMap = ORDER_PERMISSIONS;
   readonly pageSize = ORDER_PAGE_SIZE;
+
+  /** The embedded (scoped) presentation hides the toolbar's filter bar and page title. */
+  readonly isEmbedded = Boolean(this.relatedScope);
 
   private list!: ListPageController<Order, OrderFilters>;
 
@@ -92,13 +115,19 @@ export class OrderListComponent implements OnInit {
   readonly columns = translatedComputed(() => orderColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => orderFilters(this.i18n));
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
+  readonly paymentLabels = translatedComputed(() => paymentStatusLabels(this.i18n));
+  readonly shippingLabels = translatedComputed(() => shippingStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('orders.emptyValue'));
 
   readonly statusVariant = orderStatusVariant;
+  readonly paymentVariant = paymentStatusVariant;
+  readonly shippingVariant = shippingStatusVariant;
+  readonly unitCount = orderUnitCount;
 
   ngOnInit(): void {
     this.list = new ListPageController<Order, OrderFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: ORDER_FILTER_SPEC,
         fetch: (query) => this.api.list(query),
       },

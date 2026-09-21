@@ -18,6 +18,16 @@ export interface OrderListQuery {
   search?: string;
   status?: OrderStatus;
   /**
+   * `OrderFilter::productId()` — a `whereHas('items', …)` existence check,
+   * applied server-side *after* `listForVendor` merges the vendor/tenant
+   * scope in last, so it can only narrow inside this vendor's own orders.
+   *
+   * This is the key the product detail page injects through
+   * `RELATED_LIST_SCOPE`; it stopped at this interface until now, which is
+   * why no screen was allowed to present an orders list as product-scoped.
+   */
+  productId?: number;
+  /**
    * `OrderFilter::dateRange()` on `created_at`. Declared in
    * `ORDER_FILTER_SPEC`, so it round-trips through the URL and arrives here
    * from `ListPageController` — it used to stop at this interface and be
@@ -61,6 +71,7 @@ export class OrdersApiService {
         page: query.page,
         search: query.search,
         status: query.status,
+        productId: query.productId,
         ...rangeQueryParams('dateRange', query.dateRange),
       }),
     });

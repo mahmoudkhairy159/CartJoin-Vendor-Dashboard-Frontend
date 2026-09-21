@@ -46,6 +46,16 @@ export interface DashboardOverviewResult {
   readonly openOrders: DashboardWidgetSlice<'open_orders'>;
   readonly lowStock: DashboardWidgetSlice<'low_stock'>;
   readonly productReview: DashboardWidgetSlice<'product_review'>;
+  /**
+   * The composite slices behind the charts and tables. A backend that does
+   * not serve them yet leaves each one `unavailable`, which is a per-tile
+   * state — the KPI row above still renders.
+   */
+  readonly salesTrend: DashboardWidgetSlice<'sales_trend'>;
+  readonly ordersByStatus: DashboardWidgetSlice<'orders_by_status'>;
+  readonly topProducts: DashboardWidgetSlice<'top_products'>;
+  readonly recentOrders: DashboardWidgetSlice<'recent_orders'>;
+  readonly lowStockItems: DashboardWidgetSlice<'low_stock_items'>;
 }
 
 /** A `data: null` slice for `status`, typed to whichever key the call site names. */
@@ -96,16 +106,30 @@ export class DashboardWidgetsApiService {
             openOrders: this.toSlice(summary?.open_orders),
             lowStock: this.toSlice(summary?.low_stock),
             productReview: this.toSlice(summary?.product_review),
+            salesTrend: this.toSlice(summary?.sales_trend),
+            ordersByStatus: this.toSlice(summary?.orders_by_status),
+            topProducts: this.toSlice(summary?.top_products),
+            recentOrders: this.toSlice(summary?.recent_orders),
+            lowStockItems: this.toSlice(summary?.low_stock_items),
           }),
         ),
         catchError((error: ApiError) => {
           // One request backs the whole screen now, so a failure here is
-          // shared by every tile — mirrored onto all five slices rather than
-          // rendering a single top-level error with four blank cards. Built
-          // per-key (rather than one shared literal reused five times) so
-          // each slice keeps its own `K`, matching `DashboardOverviewResult`'s
-          // per-key shape.
-          const status: DashboardWidgetLoadStatus = error?.statusCode === 404 ? 'unavailable' : 'error';
+          // shared by every tile — mirrored onto every slice rather than
+          // rendering a single top-level error with blank cards. Built per-key
+          // (rather than one shared literal reused ten times) so each slice
+          // keeps its own `K`, matching `DashboardOverviewResult`'s per-key
+          // shape.
+          //
+          // **Always `error`, including on a 404.** The per-key endpoint maps
+          // 404 to `unavailable` because there it means "this deployment does
+          // not serve this widget". On the aggregate it means the endpoint
+          // itself is gone, and mapping it to `unavailable` made every slice
+          // unavailable at once — which the page renders as "none of the
+          // dashboard figures are available on this workspace", i.e. it told
+          // the vendor a fact about their marketplace when the truth was a
+          // broken request. An error with a retry is the honest reading.
+          const status: DashboardWidgetLoadStatus = 'error';
           const message = error?.message || 'errors.generic';
           return of<DashboardOverviewResult>({
             overview: errorSlice<'overview'>(status, message),
@@ -113,6 +137,11 @@ export class DashboardWidgetsApiService {
             openOrders: errorSlice<'open_orders'>(status, message),
             lowStock: errorSlice<'low_stock'>(status, message),
             productReview: errorSlice<'product_review'>(status, message),
+            salesTrend: errorSlice<'sales_trend'>(status, message),
+            ordersByStatus: errorSlice<'orders_by_status'>(status, message),
+            topProducts: errorSlice<'top_products'>(status, message),
+            recentOrders: errorSlice<'recent_orders'>(status, message),
+            lowStockItems: errorSlice<'low_stock_items'>(status, message),
           });
         }),
       );

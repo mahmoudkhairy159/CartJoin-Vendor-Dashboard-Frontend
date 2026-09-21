@@ -1,11 +1,13 @@
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { WorkspaceStore } from '@core/auth/workspace.store';
 import { ProductStatus } from '@domain/enums/product-status';
+import { ChartComponent } from '@shared/components/chart/chart.component';
 
 import { provideTranslateStub } from '../../../testing/translate.stub';
 import { signInWith } from '../../../testing/session.stub';
@@ -14,6 +16,35 @@ import {
   DashboardOverviewResult,
   DashboardWidgetsApiService,
 } from './services/dashboard-widgets-api.service';
+
+/**
+ * ApexCharts draws SVG through layout APIs jsdom does not implement, so the
+ * shared wrapper is swapped out here. What these specs owe the reader is the
+ * series and labels the page *derives* — the wrapper's own option building is
+ * covered by `chart.component.spec.ts`, and asserting a canvas would test
+ * ApexCharts rather than this screen.
+ */
+@Component({
+  selector: 'app-chart',
+  standalone: true,
+  template: '<span class="apx-stub"></span>',
+})
+class ChartStubComponent {
+  @Input() type: unknown;
+  @Input() series: unknown;
+  @Input() labels: unknown;
+  @Input() categories: unknown;
+  @Input() height: unknown;
+  @Input() colors: unknown;
+  @Input() yFormatter: unknown;
+  @Input() tooltipFormatter: unknown;
+  @Input() yAxis: unknown;
+  @Input() secondaryYAxis: unknown;
+  @Input() legend: unknown;
+  @Input() horizontal: unknown;
+  @Input() distributed: unknown;
+  @Input() donutTotalLabel: unknown;
+}
 
 /**
  * The landing screen's structural contract, not its data plumbing:
@@ -48,9 +79,62 @@ describe('DashboardComponent', () => {
       openOrders: slice({ open_orders: 7 }),
       lowStock: slice({ low_stock: 3 }),
       productReview: slice({ product_review: 2 }),
+      salesTrend: slice({
+        granularity: 'day',
+        points: [
+          { bucket: '2026-09-19', orders: 2, revenue: '300.00' },
+          { bucket: '2026-09-20', orders: 5, revenue: '950.00' },
+        ],
+      }),
+      ordersByStatus: slice({
+        items: [
+          { status: 'pending', count: 4, amount: '400.00' },
+          { status: 'delivered', count: 3, amount: '850.00' },
+        ],
+      }),
+      topProducts: slice({
+        items: [
+          { product_id: 11, name: 'Kettle', sku: 'KTL-1', quantity: 9, revenue: '900.00' },
+          { product_id: 12, name: 'Mug', sku: 'MUG-2', quantity: 4, revenue: '120.00' },
+        ],
+      }),
+      recentOrders: slice({
+        items: [
+          {
+            id: 501,
+            order_number: 'ORD-501',
+            status: 'pending',
+            payment_status: 'paid',
+            grand_total: '700.00',
+            customer: 'Dana',
+            created_at: '2026-09-20T08:00:00+00:00',
+          },
+        ],
+      }),
+      lowStockItems: slice({
+        items: [
+          {
+            variant_id: 71,
+            product_id: 11,
+            product_name: 'Kettle',
+            variant_name: 'Black',
+            sku: 'KTL-1',
+            on_hand: 2,
+            reserved: 2,
+            available: 0,
+            low_stock_threshold: 5,
+          },
+        ],
+      }),
       ...over,
     }) as DashboardOverviewResult;
 
+  /**
+   * Only the four counters take the status. The composites keep their `ready`
+   * stubs on purpose: `hasVisibleWidgets` and `hasFailed` are defined over the
+   * counters alone, and letting a chart drive them here would test the stub
+   * rather than the rule.
+   */
   const allWith = (status: 'unavailable' | 'error'): DashboardOverviewResult =>
     result({
       overview: slice(null, status, null),
@@ -72,6 +156,10 @@ describe('DashboardComponent', () => {
           provideTranslateStub(),
           { provide: DashboardWidgetsApiService, useValue: api },
         ],
+      })
+      .overrideComponent(DashboardComponent, {
+        remove: { imports: [ChartComponent] },
+        add: { imports: [ChartStubComponent] },
       })
       .compileComponents();
 
@@ -258,5 +346,215 @@ describe('DashboardComponent', () => {
 
     expect(api.loadOverview).toHaveBeenLastCalledWith('today', { background: true });
     expect(values(fixture)).toEqual(['1250.00', '7', '3', '2']);
+  });
+
+  // ------------------------------------------------- charts, tables, lists
+
+  it('plots orders and revenue as two series against the trend buckets', async () => {
+    const fixture = await build();
+    const chart = fixture.componentInstance as unknown as {
+      trendSeries: () => { name: string; type: string; data: number[] }[];
+      trendCategories: () => string[];
+    };
+
+    const series = chart.trendSeries();
+    const orders = series[0]!;
+    const revenue = series[1]!;
+    expect(orders.type).toBe('column');
+    expect(orders.data).toEqual([2, 5]);
+    // The only place a money string is parsed — a canvas cannot plot a string.
+    expect(revenue.type).toBe('area');
+    expect(revenue.data).toEqual([300, 950]);
+    expect(chart.trendCategories()).toHaveLength(2);
+  });
+
+  it('reads trend tooltip money off the payload, never off the plotted float', async () => {
+    const fixture = await build();
+    const component = fixture.componentInstance as unknown as {
+      trendTooltip: (
+        value: number,
+        context: { seriesIndex: number; dataPointIndex: number },
+      ) => string;
+      revenueAxis: { showLabels?: boolean };
+    };
+
+    // ApexCharts hands back the parsed float it plotted (950). The formatter
+    // must ignore it and return the backend's own string — `"950.00"`, not
+    // `"950"` — or a bcmath `"1234.50"` would reach the reader as `1234.5`.
+    expect(component.trendTooltip(950, { seriesIndex: 1, dataPointIndex: 1 })).toBe('950.00');
+    expect(component.trendTooltip(300, { seriesIndex: 1, dataPointIndex: 0 })).toBe('300.00');
+    // A point the payload does not have degrades to the em-dash.
+    expect(component.trendTooltip(1, { seriesIndex: 1, dataPointIndex: 9 })).toBe('—');
+    // Series 0 is a count, and may be rendered from the value itself.
+    expect(component.trendTooltip(5, { seriesIndex: 0, dataPointIndex: 1 })).toBe('5');
+    // The revenue axis prints interpolated scale ticks from those floats, so
+    // it carries no labels at all; the tooltip is the figure of record.
+    expect(component.revenueAxis.showLabels).toBe(false);
+  });
+
+  it('cancels an in-flight load when the period changes again', async () => {
+    const slow = new Subject<DashboardOverviewResult>();
+    const fast = of(result({ sales: slice({ sales: '99.00' }) }));
+    api.loadOverview.mockReturnValueOnce(of(result()));
+
+    const fixture = await build();
+
+    api.loadOverview.mockReturnValueOnce(slow.asObservable()).mockReturnValueOnce(fast);
+    fixture.componentInstance['selectPeriod']('7d');
+    fixture.componentInstance['selectPeriod']('30d');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    // The `7d` response lands last, but its subscription was already torn
+    // down — otherwise it would repaint the page under a "30d" toggle.
+    slow.next(result({ sales: slice({ sales: '11111.00' }) }));
+    fixture.detectChanges();
+
+    expect(values(fixture)[0]).toBe('99.00');
+  });
+
+  it('gives the donut one slice per status, with a legend that carries the counts', async () => {
+    const fixture = await build();
+    const element = host(fixture);
+
+    expect(element.querySelector('[data-testid="dashboard-chart-mix"]')).not.toBeNull();
+    const legend = Array.from(element.querySelectorAll('.dashboard-legend__value')).map(
+      (node) => node.textContent?.trim() ?? '',
+    );
+    expect(legend).toEqual(['4', '3']);
+    // The centre repeats the sum of those counts, not a separate figure.
+    expect(element.querySelector('.dashboard-donut__center strong')?.textContent?.trim()).toBe('7');
+  });
+
+  it('renders the recent orders verbatim and labels the money column by what it is', async () => {
+    const fixture = await build();
+    const table = host(fixture).querySelector('[data-testid="dashboard-recent-orders"]');
+
+    expect(table).not.toBeNull();
+    expect(table?.textContent).toContain('ORD-501');
+    // No `vendor_total` in the payload, so the column is the ORDER total and
+    // says so — crediting this vendor with the whole of a shared order would
+    // be the single most misleading thing this tile could do.
+    expect(table?.textContent).toContain('700.00');
+    expect(host(fixture).textContent).toContain('dashboard.recentOrders.orderTotal');
+    expect(host(fixture).textContent).not.toContain('dashboard.recentOrders.vendorTotal');
+  });
+
+  it('names the money column as the vendor share when the backend sends one', async () => {
+    api.loadOverview.mockReturnValue(
+      of(
+        result({
+          recentOrders: slice({
+            items: [
+              {
+                id: 501,
+                order_number: 'ORD-501',
+                status: 'pending',
+                payment_status: 'paid',
+                grand_total: '700.00',
+                vendor_total: '250.00',
+                customer: 'Dana',
+                created_at: '2026-09-20T08:00:00+00:00',
+              },
+            ],
+          }),
+        }),
+      ),
+    );
+
+    const fixture = await build();
+    const table = host(fixture).querySelector('[data-testid="dashboard-recent-orders"]');
+
+    expect(host(fixture).textContent).toContain('dashboard.recentOrders.vendorTotal');
+    expect(table?.textContent).toContain('250.00');
+    expect(table?.textContent).not.toContain('700.00');
+  });
+
+  it('ranks the top products against the best row, never against a target', async () => {
+    const fixture = await build();
+    const bars = Array.from(
+      host(fixture).querySelectorAll('[data-testid="dashboard-top-products"] .dashboard-ranking__bar'),
+    );
+
+    expect(bars).toHaveLength(2);
+    // Decorative, and marked as such: `mat-progress-bar` would announce
+    // "4 percent" for a row whose 4% is a rendering floor, not a measurement.
+    expect(bars.every((bar) => bar.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(
+      host(fixture).querySelector('[data-testid="dashboard-top-products"] [role="progressbar"]'),
+    ).toBeNull();
+    expect(host(fixture).querySelector('[data-testid="dashboard-top-products"]')?.textContent).toContain(
+      '900.00',
+    );
+
+    const component = fixture.componentInstance as unknown as {
+      share: (row: { revenue?: string }, rows: { revenue?: string }[]) => number;
+    };
+    const best = { revenue: '900.00' };
+    const second = { revenue: '120.00' };
+    const rows = [best, second];
+    expect(component.share(best, rows)).toBe(100);
+    expect(component.share(second, rows)).toBe(13);
+    // A floor, so a tiny seller still renders something rather than nothing.
+    expect(component.share({ revenue: '0.01' }, rows)).toBe(4);
+    // Nobody sold anything: no bar can be drawn against a zero best row.
+    expect(component.share({ revenue: '0.00' }, [{ revenue: '0.00' }])).toBe(0);
+  });
+
+  it('names the low-stock rows behind the counter and calls out the ones at zero', async () => {
+    const fixture = await build();
+    const list = host(fixture).querySelector('[data-testid="dashboard-low-stock-items"]');
+
+    expect(list?.textContent).toContain('Kettle');
+    expect(list?.textContent).toContain('KTL-1');
+    expect(list?.querySelector('.is-out')).not.toBeNull();
+  });
+
+  it('greys out a composite tile the backend does not serve, without touching the KPI row', async () => {
+    api.loadOverview.mockReturnValue(
+      of(
+        result({
+          salesTrend: slice(null, 'unavailable', null),
+          topProducts: slice(null, 'unavailable', null),
+        }),
+      ),
+    );
+
+    const fixture = await build();
+
+    expect(
+      host(fixture).querySelector('[data-testid="dashboard-widget-unavailable-sales_trend"]'),
+    ).not.toBeNull();
+    expect(host(fixture).querySelector('[data-testid="dashboard-error"]')).toBeNull();
+    expect(host(fixture).querySelector('[data-testid="dashboard-no-widgets"]')).toBeNull();
+    expect(values(fixture)).toEqual(['1250.00', '7', '3', '2']);
+  });
+
+  it('says so in each tile when a composite key is served but empty', async () => {
+    api.loadOverview.mockReturnValue(
+      of(
+        result({
+          salesTrend: slice({ granularity: 'day', points: [] }),
+          ordersByStatus: slice({ items: [] }),
+          topProducts: slice({ items: [] }),
+          recentOrders: slice({ items: [] }),
+          lowStockItems: slice({ items: [] }),
+        }),
+      ),
+    );
+
+    const fixture = await build();
+    const element = host(fixture);
+
+    for (const id of [
+      'dashboard-chart-trend-empty',
+      'dashboard-chart-mix-empty',
+      'dashboard-top-products-empty',
+      'dashboard-recent-orders-empty',
+      'dashboard-low-stock-items-empty',
+    ]) {
+      expect(element.querySelector(`[data-testid="${id}"]`), id).not.toBeNull();
+    }
   });
 });

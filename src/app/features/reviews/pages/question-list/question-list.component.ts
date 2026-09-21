@@ -18,6 +18,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { QUESTION_FILTER_SPEC, QuestionFilters } from '../../models/question-filters.model';
 import { QuestionsApiService } from '../../services/questions-api.service';
@@ -27,6 +28,12 @@ import { questionColumns, questionFilters, questionStatusLabels, questionStatusV
  * Questions asked on at least one of this vendor's products.
  *
  * **No create button** — a question is customer-authored, never by a vendor.
+ *
+ * Also embeddable, scoped to one product, via {@link RELATED_LIST_SCOPE}
+ * (`{ productId }`) — the product-detail page's Questions tab provides it, so
+ * this same component backs both the standalone `/questions` route and that
+ * tab. The scope goes in as `fixedFilters`, which are re-applied over the URL
+ * query on every request, so a hand-written `?productId=` cannot widen it.
  */
 @Component({
   selector: 'app-question-list',
@@ -49,6 +56,9 @@ import { questionColumns, questionFilters, questionStatusLabels, questionStatusV
   styleUrl: './question-list.component.scss',
 })
 export class QuestionListComponent implements OnInit {
+  /** Lets a product-detail page embed this list scoped to itself. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(QuestionsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -57,6 +67,9 @@ export class QuestionListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
 
   readonly permissionsMap = REVIEW_PERMISSIONS;
+
+  /** The embedded (scoped) presentation hides the toolbar's filter bar and page title. */
+  readonly isEmbedded = Boolean(this.relatedScope);
 
   private list!: ListPageController<ProductQuestion, QuestionFilters>;
 
@@ -100,6 +113,7 @@ export class QuestionListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<ProductQuestion, QuestionFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: QUESTION_FILTER_SPEC,
         fetch: (query) => this.api.list(query),
       },

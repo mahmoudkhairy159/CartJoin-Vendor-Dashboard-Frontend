@@ -14,6 +14,13 @@
   white-space: nowrap;
 }
 
+/* A lifecycle notice opens the timeline panel; it needs to clear the list
+   below it, which the alert itself does not carry. */
+.app-detail-tabs__panel > app-alert {
+  display: block;
+  margin-block-end: 20px;
+}
+
 /* Scope label above each totals block. Right-aligned with the block it
    introduces (logical property, so it mirrors in RTL) and muted, so the
    figures stay the loudest thing in the card. */
@@ -62,22 +69,6 @@
 
   dt {
     color: inherit;
-  }
-}
-
-.order-detail__status-form {
-  display: grid;
-  gap: 15px;
-  max-width: 420px;
-}
-
-.order-detail__history {
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid var(--appBorderColor);
-
-  h6 {
-    margin-bottom: 12px;
   }
 }
 
