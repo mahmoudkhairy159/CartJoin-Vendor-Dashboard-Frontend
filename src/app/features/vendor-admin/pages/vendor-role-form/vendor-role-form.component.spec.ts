@@ -90,9 +90,7 @@ describe('VendorRoleFormComponent', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('label[for="vendor-role-permissions-label"]')).toBeNull();
-    expect(
-      host.querySelector('[aria-labelledby="vendor-role-permissions-label"]'),
-    ).not.toBeNull();
+    expect(host.querySelector('[aria-labelledby="vendor-role-permissions-label"]')).not.toBeNull();
   });
 
   it('renders a field-level 422 on the permissions payload', async () => {
@@ -103,13 +101,11 @@ describe('VendorRoleFormComponent', () => {
     );
     fixture.componentInstance.onPermissionsChange(['products.index']);
     rolesApi.createRecord.mockReturnValue(
-      throwError(
-        (): ApiError => ({
-          statusCode: 422,
-          message: 'The given data was invalid.',
-          errors: { permissions: ['That permission is not allowed.'] },
-        }),
-      ),
+      throwError((): ApiError => ({
+        statusCode: 422,
+        message: 'The given data was invalid.',
+        errors: { permissions: ['That permission is not allowed.'] },
+      })),
     );
 
     fixture.componentInstance.submit();

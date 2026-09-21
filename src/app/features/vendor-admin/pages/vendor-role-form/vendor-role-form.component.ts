@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -103,7 +103,17 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly titleKey = computed(() =>
     this.isCreateMode() ? 'vendorRoles.form.createTitle' : 'vendorRoles.form.editTitle',
   );
-  readonly isCustom = computed(() => this.form.controls.permission_type.value === 'custom');
+  /**
+   * A `FormControl`'s value is not a signal, so the previous
+   * `computed(() => …permission_type.value === 'custom')` had no dependency to
+   * invalidate on: it cached `false` from the first render and the matrix
+   * never appeared — not on selecting "custom", not when editing a role that
+   * already was. Driven off the control's stream instead, like
+   * `report-view.component.ts` does for its range.
+   */
+  readonly isCustom = computed(
+    () => this.permissionTypeValue() === VendorRolePermissionType.CUSTOM,
+  );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('vendorRoles.form.locales.en'), dir: 'ltr' },
@@ -145,6 +155,10 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
     }),
     permission_type: this.fb.control<VendorRolePermissionType>(VendorRolePermissionType.ALL),
     permissions: this.fb.control<PermissionKey[]>([]),
+  });
+
+  private readonly permissionTypeValue = toSignal(this.form.controls.permission_type.valueChanges, {
+    initialValue: this.form.controls.permission_type.value,
   });
 
   constructor() {
