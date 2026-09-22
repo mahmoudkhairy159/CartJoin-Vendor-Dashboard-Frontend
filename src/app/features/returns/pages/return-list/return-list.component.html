@@ -2,18 +2,20 @@
   [title]="'returns.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center return-list__toolbar">
-    <app-filter-bar
-      class="return-list__filters"
-      [searchLabel]="'nav.searchPlaceholder' | translate"
-      [searchHint]="'returns.filters.searchHint' | translate"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-    <!-- No create control: a customer opens a return, not a vendor. -->
-  </div>
+  @if (!isEmbedded) {
+    <div entityCardActions class="d-flex align-items-center return-list__toolbar">
+      <app-filter-bar
+        class="return-list__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [searchHint]="'returns.filters.searchHint' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+      <!-- No create control: a customer opens a return, not a vendor. -->
+    </div>
+  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'returns.list.loading' | translate" />

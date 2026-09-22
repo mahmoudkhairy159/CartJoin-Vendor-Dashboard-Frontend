@@ -42,6 +42,7 @@ export class CommissionsApiService {
         page: query.page,
         per_page: query.per_page ?? COMMISSION_PAGE_SIZE,
         status: query.status,
+        orderId: query.orderId,
       }),
     });
   }

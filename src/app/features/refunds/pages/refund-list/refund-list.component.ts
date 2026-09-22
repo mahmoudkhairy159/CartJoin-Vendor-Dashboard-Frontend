@@ -27,6 +27,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import { REFUND_FILTER_SPEC, RefundFilters } from '../../models/refund-filters.model';
 import { RefundsApiService } from '../../services/refunds-api.service';
@@ -59,6 +60,9 @@ import { refundColumns, refundFilters, refundStatusLabels, refundStatusVariant }
   styleUrl: './refund-list.component.scss',
 })
 export class RefundListComponent implements OnInit {
+  /** Lets the order-detail page embed this list scoped to one order. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(RefundsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -93,9 +97,13 @@ export class RefundListComponent implements OnInit {
 
   readonly statusVariant = refundStatusVariant;
 
+  /** The embedded (scoped) presentation hides the toolbar's filter bar. */
+  readonly isEmbedded = Boolean(this.relatedScope);
+
   ngOnInit(): void {
     this.list = new ListPageController<Refund, RefundFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: REFUND_FILTER_SPEC,
         fetch: (query) => this.api.list(query),
       },

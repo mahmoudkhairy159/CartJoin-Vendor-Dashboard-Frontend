@@ -111,7 +111,9 @@ describe('OrderDetailComponent', () => {
     const labels = Array.from(host.querySelectorAll('.mat-mdc-tab .mdc-tab__text-label')).map(
       (label) => label.textContent?.trim() ?? '',
     );
-    expect(labels.length).toBe(4);
+    // The 4 page tabs + the order-scoped related lists (refunds/returns/
+    // shipments/commissions) that `relatedDetailTabs('order', …)` appends.
+    expect(labels.length).toBe(8);
     expect(labels[0]).toContain('orders.detail.tabs.overview');
     // One line item, no address, no history.
     expect(labels[1]).toContain('1');

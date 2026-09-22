@@ -2,18 +2,20 @@
   [title]="'shipping.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center shipment-list__toolbar">
-    <app-filter-bar
-      class="shipment-list__filters"
-      [searchLabel]="'nav.searchPlaceholder' | translate"
-      [searchHint]="'shipping.filters.searchHint' | translate"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-    <!-- No create control: a shipment is created from the Orders detail page. -->
-  </div>
+  @if (!isEmbedded) {
+    <div entityCardActions class="d-flex align-items-center shipment-list__toolbar">
+      <app-filter-bar
+        class="shipment-list__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [searchHint]="'shipping.filters.searchHint' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+      <!-- No create control: a shipment is created from the Orders detail page. -->
+    </div>
+  }
 
   <app-list-page
     [status]="status()"

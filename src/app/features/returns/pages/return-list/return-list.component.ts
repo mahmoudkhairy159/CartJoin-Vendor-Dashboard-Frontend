@@ -26,6 +26,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { RETURN_PERMISSIONS } from '../../returns.permissions';
 import { RETURN_FILTER_SPEC, ReturnFilters } from '../../models/return-filters.model';
 import { ReturnsApiService } from '../../services/returns-api.service';
@@ -58,6 +59,9 @@ import { returnColumns, returnFilters, returnStatusLabels, returnStatusVariant }
   styleUrl: './return-list.component.scss',
 })
 export class ReturnListComponent implements OnInit {
+  /** Lets the order-detail page embed this list scoped to one order. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(ReturnsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -92,9 +96,13 @@ export class ReturnListComponent implements OnInit {
 
   readonly statusVariant = returnStatusVariant;
 
+  /** The embedded (scoped) presentation hides the toolbar's filter bar. */
+  readonly isEmbedded = Boolean(this.relatedScope);
+
   ngOnInit(): void {
     this.list = new ListPageController<OrderReturn, ReturnFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: RETURN_FILTER_SPEC,
         fetch: (query) => this.api.list(query),
       },

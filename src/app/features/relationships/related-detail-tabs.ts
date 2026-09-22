@@ -5,6 +5,14 @@ import { ORDER_FILTER_SPEC } from '@features/orders/models/order-filters.model';
 import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
 import { QUESTION_FILTER_SPEC } from '@features/reviews/models/question-filters.model';
 import { REVIEW_FILTER_SPEC } from '@features/reviews/models/review-filters.model';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { REFUND_FILTER_SPEC } from '@features/refunds/models/refund-filters.model';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import { RETURN_FILTER_SPEC } from '@features/returns/models/return-filters.model';
+import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
+import { SHIPMENT_FILTER_SPEC } from '@features/shipping/models/shipment-filters.model';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import { COMMISSION_FILTER_SPEC } from '@features/commissions/models/commission-filters.model';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { FilterSpec } from '@shared/utils/list-query';
 import { RelatedListTab } from '@shared/utils/related-list';
@@ -63,6 +71,46 @@ const lists = {
     load: () =>
       import('@features/reviews/pages/question-list/question-list.component').then(
         (m) => m.QuestionListComponent,
+      ),
+  },
+  refunds: {
+    labelKey: 'nav.refunds',
+    icon: 'ri-refund-2-line',
+    permission: REFUND_PERMISSIONS.show,
+    filters: REFUND_FILTER_SPEC as FilterSpec<object>,
+    load: () =>
+      import('@features/refunds/pages/refund-list/refund-list.component').then(
+        (m) => m.RefundListComponent,
+      ),
+  },
+  returns: {
+    labelKey: 'nav.returns',
+    icon: 'ri-arrow-go-back-line',
+    permission: RETURN_PERMISSIONS.show,
+    filters: RETURN_FILTER_SPEC as FilterSpec<object>,
+    load: () =>
+      import('@features/returns/pages/return-list/return-list.component').then(
+        (m) => m.ReturnListComponent,
+      ),
+  },
+  shipments: {
+    labelKey: 'nav.shipments',
+    icon: 'ri-truck-line',
+    permission: SHIPPING_PERMISSIONS.show,
+    filters: SHIPMENT_FILTER_SPEC as FilterSpec<object>,
+    load: () =>
+      import('@features/shipping/pages/shipment-list/shipment-list.component').then(
+        (m) => m.ShipmentListComponent,
+      ),
+  },
+  commissions: {
+    labelKey: 'nav.commissions',
+    icon: 'ri-percent-line',
+    permission: COMMISSION_PERMISSIONS.show,
+    filters: COMMISSION_FILTER_SPEC as FilterSpec<object>,
+    load: () =>
+      import('@features/commissions/pages/commission-list/commission-list.component').then(
+        (m) => m.CommissionListComponent,
       ),
   },
 } as const satisfies Record<string, Omit<RelatedListTab, 'id' | 'scope' | 'inputs'>>;
@@ -126,6 +174,20 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
   });
 
   switch (type) {
+    case 'order':
+      // Every filter below is applied by the vendor backend *after* it merges
+      // the vendor/tenant keys in last, so each can only narrow:
+      //   RefundFilter::orderId()              — where('order_id').
+      //   ReturnRequestFilter::orderId()       — where('order_id').
+      //   ShipmentFilter::orderId()            — whitelisted in the vendor
+      //                                          controller's only([...]).
+      //   OrderItemCommissionFilter::orderId() — where('order_id').
+      return [
+        tab('refunds', 'orderId'),
+        tab('returns', 'orderId'),
+        tab('shipments', 'orderId'),
+        tab('commissions', 'orderId'),
+      ];
     case 'product':
       // Every filter below is applied by the vendor backend *after* it merges
       // the vendor/tenant keys in last, so each can only narrow:

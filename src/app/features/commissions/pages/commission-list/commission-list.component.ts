@@ -27,6 +27,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { COMMISSION_PERMISSIONS } from '../../commissions.permissions';
 import { COMMISSION_FILTER_SPEC, CommissionFilters } from '../../models/commission-filters.model';
 import { CommissionsApiService } from '../../services/commissions-api.service';
@@ -64,6 +65,9 @@ import {
   styleUrl: './commission-list.component.scss',
 })
 export class CommissionListComponent implements OnInit {
+  /** Lets the order-detail page embed this list scoped to one order. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(CommissionsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -109,9 +113,13 @@ export class CommissionListComponent implements OnInit {
 
   readonly statusVariant = commissionStatusVariant;
 
+  /** The embedded (scoped) presentation hides the toolbar's filter bar. */
+  readonly isEmbedded = Boolean(this.relatedScope);
+
   ngOnInit(): void {
     this.list = new ListPageController<OrderItemCommission, CommissionFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: COMMISSION_FILTER_SPEC,
         fetch: (query) => this.api.list(query),
       },

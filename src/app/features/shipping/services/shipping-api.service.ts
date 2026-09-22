@@ -20,6 +20,12 @@ export interface ShipmentWriteOptions {
 export interface ShipmentListQuery {
   page?: number;
   status?: ShipmentStatus;
+  /**
+   * Server-verified parent scope for related tabs (`ShipmentFilter::orderId()`
+   * — whitelisted in the vendor controller's `only([...])`). Not surfaced in
+   * the toolbar — only `RELATED_LIST_SCOPE` sets it.
+   */
+  orderId?: number;
 }
 
 /**
@@ -53,6 +59,7 @@ export class ShippingApiService {
       params: toQueryParams({
         page: query.page,
         status: query.status,
+        orderId: query.orderId,
       }),
     });
   }

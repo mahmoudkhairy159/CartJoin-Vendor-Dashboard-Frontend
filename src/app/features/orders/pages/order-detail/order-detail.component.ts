@@ -43,6 +43,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { OrdersApiService } from '../../services/orders-api.service';
 import {
@@ -217,6 +218,13 @@ export class OrderDetailComponent {
    * label itself. `shipping` counts the single embedded address (0 or 1), not
    * shipments — the vendor order payload carries no shipments.
    */
+  /**
+   * Order-scoped related lists (refunds/returns/shipments/commissions), each
+   * enforced server-side inside this vendor's own scope — see
+   * `relatedDetailTabs` for the per-filter verification notes.
+   */
+  readonly relatedTabs = computed(() => relatedDetailTabs('order', this.order()?.id));
+
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'orders.detail.tabs.overview', icon: 'ri-information-line' },
     {

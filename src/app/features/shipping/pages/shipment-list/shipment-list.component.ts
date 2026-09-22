@@ -24,6 +24,7 @@ import {
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { SHIPPING_PERMISSIONS } from '../../shipping.permissions';
 import { SHIPMENT_FILTER_SPEC, ShipmentFilters } from '../../models/shipment-filters.model';
 import { SHIPMENT_PAGE_SIZE, ShippingApiService } from '../../services/shipping-api.service';
@@ -59,6 +60,9 @@ import { shipmentColumns, shipmentFilters, shipmentStatusLabels, shipmentStatusV
   styleUrl: './shipment-list.component.scss',
 })
 export class ShipmentListComponent implements OnInit {
+  /** Lets the order-detail page embed this list scoped to one order. */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
   private readonly api = inject(ShippingApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -96,9 +100,13 @@ export class ShipmentListComponent implements OnInit {
 
   readonly statusVariant = shipmentStatusVariant;
 
+  /** The embedded (scoped) presentation hides the toolbar's filter bar. */
+  readonly isEmbedded = Boolean(this.relatedScope);
+
   ngOnInit(): void {
     this.list = new ListPageController<Shipment, ShipmentFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: SHIPMENT_FILTER_SPEC,
         fetch: (query) => this.api.list(query),
       },

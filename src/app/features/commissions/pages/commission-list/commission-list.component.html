@@ -2,17 +2,19 @@
   [title]="'commissions.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center commission-list__toolbar">
-    <app-filter-bar
-      class="commission-list__filters"
-      [searchLabel]="'nav.searchPlaceholder' | translate"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-    <!-- No create control: commissions are never vendor-initiated. -->
-  </div>
+  @if (!isEmbedded) {
+    <div entityCardActions class="d-flex align-items-center commission-list__toolbar">
+      <app-filter-bar
+        class="commission-list__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+      <!-- No create control: commissions are never vendor-initiated. -->
+    </div>
+  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'commissions.list.loading' | translate" />

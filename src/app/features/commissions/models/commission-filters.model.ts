@@ -19,10 +19,17 @@ import {
  */
 export interface CommissionFilters {
   status: CommissionStatus;
+  /**
+   * Server-verified parent scope for related tabs
+   * (`OrderItemCommissionFilter::orderId()`). Not surfaced in the toolbar —
+   * only `RELATED_LIST_SCOPE` sets it.
+   */
+  orderId?: number;
 }
 
 export const COMMISSION_FILTER_SPEC: FilterSpec<CommissionFilters> = {
   status: intEnumQueryValue(CommissionStatusValues),
+  orderId: positiveIntegerQueryValue,
 };
 
 export type CommissionPageQuery = ListQuery<CommissionFilters>;

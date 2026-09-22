@@ -3,6 +3,7 @@ import {
   FilterSpec,
   ListQuery,
   intEnumQueryValue,
+  positiveIntegerQueryValue,
   twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
 
@@ -29,10 +30,17 @@ import {
 export interface ReturnFilters {
   status: ReturnStatus;
   dateRange: readonly [string, string];
+  /**
+   * Server-verified parent scope for related tabs
+   * (`ReturnRequestFilter::orderId()`). Not surfaced in the toolbar — only
+   * `RELATED_LIST_SCOPE` sets it.
+   */
+  orderId?: number;
 }
 
 export const RETURN_FILTER_SPEC: FilterSpec<ReturnFilters> = {
   status: intEnumQueryValue(ReturnStatusValues),
+  orderId: positiveIntegerQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
 

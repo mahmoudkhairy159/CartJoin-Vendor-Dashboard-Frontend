@@ -13,6 +13,11 @@ export interface RefundListQuery {
   search?: string;
   status?: RefundStatus;
   dateRange?: readonly [string, string];
+  /**
+   * Server-verified parent scope for related tabs (`RefundFilter::orderId()`).
+   * Not surfaced in the toolbar — only `RELATED_LIST_SCOPE` sets it.
+   */
+  orderId?: number;
 }
 
 /**
@@ -34,6 +39,7 @@ export class RefundsApiService {
         per_page: query.per_page,
         search: query.search,
         status: query.status,
+        orderId: query.orderId,
         'dateRange[0]': query.dateRange?.[0],
         'dateRange[1]': query.dateRange?.[1],
       }),
