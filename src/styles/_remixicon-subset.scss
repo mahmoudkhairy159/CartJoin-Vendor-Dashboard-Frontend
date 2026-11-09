@@ -49,7 +49,7 @@
 .ri-10x { font-size: 10em; }
 .ri-fw { text-align: center; width: 1.25em; }
 
-// 126 icon classes in use.
+// 140 icon classes in use.
 .ri-add-fill:before { content: "\ea12"; }
 .ri-add-line:before { content: "\ea13"; }
 .ri-alarm-warning-line:before { content: "\ea1d"; }
@@ -64,6 +64,7 @@
 .ri-arrow-left-s-line:before { content: "\ea64"; }
 .ri-arrow-right-line:before { content: "\ea6c"; }
 .ri-arrow-right-s-line:before { content: "\ea6e"; }
+.ri-attachment-2:before { content: "\ea84"; }
 .ri-bank-card-line:before { content: "\ea92"; }
 .ri-bank-line:before { content: "\ea94"; }
 .ri-bar-chart-box-line:before { content: "\ea98"; }
@@ -82,6 +83,7 @@
 .ri-close-fill:before { content: "\eb98"; }
 .ri-close-line:before { content: "\eb99"; }
 .ri-code-s-slash-line:before { content: "\ebad"; }
+.ri-coupon-3-line:before { content: "\ebe8"; }
 .ri-coupon-line:before { content: "\ebee"; }
 .ri-dashboard-line:before { content: "\ec14"; }
 .ri-database-2-line:before { content: "\ec16"; }
@@ -89,6 +91,7 @@
 .ri-download-2-line:before { content: "\ec54"; }
 .ri-earth-line:before { content: "\ec7a"; }
 .ri-emotion-sad-line:before { content: "\ec94"; }
+.ri-equalizer-line:before { content: "\ec9d"; }
 .ri-error-warning-fill:before { content: "\eca0"; }
 .ri-error-warning-line:before { content: "\eca1"; }
 .ri-external-link-line:before { content: "\ecaf"; }
@@ -106,16 +109,22 @@
 .ri-focus-3-line:before { content: "\ed4c"; }
 .ri-folder-3-line:before { content: "\ed54"; }
 .ri-forbid-line:before { content: "\ed95"; }
+.ri-funds-line:before { content: "\eda3"; }
 .ri-global-line:before { content: "\edcf"; }
 .ri-hashtag:before { content: "\edfc"; }
+.ri-home-line:before { content: "\ee2b"; }
+.ri-image-2-line:before { content: "\ee45"; }
 .ri-image-add-line:before { content: "\ee47"; }
+.ri-image-line:before { content: "\ee4b"; }
 .ri-inbox-archive-line:before { content: "\ee4d"; }
 .ri-inbox-line:before { content: "\ee4f"; }
 .ri-information-line:before { content: "\ee59"; }
+.ri-line-chart-line:before { content: "\eeab"; }
 .ri-link:before { content: "\eeb2"; }
 .ri-linkedin-fill:before { content: "\eeb5"; }
 .ri-list-check-2:before { content: "\eeb9"; }
 .ri-list-check:before { content: "\eeba"; }
+.ri-list-settings-line:before { content: "\eebd"; }
 .ri-loader-4-line:before { content: "\eec6"; }
 .ri-lock-line:before { content: "\eece"; }
 .ri-mail-line:before { content: "\eef6"; }
@@ -131,6 +140,7 @@
 .ri-pencil-line:before { content: "\efe0"; }
 .ri-percent-line:before { content: "\efe6"; }
 .ri-phone-line:before { content: "\efec"; }
+.ri-pie-chart-line:before { content: "\effa"; }
 .ri-price-tag-3-line:before { content: "\f023"; }
 .ri-question-answer-line:before { content: "\f043"; }
 .ri-question-line:before { content: "\f045"; }
@@ -145,16 +155,18 @@
 .ri-scales-3-line:before { content: "\f0b7"; }
 .ri-search-eye-line:before { content: "\f0cf"; }
 .ri-search-line:before { content: "\f0d1"; }
+.ri-secure-payment-line:before { content: "\f0d3"; }
 .ri-send-plane-line:before { content: "\f0da"; }
 .ri-settings-3-line:before { content: "\f0e6"; }
+.ri-settings-5-line:before { content: "\f0ea"; }
 .ri-shape-line:before { content: "\f0f2"; }
-.ri-shield-star-line:before { content: "\f10a"; }
 .ri-shield-user-line:before { content: "\f10c"; }
 .ri-shopping-bag-3-line:before { content: "\f116"; }
 .ri-shopping-bag-line:before { content: "\f118"; }
 .ri-shopping-cart-2-line:before { content: "\f11e"; }
 .ri-shut-down-line:before { content: "\f126"; }
 .ri-sort-asc:before { content: "\f15f"; }
+.ri-star-fill:before { content: "\f186"; }
 .ri-star-half-line:before { content: "\f188"; }
 .ri-star-line:before { content: "\f18b"; }
 .ri-star-smile-line:before { content: "\f18f"; }
@@ -167,6 +179,7 @@
 .ri-time-line:before { content: "\f20f"; }
 .ri-toggle-line:before { content: "\f219"; }
 .ri-tools-line:before { content: "\f21b"; }
+.ri-trophy-line:before { content: "\f22f"; }
 .ri-truck-line:before { content: "\f231"; }
 .ri-twitter-fill:before { content: "\f23a"; }
 .ri-upload-2-line:before { content: "\f24a"; }
@@ -176,3 +189,4 @@
 .ri-user-settings-line:before { content: "\f26e"; }
 .ri-user-star-line:before { content: "\f276"; }
 .ri-wallet-3-line:before { content: "\f2ac"; }
+.ri-loop-right-line:before { content: "\f33f"; }

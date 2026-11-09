@@ -1,13 +1,15 @@
 <div align="center">
 
+<img src="public/cartjoin-mark.svg" width="64" height="64" alt="" />
+
 # CartJoin — Vendor Portal
 
 **Where vendors sell across tenants — products, inventory and payouts in one workspace.**
 
 [![Angular](https://img.shields.io/badge/Angular-22-0F0F11?style=flat-square&logo=angular&logoColor=white)](https://angular.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Guard](https://img.shields.io/badge/API%20guard-vendor--api-1F6FEB?style=flat-square)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB)
-[● Live](https://img.shields.io/badge/%E2%97%8F%20live-vendor--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://vendor-cart-join.mahmoud-khairy.com)
+[![Live](https://img.shields.io/badge/%E2%97%8F%20live-vendor--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://vendor-cart-join.mahmoud-khairy.com)
 
 *Frontend #4 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) platform.*
 
@@ -32,26 +34,28 @@ The vendor's workspace inside the marketplace. A vendor can be approved onto mul
 ## Engineering notes
 
 - **Workspace model** — a vendor's active tenant is a per-session choice, not a deployment constant; the workspace store swaps scope without re-login
-- **Dual-scoped API** — every request is validated against both `vendor_id` and `tenant_id` server-side; the client sends neither
+- **Dual-scoped API** — every request is validated against both `vendor_id` and `tenant_id` server-side; the client sends the active workspace in `X-Tenant-ID`
 - **Buyer-redacted invoices** — vendor invoices carry line economics only, no buyer identity; the UI reflects that contract instead of guessing
 - **Commission-aware** — settlement screens show the commission rules that produced each line, not just totals
 
-## Try it — demo account
+## Run locally and try the demo
 
-Log in as the vendor owner at the [live portal](https://vendor-cart-join.mahmoud-khairy.com) or against a locally seeded backend.
+Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#running-locally) first. Use Node.js 24.15+ (24.x) and Bun 1.3+ with the checked-in lockfile.
 
-| App | Demo email | Password |
-|---|---|---|
-| Vendor portal | `demo.vendor@cartjoin.test` | `Cartjoin@12345` |
-
-The same account works on both — a fresh `migrate --seed` backend creates identical accounts (see the [core README](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#try-it--seeded-demo-accounts) for the other guards: admin, tenant, customer).
-
-## Running locally
+In `src/environments/environment.development.ts`, set `apiBaseUrl` to `http://localhost:8000/api/vendor/v1`.
 
 ```bash
-npm install --legacy-peer-deps
-npx ng serve
+bun install --frozen-lockfile
+bun run start
 ```
+
+Open `http://localhost:4200/auth/login` and sign in.
+
+| Email | Password |
+| --- | --- |
+| `demo.vendor@cartjoin.test` | `Cartjoin@12345` |
+
+Select Northstar Marketplace in the workspace picker, then open Products or Orders.
 
 ## The platform
 
