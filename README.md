@@ -51,7 +51,7 @@ bun run start
 
 Open `http://localhost:4200/auth/login` and sign in.
 
-| Login | Password |
+| Email | Password |
 | --- | --- |
 | `demo.vendor@cartjoin.test` | `Cartjoin@12345` |
 
