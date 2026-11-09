@@ -42,6 +42,7 @@ export class RelatedIdsTableComponent {
       header: this.i18n.instant('table.columns.id'),
       align: 'end',
       cell: (row) => row.id,
+      rowLink: true,
       reference: (row) => ({ type: this.type(), id: row.id }),
     },
     {

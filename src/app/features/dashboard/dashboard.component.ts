@@ -414,6 +414,7 @@ export class DashboardComponent {
     {
       key: 'order_number',
       header: this.i18n.instant('orders.columns.number'),
+      rowLink: true,
       reference: (row) => ({ type: 'order' as const, id: row.id ?? null }),
     },
     {

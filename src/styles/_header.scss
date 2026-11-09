@@ -1488,9 +1488,27 @@
 
 @media only screen and (max-width: 1399px) {
     .header-area {
+        .header-left-side app-nav-search {
+            min-inline-size: 0;
+
+            .search-box {
+                max-inline-size: 100%;
+                min-inline-size: 0;
+            }
+        }
+
         .header-right-side {
             li.header-date-item {
                 display: none;
+            }
+
+            li.header-profile-item {
+                flex: 0 1 auto;
+                min-inline-size: 0;
+
+                .profile-btn.header-profile-trigger {
+                    max-inline-size: 100%;
+                }
             }
         }
     }
@@ -1544,30 +1562,68 @@
 }
 
 @media only screen and (max-width: 767px) {
-    .header-area {
+    .header-area,
+    .header-area.rtl-enabled {
+        .header-left-side {
+            app-nav-search {
+                flex: 1 1 auto;
+                min-inline-size: 0;
+            }
+        }
+
         .header-right-side {
-            justify-content: flex-end;
-            gap: 8px;
+            gap: 4px;
 
             li {
+                margin: 0;
+
+                .btn,
                 .profile-btn.header-profile-trigger {
-                    max-width: 180px;
-                    min-height: 35px;
+                    inline-size: 44px;
+                    min-block-size: 44px;
+                }
+
+                .profile-btn.header-profile-trigger {
                     padding: 0 !important;
+
+                    .mdc-button__label {
+                        justify-content: center;
+                        padding-inline: 0;
+                    }
+
+                    .profile-copy {
+                        position: absolute;
+                        inline-size: 1px;
+                        block-size: 1px;
+                        clip-path: inset(50%);
+                    }
 
                     &::before {
                         display: none;
                     }
                 }
             }
-        }
 
-        &.rtl-enabled {
-            .header-right-side {
-                li {
-                    .profile-btn.header-profile-trigger {
-                        padding: 0 !important;
-                    }
+            li.header-profile-item {
+                flex: 0 0 44px;
+            }
+
+            .header-store-item {
+                flex: 0 1 auto;
+                min-inline-size: 0;
+
+                .store-chip {
+                    max-inline-size: 100%;
+                    min-inline-size: 0;
+                    min-block-size: 44px;
+                    padding-inline: 8px;
+                }
+
+                .mdc-button__label {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    min-inline-size: 0;
                 }
             }
         }

@@ -48,22 +48,21 @@
           <!--
             The VENDOR'S share of the invoice, with its currency code — not
             the invoice grand total, which on a multi-vendor invoice is
-            larger and is shown separately (and labelled) in the dialog.
+            larger and is shown separately on the detail page.
           -->
           <ng-template appDataTableCell="vendor_line_subtotal" let-row>
             <bdi dir="ltr">{{ row.vendor_line_subtotal | money: row.currency?.code ?? null }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <button
+            <a
               mat-button
-              type="button"
+              [routerLink]="[row.id]"
               [attr.data-testid]="'view-invoice-' + row.id"
-              (click)="viewDetails(row)"
             >
               <i class="ri-eye-line" aria-hidden="true"></i>
               <span>{{ 'invoices.actions.viewDetails' | translate }}</span>
-            </button>
+            </a>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

@@ -13,6 +13,7 @@
   @if (tax(); as record) {
     <app-detail-header
       detailPageHeader
+      [recordId]="record.id"
       [title]="record.name"
       [subtitle]="record.code"
       icon="ri-price-tag-3-line"

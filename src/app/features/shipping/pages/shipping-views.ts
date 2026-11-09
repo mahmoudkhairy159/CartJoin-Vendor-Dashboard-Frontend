@@ -14,6 +14,7 @@ export function shipmentColumns(i18n: I18nService, locale: string): readonly Dat
     {
       key: 'id',
       header: i18n.instant('table.columns.id'),
+      rowLink: true,
       reference: (row) => ({ type: 'shipment' as const, id: row.id }),
     },
     {

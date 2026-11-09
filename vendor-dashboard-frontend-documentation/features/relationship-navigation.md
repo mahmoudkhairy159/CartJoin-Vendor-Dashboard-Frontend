@@ -21,10 +21,9 @@ In list/table columns, declare a `reference` on the column instead of hand-writi
   reference: (row) => ({ type: 'vendorRole' as const, id: row.role_id }) }
 ```
 
-`DataTableComponent.rowCommands()` derives whole-row navigation from a column whose
-reference is a **self**-reference (`reference.id === row.id`). A *foreign* reference — a
-staff row's role column — is never picked up for row navigation, so adding one is safe: the
-row still opens the staff member while the cell opens the role.
+Set `rowLink: true` on the row's identity column to enable whole-row navigation.
+A staff member's role remains a separate cell link, even when the role and
+staff member share the same numeric ID.
 
 Prefer the unconditional foreign key (`role_id`) over the `whenLoaded` relation
 (`role.name`) as the link target, so the link survives a payload that omits the relation.
@@ -35,6 +34,7 @@ Prefer the unconditional foreign key (`role_id`) over the `whenLoaded` relation
 |---|---|---|
 | `product` | `/products/:id` | `vendor.products.show` |
 | `order` | `/orders/:id` | `orders.show` |
+| `invoice` | `/invoices/:id` | `invoices.show` |
 | `shipment` | `/shipping/:id` | `vendor.shipments.show` |
 | `vendorStaff` | `/vendor-staff/:id` | `vendor-staff.show` |
 | `vendorRole` | `/vendor-roles/:id` | `vendor-roles.show` |
@@ -57,8 +57,6 @@ closed allow-list; an unrecognised morph value resolves to `null` and renders as
 A vendor sees a narrower slice of the marketplace than an admin. These are correct as plain
 text — linking them would offer a route that does not exist on this guard:
 
-- **`invoice`** — `Modules/Invoice/routes/vendor-api.php` exposes `GET /invoices` only. No
-  show route exists, and `invoices.routes.ts` declares no `:id`.
 - **`tax`** and **`notification`** — real routes (`/taxes/:id`,
   `/notifications/inbox/:id`) but **no permission key on this guard**: `Modules/Tax` ships
   no `config/vendor_acl.php`, and notifications are actor-scoped. `ENTITY_DESTINATIONS`
@@ -79,6 +77,8 @@ text — linking them would offer a route that does not exist on this guard:
   title. Only navigation goes to the catalog, which is why the pre-existing comment
   objecting to linking is satisfied rather than overridden.
 - **Staff → role**, in both the detail fact and the list column, keyed off `role_id`.
+- **Invoice → vendor order and products**, using the invoice detail response.
+- **Reviews and Q&A → product**, showing the product name or SKU beside its ID when supplied.
 - **Settlement lines → source** (`commission` / `carry_forward`); `adjustment` stays plain
   text because no adjustment detail route exists.
 

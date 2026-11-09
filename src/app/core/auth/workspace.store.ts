@@ -49,9 +49,9 @@ export class WorkspaceStore {
   setWorkspaces(list: ReadonlyArray<Workspace>): void {
     this.workspacesSignal.set(list);
 
-    const restored = this.readPersisted();
-    if (restored !== null && list.some((w) => w.tenantId === restored)) {
-      this.activeTenantIdSignal.set(restored);
+    const selected = this.activeTenantIdSignal() ?? this.readPersisted();
+    if (selected !== null && list.some((w) => w.tenantId === selected)) {
+      this.activeTenantIdSignal.set(selected);
       return;
     }
 

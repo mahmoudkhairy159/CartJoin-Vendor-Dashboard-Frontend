@@ -41,11 +41,17 @@ describe('tenantIdentityInterceptor', () => {
 
   const exemptPaths = [
     '/auth/login',
+    '/auth/get-info',
+    '/auth/logout',
+    '/auth/update-info',
     '/auth/refresh-token',
     '/forgot-password',
     '/resend-otp-code',
     '/verify-otp-code',
     '/reset-password',
+    '/me/change-password',
+    '/me/update-fcm-token',
+    '/me/account',
     '/tenant-workspaces',
   ];
 
@@ -78,6 +84,13 @@ describe('tenantIdentityInterceptor', () => {
     request.flush({});
 
     warnSpy.mockRestore();
+  });
+
+  it('keeps workspace scope when a scoped request contains an exempt URL in its query', () => {
+    workspaces.setWorkspaces([{ tenantId: 7, name: 'Acme Marketplace' }]);
+    const request = get('/products?search=/auth/login');
+    expect(request.request.headers.get('X-Tenant-ID')).toBe('7');
+    request.flush({});
   });
 
   it('leaves a third-party URL untouched', () => {

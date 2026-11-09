@@ -1,0 +1,116 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'invoices.list.loading' | translate"
+  [notFoundTitle]="'errors.notFound.title' | translate"
+  [notFoundDescription]="'errors.notFound.message' | translate"
+  [notFoundActionLabel]="'invoices.details.backToList' | translate"
+  [errorTitle]="'invoices.list.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (invoice(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [recordId]="record.id"
+      [title]="record.invoice_number"
+      [subtitle]="formatDate(record.issued_at)"
+      icon="ri-bill-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+        @if (record.order_id; as orderId) {
+          <app-entity-link type="order" [id]="orderId">
+            <bdi dir="auto">{{
+              record.orders[0]?.order_number || ('invoices.details.viewOrder' | translate)
+            }}</bdi>
+          </app-entity-link>
+        }
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (invoice(); as record) {
+    @let currency = record.currency?.code ?? null;
+    <app-entity-card [title]="'invoices.details.totalsSection' | translate">
+      <dl class="entity-detail__facts">
+        <div class="entity-detail__fact">
+          <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ record.vendor_line_subtotal | money: currency }}</bdi>
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>{{ 'invoices.details.invoiceTotal' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ record.invoice_grand_total | money: currency }}</bdi>
+          </dd>
+        </div>
+        @if (record.due_at) {
+          <div class="entity-detail__fact">
+            <dt>{{ 'invoices.details.dueAt' | translate }}</dt>
+            <dd>{{ formatDate(record.due_at) }}</dd>
+          </div>
+        }
+        @if (record.paid_at) {
+          <div class="entity-detail__fact">
+            <dt>{{ 'invoices.details.paidAt' | translate }}</dt>
+            <dd>{{ formatDate(record.paid_at) }}</dd>
+          </div>
+        }
+      </dl>
+    </app-entity-card>
+
+    <app-entity-card [title]="'invoices.details.buyerSection' | translate">
+      <p class="mb-4">
+        <bdi dir="auto">{{ record.buyer.name ?? ('invoices.emptyValue' | translate) }}</bdi>
+      </p>
+      @if (record.buyer.address_line_1) {
+        <p class="mb-4">
+          <bdi dir="auto">{{ record.buyer.address_line_1 }}</bdi>
+        </p>
+      }
+      @if (record.buyer.address_line_2) {
+        <p class="mb-4">
+          <bdi dir="auto">{{ record.buyer.address_line_2 }}</bdi>
+        </p>
+      }
+      <p class="muted-color mb-0">
+        <bdi dir="auto">{{ buyerRegionLine(record.buyer) }}</bdi>
+      </p>
+    </app-entity-card>
+
+    <app-entity-card [title]="'invoices.details.itemsSection' | translate">
+      @if (record.items.length > 0) {
+        <app-data-table
+          [rows]="record.items"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'invoices.details.itemsSection' | translate"
+        >
+          <ng-template appDataTableCell="sku" let-item
+            ><bdi dir="ltr">{{ item.sku }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="name" let-item>
+            <app-entity-link type="product" [id]="item.product_id">
+              <bdi dir="auto">{{ item.name }}</bdi>
+            </app-entity-link>
+          </ng-template>
+          <ng-template appDataTableCell="unit_price" let-item>
+            <bdi dir="ltr">{{ item.unit_price | money: currency }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="line_total" let-item>
+            <bdi dir="ltr">{{ item.line_total | money: currency }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <p class="muted-color mb-0">{{ 'invoices.details.noItems' | translate }}</p>
+      }
+    </app-entity-card>
+  }
+</app-detail-page>

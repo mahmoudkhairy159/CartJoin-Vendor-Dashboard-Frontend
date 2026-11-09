@@ -23,6 +23,7 @@ export function vendorRoleColumns(i18n: I18nService): readonly DataTableColumn<V
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
+      rowLink: true,
       reference: (row) => ({ type: 'vendorRole' as const, id: row.id }),
       key: 'name',
       header: i18n.instant('vendorRoles.columns.name'),

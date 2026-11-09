@@ -100,21 +100,14 @@ export type PermissionKey =
   // `settlements.show` alone.
   | 'settlements.show'
   | 'payouts.show'
-  // Review — `Modules/Review/config/vendor_acl.php`. Declared as real ACL
-  // keys (they appear in `GET /permissions` and are assignable to a custom
-  // vendor role), but **not actually enforced** by any `vendorPermission:`
-  // middleware on `Modules/Review/routes/vendor-api.php` — only
-  // `auth:vendor-api` gates `reviews.index`/`reviews.show`/`reviews.respond`/
-  // `questions.answer`. `*appHasPermission` gating in the frontend is
-  // cosmetic-only here; do not treat it as real access control.
+  // Review and Q&A — enforced by `Modules/Review/routes/vendor-api.php`.
   | 'reviews.show'
   | 'reviews.respond'
   // Reports — `Modules/Reports/config/vendor_acl.php`. Read-only snapshots plus
   // an async export; polling the export's status is ungated (actor-scoped).
   | 'reports.show'
   | 'reports.export'
-  // Invoice — `Modules/Invoice/routes/vendor-api.php`. A single `GET /invoices`
-  // route exists on this guard: no show/detail route, no PDF download.
+  // Invoice list and detail — `Modules/Invoice/routes/vendor-api.php`.
   | 'invoices.show'
   // --- Additive block (pricing tab on the product detail page) ---
   // Pricing — `Modules/Pricing/config/vendor_acl.php`, confirmed against

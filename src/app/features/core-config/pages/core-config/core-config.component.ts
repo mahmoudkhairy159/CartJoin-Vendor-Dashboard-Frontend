@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, forkJoin, of } from 'rxjs';
+import { Observable, catchError, forkJoin, of } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ReferenceSurfacePermissionKey } from '@core/authorization/permission-keys';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -65,6 +68,8 @@ export class CoreConfigComponent {
   private readonly tagsApi = inject(TagsApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly session = inject(SessionStore);
+  private readonly permissions = inject(PermissionService);
 
   readonly permissionsMap = CORE_CONFIG_PERMISSIONS;
 
@@ -136,28 +141,21 @@ export class CoreConfigComponent {
     this.colorsFailed.set(false);
     this.tagsFailed.set(false);
 
-    // Each endpoint is gated by its own vendor permission (configs/colors/tags),
-    // so a vendor missing one of the three keys must still see the others —
-    // catch each source independently rather than letting forkJoin fail fast
-    // on the first 403.
     forkJoin({
-      configs: this.configsApi.index().pipe(
-        catchError(() => {
-          this.configsFailed.set(true);
-          return of(null);
-        }),
+      configs: this.loadSection(
+        this.permissionsMap.configsShow,
+        () => this.configsApi.index(),
+        () => this.configsFailed.set(true),
       ),
-      colors: this.colorsApi.list({ per_page: REFERENCE_PAGE_SIZE }).pipe(
-        catchError(() => {
-          this.colorsFailed.set(true);
-          return of(null);
-        }),
+      colors: this.loadSection(
+        this.permissionsMap.colorsShow,
+        () => this.colorsApi.list({ per_page: REFERENCE_PAGE_SIZE }),
+        () => this.colorsFailed.set(true),
       ),
-      tags: this.tagsApi.list({ per_page: REFERENCE_PAGE_SIZE }).pipe(
-        catchError(() => {
-          this.tagsFailed.set(true);
-          return of(null);
-        }),
+      tags: this.loadSection(
+        this.permissionsMap.tagsShow,
+        () => this.tagsApi.list({ per_page: REFERENCE_PAGE_SIZE }),
+        () => this.tagsFailed.set(true),
       ),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -175,6 +173,23 @@ export class CoreConfigComponent {
           this.status.set('ready');
         }
       });
+  }
+
+  private loadSection<T>(
+    key: ReferenceSurfacePermissionKey,
+    request: () => Observable<T>,
+    markFailed: () => void,
+  ): Observable<T | null> {
+    if (!this.permissions.has(this.session.vendorAdmin()?.role, key)) {
+      return of(null);
+    }
+
+    return request().pipe(
+      catchError(() => {
+        markFailed();
+        return of(null);
+      }),
+    );
   }
 }
 

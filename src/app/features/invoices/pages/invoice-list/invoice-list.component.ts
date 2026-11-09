@@ -7,9 +7,7 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -33,26 +31,15 @@ import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { INVOICE_FILTER_SPEC, InvoiceFilters } from '../../models/invoice-filters.model';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { invoiceColumns, invoiceFilters, invoiceStatusLabels, invoiceStatusVariant } from '../invoice-views';
-import { InvoiceDetailsDialogComponent } from './invoice-details-dialog.component';
 
-/**
- * Invoices covering at least one line this vendor sold.
- *
- * Pure read: invoices are never vendor-initiated and there is no PDF download
- * endpoint on this guard. `GET /invoices/{id}` does now exist, but nested data
- * (line items, buyer address, totals, the order link) is still surfaced via a
- * read-only dialog opened from a row action — promoting that to a routed
- * `/invoices/:id` page is a deliberate follow-up.
- *
- * The status filter and the search box only started doing anything once
- * `InvoiceRepository::listForVendor` stopped dropping `$filters`.
- */
+/** Invoices covering at least one line this vendor sold. */
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
+    RouterLink,
     MatButtonModule,
     DataTableCellDirective,
     DataTableComponent,
@@ -74,7 +61,6 @@ export class InvoiceListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
-  private readonly dialog = inject(MatDialog);
 
   readonly permissionsMap = INVOICE_PERMISSIONS;
 
@@ -128,11 +114,4 @@ export class InvoiceListComponent implements OnInit {
     this.list.retry();
   }
 
-  viewDetails(invoice: Invoice): void {
-    this.dialog
-      .open(InvoiceDetailsDialogComponent, { data: { invoice } })
-      .afterClosed()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe();
-  }
 }

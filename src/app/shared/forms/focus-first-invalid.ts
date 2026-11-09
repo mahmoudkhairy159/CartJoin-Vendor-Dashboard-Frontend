@@ -12,12 +12,9 @@ import { FormArray, FormGroup } from '@angular/forms';
  * done nothing. A failed submit then left the page exactly as it was, with the
  * offending field below the fold or behind an unselected tab.
  *
- * Angular renders `formGroupName` and `formControlName` as the lowercase
- * `formgroupname` / `formcontrolname` attributes, so a path maps directly onto
- * a descendant selector: `address.ar.address` becomes
- * `[formgroupname="address"] [formgroupname="ar"] [formcontrolname="address"]`.
- * That also disambiguates the two `name` controls a translatable form renders,
- * one per locale.
+ * Use the form attributes for static names and data markers for dynamically
+ * bound names. Group segments disambiguate fields with the same name in
+ * different locales.
  *
  * A control inside a Material tab that is not selected has no element at all —
  * the tab body is created on selection — so nothing is found and nothing is
@@ -41,7 +38,8 @@ export function focusFirstInvalidControl(form: FormGroup, root: HTMLElement): vo
   // focusable), so omitting it here left the page scrolling to the field
   // without ever moving focus into it — a failed submit looked like nothing
   // had happened at all.
-  const focusableSelector = 'input, select, textarea, button, [tabindex]';
+  const focusableSelector =
+    'input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex]:not([tabindex="-1"]):not([aria-disabled="true"])';
   const focusable = (
     host instanceof HTMLElement && host.matches(focusableSelector)
       ? host
@@ -54,7 +52,7 @@ export function focusFirstInvalidControl(form: FormGroup, root: HTMLElement): vo
   // a missing scroll must not cost the focus move that follows it.
   const field = (focusable ?? host).closest('mat-form-field, .tagus-form-group') ?? host;
   if (typeof field.scrollIntoView === 'function') {
-    field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    field.scrollIntoView({ block: 'center' });
   }
   focusable?.focus({ preventScroll: true });
 }
@@ -101,8 +99,13 @@ function selectorForPath(path: string): string {
   const leaf = segments.pop() as string;
 
   return [
-    ...segments.map((segment) => `[formgroupname="${cssEscape(segment)}"]`),
-    `[formcontrolname="${cssEscape(leaf)}"]`,
+    ...segments.map(
+      (segment) => {
+        const name = cssEscape(segment);
+        return `:is([formgroupname="${name}"], [formarrayname="${name}"], [data-form-group="${name}"])`;
+      },
+    ),
+    `:is([formcontrolname="${cssEscape(leaf)}"], [data-form-control="${cssEscape(leaf)}"])`,
   ].join(' ');
 }
 

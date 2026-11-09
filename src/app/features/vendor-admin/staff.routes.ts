@@ -16,6 +16,19 @@ import { VENDOR_STAFF_PERMISSIONS } from './vendor-admin.permissions';
  * (resend/revoke are row actions on the list itself).
  */
 export const staffRoutes: Routes = [
+  {
+    path: 'invites',
+    loadComponent: () =>
+      import('./pages/vendor-admin-invite-list/vendor-admin-invite-list.component').then(
+        (module) => module.VendorAdminInviteListComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: VENDOR_STAFF_PERMISSIONS.show,
+      title: 'vendorStaff.invites.list.title',
+      breadcrumb: 'vendorStaff.invites.title',
+    },
+  },
   ...createCrudRoutes({
     namespace: 'vendorStaff',
     permissions: VENDOR_STAFF_PERMISSIONS,
@@ -34,17 +47,4 @@ export const staffRoutes: Routes = [
         ),
     },
   }),
-  {
-    path: 'invites',
-    loadComponent: () =>
-      import('./pages/vendor-admin-invite-list/vendor-admin-invite-list.component').then(
-        (module) => module.VendorAdminInviteListComponent,
-      ),
-    canMatch: [permissionGuard],
-    data: {
-      permission: VENDOR_STAFF_PERMISSIONS.show,
-      title: 'vendorStaff.invites.list.title',
-      breadcrumb: 'vendorStaff.invites.title',
-    },
-  },
 ];

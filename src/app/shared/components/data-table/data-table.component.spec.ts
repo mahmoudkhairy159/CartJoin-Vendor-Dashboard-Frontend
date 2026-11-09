@@ -387,6 +387,14 @@ describe('DataTableComponent', () => {
 
       expect(navigate).not.toHaveBeenCalled();
     });
+
+    it('ignores related cell links when the related ID happens to equal the row ID', () => {
+      const host = hostFixture.componentInstance;
+      host.hostColumns = host.hostColumns.map((column) => ({ ...column, rowLink: false }));
+      hostFixture.detectChanges();
+      expect(table.rowCommands(row())).toBeNull();
+      expect(hostFixture.nativeElement.querySelector('a[href="/products/1"]')).not.toBeNull();
+    });
   });
 });
 
@@ -505,8 +513,9 @@ class ReferencedCellHostComponent {
   referenceId: number | null = 1;
   readonly hostPage = page;
   /** Stable identity — the closure reads `referenceId`, so the array never churns. */
-  readonly hostColumns: readonly DataTableColumn<Row>[] = [
+  hostColumns: readonly DataTableColumn<Row>[] = [
     {
+      rowLink: true,
       reference: () => ({ type: 'product' as const, id: this.referenceId }),
       key: 'name',
       header: 'Name',

@@ -51,6 +51,11 @@ export interface ReviewProductSummary {
   slug: string | null;
 }
 
+export function reviewProductLabel(id: number, product?: ReviewProductSummary | null): string {
+  const name = product?.name?.trim() || product?.sku?.trim();
+  return name ? `${name} · #${id}` : `#${id}`;
+}
+
 export interface Review {
   id: number;
   product_id: number;

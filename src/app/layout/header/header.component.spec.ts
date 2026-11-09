@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { Observable, Subject, of, throwError } from 'rxjs';
 
@@ -167,14 +167,30 @@ describe('HeaderComponent', () => {
     });
 
     it('confirms a switch with a toast naming the workspace now in scope', async () => {
+      const store = TestBed.inject(WorkspaceStore);
+      const router = TestBed.inject(Router);
+      const navigate = vi.spyOn(router, 'navigateByUrl').mockImplementation(async (url) => {
+        expect(store.activeTenantId()).toBe(url === '/' ? 2 : 1);
+        return true;
+      });
       render();
       await openSwitcher();
 
-      rows()[1]!.click();
-      fixture.detectChanges();
+      await fixture.componentInstance.selectWorkspace(WORKSPACES[1]!);
 
       expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBe(2);
+      expect(navigate).toHaveBeenNthCalledWith(1, '/auth/select-workspace', { skipLocationChange: true });
+      expect(navigate).toHaveBeenNthCalledWith(2, '/', { replaceUrl: true });
       expect(toast.success).toHaveBeenCalledWith('nav.workspaceSwitcher.switched');
+    });
+
+    it('keeps the original workspace when the current page blocks navigation', async () => {
+      vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(false);
+      render();
+      await fixture.componentInstance.selectWorkspace(WORKSPACES[1]!);
+
+      expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBe(1);
+      expect(toast.success).not.toHaveBeenCalled();
     });
 
     it('blocks picking from a list that is mid-refresh', async () => {
@@ -224,16 +240,15 @@ describe('HeaderComponent', () => {
       expect(document.querySelector('[data-testid="workspace-menu-error"]')).toBeNull();
     });
 
-    it('reports an emptied list without silently dropping the active scope', async () => {
+    it('leaves the dashboard when the active workspace is no longer approved', async () => {
       workspaceList = () => of([]);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
       render();
       await openSwitcher();
 
-      expect(document.querySelector('[data-testid="workspace-menu-empty"]')).not.toBeNull();
-      // Wiping the store here would strip `X-Tenant-ID` from every later
-      // request with no navigation to re-run the workspace guard.
-      expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBe(1);
-      expect(rows().length).toBe(2);
+      expect(navigate).toHaveBeenCalledWith('/auth/no-workspace', { replaceUrl: true });
+      expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBeNull();
+      expect(rows()).toHaveLength(0);
     });
 
     it('cleans up the root CSS variable it writes for the panel width', () => {

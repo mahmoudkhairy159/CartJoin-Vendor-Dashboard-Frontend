@@ -6,9 +6,10 @@ enforced in code (audited 2026-09-15; re-audited 2026-09-20). This repo has no
 document, and `README.md` covers the architecture and the backend contract.
 
 The backend is the sibling checkout `../Laravel-Multitenancy-Ecommerce-Single-DB`
-on the `vendor-api` guard (`/api/vendor/v1`). Unlike the Admin dashboard, every
-authenticated request except login / refresh-token / password-recovery /
-`tenant-workspaces` carries an `X-Tenant-ID` header for the selected workspace,
+on the `vendor-api` guard (`/api/vendor/v1`). Workspace-scoped requests
+carry an `X-Tenant-ID` header for the selected workspace. Authentication,
+account management, invite acceptance, and workspace discovery work without
+an active workspace. The header is
 attached by `core/interceptors/tenant-identity.interceptor.ts` — a vendor can be
 approved on more than one tenant marketplace.
 

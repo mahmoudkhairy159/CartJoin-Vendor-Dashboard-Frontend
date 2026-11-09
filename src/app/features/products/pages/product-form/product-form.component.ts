@@ -185,7 +185,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
     { controlName: 'name', label: this.i18n.instant('products.form.fields.name'), required: true },
-    { controlName: 'slug', label: this.i18n.instant('products.form.fields.localeSlug') },
     {
       controlName: 'description',
       label: this.i18n.instant('products.form.fields.description'),
@@ -200,17 +199,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     en: this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(255)]],
-      slug: this.fb.control<string>(''),
       description: this.fb.control<string>(''),
     }),
     ar: this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(255)]],
-      slug: this.fb.control<string>(''),
       description: this.fb.control<string>(''),
     }),
     type: this.fb.control<ProductType>(ProductType.SIMPLE, Validators.required),
-    sku: this.fb.control<string>(''),
-    slug: this.fb.control<string>(''),
+    sku: this.fb.control<string>('', Validators.maxLength(255)),
     brand_id: this.fb.control<number | null>(null),
     categories: this.fb.control<number[]>([]),
     weight: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
@@ -218,7 +214,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     width: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
     height: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
     depth: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
-    dimension_unit: this.fb.control<string>(''),
+    dimension_unit: this.fb.control<string>('', Validators.maxLength(10)),
     sort_order: this.fb.control<number | null>(null, Validators.min(1)),
     is_featured: this.fb.control(false),
   });
@@ -227,7 +223,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     // An object URL is a document-lifetime reference: navigating away from a
     // half-filled form without submitting used to leak the last picked file
     // for as long as the tab stayed open.
-    this.destroyRef.onDestroy(() => this.revokePreview());
+    this.destroyRef.onDestroy(() => {
+      this.revokePreview();
+      this.clearGalleryPreviews();
+    });
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
@@ -241,7 +240,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty || this.categoriesTouched() || this.selectedImageFile !== null;
+    return this.form.dirty || this.categoriesTouched() || this.selectedImageFile !== null ||
+      this.galleryPreviews().length > 0;
   }
 
   onCategoriesChanged(): void {
@@ -251,14 +251,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   /**
    * A field-level message for one of the plain controls on this form.
    *
-   * The translatable name/slug/description fields, the brand select and the
+   * The translatable fields, the brand select and the
    * category picker each render their own; everything else had no error row
    * at all, so a mapped 422 key landed on a control that displayed nothing
    * and the reader saw only the form-level summary with no field to fix.
    */
   error(
     control:
-      | 'slug'
       | 'sku'
       | 'type'
       | 'weight'
@@ -278,8 +277,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
-    this.selectedImageFile = file;
+    if (file && (!this.acceptedMimes.includes(file.type) || file.size > this.maxImageBytes)) {
+      input.value = '';
+      this.toast.error('products.form.errors.imageInvalid');
+      return;
+    }
 
+    this.selectedImageFile = file;
     this.revokePreview();
     this.selectedImagePreview.set(file ? URL.createObjectURL(file) : null);
     this.form.markAsDirty();
@@ -298,7 +302,15 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     const preview = this.selectedImagePreview();
     if (preview) {
       URL.revokeObjectURL(preview);
+      this.selectedImagePreview.set(null);
     }
+  }
+
+  private clearGalleryPreviews(): void {
+    for (const { url } of this.galleryPreviews()) {
+      URL.revokeObjectURL(url);
+    }
+    this.galleryPreviews.set([]);
   }
 
   reload(): void {
@@ -325,17 +337,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     const payload: ProductCreatePayload = {
       en: {
         name: raw.en.name,
-        slug: blankToNull(raw.en.slug),
         description: blankToNull(raw.en.description),
       },
       ar: {
         name: raw.ar.name,
-        slug: blankToNull(raw.ar.slug),
         description: blankToNull(raw.ar.description),
       },
       type: raw.type,
       sku: blankToNull(raw.sku),
-      slug: blankToNull(raw.slug),
       brand_id: raw.brand_id,
       weight: blankToNull(raw.weight),
       weight_unit: raw.weight_unit,
@@ -363,7 +372,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         this.form.markAsPristine();
         this.categoriesTouched.set(false);
         this.selectedImageFile = null;
-        this.galleryPreviews.set([]);
+        this.revokePreview();
+        this.clearGalleryPreviews();
         this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
         this.backToList();
       },
@@ -413,17 +423,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.patchValue({
       en: {
         name: translationField(product.translations, 'en', 'name'),
-        slug: translationField(product.translations, 'en', 'slug'),
         description: translationField(product.translations, 'en', 'description'),
       },
       ar: {
         name: translationField(product.translations, 'ar', 'name'),
-        slug: translationField(product.translations, 'ar', 'slug'),
         description: translationField(product.translations, 'ar', 'description'),
       },
       type: product.type,
       sku: product.sku ?? '',
-      slug: product.slug ?? '',
       brand_id: product.brand_id,
       categories: (product.categories ?? []).map((category) => category.id),
       weight: product.weight !== null ? String(product.weight) : '',
@@ -439,7 +446,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     this.currentImageUrl.set(product.image_url);
     this.categoriesTouched.set(false);
     this.selectedImageFile = null;
-    this.selectedImagePreview.set(null);
+    this.revokePreview();
+    this.clearGalleryPreviews();
     this.form.markAsPristine();
   }
 }

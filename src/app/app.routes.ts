@@ -1,11 +1,14 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { workspaceGuard } from '@core/guards/workspace.guard';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
-import { CORE_CONFIG_PERMISSIONS } from '@features/core-config/core-config.permissions';
+import { CORE_CONFIG_PAGE_PERMISSIONS } from '@features/core-config/core-config.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
@@ -27,6 +30,10 @@ import {
 } from '@features/vendor-admin/vendor-admin.permissions';
 import { VENDOR_PROFILE_PERMISSIONS } from '@features/vendor-profile/vendor-profile.permissions';
 import { WORKSPACE_TERMS_PERMISSIONS } from '@features/workspace-terms/workspace-terms.permissions';
+import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import { flattenNavLinks } from '@layout/navigation/nav-tree.utils';
+
+const landingPages = flattenNavLinks(NAV_ITEMS);
 
 /**
  * Application routes.
@@ -60,7 +67,16 @@ export const routes: Routes = [
         (module) => module.DashboardLayoutComponent,
       ),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () => {
+          const role = inject(SessionStore).vendorAdmin()?.role;
+          const permissions = inject(PermissionService);
+          return landingPages.find(({ permission }) => permissions.hasAny(role, permission))?.route ??
+            '/profile';
+        },
+      },
       {
         path: 'dashboard',
         canMatch: [permissionGuard],
@@ -259,7 +275,7 @@ export const routes: Routes = [
             (module) => module.coreConfigRoutes,
           ),
         data: {
-          permission: CORE_CONFIG_PERMISSIONS.configsShow,
+          permission: CORE_CONFIG_PAGE_PERMISSIONS,
           title: 'coreConfig.title',
           breadcrumb: 'coreConfig.title',
         },

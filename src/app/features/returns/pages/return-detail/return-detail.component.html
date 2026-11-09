@@ -13,6 +13,7 @@
   @if (orderReturn(); as record) {
     <app-detail-header
       detailPageHeader
+      [recordId]="record.id"
       [title]="record.return_number"
       [subtitleReference]="orderReference()"
       [subtitle]="orderSubtitle()"

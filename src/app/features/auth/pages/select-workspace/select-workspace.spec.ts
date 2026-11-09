@@ -106,7 +106,7 @@ describe('SelectWorkspaceComponent', () => {
     host().querySelector<HTMLButtonElement>('[data-testid="workspace-option-2"]')!.click();
 
     expect(store.activeTenantId()).toBe(2);
-    expect(navigate).toHaveBeenCalledWith('/dashboard');
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 
   it('disables sign-out while the revoke is in flight, so it cannot be double-submitted', () => {

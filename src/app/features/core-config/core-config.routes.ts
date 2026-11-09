@@ -1,15 +1,11 @@
 import { Routes } from '@angular/router';
 
 import { permissionGuard } from '@core/guards/permission.guard';
-import { CORE_CONFIG_PERMISSIONS } from './core-config.permissions';
+import { CORE_CONFIG_PAGE_PERMISSIONS } from './core-config.permissions';
 
 /**
  * Single read-only page over `Modules/Core/routes/vendor-api.php`'s three
- * reference-data endpoints. Gated on `vendor.configs.show` at the route
- * level (the page's primary section); the colors/tags sections are further
- * gated individually inside the component via `*appHasPermission`, so a
- * vendor missing one of those two keys still sees the page and the other
- * sections.
+ * reference-data endpoints. A vendor can open the page with any section grant.
  */
 export const coreConfigRoutes: Routes = [
   {
@@ -20,7 +16,7 @@ export const coreConfigRoutes: Routes = [
       ),
     canMatch: [permissionGuard],
     data: {
-      permission: CORE_CONFIG_PERMISSIONS.configsShow,
+      permission: CORE_CONFIG_PAGE_PERMISSIONS,
       title: 'coreConfig.title',
       breadcrumb: 'coreConfig.title',
     },

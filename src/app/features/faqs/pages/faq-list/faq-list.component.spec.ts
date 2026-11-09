@@ -7,6 +7,7 @@ import { Faq, FaqCategory } from '../../models/faq.model';
 import { FaqCategoriesApiService } from '../../services/faq-categories-api.service';
 import { FaqsApiService } from '../../services/faqs-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { signInAsOwner, signInWith } from '../../../../../testing/session.stub';
 import { FaqListComponent } from './faq-list.component';
 
 describe('FaqListComponent', () => {
@@ -42,7 +43,7 @@ describe('FaqListComponent', () => {
     sort_order: id,
   });
 
-  const build = async (): Promise<ComponentFixture<FaqListComponent>> => {
+  const build = async (signIn = signInAsOwner): Promise<ComponentFixture<FaqListComponent>> => {
     await TestBed.resetTestingModule()
       .configureTestingModule({
         imports: [FaqListComponent],
@@ -55,6 +56,7 @@ describe('FaqListComponent', () => {
       })
       .compileComponents();
 
+    signIn();
     const fixture = TestBed.createComponent(FaqListComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -64,6 +66,14 @@ describe('FaqListComponent', () => {
   beforeEach(() => {
     faqsApi.list.mockReset();
     categoriesApi.list.mockReset();
+  });
+
+  it('uses embedded categories when staff lack access to the category endpoint', async () => {
+    faqsApi.list.mockReturnValue(of(page([faq(1, 7, 'Shipping')])));
+
+    const fixture = await build(() => signInWith(['faqs.show']));
+    expect(categoriesApi.list).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Shipping');
   });
 
   // An orphaned category id resolves to `category === null` exactly like the

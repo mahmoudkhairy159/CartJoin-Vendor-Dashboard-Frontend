@@ -3,13 +3,6 @@ import { Routes } from '@angular/router';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { INVOICE_PERMISSIONS } from './invoices.permissions';
 
-/**
- * List only — `Modules/Invoice/routes/vendor-api.php` exposes just
- * `GET /invoices`. There is no detail/show route and no PDF download
- * endpoint, so there is nothing to link a `:id` route to; interesting nested
- * data (`items[]`, buyer address) is surfaced via a read-only dialog from the
- * list instead.
- */
 export const invoicesRoutes: Routes = [
   {
     path: '',
@@ -22,6 +15,19 @@ export const invoicesRoutes: Routes = [
       permission: INVOICE_PERMISSIONS.show,
       title: 'invoices.list.title',
       breadcrumb: 'invoices.title',
+    },
+  },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/invoice-detail/invoice-detail.component').then(
+        (module) => module.InvoiceDetailComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: INVOICE_PERMISSIONS.show,
+      title: 'invoices.details.title',
+      breadcrumb: 'invoices.details.title',
     },
   },
 ];

@@ -37,6 +37,7 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { QUESTION_ANSWER_MAX_LENGTH, ProductQuestion } from '../../models/question.model';
+import { reviewProductLabel } from '../../models/review.model';
 import { QuestionsApiService } from '../../services/questions-api.service';
 import { questionStatusLabels, questionStatusVariant } from '../question-views';
 
@@ -49,10 +50,6 @@ import { questionStatusLabels, questionStatusVariant } from '../question-views';
  * `review-detail` treats its own one-shot reply. Since the answer POST
  * response is only `{id}`, the question is re-read (`show`) after a
  * successful submit to confirm what is actually stored.
- *
- * **`*appHasPermission` here is cosmetic only** — `reviews.show`/
- * `reviews.respond` are declared ACL keys but no `vendorPermission:`
- * middleware enforces them on this guard's routes.
  *
  * Wrong-vendor ownership returns 404, never 403.
  */
@@ -111,6 +108,7 @@ export class QuestionDetailComponent {
     type: 'product',
     id: this.question()?.product_id ?? null,
   }));
+  readonly productLabel = reviewProductLabel;
 
   readonly createdAt = computed(() =>
     formatBackendUtcDateTime(this.question()?.created_at ?? null, this.locale, 'long', this.dash()),

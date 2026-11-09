@@ -35,9 +35,6 @@ describe('PermissionService', () => {
   });
 
   describe('when the permission list never arrived', () => {
-    // `VendorAdminResource` is expected to omit `permissions`, so this is the
-    // shape a CUSTOM role actually has right after sign-in. Denying would
-    // blank the whole shell; the server still enforces every request.
     const unknown: VendorRoleListItem = {
       id: 1,
       vendor_id: 1,
@@ -45,16 +42,9 @@ describe('PermissionService', () => {
       permission_type: VendorRolePermissionType.CUSTOM,
     };
 
-    it('is permissive rather than hiding the entire application', () => {
-      expect(service.has(unknown, 'dashboard.show')).toBe(true);
-      expect(service.has(unknown, 'orders.show')).toBe(true);
-    });
-
-    it('reports that gating is not authoritative', () => {
-      expect(service.isAuthoritative(unknown)).toBe(false);
-      expect(service.isAuthoritative(role(VendorRolePermissionType.CUSTOM, []))).toBe(true);
-      expect(service.isAuthoritative(role(VendorRolePermissionType.ALL, undefined))).toBe(true);
-      expect(service.isAuthoritative(null)).toBe(true);
+    it('denies gated screens when grants are unavailable', () => {
+      expect(service.has(unknown, 'dashboard.show')).toBe(false);
+      expect(service.has(unknown, 'orders.show')).toBe(false);
     });
 
     it('still denies when the list arrived and is empty', () => {

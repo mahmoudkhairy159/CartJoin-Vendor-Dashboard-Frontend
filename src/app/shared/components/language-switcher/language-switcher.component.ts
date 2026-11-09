@@ -40,13 +40,15 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       </button>
 
       <mat-menu #languageMenu="matMenu" class="language-menu-dropdown" xPosition="after">
-        <ul class="m-0">
+        <ul class="m-0" role="none">
           @for (language of languages; track language) {
-            <li>
+            <li role="none">
               <button
+                mat-menu-item
                 type="button"
                 class="border-none"
-                [attr.aria-current]="i18n.language() === language ? 'true' : null"
+                role="menuitemradio"
+                [attr.aria-checked]="i18n.language() === language"
                 (click)="i18n.use(language)"
               >
                 <i class="ri-check-line" aria-hidden="true"></i>

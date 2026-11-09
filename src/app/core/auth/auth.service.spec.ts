@@ -4,7 +4,6 @@ import { of, throwError } from 'rxjs';
 
 import { AuthService } from './auth.service';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
-import { SessionPermissionsHydrator } from '@core/authorization/session-permissions.hydrator';
 import { RefreshScheduler } from './refresh.scheduler';
 import { SessionStore } from './session.store';
 import { TokenStorage } from './token.storage';
@@ -18,7 +17,6 @@ describe('AuthService', () => {
   let storage: TokenStorage;
   let workspaces: WorkspaceStore;
   let scheduler: { schedule: ReturnType<typeof vi.fn>; cancel: ReturnType<typeof vi.fn> };
-  let hydrator: { hydrate: ReturnType<typeof vi.fn> };
   let workspacesApi: { list: ReturnType<typeof vi.fn> };
   let api: {
     login: ReturnType<typeof vi.fn>;
@@ -31,7 +29,6 @@ describe('AuthService', () => {
     localStorage.clear();
     api = { login: vi.fn(), logout: vi.fn(), refreshToken: vi.fn(), getInfo: vi.fn() };
     scheduler = { schedule: vi.fn(), cancel: vi.fn() };
-    hydrator = { hydrate: vi.fn().mockReturnValue(of(true)) };
     workspacesApi = { list: vi.fn().mockReturnValue(of([])) };
 
     TestBed.configureTestingModule({
@@ -39,7 +36,6 @@ describe('AuthService', () => {
         provideRouter([]),
         { provide: AuthApiService, useValue: api },
         { provide: RefreshScheduler, useValue: scheduler },
-        { provide: SessionPermissionsHydrator, useValue: hydrator },
         { provide: WorkspacesApiService, useValue: workspacesApi },
       ],
     });
@@ -63,7 +59,7 @@ describe('AuthService', () => {
     expect(scheduler.schedule).toHaveBeenCalled();
   });
 
-  it('auto-selects the workspace when exactly one is approved, after get-info resolves', () => {
+  it('auto-selects the workspace when exactly one is approved', () => {
     api.login.mockReturnValue(
       of({ vendor_admin: vendorAdminWithoutRole(), token: 'token', expires_in_minutes: 60 }),
     );
@@ -94,30 +90,26 @@ describe('AuthService', () => {
     expect(workspaces.availableWorkspaces().length).toBe(2);
   });
 
-  /**
-   * The login body carries no `role`: `Vendor\AuthService::login` eager-loads
-   * nothing and `VendorAdminResource` wraps the relation in `whenLoaded()`.
-   * Without the follow-up call the session has no `permission_type`, so every
-   * guard denies and the operator lands on an empty shell.
-   */
-  it('completes the identity through get-info because login omits the role', () => {
+  it('uses the role from login before discovering the approved workspaces', () => {
     api.login.mockReturnValue(
-      of({ vendor_admin: vendorAdminWithoutRole(), token: 'token', expires_in_minutes: 60 }),
+      of({ vendor_admin: vendorAdminWithPermissions(['dashboard.show']), token: 'token', expires_in_minutes: 60 }),
     );
-    api.getInfo.mockReturnValue(of(vendorAdminWithPermissions(['dashboard.show'])));
+    workspacesApi.list.mockImplementation(() => {
+      expect(session.vendorAdmin()?.role?.permissions).toEqual(['dashboard.show']);
+      return of([]);
+    });
 
     service.login({ identity: 'owner', password: 'secret' }).subscribe();
 
-    expect(api.getInfo).toHaveBeenCalled();
-    expect(session.vendorAdmin()?.role?.permissions).toEqual(['dashboard.show']);
-    expect(hydrator.hydrate).toHaveBeenCalled();
+    expect(workspacesApi.list).toHaveBeenCalled();
+    expect(api.getInfo).not.toHaveBeenCalled();
   });
 
-  it('keeps the session when the follow-up identity call fails', () => {
+  it('keeps the session when the workspace list request fails', () => {
     api.login.mockReturnValue(
       of({ vendor_admin: vendorAdminWithoutRole(), token: 'token', expires_in_minutes: 60 }),
     );
-    api.getInfo.mockReturnValue(throwError(() => ({ statusCode: 500, message: 'boom' })));
+    workspacesApi.list.mockReturnValue(throwError(() => ({ statusCode: 500, message: 'boom' })));
 
     let emitted = false;
     service.login({ identity: 'owner', password: 'secret' }).subscribe(() => (emitted = true));
@@ -163,7 +155,6 @@ describe('AuthService', () => {
     });
 
     expect(api.getInfo).toHaveBeenCalled();
-    expect(hydrator.hydrate).toHaveBeenCalled();
     expect(session.vendorAdmin()?.name).toBe('Vendor Admin 1');
   });
 

@@ -14,6 +14,7 @@
   @if (record(); as current) {
     <app-detail-header
       detailPageHeader
+      [recordId]="current.id"
       [title]="current.name ?? ('products.emptyValue' | translate)"
       [subtitle]="current.sku"
       [imageUrl]="current.image_url"

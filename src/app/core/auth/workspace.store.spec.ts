@@ -68,6 +68,20 @@ describe('WorkspaceStore', () => {
     expect(store.activeTenantId()).toBe(7);
   });
 
+  it('keeps the current tab scoped when another tab changes the persisted selection', () => {
+    const list = [
+      { tenantId: 7, name: 'Acme Marketplace' },
+      { tenantId: 8, name: 'Bravo Marketplace' },
+    ];
+    store.setWorkspaces(list);
+    store.selectWorkspace(7);
+    localStorage.setItem('vendor.auth.workspace.1', '8');
+
+    store.setWorkspaces(list);
+
+    expect(store.activeTenantId()).toBe(7);
+  });
+
   it('clears the active tenant and the workspace list', () => {
     store.setWorkspaces([{ tenantId: 7, name: 'Acme Marketplace' }]);
 

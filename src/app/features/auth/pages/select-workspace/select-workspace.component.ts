@@ -172,7 +172,7 @@ export class SelectWorkspaceComponent {
           // (or when the persisted choice is still valid); in that case this
           // screen has nothing left to ask and the shell is reachable.
           if (this.workspaceStore.activeTenantId() !== null) {
-            void this.router.navigateByUrl('/dashboard');
+            void this.router.navigateByUrl('/');
           }
         },
         error: (error: ApiError) => {
@@ -184,7 +184,7 @@ export class SelectWorkspaceComponent {
 
   select(workspace: Workspace): void {
     this.workspaceStore.selectWorkspace(workspace.tenantId);
-    void this.router.navigateByUrl('/dashboard');
+    void this.router.navigateByUrl('/');
   }
 
   /**

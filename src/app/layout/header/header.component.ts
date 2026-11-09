@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
@@ -20,10 +20,10 @@ import { Workspace, WorkspaceStore } from '@core/auth/workspace.store';
 import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ToastService } from '@core/notifications/toast.service';
-import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import { flattenNavLinks } from '@layout/navigation/nav-tree.utils';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
@@ -154,111 +154,96 @@ import { personInitials } from '@shared/utils/person-initials';
 
           @if (activeWorkspace(); as workspace) {
             <li class="header-store-item">
-              <!--
-                The acting tenant marketplace, so the operator can tell which
-                one they're in at a glance — a vendor can be approved on more
-                than one, so this is also the switcher when there's more than
-                one to switch between.
-              -->
-              @if (workspaces().length > 1) {
-                <button
-                  type="button"
-                  mat-button
-                  class="store-chip fw-semibold border-none bg-transparent"
-                  data-testid="header-store-name"
-                  [matMenuTriggerFor]="workspaceMenu"
-                  (menuOpened)="onWorkspaceMenuOpened()"
-                >
-                  <i class="ri-store-2-line" aria-hidden="true"></i>
-                  {{ workspace.name }}
-                  <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
-                </button>
-                <mat-menu
-                  #workspaceMenu="matMenu"
-                  class="workspace-menu-dropdown"
-                  xPosition="before"
-                >
-                  <!-- role="none" on the list chrome: a ul/li between
+              <!-- Opening the menu refreshes the approved list, even with one known workspace. -->
+              <button
+                type="button"
+                mat-button
+                class="store-chip fw-semibold border-none bg-transparent"
+                data-testid="header-store-name"
+                [attr.title]="workspace.name"
+                [matMenuTriggerFor]="workspaceMenu"
+                (menuOpened)="onWorkspaceMenuOpened()"
+              >
+                <i class="ri-store-2-line" aria-hidden="true"></i>
+                <span class="store-chip__label">{{ workspace.name }}</span>
+                <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+              </button>
+              <mat-menu #workspaceMenu="matMenu" class="workspace-menu-dropdown" xPosition="before">
+                <!-- role="none" on the list chrome: a ul/li between
                        MatMenu's role="menu" and its items would break the
                        menu's ownership of them. The markup stays because the
                        panel's styles (styles/_overlays.scss) are keyed on it,
                        and that file belongs to another change. -->
-                  <ul class="m-0" role="none" [attr.aria-busy]="workspacesLoading()">
-                    @for (item of workspaces(); track item.tenantId) {
-                      <li role="none">
-                        <button
-                          mat-menu-item
-                          type="button"
-                          role="menuitemradio"
-                          class="workspace-menu-item"
-                          [attr.data-testid]="'workspace-menu-item-' + item.tenantId"
-                          [attr.aria-checked]="item.tenantId === workspace.tenantId"
-                          [class.active]="item.tenantId === workspace.tenantId"
-                          [disabled]="workspacesLoading()"
-                          (click)="selectWorkspace(item)"
-                        >
-                          <i class="ri-store-2-line" aria-hidden="true"></i>
-                          <span>{{ item.name }}</span>
-                          @if (item.tenantId === workspace.tenantId) {
-                            <!-- Decorative: the aria-checked above is what a
+                <ul class="m-0" role="none" [attr.aria-busy]="workspacesLoading()">
+                  @for (item of workspaces(); track item.tenantId) {
+                    <li role="none">
+                      <button
+                        mat-menu-item
+                        type="button"
+                        role="menuitemradio"
+                        class="workspace-menu-item"
+                        [attr.data-testid]="'workspace-menu-item-' + item.tenantId"
+                        [attr.aria-checked]="item.tenantId === workspace.tenantId"
+                        [class.active]="item.tenantId === workspace.tenantId"
+                        [disabled]="workspacesLoading() || switchingWorkspace()"
+                        (click)="selectWorkspace(item)"
+                      >
+                        <i class="ri-store-2-line" aria-hidden="true"></i>
+                        <span>{{ item.name }}</span>
+                        @if (item.tenantId === workspace.tenantId) {
+                          <!-- Decorative: the aria-checked above is what a
                                  screen reader reads, so the tick must not be
                                  announced a second time as "check line". -->
-                            <i
-                              class="ri-check-line workspace-menu-item__check"
-                              aria-hidden="true"
-                            ></i>
-                          }
-                        </button>
-                      </li>
-                    }
+                          <i
+                            class="ri-check-line workspace-menu-item__check"
+                            aria-hidden="true"
+                          ></i>
+                        }
+                      </button>
+                    </li>
+                  }
 
-                    @if (workspacesLoading()) {
-                      <li role="none">
-                        <p
-                          class="workspace-menu-state"
-                          role="status"
-                          data-testid="workspace-menu-loading"
+                  @if (workspacesLoading()) {
+                    <li role="none">
+                      <p
+                        class="workspace-menu-state"
+                        role="status"
+                        data-testid="workspace-menu-loading"
+                      >
+                        {{ 'nav.workspaceSwitcher.loading' | translate }}
+                      </p>
+                    </li>
+                  } @else if (workspacesError()) {
+                    <li role="none">
+                      <div
+                        class="workspace-menu-state workspace-menu-state--error"
+                        role="alert"
+                        data-testid="workspace-menu-error"
+                      >
+                        <span>{{ 'nav.workspaceSwitcher.error' | translate }}</span>
+                        <button
+                          type="button"
+                          class="workspace-menu-state__retry"
+                          data-testid="workspace-menu-retry"
+                          (click)="retryWorkspaces($event)"
                         >
-                          {{ 'nav.workspaceSwitcher.loading' | translate }}
-                        </p>
-                      </li>
-                    } @else if (workspacesError()) {
-                      <li role="none">
-                        <div
-                          class="workspace-menu-state workspace-menu-state--error"
-                          role="alert"
-                          data-testid="workspace-menu-error"
-                        >
-                          <span>{{ 'nav.workspaceSwitcher.error' | translate }}</span>
-                          <button
-                            type="button"
-                            class="workspace-menu-state__retry"
-                            data-testid="workspace-menu-retry"
-                            (click)="retryWorkspaces($event)"
-                          >
-                            {{ 'actions.retry' | translate }}
-                          </button>
-                        </div>
-                      </li>
-                    } @else if (workspacesEmpty()) {
-                      <li role="none">
-                        <p
-                          class="workspace-menu-state"
-                          role="status"
-                          data-testid="workspace-menu-empty"
-                        >
-                          {{ 'nav.workspaceSwitcher.empty' | translate }}
-                        </p>
-                      </li>
-                    }
-                  </ul>
-                </mat-menu>
-              } @else {
-                <span class="store-chip fw-semibold" data-testid="header-store-name">
-                  <i class="ri-store-2-line" aria-hidden="true"></i>
-                  {{ workspace.name }}
-                </span>
-              }
+                          {{ 'actions.retry' | translate }}
+                        </button>
+                      </div>
+                    </li>
+                  } @else if (workspacesEmpty()) {
+                    <li role="none">
+                      <p
+                        class="workspace-menu-state"
+                        role="status"
+                        data-testid="workspace-menu-empty"
+                      >
+                        {{ 'nav.workspaceSwitcher.empty' | translate }}
+                      </p>
+                    </li>
+                  }
+                </ul>
+              </mat-menu>
             </li>
           }
 
@@ -275,7 +260,7 @@ import { personInitials } from '@shared/utils/person-initials';
             </time>
           </li>
 
-          <li>
+          <li class="header-profile-item">
             <!-- A text button, not an icon button: the visible role and name
                  are the accessible name, so no aria-label overrides them. -->
             <button
@@ -337,6 +322,12 @@ import { personInitials } from '@shared/utils/person-initials';
       font-size: 15px;
     }
 
+    .store-chip__label {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* The switcher panel's own chrome lives in styles/_overlays.scss (it is
        portaled into the CDK overlay container). These three rows are new
        states that file does not know about yet; they are styled here — the
@@ -380,6 +371,7 @@ export class HeaderComponent {
   readonly i18n = inject(I18nService);
   readonly session = inject(SessionStore);
   readonly workspaceStore = inject(WorkspaceStore);
+  private readonly router = inject(Router);
 
   private readonly permissions = inject(PermissionService);
   private readonly workspacesApi = inject(WorkspacesApiService);
@@ -405,6 +397,7 @@ export class HeaderComponent {
 
   /** In-menu states for the workspace switcher (loading / failed refresh / switching). */
   readonly workspacesLoading = signal(false);
+  readonly switchingWorkspace = signal(false);
   readonly workspacesError = signal(false);
   /** The last refresh came back with no approved marketplaces at all. */
   readonly workspacesEmpty = signal(false);
@@ -440,31 +433,37 @@ export class HeaderComponent {
     this.loadWorkspaces();
   }
 
-  /**
-   * Re-scoping every subsequent request is invisible on its own — the store
-   * write is synchronous and the page keeps whatever it already fetched — so
-   * the switch confirms itself with a toast naming the marketplace now in
-   * scope. No confirm dialog: the action is reversible from the same menu and
-   * frequent enough that a prompt would just be noise.
-   *
-   * The only genuinely pending state this control has is the list refresh, and
-   * that is what disables the rows (`workspacesLoading`): picking from a list
-   * that is about to be replaced is the one race worth blocking. The switch
-   * itself has nothing to wait for.
-   */
-  selectWorkspace(workspace: Workspace): void {
-    if (workspace.tenantId === this.workspaceStore.activeTenantId()) {
+  async selectWorkspace(workspace: Workspace): Promise<void> {
+    if (
+      this.workspacesLoading() ||
+      this.switchingWorkspace() ||
+      workspace.tenantId === this.workspaceStore.activeTenantId()
+    ) {
       return;
     }
 
-    this.workspaceStore.selectWorkspace(workspace.tenantId);
-    this.toast.success(
-      this.i18n.instant('nav.workspaceSwitcher.switched', { name: workspace.name }),
-    );
+    // Let the current screen's unsaved-changes guard run under the old scope.
+    // Leaving the shell also destroys its forms, dialogs and in-flight reads.
+    this.switchingWorkspace.set(true);
+    try {
+      if (
+        !(await this.router.navigateByUrl('/auth/select-workspace', { skipLocationChange: true }))
+      ) {
+        return;
+      }
+
+      this.workspaceStore.selectWorkspace(workspace.tenantId);
+      await this.router.navigateByUrl('/', { replaceUrl: true });
+      this.toast.success(
+        this.i18n.instant('nav.workspaceSwitcher.switched', { name: workspace.name }),
+      );
+    } finally {
+      this.switchingWorkspace.set(false);
+    }
   }
 
   private loadWorkspaces(): void {
-    if (this.workspacesLoading()) {
+    if (this.workspacesLoading() || this.switchingWorkspace()) {
       return;
     }
 
@@ -478,19 +477,12 @@ export class HeaderComponent {
           this.workspacesLoading.set(false);
           this.workspacesEmpty.set(list.length === 0);
 
-          // An empty result is reported, not applied: writing it to the store
-          // would drop `activeTenantId` mid-session, and from then on
-          // `tenant-identity.interceptor.ts` would send every request without
-          // `X-Tenant-ID` (a 404 from the backend) without any navigation
-          // happening to re-run `workspace.guard.ts`. The guard still handles
-          // it properly at the next navigation.
-          if (list.length === 0) {
+          const active = this.workspaceStore.activeTenantId();
+          if (!list.some(({ tenantId }) => tenantId === active)) {
+            void this.leaveRevokedWorkspace(list);
             return;
           }
 
-          // `setWorkspaces` keeps the persisted selection when it is still in
-          // the list, so a refresh never silently moves the operator to a
-          // different marketplace.
           this.workspaceStore.setWorkspaces(list);
         },
         error: () => {
@@ -500,6 +492,18 @@ export class HeaderComponent {
           this.workspacesLoading.set(false);
         },
       });
+  }
+
+  private async leaveRevokedWorkspace(list: readonly Workspace[]): Promise<void> {
+    const next = list.length === 0 ? '/auth/no-workspace' : '/auth/select-workspace';
+    if (!(await this.router.navigateByUrl(next, { replaceUrl: true }))) {
+      return;
+    }
+
+    this.workspaceStore.setWorkspaces(list);
+    if (this.workspaceStore.hasWorkspace()) {
+      await this.router.navigateByUrl('/', { replaceUrl: true });
+    }
   }
 
   /** Machine-readable `datetime` for the header's date chip (`YYYY-MM-DD`). */
@@ -534,8 +538,8 @@ export class HeaderComponent {
    */
   readonly appShortcuts = computed(() => {
     const role = this.session.vendorAdmin()?.role ?? null;
-    return flattenNav(NAV_ITEMS)
-      .filter((item) => item.route !== undefined && this.permissions.hasAny(role, item.permission))
+    return flattenNavLinks(NAV_ITEMS)
+      .filter((item) => this.permissions.hasAny(role, item.permission))
       .slice(0, APP_SHORTCUT_LIMIT);
   });
 
@@ -553,8 +557,4 @@ function toIsoDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function flattenNav(items: readonly NavItem[]): readonly NavItem[] {
-  return items.flatMap((item) => (item.children?.length ? flattenNav(item.children) : [item]));
 }

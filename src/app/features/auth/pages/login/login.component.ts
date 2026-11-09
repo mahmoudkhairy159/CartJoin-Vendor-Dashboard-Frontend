@@ -142,7 +142,7 @@ export class LoginComponent {
   private returnUrl(): string {
     const value = this.route.snapshot.queryParamMap.get('returnUrl');
     if (!value || !value.startsWith('/') || /^\/[/\\]/.test(value)) {
-      return '/dashboard';
+      return '/';
     }
 
     return value;

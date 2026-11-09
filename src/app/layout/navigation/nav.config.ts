@@ -1,6 +1,6 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
-import { CORE_CONFIG_PERMISSIONS } from '@features/core-config/core-config.permissions';
+import { CORE_CONFIG_PAGE_PERMISSIONS } from '@features/core-config/core-config.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
@@ -346,7 +346,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
         label: 'nav.storeConfiguration',
         icon: 'ri-settings-3-line',
         route: '/store-configuration',
-        permission: CORE_CONFIG_PERMISSIONS.configsShow,
+        permission: CORE_CONFIG_PAGE_PERMISSIONS,
       },
       {
         label: 'nav.workspaceTerms',

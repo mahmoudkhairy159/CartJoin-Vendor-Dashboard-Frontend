@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { ReviewStatus, ReviewStatusValues } from '@domain/enums/review-status';
-import { Review } from '../models/review.model';
+import { Review, reviewProductLabel } from '../models/review.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -20,9 +20,7 @@ export function reviewColumns(i18n: I18nService, locale: string): readonly DataT
       key: 'product_id',
       header: i18n.instant('reviews.columns.product'),
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
-      // The eager-loaded product name, falling back to the bare id when the
-      // embed is absent (the resource gates it with whenLoaded).
-      cell: (row) => row.product?.name ?? `#${row.product_id}`,
+      cell: (row) => reviewProductLabel(row.product_id, row.product),
     },
     { key: 'rating', header: i18n.instant('reviews.columns.rating') },
     { key: 'title', header: i18n.instant('reviews.columns.title') },

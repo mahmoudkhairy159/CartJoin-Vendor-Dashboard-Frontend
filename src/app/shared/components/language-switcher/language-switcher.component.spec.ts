@@ -46,14 +46,14 @@ describe('LanguageSwitcherComponent', () => {
       fixture.detectChanges();
     });
 
-    /**
-     * The overlay stylesheet keys the selected row — accent, tint and the
-     * revealed check — off `aria-current`, so this is a styling contract as
-     * well as an accessibility one.
-     */
-    it('marks the active language with aria-current and no other', () => {
-      const current = menuButtons().map((button) => button.getAttribute('aria-current'));
-      expect(current).toEqual([null, 'true']);
+    it('announces the active language and registers the options with the Material menu', () => {
+      const buttons = menuButtons();
+      expect(buttons.map((button) => button.getAttribute('role'))).toEqual([
+        'menuitemradio',
+        'menuitemradio',
+      ]);
+      expect(buttons.map((button) => button.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+      expect(buttons.every((button) => button.classList.contains('mat-mdc-menu-item'))).toBe(true);
     });
 
     it('renders the check in every row so the selection cannot shift the layout', () => {

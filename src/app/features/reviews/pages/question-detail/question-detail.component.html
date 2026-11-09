@@ -13,9 +13,10 @@
   @if (question(); as record) {
     <app-detail-header
       detailPageHeader
+      [recordId]="record.id"
       [title]="record.question || ('reviews.questions.detail.title' | translate)"
       [subtitleReference]="productReference()"
-      [subtitle]="'reviews.detail.productSubtitle' | translate: { productId: record.product_id }"
+      [subtitle]="productLabel(record.product_id, record.product)"
       icon="ri-questionnaire-line"
     >
       <ng-container detailHeaderChips>
@@ -54,7 +55,7 @@
             </dt>
             <dd>
               <app-entity-link type="product" [id]="record.product_id">
-                <bdi dir="ltr">#{{ record.product_id }}</bdi>
+                <bdi dir="auto">{{ productLabel(record.product_id, record.product) }}</bdi>
               </app-entity-link>
             </dd>
           </div>

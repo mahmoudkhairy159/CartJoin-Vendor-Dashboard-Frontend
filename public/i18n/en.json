@@ -1226,7 +1226,6 @@
       },
       "fields": {
         "name": "Name",
-        "localeSlug": "Slug (this language)",
         "description": "Description",
         "slug": "Slug",
         "sku": "SKU",
@@ -1244,9 +1243,8 @@
         "isFeatured": "Featured product"
       },
       "hints": {
-        "slug": "Leave blank to generate one from the name.",
         "categories": "The first category you add becomes the primary category.",
-        "image": "PNG or JPG. Replaces the current image on save.",
+        "image": "JPG, PNG, or WEBP up to 5 MB. Replaces the current image on save.",
         "gallery": "Up to 10 images per save. JPG, PNG, WEBP up to 5 MB each."
       },
       "classification": {
@@ -2527,6 +2525,7 @@
     },
     "details": {
       "title": "Invoice details",
+      "backToList": "Back to invoices",
       "buyerSection": "Buyer",
       "itemsSection": "Items",
       "noItems": "No line items.",

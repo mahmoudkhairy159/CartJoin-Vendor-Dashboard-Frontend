@@ -4,11 +4,14 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, of } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { ListStatus } from '@shared/utils/list-page';
+import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 import { Faq, FaqCategory } from '../../models/faq.model';
 import { FaqCategoriesApiService } from '../../services/faq-categories-api.service';
 import { FaqsApiService } from '../../services/faqs-api.service';
@@ -89,10 +92,12 @@ export class FaqListComponent {
   private readonly faqsApi = inject(FaqsApiService);
   private readonly categoriesApi = inject(FaqCategoriesApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly session = inject(SessionStore);
+  private readonly permissions = inject(PermissionService);
 
   readonly status = signal<ListStatus>('loading');
   readonly errorMessage = signal('errors.generic');
-  /** True when categories failed to load (e.g. missing `faq-categories.show`) — FAQs still render, just uncategorized. */
+  /** A failed category lookup leaves the FAQ rows and their embedded category names available. */
   readonly categoriesFailed = signal(false);
   private readonly faqs = signal<Faq[]>([]);
   private readonly categories = signal<FaqCategory[]>([]);
@@ -188,15 +193,14 @@ export class FaqListComponent {
 
     forkJoin({
       faqs: this.faqsApi.list({ per_page: FAQ_PAGE_SIZE }),
-      // Category names are a nice-to-have grouping, not the page's core
-      // content — a vendor missing `faq-categories.show` (or any transient
-      // failure) still sees every FAQ, just under "Uncategorized".
-      categories: this.categoriesApi.list({ per_page: FAQ_PAGE_SIZE }).pipe(
-        catchError(() => {
-          this.categoriesFailed.set(true);
-          return of(undefined);
-        }),
-      ),
+      categories: this.permissions.has(this.session.vendorAdmin()?.role, FAQ_PERMISSIONS.categoriesShow)
+        ? this.categoriesApi.list({ per_page: FAQ_PAGE_SIZE }).pipe(
+            catchError(() => {
+              this.categoriesFailed.set(true);
+              return of(undefined);
+            }),
+          )
+        : of(undefined),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

@@ -9,7 +9,13 @@
 
 .product-form__image-input {
   display: block;
+  max-inline-size: 100%;
   margin-bottom: 8px;
+}
+
+.product-form__image-control {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 // Renamed from `.app-link-button`, which LOOKED like a global `app-`

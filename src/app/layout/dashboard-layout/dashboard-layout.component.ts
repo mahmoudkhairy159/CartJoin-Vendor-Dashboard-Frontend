@@ -139,12 +139,15 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       }
     }
 
+    @media only screen and (max-width: 991px) {
+      .main-content {
+        padding-block-start: 0;
+      }
+    }
+
     @media only screen and (max-width: 767px) {
       .main-content {
-        padding: {
-          block-start: 145px;
-          inline: 15px;
-        }
+        padding-inline: 15px;
 
         &.active,
         &.hide-sidebar {

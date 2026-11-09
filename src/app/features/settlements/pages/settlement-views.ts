@@ -58,6 +58,7 @@ export function settlementPayoutColumns(i18n: I18nService): readonly DataTableCo
     {
       key: 'payout_number',
       header: i18n.instant('settlements.payouts.columns.payoutNumber'),
+      rowLink: true,
       reference: (row) => ({ type: 'payout' as const, id: row.id }),
     },
     { key: 'status', header: i18n.instant('settlements.payouts.columns.status') },

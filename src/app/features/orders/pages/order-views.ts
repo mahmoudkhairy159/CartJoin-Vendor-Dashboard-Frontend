@@ -44,6 +44,7 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
     {
       key: 'order_number',
       header: i18n.instant('orders.columns.number'),
+      rowLink: true,
       reference: (row) => ({ type: 'order' as const, id: row.id }),
     },
     {

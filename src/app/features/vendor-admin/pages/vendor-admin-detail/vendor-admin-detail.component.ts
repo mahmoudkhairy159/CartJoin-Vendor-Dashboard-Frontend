@@ -55,6 +55,7 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
       @if (record(); as current) {
         <app-detail-header
           detailPageHeader
+          [recordId]="current.id"
           [title]="current.name"
           [subtitle]="current.email"
           icon="ri-user-line"

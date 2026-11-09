@@ -11,3 +11,5 @@ export const CORE_CONFIG_PERMISSIONS = {
   tagsShow: 'vendor.tags.show',
   configsShow: 'vendor.configs.show',
 } as const satisfies Record<string, ReferenceSurfacePermissionKey>;
+
+export const CORE_CONFIG_PAGE_PERMISSIONS = Object.values(CORE_CONFIG_PERMISSIONS);

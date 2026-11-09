@@ -1,5 +1,27 @@
 # App-wide design audit and visual overhaul
 
+## Vendor dashboard follow-up
+
+This audit used the Tenant and Admin dashboard changes as its baseline. It
+covered catalog, orders, inventory, fulfillment, returns, refunds, finance,
+reviews, team management, reports, notifications, reference data, and settings.
+
+- Workspace switching leaves the current screen before changing scope.
+  Canceling the unsaved-changes dialog preserves both the form and workspace.
+- Session endpoints supply the actor's own grants. Restricted staff land on an
+  accessible page, and configuration and FAQ views request only permitted data.
+  The Review API enforces the same read and response grants as the dashboard.
+- Staff invitations and invoice details have working routes. Invoice details
+  load the scoped record and link to the vendor's child order and products.
+- Product forms omit generated slugs, show SKU validation at the field, and
+  preserve dimension and sort order changes when editing. Gallery uploads keep
+  the selected categories in the same multipart request.
+- The compact header keeps account controls accessible. Shared translated
+  fields use one label, and shared detail headers show the record ID.
+  Related cell links remain independent of row navigation.
+
+## Original audit
+
 Status: **frontend waves complete** (audited and implemented 2026-09-20). The backend
 adjustments the audit identified are catalogued in
 [`../frontend-implementation-plan.md`](../frontend-implementation-plan.md) §14 and are **not**

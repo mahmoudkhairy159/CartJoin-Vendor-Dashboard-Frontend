@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, switchMap, tap } from 'rxjs';
 
 import { AuthApiService } from '@features/auth/services/auth-api.service';
-import { SessionPermissionsHydrator } from '@core/authorization/session-permissions.hydrator';
 import { VendorAdmin } from '@domain/models/vendor-admin.model';
 import { LoginRequest, SessionCredential } from './auth.models';
 import { RefreshScheduler } from './refresh.scheduler';
@@ -18,23 +17,11 @@ export class AuthService {
   private readonly session = inject(SessionStore);
   private readonly storage = inject(TokenStorage);
   private readonly scheduler = inject(RefreshScheduler);
-  private readonly permissionsHydrator = inject(SessionPermissionsHydrator);
   private readonly workspaces = inject(WorkspaceStore);
   private readonly workspacesApi = inject(WorkspacesApiService);
   private readonly router = inject(Router);
 
-  /**
-   * Signs in, then completes the session identity, then discovers which
-   * tenant marketplace(s) the vendor admin may act on.
-   *
-   * `Vendor\AuthService::login` returns the model without eager-loading the
-   * role, and `VendorAdminResource` wraps `role` in `whenLoaded()`, so the
-   * login response carries no permission list. So the flow is: store the
-   * credential, then `/auth/get-info` (which does load the role), hydrate the
-   * role's permission list, then — only once the identity is known — load the
-   * approved workspace list via `GET /vendor/tenant-workspaces`, which has no
-   * `X-Tenant-ID` requirement of its own.
-   */
+  /** Store the authenticated identity before restoring its workspace selection. */
   login(payload: LoginRequest): Observable<VendorAdmin> {
     return this.api.login(payload).pipe(
       map((response) => {
@@ -48,26 +35,8 @@ export class AuthService {
         this.schedule(credential);
         return response.vendor_admin;
       }),
-      switchMap((vendorAdmin) =>
-        this.getInfo().pipe(
-          catchError(() => of(vendorAdmin)),
-          switchMap(() => this.hydratePermissions(vendorAdmin)),
-          switchMap((admin) => this.loadWorkspaces().pipe(map(() => admin))),
-        ),
-      ),
+      switchMap((vendorAdmin) => this.loadWorkspaces().pipe(map(() => vendorAdmin))),
     );
-  }
-
-  /**
-   * Fills in the role's permission list, best effort.
-   *
-   * Resolves to the freshest identity in the store either way: a failure here
-   * leaves gating permissive rather than breaking the sign-in.
-   */
-  private hydratePermissions(fallback: VendorAdmin): Observable<VendorAdmin> {
-    return this.permissionsHydrator
-      .hydrate()
-      .pipe(map(() => this.session.vendorAdmin() ?? fallback));
   }
 
   /** Best effort: an empty/failed fetch just leaves the workspace picker/empty-state to handle it. */
@@ -76,7 +45,7 @@ export class AuthService {
       tap((list) => this.workspaces.setWorkspaces(list)),
       map(() => true),
       catchError(() => {
-        this.workspaces.setWorkspaces([]);
+        this.workspaces.clear();
         return of(false);
       }),
     );
@@ -135,10 +104,6 @@ export class AuthService {
     this.schedule(credential);
 
     return this.getInfo().pipe(
-      tap((vendorAdmin) => this.session.setVendorAdmin(vendorAdmin)),
-      // `/auth/get-info` loads the role but not its permission list; resolve it
-      // before any guard runs against the restored session.
-      switchMap((vendorAdmin) => this.hydratePermissions(vendorAdmin)),
       switchMap((vendorAdmin) => this.loadWorkspaces().pipe(map(() => vendorAdmin))),
       catchError(() => {
         this.clearSession();

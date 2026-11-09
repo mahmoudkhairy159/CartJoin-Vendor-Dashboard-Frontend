@@ -79,7 +79,7 @@ describe('NoWorkspaceComponent', () => {
 
     // A single approved marketplace selects itself inside the store.
     expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBe(7);
-    expect(navigate).toHaveBeenCalledWith('/dashboard');
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 
   it('routes to the picker when more than one approval came back', () => {

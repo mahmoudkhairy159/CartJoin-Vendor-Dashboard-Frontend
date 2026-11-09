@@ -1,6 +1,7 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductQuestionStatus, ProductQuestionStatusValues } from '@domain/enums/product-question-status';
 import { ProductQuestion } from '../models/question.model';
+import { reviewProductLabel } from '../models/review.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -20,7 +21,7 @@ export function questionColumns(i18n: I18nService, locale: string): readonly Dat
       key: 'product_id',
       header: i18n.instant('reviews.columns.product'),
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
-      cell: (row) => row.product?.name ?? `#${row.product_id}`,
+      cell: (row) => reviewProductLabel(row.product_id, row.product),
     },
     { key: 'question', header: i18n.instant('reviews.questions.columns.question') },
     { key: 'status', header: i18n.instant('reviews.columns.status') },

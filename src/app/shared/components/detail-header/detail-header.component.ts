@@ -2,6 +2,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { EntityReference } from '@shared/utils/entity-destinations';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * Tagus profile/products-customers identity composition scaled for a detail
@@ -11,7 +12,7 @@ import { MatCardModule } from '@angular/material/card';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, EntityLinkComponent],
+  imports: [MatCardModule, EntityLinkComponent, TranslatePipe],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -33,7 +34,7 @@ import { MatCardModule } from '@angular/material/card';
             }
 
             <div class="app-detail-header__headline">
-              <h4 class="fw-semibold mb-0">{{ title() }}</h4>
+              <h4 class="fw-semibold mb-0"><bdi dir="auto">{{ title() }}</bdi></h4>
               @if (subtitle(); as supportingText) {
                 <p class="muted-color app-detail-header__subtitle mb-0">
                   @if (subtitleReference(); as reference) {
@@ -46,6 +47,11 @@ import { MatCardModule } from '@angular/material/card';
                 </p>
               }
               <div class="app-detail-header__chips">
+                @if (recordId(); as id) {
+                  <span class="app-detail-header__meta-chip">
+                    {{ 'table.columns.id' | translate }} <bdi dir="ltr">#{{ id }}</bdi>
+                  </span>
+                }
                 <ng-content select="[detailHeaderChips]" />
               </div>
             </div>
@@ -61,6 +67,7 @@ import { MatCardModule } from '@angular/material/card';
 })
 export class DetailHeaderComponent {
   readonly title = input.required<string>();
+  readonly recordId = input<number | null>(null);
   readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);
   readonly imageUrl = input<string | null>(null);

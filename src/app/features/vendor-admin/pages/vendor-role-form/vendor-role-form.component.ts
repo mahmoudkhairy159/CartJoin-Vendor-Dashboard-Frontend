@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -16,7 +16,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, forkJoin, of, tap } from 'rxjs';
 
-import { PermissionKey } from '@core/authorization/permission-keys';
+import { AnyPermissionKey } from '@core/authorization/permission-keys';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -35,10 +35,11 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import { translationField } from '@shared/utils/translations';
+import { readTranslationField } from '@shared/utils/translations';
 import { VendorRoleDetail, VendorRolePayload } from '../../models/vendor-role-form.model';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
@@ -52,8 +53,7 @@ import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-admin.permissions';
  * `permissions` validator entirely when `'all'` is selected so an
  * accidentally-populated selection from a prior edit never gets sent.
  *
- * `permission_type`'s wire values are lowercase strings (`'all'`/`'custom'`)
- * — see the hand-corrected `VendorRolePermissionType` enum.
+ * The role resource uses numeric types. The write requests accept their lowercase labels.
  */
 @Component({
   selector: 'app-vendor-role-form',
@@ -100,7 +100,6 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly titleKey = computed(() =>
     this.isCreateMode() ? 'vendorRoles.form.createTitle' : 'vendorRoles.form.editTitle',
   );
-  readonly isCustom = computed(() => this.form.controls.permission_type.value === 'custom');
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('vendorRoles.form.locales.en'), dir: 'ltr' },
@@ -120,15 +119,20 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     en: this.fb.group({
       name: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]],
-      description: this.fb.control<string>('', Validators.maxLength(5000)),
+      description: this.fb.control<string>('', [Validators.minLength(3), Validators.maxLength(5000)]),
     }),
     ar: this.fb.group({
       name: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]],
-      description: this.fb.control<string>('', Validators.maxLength(5000)),
+      description: this.fb.control<string>('', [Validators.minLength(3), Validators.maxLength(5000)]),
     }),
     permission_type: this.fb.control<VendorRolePermissionType>(VendorRolePermissionType.ALL),
-    permissions: this.fb.control<PermissionKey[]>([]),
+    permissions: this.fb.control<AnyPermissionKey[]>([]),
   });
+
+  private readonly selectedPermissionType = toSignal(this.form.controls.permission_type.valueChanges, {
+    initialValue: this.form.controls.permission_type.value,
+  });
+  readonly isCustom = computed(() => this.selectedPermissionType() === VendorRolePermissionType.CUSTOM);
 
   constructor() {
     // Selecting 'all' clears the selection outright — a stale custom list must
@@ -136,8 +140,12 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.controls.permission_type.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
+        const permissions = this.form.controls.permissions;
+        permissions.setValidators(value === VendorRolePermissionType.CUSTOM ? Validators.required : null);
         if (value === VendorRolePermissionType.ALL) {
-          this.form.controls.permissions.setValue([]);
+          permissions.setValue([]);
+        } else {
+          permissions.updateValueAndValidity();
         }
       });
 
@@ -153,8 +161,12 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   onPermissionsChange(keys: readonly string[]): void {
-    this.form.controls.permissions.setValue(keys as PermissionKey[]);
+    this.form.controls.permissions.setValue(keys as AnyPermissionKey[]);
     this.form.controls.permissions.markAsDirty();
+  }
+
+  permissionError(): string | null {
+    return fieldError(this.form.controls.permissions);
   }
 
   reload(): void {
@@ -175,7 +187,7 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
     const payload: VendorRolePayload = {
       en: { name: raw.en.name.trim(), description: blankToNull(raw.en.description) },
       ar: { name: raw.ar.name.trim(), description: blankToNull(raw.ar.description) },
-      permission_type: raw.permission_type,
+      permission_type: raw.permission_type === VendorRolePermissionType.CUSTOM ? 'custom' : 'all',
       ...(raw.permission_type === VendorRolePermissionType.CUSTOM
         ? { permissions: raw.permissions }
         : {}),
@@ -244,12 +256,12 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   private patch(role: VendorRoleDetail): void {
     this.form.patchValue({
       en: {
-        name: translationField(role.translations, 'en', 'name') || role.name,
-        description: translationField(role.translations, 'en', 'description'),
+        name: readTranslationField(role.translations, 'en', 'name') || role.name,
+        description: readTranslationField(role.translations, 'en', 'description'),
       },
       ar: {
-        name: translationField(role.translations, 'ar', 'name'),
-        description: translationField(role.translations, 'ar', 'description'),
+        name: readTranslationField(role.translations, 'ar', 'name'),
+        description: readTranslationField(role.translations, 'ar', 'description'),
       },
       permission_type: role.permission_type,
       permissions: role.permissions ?? [],

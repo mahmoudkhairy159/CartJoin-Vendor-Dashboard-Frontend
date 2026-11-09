@@ -2,7 +2,7 @@ import { HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 
 import { SessionCredential } from '@core/auth/auth.models';
-import { isApiRequest } from './api-request';
+import { apiPath, isApiRequest } from './api-request';
 import { SessionStore } from '@core/auth/session.store';
 import { TokenStorage } from '@core/auth/token.storage';
 
@@ -19,7 +19,7 @@ const UNAUTHENTICATED_AUTH_PATHS = [
 ] as const;
 
 export function isUnauthenticatedAuthPath(url: string): boolean {
-  return UNAUTHENTICATED_AUTH_PATHS.some((path) => url.includes(path));
+  return UNAUTHENTICATED_AUTH_PATHS.some((path) => apiPath(url) === path);
 }
 
 /**

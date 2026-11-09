@@ -13,6 +13,7 @@
   @if (settlement(); as record) {
     <app-detail-header
       detailPageHeader
+      [recordId]="record.id"
       [title]="record.settlement_number"
       [subtitle]="'settlements.detail.periodSubtitle' | translate: { period: periodLabel() }"
       icon="ri-bill-line"

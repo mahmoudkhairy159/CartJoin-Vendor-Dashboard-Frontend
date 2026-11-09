@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { PermissionKey } from '@core/authorization/permission-keys';
+import { AnyPermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 import { VendorAdmin } from '@domain/models/vendor-admin.model';
@@ -10,7 +10,7 @@ import { VendorRoleListItem } from '@domain/models/vendor-role.model';
  * A signed-in vendor admin holding exactly `permissions` — the setup every
  * permission-gating spec needs, so no feature has to re-declare the fixture.
  */
-export function signInWith(permissions: readonly PermissionKey[]): SessionStore {
+export function signInWith(permissions: readonly AnyPermissionKey[]): SessionStore {
   const session = TestBed.inject(SessionStore);
   session.setCredential({
     token: 'token',
@@ -37,7 +37,7 @@ export function signInAsOwner(): SessionStore {
   return session;
 }
 
-export function vendorAdminWithPermissions(permissions: readonly PermissionKey[]): VendorAdmin {
+export function vendorAdminWithPermissions(permissions: readonly AnyPermissionKey[]): VendorAdmin {
   return {
     id: 1,
     vendor_id: 1,
@@ -53,16 +53,8 @@ export function vendorAdminWithPermissions(permissions: readonly PermissionKey[]
   };
 }
 
-/**
- * A CUSTOM role carrying an explicit list.
- *
- * Note this is deliberately more informative than the real login payload:
- * `VendorAdminResource` is expected to omit `permissions`, which makes gating
- * permissive until `SessionPermissionsHydrator` fills it in. Specs assert the
- * gated behaviour, so they start from the hydrated state. Use
- * {@link vendorAdminWithUnknownPermissions} to exercise the permissive path.
- */
-export function roleWith(permissions: readonly PermissionKey[]): VendorRoleListItem {
+/** A CUSTOM role carrying its explicit grants. */
+export function roleWith(permissions: readonly AnyPermissionKey[]): VendorRoleListItem {
   return {
     id: 99,
     vendor_id: 1,
@@ -72,14 +64,14 @@ export function roleWith(permissions: readonly PermissionKey[]): VendorRoleListI
   };
 }
 
-/** The `/auth/get-info` shape: a CUSTOM role whose permission list never arrived. */
+/** A partial CUSTOM role with no reported grants. */
 export function vendorAdminWithUnknownPermissions(): VendorAdmin {
   const vendorAdmin = vendorAdminWithPermissions([]);
   const { permissions: _dropped, ...role } = roleWith([]);
   return { ...vendorAdmin, role };
 }
 
-/** The `POST /auth/login` shape: no role at all, because nothing was eager-loaded. */
+/** An actor with no role data. */
 export function vendorAdminWithoutRole(): VendorAdmin {
   const { role: _dropped, ...vendorAdmin } = vendorAdminWithPermissions([]);
   return vendorAdmin;

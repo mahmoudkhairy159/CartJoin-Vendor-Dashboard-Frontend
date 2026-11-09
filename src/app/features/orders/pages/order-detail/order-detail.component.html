@@ -13,6 +13,7 @@
   @if (order(); as record) {
     <app-detail-header
       detailPageHeader
+      [recordId]="record.id"
       [title]="record.order_number"
       [subtitle]="record.buyer_name"
       icon="ri-shopping-cart-2-line"

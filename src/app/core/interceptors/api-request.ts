@@ -13,7 +13,7 @@ const FALLBACK_ORIGIN = 'https://app-cart-join.mahmoud-khairy.com';
 const API_ROOT = toAbsolute(environment.apiBaseUrl.replace(/\/$/, ''));
 
 /**
- * True only for calls to this application's own admin API.
+ * True only for calls to this application's own vendor API.
  *
  * Every interceptor is gated on this. Two things go wrong otherwise:
  *
@@ -31,15 +31,19 @@ const API_ROOT = toAbsolute(environment.apiBaseUrl.replace(/\/$/, ''));
  * every request.
  */
 export function isApiRequest(request: HttpRequest<unknown>): boolean {
-  const target = toAbsolute(request.url);
+  return apiPath(request.url) !== null;
+}
 
+/** Return the endpoint path relative to this application's API root. */
+export function apiPath(url: string): string | null {
+  const target = toAbsolute(url);
   if (!target || !API_ROOT || target.origin !== API_ROOT.origin) {
-    return false;
+    return null;
   }
 
-  return (
-    target.pathname === API_ROOT.pathname || target.pathname.startsWith(`${API_ROOT.pathname}/`)
-  );
+  const path = target.pathname.replace(/\/$/, '');
+  const root = API_ROOT.pathname;
+  return path === root || path.startsWith(`${root}/`) ? path.slice(root.length) : null;
 }
 
 function toAbsolute(url: string): URL | null {

@@ -170,6 +170,7 @@ body.dark-theme {
       inline: 42px 14px;
     }
     border-radius: 6px;
+    min-block-size: 44px;
     // The row is a flex line so the endonym's own bdi cannot drag the
     // check out of its gutter.
     display: flex;
@@ -188,7 +189,7 @@ body.dark-theme {
       opacity: 0;
     }
 
-    &[aria-current='true'] {
+    &[aria-checked='true'] {
       color: var(--heraBlueColor);
       font-weight: 600;
       background-color: var(--appNeutralSoftColor);
@@ -206,7 +207,7 @@ body.dark-theme {
 
 body.dark-theme {
   .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
-    &[aria-current='true'] {
+    &[aria-checked='true'] {
       color: var(--whiteColor);
       background-color: var(--appAccentFillColor);
 

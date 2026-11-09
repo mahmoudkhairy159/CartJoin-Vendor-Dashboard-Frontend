@@ -36,7 +36,7 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
-import { REVIEW_RESPONSE_MAX_LENGTH, Review, hasVendorResponse } from '../../models/review.model';
+import { REVIEW_RESPONSE_MAX_LENGTH, Review, hasVendorResponse, reviewProductLabel } from '../../models/review.model';
 import { ReviewsApiService } from '../../services/reviews-api.service';
 import { reviewStatusLabels, reviewStatusVariant } from '../review-views';
 
@@ -49,12 +49,6 @@ import { reviewStatusLabels, reviewStatusVariant } from '../review-views';
  * is hidden the moment a response already exists, replaced by the existing
  * reply rendered read-only. There is no edit/delete route for a response,
  * ever.
- *
- * **`*appHasPermission` here is cosmetic only** — `reviews.show`/
- * `reviews.respond` are declared ACL keys but no `vendorPermission:`
- * middleware enforces them on this guard's routes. Hiding the reply button
- * for an unpermitted role is a UI nicety, not a real barrier; a call made
- * directly against the API would still succeed.
  *
  * Wrong-vendor ownership returns 404, never 403.
  */
@@ -114,6 +108,7 @@ export class ReviewDetailComponent {
     type: 'product',
     id: this.review()?.product_id ?? null,
   }));
+  readonly productLabel = reviewProductLabel;
 
   readonly createdAt = computed(() =>
     formatBackendUtcDateTime(this.review()?.created_at ?? null, this.locale, 'long', this.dash()),

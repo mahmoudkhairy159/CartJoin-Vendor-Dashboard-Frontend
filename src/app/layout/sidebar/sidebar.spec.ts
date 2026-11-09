@@ -119,18 +119,13 @@ describe('SidebarComponent', () => {
     expect(text).not.toContain('My Store');
   });
 
-  /**
-   * A CUSTOM role whose permission list never arrived must not blank the
-   * sidebar — `PermissionService` runs permissively until the list is hydrated,
-   * and the server still refuses anything the operator may not do.
-   */
-  it('stays usable when the permission list is unknown', () => {
+  it('hides gated links when the permission list is unknown', () => {
     TestBed.inject(SessionStore).setVendorAdmin(vendorAdminWithUnknownPermissions());
 
     const text = render(items);
 
-    expect(text).toContain('Dashboard');
-    expect(text).toContain('Orders');
+    expect(text).not.toContain('Dashboard');
+    expect(text).not.toContain('Orders');
   });
 
   it('renders the real navigation for an owner', () => {

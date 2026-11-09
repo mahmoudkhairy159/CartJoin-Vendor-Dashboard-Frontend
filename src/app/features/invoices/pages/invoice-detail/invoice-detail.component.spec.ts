@@ -1,28 +1,39 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
-import { Invoice, InvoiceItem } from '../../models/invoice.model';
-import { InvoiceDetailsDialogComponent } from './invoice-details-dialog.component';
+import { InvoiceDetail, InvoiceDetailItem } from '../../models/invoice.model';
+import { InvoicesApiService } from '../../services/invoices-api.service';
+import { InvoiceDetailComponent } from './invoice-detail.component';
 
-describe('InvoiceDetailsDialogComponent', () => {
+describe('InvoiceDetailComponent', () => {
   let nextItemId = 1;
+  const show = vi.fn();
 
-  const item = (sku: string, unitPrice: string): InvoiceItem => ({
+  const item = (sku: string, unitPrice: string): InvoiceDetailItem => ({
     id: nextItemId++,
     sku,
     name: `Item ${sku}`,
     quantity: 1,
     unit_price: unitPrice,
     line_total: unitPrice,
+    line_subtotal: unitPrice,
+    order_item_id: null,
+    product_id: null,
+    discount_amount: '0.00',
+    tax_amount: '0.00',
+    tax_rate: '0.00',
   });
 
-  const invoice = (items: InvoiceItem[], overrides: Partial<Invoice> = {}): Invoice => ({
+  const invoice = (
+    items: InvoiceDetailItem[],
+    overrides: Partial<InvoiceDetail> = {},
+  ): InvoiceDetail => ({
     id: 1,
     invoice_number: 'INV-1',
     status: InvoiceStatus.PAID,
@@ -44,16 +55,28 @@ describe('InvoiceDetailsDialogComponent', () => {
       postal_code: null,
     },
     items,
+    orders: [],
+    issuer_snapshot: null,
+    created_at: null,
+    updated_at: null,
     ...overrides,
   });
 
   const build = async (
-    items: InvoiceItem[],
-    overrides: Partial<Invoice> = {},
-  ): Promise<ComponentFixture<InvoiceDetailsDialogComponent>> => {
+    items: InvoiceDetailItem[],
+    overrides: Partial<InvoiceDetail> = {},
+    errorStatus?: number,
+  ): Promise<ComponentFixture<InvoiceDetailComponent>> => {
+    show
+      .mockReset()
+      .mockReturnValue(
+        errorStatus
+          ? throwError(() => ({ statusCode: errorStatus, message: '' }))
+          : of(invoice(items, overrides)),
+      );
     await TestBed.resetTestingModule()
       .configureTestingModule({
-        imports: [InvoiceDetailsDialogComponent],
+        imports: [InvoiceDetailComponent],
         providers: [
           provideNoopAnimations(),
           provideTranslateStub(),
@@ -61,17 +84,24 @@ describe('InvoiceDetailsDialogComponent', () => {
           // `app-entity-link` resolves its destination through these two.
           { provide: PermissionService, useValue: { has: () => true } },
           { provide: SessionStore, useValue: { vendorAdmin: () => ({ role: null }) } },
-          { provide: MatDialogRef, useValue: { close: () => undefined } },
-          { provide: MAT_DIALOG_DATA, useValue: { invoice: invoice(items, overrides) } },
+          { provide: InvoicesApiService, useValue: { show } },
+          { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '1' })) } },
         ],
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(InvoiceDetailsDialogComponent);
+    const fixture = TestBed.createComponent(InvoiceDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
   };
+
+  it('loads the route ID and renders the scoped not-found state on a 404', async () => {
+    const fixture = await build([], {}, 404);
+    expect(show).toHaveBeenCalledWith(1);
+    expect(fixture.nativeElement.querySelector('app-not-found-state')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-data-table')).toBeNull();
+  });
 
   // The same SKU can legitimately appear on two lines at different prices.
   // Each line now carries its own `id`, which `app-data-table`'s `trackRow`
@@ -93,7 +123,6 @@ describe('InvoiceDetailsDialogComponent', () => {
     const fixture = await build([item('SKU-1', '10.00')]);
 
     expect(fixture.nativeElement.querySelector('app-data-table')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.invoice-details-dialog__items')).toBeNull();
   });
 
   it('renders the empty-items copy when the invoice has no lines', async () => {
@@ -136,9 +165,7 @@ describe('InvoiceDetailsDialogComponent', () => {
   it('links to the order when the invoice carries one', async () => {
     const fixture = await build([item('SKU-1', '60.00')], { order_id: 42 });
 
-    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector(
-      'app-entity-link a',
-    );
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('app-entity-link a');
     expect(link).not.toBeNull();
     expect(link?.getAttribute('href')).toContain('/orders/42');
   });
@@ -146,7 +173,7 @@ describe('InvoiceDetailsDialogComponent', () => {
   it('renders no order link when the invoice has no order', async () => {
     const fixture = await build([item('SKU-1', '60.00')]);
 
-    expect(fixture.nativeElement.querySelector('app-entity-link')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href^="/orders/"]')).toBeNull();
   });
 
   it('shows the due and paid dates only when present', async () => {

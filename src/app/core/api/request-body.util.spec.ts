@@ -39,6 +39,22 @@ describe('toRequestBody', () => {
     expect(formData.get('en')).toBeNull();
   });
 
+  it('sends gallery-only uploads and ordered category IDs in the same multipart request', () => {
+    const image = new File([new ArrayBuffer(8)], 'gallery.png', { type: 'image/png' });
+    const body = toRequestBody({ images: [image], categories: [7, 3] });
+
+    expect(body).toBeInstanceOf(FormData);
+    expect((body as FormData).getAll('images[]')).toEqual([image]);
+    expect((body as FormData).getAll('categories[]')).toEqual(['7', '3']);
+  });
+
+  it('keeps an explicit empty category selection on multipart updates', () => {
+    const image = new File([new ArrayBuffer(8)], 'gallery.png', { type: 'image/png' });
+    const body = toRequestBody({ images: [image], categories: [] }) as FormData;
+
+    expect(body.get('categories')).toBe('');
+  });
+
   it('omits undefined but sends null as the empty string that maps back to null', () => {
     const image = new File([new ArrayBuffer(8)], 'logo.png', { type: 'image/png' });
     const formData = toRequestBody({

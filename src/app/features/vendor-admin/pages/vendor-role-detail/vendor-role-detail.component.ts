@@ -8,6 +8,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { VendorRoleDetail } from '../../models/vendor-role-form.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -53,7 +54,7 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
       (notFoundAction)="backToList()"
     >
       @if (record(); as current) {
-        <app-detail-header detailPageHeader [title]="current.name" icon="ri-shield-user-line">
+        <app-detail-header detailPageHeader [title]="current.name" [recordId]="current.id" icon="ri-shield-user-line">
           <ng-container detailHeaderChips>
             <app-status-chip
               [value]="current.permission_type"
@@ -97,7 +98,7 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
             </div>
           </dl>
 
-          @if (current.permission_type === 'custom' && current.permissions?.length) {
+          @if (current.permission_type === customPermissionType && current.permissions?.length) {
             <h6 class="mt-25 mb-15">{{ 'vendorRoles.detail.permissions' | translate }}</h6>
             <!--
               The same matrix the role form renders, locked read-only: the raw
@@ -128,6 +129,7 @@ export class VendorRoleDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissions = VENDOR_ROLE_PERMISSIONS;
+  readonly customPermissionType = VendorRolePermissionType.CUSTOM;
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');

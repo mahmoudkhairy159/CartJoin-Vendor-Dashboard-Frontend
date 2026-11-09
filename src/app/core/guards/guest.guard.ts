@@ -6,5 +6,5 @@ import { hasLiveCredential } from './session-state';
 export const guestGuard: CanMatchFn = () => {
   const router = inject(Router);
 
-  return hasLiveCredential() ? router.createUrlTree(['/dashboard']) : true;
+  return hasLiveCredential() ? router.createUrlTree(['/']) : true;
 };

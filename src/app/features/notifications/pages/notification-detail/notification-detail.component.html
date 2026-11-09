@@ -13,6 +13,7 @@
   @if (record(); as notification) {
     <app-detail-header
       detailPageHeader
+      [recordId]="notification.id"
       [title]="notification.title || ('notifications.detail.title' | translate)"
       [subtitle]="notification.created_at"
       icon="ri-notification-3-line"

@@ -33,6 +33,8 @@ const INTERACTIVE_SELECTOR =
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
+  /** Use this column's reference as the destination for the entire row. */
+  rowLink?: boolean;
   key: string;
   header: string;
   cell?: (row: T) => string | number | null | undefined;
@@ -434,42 +436,17 @@ export class DataTableComponent<T extends object> {
     }
   }
 
-  /**
-   * Whole-row navigation, derived rather than configured: a row is clickable
-   * exactly when one of its own columns already declares a *self*-reference
-   * (`reference(row).id === row.id`) — the same convention the identity
-   * column uses to drive `app-entity-link` (see tenant-admin/tax/product/
-   * category/brand/tenant-branch/tenant-role/user list columns). A foreign
-   * reference (e.g. a product row's brand column) is never picked, and a row
-   * with no self-reference at all resolves to `null` and stays inert — no
-   * per-page wiring, no guessed routes for tables that have no detail page.
-   * Permission-gated through the identical check `app-entity-link` uses, so
-   * a row a reader cannot open never invites a click in the first place.
-   */
+  /** Only the designated identity column can make the whole row clickable. */
   rowCommands(row: T): (string | number)[] | null {
-    const ownId = readProperty(row, 'id');
-    if (typeof ownId !== 'number') {
+    const reference = this.columns().find((column) => column.rowLink)?.reference?.(row);
+    if (!reference) {
       return null;
     }
 
-    for (const column of this.columns()) {
-      const reference = column.reference?.(row);
-      if (!reference || reference.id !== ownId) {
-        continue;
-      }
-
-      const destination = ENTITY_DESTINATIONS[reference.type];
-      if (!this.permissions.has(this.session.vendorAdmin()?.role, destination.permission)) {
-        continue;
-      }
-
-      const commands = entityCommands(reference.type, reference.id);
-      if (commands) {
-        return commands;
-      }
-    }
-
-    return null;
+    const { permission } = ENTITY_DESTINATIONS[reference.type];
+    return this.permissions.has(this.session.vendorAdmin()?.role, permission)
+      ? entityCommands(reference.type, reference.id)
+      : null;
   }
 
   onRowActivate(event: Event, row: T): void {

@@ -11,7 +11,12 @@ export function invoiceColumns(i18n: I18nService, locale: string): readonly Data
   const dash = i18n.instant('invoices.emptyValue');
 
   return [
-    { key: 'invoice_number', header: i18n.instant('invoices.columns.invoiceNumber') },
+    {
+      key: 'invoice_number',
+      header: i18n.instant('invoices.columns.invoiceNumber'),
+      rowLink: true,
+      reference: (row) => ({ type: 'invoice', id: row.id }),
+    },
     { key: 'status', header: i18n.instant('invoices.columns.status') },
     {
       key: 'buyer',
@@ -36,7 +41,7 @@ export function invoiceColumns(i18n: I18nService, locale: string): readonly Data
 }
 
 /**
- * The nested line items shown in the details dialog. A complete embedded set,
+ * The nested line items shown on the detail page. A complete embedded set,
  * so `app-data-table` renders it with `rows` and no pager.
  *
  * Each line now carries a stable `id` (`Vendor/Invoice/BaseInvoiceResource`

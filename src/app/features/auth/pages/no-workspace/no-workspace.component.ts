@@ -113,7 +113,7 @@ export class NoWorkspaceComponent {
           // One approved marketplace selects itself inside the store; more
           // than one still needs the picker.
           void this.router.navigateByUrl(
-            this.workspaceStore.activeTenantId() === null ? '/auth/select-workspace' : '/dashboard',
+            this.workspaceStore.activeTenantId() === null ? '/auth/select-workspace' : '/',
           );
         },
         error: () => {

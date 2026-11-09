@@ -13,6 +13,7 @@
   @if (payout(); as record) {
     <app-detail-header
       detailPageHeader
+      [recordId]="record.id"
       [title]="record.payout_number"
       [subtitleReference]="settlementReference()"
       [subtitle]="'settlements.payouts.detail.settlementSubtitle' | translate: { id: record.settlement_id }"

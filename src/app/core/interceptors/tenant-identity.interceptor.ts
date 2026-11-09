@@ -2,7 +2,8 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 
 import { WorkspaceStore } from '@core/auth/workspace.store';
-import { isApiRequest } from './api-request';
+import { apiPath } from './api-request';
+import { isUnauthenticatedAuthPath } from './auth-token.interceptor';
 
 /**
  * The five sign-in/recovery paths plus the workspace-listing call itself —
@@ -20,26 +21,20 @@ import { isApiRequest } from './api-request';
  * auto-assigned) after login, because `ResolveVendorTenantMiddleware` 404s
  * anti-enumeration-style otherwise.
  */
-const TENANT_SCOPE_EXEMPT_PATHS = [
-  '/auth/login',
+const TENANT_SCOPE_EXEMPT_PATHS: readonly string[] = [
+  '/auth/get-info',
+  '/auth/logout',
   '/auth/refresh-token',
-  '/forgot-password',
-  '/resend-otp-code',
-  '/verify-otp-code',
-  '/reset-password',
+  '/auth/update-info',
+  '/me/change-password',
+  '/me/update-fcm-token',
+  '/me/account',
   '/tenant-workspaces',
-  // Public, unauthenticated accept-invite: the invitee has no session and
-  // therefore no active tenant workspace to attach — see
-  // `features/vendor-admin/pages/accept-invite/`.
-  '/vendor-staff/invites/accept',
-] as const;
-
-export function isTenantScopeExemptPath(url: string): boolean {
-  return TENANT_SCOPE_EXEMPT_PATHS.some((path) => url.includes(path));
-}
+];
 
 export const tenantIdentityInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!isApiRequest(request) || isTenantScopeExemptPath(request.url)) {
+  const path = apiPath(request.url);
+  if (path === null || TENANT_SCOPE_EXEMPT_PATHS.includes(path) || isUnauthenticatedAuthPath(request.url)) {
     return next(request);
   }
 

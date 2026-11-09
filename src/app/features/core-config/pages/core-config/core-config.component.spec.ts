@@ -8,7 +8,7 @@ import { Tag } from '../../models/tag.model';
 import { ColorsApiService } from '../../services/colors-api.service';
 import { ConfigsApiService } from '../../services/configs-api.service';
 import { TagsApiService } from '../../services/tags-api.service';
-import { signInAsOwner } from '../../../../../testing/session.stub';
+import { signInAsOwner, signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { CoreConfigComponent } from './core-config.component';
 
@@ -32,7 +32,7 @@ describe('CoreConfigComponent', () => {
   const color = (id: number): Color => ({ id, code: `#00000${id}`, title: `C${id}` }) as Color;
   const tag = (id: number): Tag => ({ id, name: `T${id}`, is_active: true }) as unknown as Tag;
 
-  const build = async (): Promise<ComponentFixture<CoreConfigComponent>> => {
+  const build = async (signIn = signInAsOwner): Promise<ComponentFixture<CoreConfigComponent>> => {
     await TestBed.resetTestingModule()
       .configureTestingModule({
         imports: [CoreConfigComponent],
@@ -46,7 +46,7 @@ describe('CoreConfigComponent', () => {
       })
       .compileComponents();
 
-    signInAsOwner();
+    signIn();
     const fixture = TestBed.createComponent(CoreConfigComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -58,6 +58,15 @@ describe('CoreConfigComponent', () => {
     configsApi.index.mockReset().mockReturnValue(of({}));
     colorsApi.list.mockReset().mockReturnValue(of(page<Color>([])));
     tagsApi.list.mockReset().mockReturnValue(of(page<Tag>([])));
+  });
+
+  it('loads only the sections granted to the signed-in staff member', async () => {
+    const fixture = await build(() => signInWith(['vendor.colors.show']));
+
+    expect(colorsApi.list).toHaveBeenCalledOnce();
+    expect(configsApi.index).not.toHaveBeenCalled();
+    expect(tagsApi.list).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('coreConfig.colors.title');
   });
 
   // A 403/500 in one section used to render an empty state — an error shown

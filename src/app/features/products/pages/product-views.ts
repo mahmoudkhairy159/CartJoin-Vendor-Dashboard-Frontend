@@ -97,6 +97,7 @@ export function productColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
+      rowLink: true,
       reference: (row) => ({ type: 'product' as const, id: row.id }),
       key: 'name',
       header: i18n.instant('products.columns.name'),

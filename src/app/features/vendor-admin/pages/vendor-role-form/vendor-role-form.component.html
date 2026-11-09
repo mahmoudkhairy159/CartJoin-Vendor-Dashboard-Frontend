@@ -57,7 +57,13 @@
           </mat-radio-group>
 
           @if (isCustom()) {
-            <div class="mt-15">
+            <div
+              class="mt-15"
+              role="group"
+              data-form-control="permissions"
+              [attr.aria-label]="'vendorRoles.detail.permissions' | translate"
+              [attr.aria-describedby]="permissionError() ? 'vendor-role-permissions-error' : null"
+            >
               <app-permission-matrix
                 [groups]="catalogueGroups()"
                 [selectedKeys]="form.controls.permissions.value"
@@ -65,6 +71,11 @@
                 [unknownGroupLabel]="'vendorRoles.form.permissionMatrix.unknown' | translate"
                 (selectionChange)="onPermissionsChange($event)"
               />
+              @if (permissionError(); as message) {
+                <p class="app-field-error" id="vendor-role-permissions-error" role="alert">
+                  {{ message | translate }}
+                </p>
+              }
             </div>
           }
         </section>

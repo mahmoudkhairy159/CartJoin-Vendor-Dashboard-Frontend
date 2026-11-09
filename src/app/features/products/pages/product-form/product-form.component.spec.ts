@@ -98,8 +98,8 @@ describe('ProductFormComponent', () => {
   function fillRequired(): void {
     fixture.componentInstance.form.patchValue({
       type: ProductType.SIMPLE,
-      en: { name: 'My product', slug: '', description: '' },
-      ar: { name: 'منتجي', slug: '', description: '' },
+      en: { name: 'My product', description: '' },
+      ar: { name: 'منتجي', description: '' },
     });
   }
 
@@ -118,6 +118,9 @@ describe('ProductFormComponent', () => {
       .request.body as Record<string, unknown>;
 
     expect(Object.keys(body)).not.toContain('status');
+    expect(body).not.toHaveProperty('slug');
+    expect(body['en']).not.toHaveProperty('slug');
+    expect(body['ar']).not.toHaveProperty('slug');
   });
 
   it('always sends categories on create, even empty — a create is authoritative', () => {
@@ -152,6 +155,9 @@ describe('ProductFormComponent', () => {
 
     expect(Object.keys(body)).not.toContain('categories');
     expect(Object.keys(body)).not.toContain('status');
+    expect(body).not.toHaveProperty('slug');
+    expect(body['en']).not.toHaveProperty('slug');
+    expect(body['ar']).not.toHaveProperty('slug');
   });
 
   it('includes categories once the picker is touched on edit', () => {

@@ -59,13 +59,16 @@ function appendFormValue(formData: FormData, key: string, value: unknown): void 
     return;
   }
 
-  // Laravel array inputs: `images[]` appends one entry per file so the
-  // request validates as `images` (array) + `images.*` (image).
   if (Array.isArray(value)) {
+    // A blank multipart field is normalized to null by Laravel. Product
+    // writes use it to clear categories when an image is uploaded in the
+    // same request. Nonempty arrays keep their original order.
+    if (value.length === 0) {
+      formData.append(key, '');
+      return;
+    }
     value.forEach((entry) => {
-      if (entry instanceof File) {
-        formData.append(`${key}[]`, entry);
-      }
+      appendFormValue(formData, `${key}[]`, entry);
     });
     return;
   }
@@ -81,20 +84,17 @@ function appendFormValue(formData: FormData, key: string, value: unknown): void 
 }
 
 /** Only direct upload fields are multipart here; presigned uploads send s3 keys. */
-function hasFile(payload: object): payload is {
-  image?: File;
-  logo?: File;
-  icon?: File;
-  mobile_image?: File;
-} {
+function hasFile(payload: object): boolean {
   const candidate = payload as {
     image?: unknown;
+    images?: unknown;
     logo?: unknown;
     icon?: unknown;
     mobile_image?: unknown;
   };
   return (
     candidate.image instanceof File ||
+    (Array.isArray(candidate.images) && candidate.images.some((entry) => entry instanceof File)) ||
     candidate.logo instanceof File ||
     candidate.icon instanceof File ||
     candidate.mobile_image instanceof File

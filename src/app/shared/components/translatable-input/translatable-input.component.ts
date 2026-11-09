@@ -68,19 +68,11 @@ export interface TranslatableInputField {
               </span>
             </ng-template>
 
-            <div class="translatable-input__panel" [formGroupName]="locale.code">
+            <div class="translatable-input__panel" [formGroupName]="locale.code"
+              [attr.data-form-group]="locale.code">
               @for (field of fields(); track field.controlName) {
                 <div class="tagus-form-group without-icon">
-                  <label
-                    class="d-block mb-12 fw-semibold gray-color"
-                    [attr.for]="fieldId(locale.code, field.controlName)"
-                  >
-                    {{ field.label }}
-                    @if (field.required) {
-                      <span>*</span>
-                    }
-                  </label>
-                  <mat-form-field appearance="fill">
+                  <mat-form-field appearance="fill" floatLabel="always" subscriptSizing="dynamic">
                     <mat-label>{{ field.label }}</mat-label>
 
                     @if (field.multiline) {
@@ -88,6 +80,7 @@ export interface TranslatableInputField {
                         matInput
                         [id]="fieldId(locale.code, field.controlName)"
                         [formControlName]="field.controlName"
+                        [attr.data-form-control]="field.controlName"
                         [required]="field.required ?? false"
                         [rows]="field.rows ?? 4"
                         [attr.dir]="locale.dir ?? 'auto'"
@@ -99,6 +92,7 @@ export interface TranslatableInputField {
                         type="text"
                         [id]="fieldId(locale.code, field.controlName)"
                         [formControlName]="field.controlName"
+                        [attr.data-form-control]="field.controlName"
                         [required]="field.required ?? false"
                         [attr.dir]="locale.dir ?? 'auto'"
                         [aria-describedby]="describedBy(locale.code, field.controlName)"

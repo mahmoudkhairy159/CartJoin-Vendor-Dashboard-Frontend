@@ -42,7 +42,7 @@ describe('RichTextInputComponent', { timeout: 60_000 }, () => {
     // editable root appears a few macrotasks later than the first render.
     await waitForEditor();
     fixture.detectChanges();
-  });
+  }, 60_000);
 
   it('names the editable root by the visible label and describes it by the hint', () => {
     const root = editorRoot();

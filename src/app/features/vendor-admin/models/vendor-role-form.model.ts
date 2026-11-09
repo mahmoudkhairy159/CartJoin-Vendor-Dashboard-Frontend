@@ -1,6 +1,6 @@
-import { PermissionKey } from '@core/authorization/permission-keys';
-import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
+import { AnyPermissionKey } from '@core/authorization/permission-keys';
 import { VendorRole } from '@domain/models/vendor-role.model';
+import { TranslationMap, TranslationRows } from '@shared/utils/translations';
 
 /**
  * The translated-name/description shape `GET /vendor-roles/{id}` carries
@@ -14,9 +14,9 @@ export interface VendorRoleTranslationFields {
   description?: string | null;
 }
 
-/** Keyed by locale (`en`/`ar`, …) — matches `TranslationMap`'s index shape so
- * `translationField()` can read it directly without a cast. */
-export type VendorRoleTranslations = Partial<Record<string, VendorRoleTranslationFields>>;
+export type VendorRoleTranslations =
+  | TranslationMap<VendorRoleTranslationFields>
+  | TranslationRows<VendorRoleTranslationFields>;
 
 export type VendorRoleDetail = VendorRole & {
   /** Top-level `VendorRoleResource` field — the base `VendorRole` type omits
@@ -35,6 +35,6 @@ export type VendorRoleDetail = VendorRole & {
 export interface VendorRolePayload {
   en: { name: string; description: string | null };
   ar: { name: string; description: string | null };
-  permission_type: VendorRolePermissionType;
-  permissions?: PermissionKey[];
+  permission_type: 'all' | 'custom';
+  permissions?: AnyPermissionKey[];
 }

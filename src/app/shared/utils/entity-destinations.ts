@@ -12,13 +12,11 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  * Every entry below is backed by a route that exists in this app's route tree
  * and a key that exists on the vendor guard — both verified before the entry
  * was added. Admin-side kinds the vendor guard cannot reach (brand, category,
- * user, tenant, payment, invoice…) are deliberately absent: a vendor sees a
+ * user, tenant, payment…) are deliberately absent: a vendor sees a
  * narrower slice of the marketplace, and `app-entity-link` degrades to plain
  * text rather than offering a link that would 403 or 404.
  *
  * Deliberately NOT registered:
- * - `invoice` — `Modules/Invoice/routes/vendor-api.php` exposes `GET /invoices`
- *   only; there is no show route and `invoices.routes.ts` declares no `:id`.
  * - `tax` (`/taxes/:id`) and `notification` (`/notifications/inbox/:id`) — both
  *   are real routes, but neither has a permission key on this guard
  *   (`Modules/Tax` ships no `config/vendor_acl.php`; notifications are
@@ -27,6 +25,7 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 export const ENTITY_DESTINATIONS = {
   product: { path: ['/products'], permission: 'vendor.products.show' },
   order: { path: ['/orders'], permission: 'orders.show' },
+  invoice: { path: ['/invoices'], permission: 'invoices.show' },
   shipment: { path: ['/shipping'], permission: 'vendor.shipments.show' },
   vendorStaff: { path: ['/vendor-staff'], permission: 'vendor-staff.show' },
   vendorRole: { path: ['/vendor-roles'], permission: 'vendor-roles.show' },

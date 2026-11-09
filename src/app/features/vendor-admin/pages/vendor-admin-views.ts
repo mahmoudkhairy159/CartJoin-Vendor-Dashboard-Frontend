@@ -29,6 +29,7 @@ export function vendorAdminColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
+      rowLink: true,
       reference: (row) => ({ type: 'vendorStaff' as const, id: row.id }),
       key: 'name',
       header: i18n.instant('vendorStaff.columns.name'),
