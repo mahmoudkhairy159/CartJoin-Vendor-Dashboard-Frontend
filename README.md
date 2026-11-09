@@ -1,72 +1,58 @@
-# Vendor Dashboard
+<div align="center">
 
-The back office a marketplace vendor's staff sign into, for the multitenant e-commerce marketplace.
-Angular 22, standalone and zoneless, talking to the Laravel `vendor-api` guard at `/api/vendor/v1`.
+# CartJoin — Vendor Portal
 
-Cloned from the sibling Tenant Dashboard's tooling/architecture (same stack, shared components, and
-conventions) — see `C:\Users\mahmo\.claude\plans\angular-multitenancy-ecommerce-vendor-da-enumerated-squirrel.md`
-for the Phase 1 implementation plan and rationale.
+**Where vendors sell across tenants — products, inventory and payouts in one workspace.**
 
-## Prerequisites
+[![Angular](https://img.shields.io/badge/Angular-22-0F0F11?style=flat-square&logo=angular&logoColor=white)](https://angular.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Guard](https://img.shields.io/badge/API%20guard-vendor--api-1F6FEB?style=flat-square)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB)
+[● Live](https://img.shields.io/badge/%E2%97%8F%20live-vendor--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://vendor-cart-join.mahmoud-khairy.com)
 
-- [Bun](https://bun.sh) 1.3 or newer
-- The Laravel backend checked out as a **sibling directory**:
-  `../Laravel-Multitenancy-Ecommerce-Single-DB`
+*Frontend #4 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) platform.*
 
-The backend is not a runtime dependency — the dev build talks to a deployed API — but the type
-generator reads it, so `bun run gen:types` needs it present.
+</div>
 
-## Setup
+---
 
-```bash
-bun install
-```
+## What this is
 
-```bash
-bunx ng serve
-```
+The vendor's workspace inside the marketplace. A vendor can be approved onto multiple tenants — after sign-in they pick the tenant workspace they're operating in, and every screen below is scoped to that vendor + tenant pair (dual-scoped server-side, never client-side).
 
-The dev server runs on `:4200` and calls the API absolutely and cross-origin; the URL lives in
-`src/environments/environment.development.ts`. The production build uses a same-origin relative root.
+## Coverage
 
-## Scripts
-
-| Command | What it does |
+| Area | Screens |
 |---|---|
-| `bunx ng serve` | Dev server |
-| `bunx ng build` | Production build |
-| `bunx ng test` | Vitest suite |
-| `bun run gen:types` | Regenerate enums and permission keys from the backend (not yet adapted for the `vendor-api` guard — see Phase 1 plan §6) |
-| `bun run i18n:merge` | Merge per-feature i18n fragments into the two catalogues |
+| **Catalog** | Vendor products & variants, brand association, pricing |
+| **Inventory** | Stock balances per location, low-stock views |
+| **Orders** | Vendor line-items within tenant orders, refunds touching vendor products |
+| **Money** | Settlements, payout statements, commission rules & adjustments |
+| **Workspace** | Vendor profile & addresses, payout accounts, tenant workspace picker |
 
-## Structure
+## Engineering notes
 
-```
-src/
-  app/
-    core/      api client, auth (session + workspace stores), authorization, guards, interceptors, i18n, theme, uploads
-    domain/    models/ (hand-written)  enums/ (generated — currently a bootstrap copy, see §6 of the plan)
-    layout/    shell: sidebar, header, nav search, notification bell, page header, workspace switcher
-    shared/    reusable components, form helpers, list utilities, pipes, validators
-    features/  one folder per feature area
-  styles/      design tokens and shared SCSS partials
-  testing/     shared spec fixtures and stubs
-public/i18n/   en.json, ar.json
-scripts/       code generation and i18n tooling
+- **Workspace model** — a vendor's active tenant is a per-session choice, not a deployment constant; the workspace store swaps scope without re-login
+- **Dual-scoped API** — every request is validated against both `vendor_id` and `tenant_id` server-side; the client sends neither
+- **Buyer-redacted invoices** — vendor invoices carry line economics only, no buyer identity; the UI reflects that contract instead of guessing
+- **Commission-aware** — settlement screens show the commission rules that produced each line, not just totals
+
+## Running locally
+
+```bash
+npm install --legacy-peer-deps
+npx ng serve
 ```
 
-## Tenant workspace scoping
+## The platform
 
-Unlike the Tenant Dashboard (which never sends a tenant scope because the acting tenant is a JWT
-claim), a vendor can be approved to sell on **multiple** tenant marketplaces. Every authenticated
-request except login/refresh/password-recovery/`tenant-workspaces` carries an `X-Tenant-ID` header
-for the vendor's currently-selected workspace (`core/auth/workspace.store.ts`), attached automatically
-by `core/interceptors/tenant-identity.interceptor.ts`. The active workspace is chosen post-login (auto-selected
-if there's only one) and persisted per vendor admin.
+One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB):
 
-## Phase 1 scope
+[Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) · [Storefront](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Storefront-Frontend) · [Admin dashboard](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend) · [Tenant back office](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Tenant-Dashboard-Frontend)
 
-Auth (login, password recovery, workspace selection), Dashboard, Vendor Profile/Settings (org profile,
-addresses, documents, payout accounts), Products (CRUD + submit-for-review), Orders (list/detail/status-update).
-Later phases add Inventory, Returns, Refunds, Shipping, Commission, Settlements, Invoices, Reviews, Reports,
-Notifications, and staff/roles management.
+---
+
+<div align="center">
+
+Built and maintained by [Mahmoud Khairy](https://github.com/mahmoudkhairy159)
+
+</div>
