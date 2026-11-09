@@ -38,11 +38,11 @@ The vendor's workspace inside the marketplace. A vendor can be approved onto mul
 
 ## Try it — demo account
 
-Log in as the vendor owner at the [live portal](https://vendor-cart-join.mahmoud-khairy.com) or against a locally seeded backend:
+Log in as the vendor owner at the [live portal](https://vendor-cart-join.mahmoud-khairy.com) or against a locally seeded backend.
 
-| Login (field `identity`) | Password |
-|---|---|
-| `demo.vendor@cartjoin.test` | `Cartjoin@12345` |
+**Vendor owner**
+- email/username: `demo.vendor@cartjoin.test`
+- password: `Cartjoin@12345`
 
 The same account works on both — a fresh `migrate --seed` backend creates identical accounts (see the [core README](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#try-it--seeded-demo-accounts) for the other guards: admin, tenant, customer).
 
