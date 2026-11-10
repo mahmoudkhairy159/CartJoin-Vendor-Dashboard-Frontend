@@ -141,74 +141,47 @@
             } @else if (currentImageUrl(); as url) {
               <img [src]="url" alt="" class="product-form__image-preview" />
             }
-            <div class="product-form__image-control">
-              <input
-                #imageInput
-                type="file"
-                accept="image/jpeg,image/png,image/jpg,image/webp"
-                class="product-form__image-input"
-                id="product-image"
+            <div class="product-form__image-control flex-grow-1" style="min-width: 260px;">
+              <app-file-drop-zone
+                inputId="product-image"
                 data-testid="product-image"
-                (change)="onImageSelected($event)"
+                [multiple]="false"
+                [previews]="[]"
+                [clearToken]="imageClearToken()"
+                promptKey="products.form.image.drop"
+                hintKey="products.form.hints.image"
+                (filesSelected)="onImageDropped($event)"
               />
-              <label for="product-image" class="d-block mb-12 fw-semibold gray-color">
-                {{ 'products.form.fields.image' | translate }}
-              </label>
               @if (selectedImagePreview()) {
                 <button
                   type="button"
-                  class="product-form__link-button"
+                  class="product-form__link-button mt-8"
                   data-testid="product-image-clear"
-                  (click)="clearSelectedImage(imageInput)"
+                  (click)="clearSelectedImage()"
                 >
                   {{ 'products.form.image.remove' | translate }}
                 </button>
               }
-              <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.image' | translate }}</p>
             </div>
           </div>
         </section>
 
         <section class="mt-25" data-testid="product-gallery">
           <h6 class="mb-15">{{ 'products.form.gallery.title' | translate }}</h6>
-          @if (galleryPreviews().length > 0) {
-            <div class="product-form__gallery">
-              @for (entry of galleryPreviews(); track entry.url; let i = $index) {
-                <figure class="product-form__gallery-item">
-                  <img [src]="entry.url" alt="" />
-                  <button
-                    type="button"
-                    class="product-form__gallery-remove"
-                    [attr.aria-label]="'products.form.gallery.remove' | translate"
-                    (click)="removeGalleryImage(i)"
-                  >
-                    <i class="ri-close-line" aria-hidden="true"></i>
-                  </button>
-                </figure>
-              }
-            </div>
-          }
-          <input
-            #galleryInput
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/jpg,image/webp"
-            class="product-form__image-input"
-            id="product-gallery"
+          <app-file-drop-zone
+            inputId="product-gallery"
             data-testid="product-gallery-input"
+            [multiple]="true"
             [disabled]="galleryFull()"
-            (change)="onGallerySelected(galleryInput)"
+            [previews]="galleryPreviewEntries()"
+            [clearToken]="galleryClearToken()"
+            promptKey="products.form.gallery.add"
+            hintKey="products.form.hints.gallery"
+            (filesSelected)="onGalleryDropped($event)"
+            (previewRemoved)="removeGalleryImage($event)"
           />
-          <label
-            for="product-gallery"
-            class="product-form__gallery-dropzone"
-            [class.product-form__gallery-dropzone--full]="galleryFull()"
-          >
-            <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
-            {{ 'products.form.gallery.add' | translate }}
-          </label>
-          <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.gallery' | translate }}</p>
         </section>
+
 
         <section class="mt-25">
           <h6 class="mb-15">{{ 'products.form.dimensions.title' | translate }}</h6>

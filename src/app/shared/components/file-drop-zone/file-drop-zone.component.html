@@ -1,0 +1,51 @@
+<div
+  class="file-drop-zone"
+  [class.file-drop-zone--dragging]="dragging()"
+  [class.file-drop-zone--disabled]="disabled()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+>
+  <input
+    #input
+    type="file"
+    class="file-drop-zone__input"
+    [id]="inputId()"
+    [accept]="accept()"
+    [multiple]="multiple()"
+    [disabled]="disabled()"
+    (change)="onPickerChange($event)"
+  />
+
+  @if (previews().length > 0) {
+    <div class="file-drop-zone__previews" [class.file-drop-zone__previews--grid]="isImageAccept() && multiple()">
+      @for (entry of previews(); track entry.url; let i = $index) {
+        <figure class="file-drop-zone__preview">
+          @if (isImageAccept()) {
+            <img [src]="entry.url" alt="" />
+          } @else {
+            <i class="ri-file-line" aria-hidden="true"></i>
+            <span class="file-drop-zone__preview-name">{{ entry.name }}</span>
+          }
+          <button
+            type="button"
+            class="file-drop-zone__remove"
+            [attr.aria-label]="'common.remove' | translate"
+            (click)="removePreview(i)"
+          >
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </figure>
+      }
+    </div>
+  }
+
+  <label class="file-drop-zone__drop" [attr.for]="inputId()">
+    <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
+    <span class="file-drop-zone__prompt">{{ promptKey() | translate }}</span>
+  </label>
+
+  @if (hintKey()) {
+    <p class="file-drop-zone__hint">{{ hintKey() | translate }}</p>
+  }
+</div>

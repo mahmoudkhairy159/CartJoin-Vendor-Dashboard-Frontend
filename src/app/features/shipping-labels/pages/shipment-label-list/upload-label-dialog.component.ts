@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { computed,  ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,6 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { FileDropZoneComponent } from '@shared/components/file-drop-zone/file-drop-zone.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -51,6 +52,7 @@ const LABEL_ALLOWED_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'imag
     ReactiveFormsModule,
     TranslatePipe,
     AlertComponent,
+    FileDropZoneComponent,
     MatButtonModule,
     MatDialogTitle,
     MatDialogContent,
@@ -73,6 +75,18 @@ export class UploadLabelDialogComponent {
   readonly formError = this.submitState.formError;
   readonly fileError = signal<string | null>(null);
   readonly selectedFile = signal<File | null>(null);
+
+  /** Drop-zone render model: file name chip (labels are PDFs, no thumbnail). */
+  readonly labelPreview = computed(() => {
+    const file = this.selectedFile();
+    return file ? [{ url: '', name: file.name }] : [];
+  });
+
+  onFileDropped(files: File[]): void {
+    const file = files[0] ?? null;
+    this.fileError.set(validateLabelFile(file));
+    this.selectedFile.set(file);
+  }
   /** True on a `VendorLabelPurchaseDisabledException` 403 — dedicated copy, not the generic summary. */
   readonly purchaseDisabled = signal(false);
 

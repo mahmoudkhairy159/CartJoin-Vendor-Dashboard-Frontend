@@ -63,12 +63,12 @@
         <label class="d-block mb-12 fw-semibold gray-color" for="label-file">
           {{ 'shippingLabels.form.fields.file' | translate }}
         </label>
-        <input
-          id="label-file"
-          type="file"
-          class="input-control"
+        <app-file-drop-zone
+          inputId="label-file"
           [accept]="accept"
-          (change)="onFileChange($event)"
+          [previews]="labelPreview()"
+          promptKey="shippingLabels.form.dropPrompt"
+          (filesSelected)="onFileDropped($event)"
         />
         @if (fileError(); as message) {
           <p class="app-field-error" role="alert">{{ message | translate }}</p>

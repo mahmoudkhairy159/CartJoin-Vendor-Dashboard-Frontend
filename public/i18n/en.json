@@ -1252,7 +1252,8 @@
       },
       "image": {
         "title": "Image",
-        "remove": "Remove selected image"
+        "remove": "Remove selected image",
+        "drop": "Drop image here, or click to browse"
       },
       "dimensions": {
         "title": "Dimensions"
@@ -1481,17 +1482,7 @@
         "upload": "Upload document"
       },
       "form": {
-        "title": "Upload document",
-        "fields": {
-          "type": "Document type",
-          "file": "File"
-        },
-        "errors": {
-          "fileRequired": "Choose a file to upload.",
-          "invalidType": "Only PDF, JPG, PNG or WebP files are accepted.",
-          "tooLarge": "This file is larger than 15 MB."
-        },
-        "fileHint": "{{formats}} up to {{maxSize}}."
+        "dropPrompt": "Drop the document here, or click to browse"
       },
       "previewUnavailable": "File unavailable",
       "rejectedNotice": "A rejected document does not carry a reason here. Contact the marketplace to find out what to change, then upload a replacement."
@@ -1923,7 +1914,8 @@
       "errors": {
         "invalidType": "Only PDF, ZPL, PNG or JPG files are allowed.",
         "tooLarge": "The file must be 10 MB or smaller."
-      }
+      },
+      "dropPrompt": "Drop the label file here, or click to browse"
     }
   },
   "vendorStaff": {
@@ -2945,5 +2937,8 @@
       "reviews": "Reviews of this product",
       "questions": "Questions about this product"
     }
+  },
+  "common": {
+    "remove": "Remove"
   }
 }

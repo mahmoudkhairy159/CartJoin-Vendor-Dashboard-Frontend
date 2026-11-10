@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,6 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { FileDropZoneComponent } from '@shared/components/file-drop-zone/file-drop-zone.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { VendorDocumentType } from '../../models/vendor-document.model';
 import { VendorDocumentsApiService } from '../../services/vendor-documents-api.service';
@@ -53,6 +54,7 @@ const DOCUMENT_HINT_PARAMS = Object.freeze({ formats: 'PDF, JPG, PNG, WebP', max
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    FileDropZoneComponent,
   ],
   templateUrl: './document-upload-dialog.component.html',
 })
@@ -76,6 +78,18 @@ export class DocumentUploadDialogComponent {
   readonly formError = this.submitState.formError;
   readonly fileError = signal<string | null>(null);
   readonly selectedFile = signal<File | null>(null);
+
+  /** Drop-zone render model: no thumbnails for PDFs; show the file name. */
+  readonly documentPreview = computed(() => {
+    const file = this.selectedFile();
+    return file ? [{ url: '', name: file.name }] : [];
+  });
+
+  onFileDropped(files: File[]): void {
+    const file = files[0] ?? null;
+    this.fileError.set(validateDocumentFile(file));
+    this.selectedFile.set(file);
+  }
 
   readonly form = this.fb.group({
     type: this.fb.control<VendorDocumentType | null>(null, Validators.required),

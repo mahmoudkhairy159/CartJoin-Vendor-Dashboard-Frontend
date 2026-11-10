@@ -37,25 +37,15 @@
         <label class="d-block mb-12 fw-semibold gray-color" for="document-file">
           {{ 'vendorProfile.documents.form.fields.file' | translate }}
         </label>
-        <input
-          id="document-file"
-          type="file"
-          class="input-control"
-          [accept]="accept"
-          [attr.aria-invalid]="fileError() ? 'true' : null"
-          [attr.aria-describedby]="fileError() ? 'document-file-error document-file-hint' : 'document-file-hint'"
+        <app-file-drop-zone
+          inputId="document-file"
           data-testid="document-file-input"
-          (change)="onFileChange($event)"
+          [accept]="accept"
+          [previews]="documentPreview()"
+          promptKey="vendorProfile.documents.form.dropPrompt"
+          hintKey=""
+          (filesSelected)="onFileDropped($event)"
         />
-        <p class="muted-color mt-8 mb-0" id="document-file-hint" data-testid="document-file-hint">
-          {{ 'vendorProfile.documents.form.fileHint' | translate: fileHintParams }}
-        </p>
-        @if (selectedFile(); as chosen) {
-          <p class="mt-8 mb-0" data-testid="document-file-selected">
-            <i class="ri-attachment-2" aria-hidden="true"></i>
-            <bdi dir="auto">{{ chosen.name }}</bdi>
-          </p>
-        }
         @if (fileError(); as message) {
           <p class="app-field-error" role="alert" id="document-file-error">
             {{ message | translate }}

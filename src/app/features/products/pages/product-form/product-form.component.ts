@@ -33,6 +33,7 @@ import {
 } from '@shared/components/entity-select/entity-select.component';
 import { EntityMultiPickerComponent } from '@shared/components/entity-multi-picker/entity-multi-picker.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { FileDropZoneComponent } from '@shared/components/file-drop-zone/file-drop-zone.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import {
   TranslatableInputComponent,
@@ -98,6 +99,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
     EntityMultiPickerComponent,
     EntitySelectComponent,
     ErrorStateComponent,
+    FileDropZoneComponent,
     LoadingBlockComponent,
     TranslatableInputComponent,
   ],
@@ -134,6 +136,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   /** Gallery additions queued for this save: `file -> preview URL`. */
   readonly galleryPreviews = signal<{ file: File; url: string }[]>([]);
 
+  /** Bumped to clear the file-drop-zone native inputs (image / gallery). */
+  readonly imageClearToken = signal(0);
+  readonly galleryClearToken = signal(0);
+
   /** House upload limits — mirrored from the backend's `images.*` rules. */
   protected readonly maxImages = 10;
   private readonly maxImageBytes = 5_000 * 1024; // `max:5000` = 5 MB (kilobytes)
@@ -141,9 +147,23 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   galleryFull = computed(() => this.galleryPreviews().length >= this.maxImages);
 
+  /** Drop-zone render model: object URLs + file names. */
+  readonly galleryPreviewEntries = computed(() =>
+    this.galleryPreviews().map((entry) => ({ url: entry.url, name: entry.file.name })),
+  );
+
   onGallerySelected(input: HTMLInputElement): void {
     const files = Array.from(input.files ?? []);
     input.value = '';
+    this.addGalleryFiles(files);
+  }
+
+  /** Drag-and-drop entry point (shared with the picker via the drop zone component). */
+  onGalleryDropped(files: File[]): void {
+    this.addGalleryFiles(files);
+  }
+
+  private addGalleryFiles(files: File[]): void {
     for (const file of files) {
       if (this.galleryPreviews().length >= this.maxImages) {
         this.toast.error('products.form.errors.tooManyImages');
@@ -277,8 +297,22 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
+    this.setSingleImage(file);
+  }
+
+  /** Drag-and-drop entry point for the single image drop zone. */
+  onImageDropped(files: File[]): void {
+    this.setSingleImage(files[0] ?? null);
+  }
+
+  clearSelectedImage(): void {
+    this.imageClearToken.update((token) => token + 1);
+    this.setSingleImage(null);
+  }
+
+  private setSingleImage(file: File | null): void {
     if (file && (!this.acceptedMimes.includes(file.type) || file.size > this.maxImageBytes)) {
-      input.value = '';
+      this.imageClearToken.update((token) => token + 1);
       this.toast.error('products.form.errors.imageInvalid');
       return;
     }
@@ -286,14 +320,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     this.selectedImageFile = file;
     this.revokePreview();
     this.selectedImagePreview.set(file ? URL.createObjectURL(file) : null);
-    this.form.markAsDirty();
-  }
-
-  clearSelectedImage(input: HTMLInputElement): void {
-    input.value = '';
-    this.selectedImageFile = null;
-    this.revokePreview();
-    this.selectedImagePreview.set(null);
     this.form.markAsDirty();
   }
 
