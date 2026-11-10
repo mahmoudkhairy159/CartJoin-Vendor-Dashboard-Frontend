@@ -96,8 +96,14 @@ export interface InventoryBalance {
   product_name: string | null;
   variant_name: string | null;
   sku: string | null;
-  /** Bare id, but a location list exists on this surface, so it can be resolved. */
   location_id: number;
+  /**
+   * Denormalised location identity (vendor resource emits it alongside the
+   * product fields; the admin resource ships `location_label`). Either may
+   * be null when the location row is missing — render the bare id then.
+   */
+  location_name: string | null;
+  location_code: string | null;
   on_hand: number;
   reserved: number;
   /** Derived server-side as `on_hand - reserved`. Never recompute client-side. */

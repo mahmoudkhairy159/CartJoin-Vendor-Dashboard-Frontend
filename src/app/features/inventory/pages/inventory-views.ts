@@ -35,12 +35,17 @@ export function inventoryBalanceColumns(i18n: I18nService): readonly DataTableCo
     {
       key: 'variant_id',
       header: i18n.instant('inventory.list.columns.variant'),
-      cell: (row) => row.variant_name ?? `#${row.variant_id}`,
+      // Named variants are rare in the seeded data; the product name is the
+      // readable fallback (variant 21 OF "Portable Bluetooth Speaker").
+      cell: (row) => row.variant_name ?? row.product_name ?? `#${row.variant_id}`,
     },
     {
       key: 'location_id',
       header: i18n.instant('inventory.list.columns.location'),
-      cell: (row) => `#${row.location_id}`,
+      // The vendor resource emits `location_name`/`location_code`
+      // (denormalised — this guard has no location index to resolve ids
+      // against). Bare id only when the location row is missing.
+      cell: (row) => row.location_name ?? (row.location_code ? `${row.location_code}` : `#${row.location_id}`),
     },
     { key: 'on_hand', header: i18n.instant('inventory.list.columns.onHand'), align: 'end' },
     { key: 'reserved', header: i18n.instant('inventory.list.columns.reserved'), align: 'end' },
