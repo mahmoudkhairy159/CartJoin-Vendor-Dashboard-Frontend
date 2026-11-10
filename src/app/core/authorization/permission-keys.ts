@@ -224,8 +224,30 @@ export const REFERENCE_SURFACE_PERMISSION_KEYS: readonly ReferenceSurfacePermiss
 /** Union of the original catalogue plus this pass's additive block. */
 export type AnyPermissionKey = PermissionKey | ReferenceSurfacePermissionKey;
 
-export function isReferenceSurfacePermissionKey(
+// ---------------------------------------------------------------------------
+// Catalog reference block — appended for the read-only brand/category vendor
+// surfaces (`/brands`, `/categories`), mirroring the ReferenceSurface block
+// above. Sources verified against the backend:
+//   - `Modules/Brand/config/vendor_acl.php` — `brands.show` (the module's
+//     only vendor key; enforced by `vendorPermission:` on the brand routes).
+//   - `Modules/Category` ships no `config/vendor_acl.php` — its vendor routes
+//     are gated by `auth:vendor-api` only, same reasoning as `Modules/Tax`;
+//     `categories.show` exists on the admin/tenant guards and is carried here
+//     so `ENTITY_DESTINATIONS` can stay `satisfies`-checked uniformly.
+// ---------------------------------------------------------------------------
+
+export type CatalogReferencePermissionKey = 'brands.show' | 'categories.show';
+
+export const CATALOG_REFERENCE_PERMISSION_KEYS: readonly CatalogReferencePermissionKey[] = [
+  'brands.show',
+  'categories.show',
+];
+
+/** Every permission key the vendor guard can express, across all blocks. */
+export type VendorPermissionKey = AnyPermissionKey | CatalogReferencePermissionKey;
+
+export function isCatalogReferencePermissionKey(
   value: unknown,
-): value is ReferenceSurfacePermissionKey {
-  return (REFERENCE_SURFACE_PERMISSION_KEYS as readonly unknown[]).includes(value);
+): value is CatalogReferencePermissionKey {
+  return (CATALOG_REFERENCE_PERMISSION_KEYS as readonly unknown[]).includes(value);
 }

@@ -2940,5 +2940,81 @@
   },
   "common": {
     "remove": "Remove"
+  },
+  "brands": {
+    "title": "Brands",
+    "emptyValue": "—",
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "website": "Website",
+      "description": "Description",
+      "sortOrder": "Sort order"
+    },
+    "list": {
+      "title": "Brands",
+      "loading": "Loading brands…",
+      "empty": {
+        "title": "No brands",
+        "description": "No brands are available in this tenant yet."
+      },
+      "error": {
+        "title": "Could not load brands"
+      }
+    },
+    "detail": {
+      "title": "Brand",
+      "loading": "Loading brand…",
+      "summary": "Brand details",
+      "error": {
+        "title": "Could not load the brand"
+      }
+    },
+    "notFound": {
+      "title": "Brand not found",
+      "description": "This brand does not exist or is outside your workspace."
+    },
+    "actions": {
+      "view": "View",
+      "backToList": "Back to brands"
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "emptyValue": "—",
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "parent": "Parent",
+      "description": "Description",
+      "sortOrder": "Sort order"
+    },
+    "list": {
+      "title": "Categories",
+      "loading": "Loading categories…",
+      "empty": {
+        "title": "No categories",
+        "description": "No categories are available in this tenant yet."
+      },
+      "error": {
+        "title": "Could not load categories"
+      }
+    },
+    "detail": {
+      "title": "Category",
+      "loading": "Loading category…",
+      "summary": "Category details",
+      "error": {
+        "title": "Could not load the category"
+      }
+    },
+    "notFound": {
+      "title": "Category not found",
+      "description": "This category does not exist or is outside your workspace."
+    },
+    "actions": {
+      "view": "View",
+      "backToList": "Back to categories"
+    }
   }
 }

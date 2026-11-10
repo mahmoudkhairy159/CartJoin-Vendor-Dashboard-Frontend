@@ -32,6 +32,7 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -115,6 +116,7 @@ import {
     DetailTabContentDirective,
     EmptyStateComponent,
     EntityCardComponent,
+    EntityLinkComponent,
     HasPermissionDirective,
     LocalDateTimePipe,
     PricingTabComponent,

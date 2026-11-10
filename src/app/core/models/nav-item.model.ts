@@ -1,4 +1,4 @@
-import { AnyPermissionKey } from '@core/authorization/permission-keys';
+import { VendorPermissionKey } from '@core/authorization/permission-keys';
 
 /**
  * A sidebar entry, rendered by `SidebarComponent` as Tagus accordion sections:
@@ -15,7 +15,7 @@ export interface NavItem {
   label: string;
   icon: string;
   route?: string;
-  permission?: AnyPermissionKey | readonly AnyPermissionKey[];
+  permission?: VendorPermissionKey | readonly VendorPermissionKey[];
   children?: readonly NavItem[];
   section?: string;
 }

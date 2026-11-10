@@ -1,4 +1,4 @@
-import { PermissionKey } from '@core/authorization/permission-keys';
+import { PermissionKey, VendorPermissionKey } from '@core/authorization/permission-keys';
 
 /**
  * Only implemented, independently guarded detail destinations.
@@ -24,6 +24,8 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  */
 export const ENTITY_DESTINATIONS = {
   product: { path: ['/products'], permission: 'vendor.products.show' },
+  brand: { path: ['/brands'], permission: 'brands.show' },
+  category: { path: ['/categories'], permission: 'categories.show' },
   order: { path: ['/orders'], permission: 'orders.show' },
   invoice: { path: ['/invoices'], permission: 'invoices.show' },
   shipment: { path: ['/shipping'], permission: 'vendor.shipments.show' },
@@ -36,7 +38,7 @@ export const ENTITY_DESTINATIONS = {
   return: { path: ['/returns'], permission: 'returns.show' },
   review: { path: ['/reviews'], permission: 'reviews.show' },
   question: { path: ['/questions'], permission: 'reviews.show' },
-} as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
+} as const satisfies Record<string, { path: readonly string[]; permission: VendorPermissionKey }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;
 

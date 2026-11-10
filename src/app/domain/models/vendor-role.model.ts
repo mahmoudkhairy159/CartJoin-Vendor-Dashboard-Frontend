@@ -1,4 +1,4 @@
-import { AnyPermissionKey } from '@core/authorization/permission-keys';
+import { VendorPermissionKey } from '@core/authorization/permission-keys';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 
 /** Vendor role as returned by staff lists, session endpoints, and role details. */
@@ -8,7 +8,7 @@ export interface VendorRoleListItem {
   name: string;
   permission_type: VendorRolePermissionType;
   /** Included on the signed-in actor and on role details. */
-  permissions?: AnyPermissionKey[] | null;
+  permissions?: VendorPermissionKey[] | null;
 }
 
 /** Full `GET /vendor-roles/{id}` response. */

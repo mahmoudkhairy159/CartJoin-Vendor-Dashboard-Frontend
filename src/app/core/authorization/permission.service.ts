@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { AnyPermissionKey } from './permission-keys';
+import { AnyPermissionKey, VendorPermissionKey } from './permission-keys';
 import { VendorRoleListItem } from '@domain/models/vendor-role.model';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 
@@ -11,12 +11,16 @@ import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-t
  * plumbing without that shared file needing anything beyond its append-only
  * tail block.
  */
-export type PermissionInput = AnyPermissionKey | readonly AnyPermissionKey[] | null | undefined;
+export type PermissionInput =
+  | VendorPermissionKey
+  | readonly VendorPermissionKey[]
+  | null
+  | undefined;
 
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
   /** Mirror the backend's ALL and CUSTOM role grants. */
-  has(role: VendorRoleListItem | null | undefined, key: AnyPermissionKey): boolean {
+  has(role: VendorRoleListItem | null | undefined, key: VendorPermissionKey): boolean {
     if (!role) {
       return false;
     }

@@ -16,7 +16,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, forkJoin, of, tap } from 'rxjs';
 
-import { AnyPermissionKey } from '@core/authorization/permission-keys';
+import { VendorPermissionKey } from '@core/authorization/permission-keys';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -126,7 +126,7 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
       description: this.fb.control<string>('', [Validators.minLength(3), Validators.maxLength(5000)]),
     }),
     permission_type: this.fb.control<VendorRolePermissionType>(VendorRolePermissionType.ALL),
-    permissions: this.fb.control<AnyPermissionKey[]>([]),
+    permissions: this.fb.control<VendorPermissionKey[]>([]),
   });
 
   private readonly selectedPermissionType = toSignal(this.form.controls.permission_type.valueChanges, {
@@ -161,7 +161,7 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   onPermissionsChange(keys: readonly string[]): void {
-    this.form.controls.permissions.setValue(keys as AnyPermissionKey[]);
+    this.form.controls.permissions.setValue(keys as VendorPermissionKey[]);
     this.form.controls.permissions.markAsDirty();
   }
 

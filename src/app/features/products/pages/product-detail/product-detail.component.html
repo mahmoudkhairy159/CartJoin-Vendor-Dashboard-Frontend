@@ -137,7 +137,9 @@
                       {{ 'products.columns.brand' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="auto">{{ current.brand?.name ?? dash() }}</bdi>
+                      <app-entity-link type="brand" [id]="current.brand_id">
+                        <bdi dir="auto">{{ current.brand?.name ?? dash() }}</bdi>
+                      </app-entity-link>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -146,7 +148,13 @@
                       {{ 'products.columns.category' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="auto">{{ categoryNames(current) }}</bdi>
+                      @for (category of current.categories ?? []; track category.id) {
+                        <app-entity-link type="category" [id]="category.id" class="me-2 d-inline-block">
+                          <bdi dir="auto">{{ category.name ?? ('#' + category.id) }}</bdi>
+                        </app-entity-link>
+                      } @empty {
+                        {{ dash() }}
+                      }
                     </dd>
                   </div>
                   <!--

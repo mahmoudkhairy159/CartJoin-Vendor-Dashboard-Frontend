@@ -268,6 +268,18 @@ export const routes: Routes = [
         },
       },
       {
+        path: 'brands',
+        loadChildren: () =>
+          import('@features/brands/brands.routes').then((module) => module.brandsRoutes),
+        data: { title: 'brands.title', breadcrumb: 'brands.title' },
+      },
+      {
+        path: 'categories',
+        loadChildren: () =>
+          import('@features/categories/categories.routes').then((module) => module.categoriesRoutes),
+        data: { title: 'categories.title', breadcrumb: 'categories.title' },
+      },
+      {
         path: 'store-configuration',
         canMatch: [permissionGuard],
         loadChildren: () =>

@@ -1,0 +1,50 @@
+<app-entity-card
+  [title]="'brands.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <!--
+    `BrandController::index` merges `search` into its filter array, so a
+    filter-bar search would be real — but this pass keeps parity with the
+    other read-only reference lists (no search box) until a filter-bar
+    scaffold is wired for query-driven lists.
+  -->
+  <app-list-page
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="(page()?.items?.length ?? 0) > 0"
+    [isFiltered]="false"
+    [loadingLabel]="'brands.list.loading' | translate"
+    [errorTitle]="'brands.list.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    filteredEmptyTestId="brands-filtered-empty"
+    [filteredEmptyTitle]="'brands.list.empty.title' | translate"
+    [filteredEmptyDescription]="'brands.list.empty.description' | translate"
+    [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+    emptyIcon="ri-store-2-line"
+    emptyTestId="brands-empty"
+    [emptyTitle]="'brands.list.empty.title' | translate"
+    [emptyDescription]="'brands.list.empty.description' | translate"
+    (retry)="retry()"
+  >
+    @if (page(); as brandPage) {
+      <app-data-table
+        [columns]="columns()"
+        [data]="brandPage"
+        [tableLabel]="'brands.title' | translate"
+        (pageChange)="applyPage($event)"
+      >
+        <ng-template appDataTableCell="actions" let-row>
+          <a
+            mat-button
+            [attr.data-testid]="'view-brand-' + row.id"
+            [routerLink]="detailLink(row)"
+          >
+            <i class="ri-eye-line" aria-hidden="true"></i>
+            <span>{{ 'brands.actions.view' | translate }}</span>
+          </a>
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
+</app-entity-card>

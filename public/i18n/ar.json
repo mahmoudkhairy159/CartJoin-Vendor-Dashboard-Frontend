@@ -354,8 +354,8 @@
     "taxes": "الضرائب",
     "marketplace": "السوق",
     "catalog": "الكتالوج",
-    "categories": "التصنيفات",
-    "brands": "العلامات التجارية",
+    "categories": "الفئات",
+    "brands": "الماركات",
     "products": "المنتجات",
     "banners": "البنرات",
     "flashSales": "عروض سريعة",
@@ -2940,5 +2940,81 @@
   },
   "common": {
     "remove": "إزالة"
+  },
+  "brands": {
+    "title": "الماركات",
+    "emptyValue": "—",
+    "columns": {
+      "name": "الاسم",
+      "slug": "المعرف",
+      "website": "الموقع الإلكتروني",
+      "description": "الوصف",
+      "sortOrder": "ترتيب العرض"
+    },
+    "list": {
+      "title": "الماركات",
+      "loading": "جارٍ تحميل الماركات…",
+      "empty": {
+        "title": "لا توجد ماركات",
+        "description": "لا توجد ماركات متاحة في هذا المتجر بعد."
+      },
+      "error": {
+        "title": "تعذر تحميل الماركات"
+      }
+    },
+    "detail": {
+      "title": "الماركة",
+      "loading": "جارٍ تحميل الماركة…",
+      "summary": "تفاصيل الماركة",
+      "error": {
+        "title": "تعذر تحميل الماركة"
+      }
+    },
+    "notFound": {
+      "title": "الماركة غير موجودة",
+      "description": "هذه الماركة غير موجودة أو خارج مساحة عملك."
+    },
+    "actions": {
+      "view": "عرض",
+      "backToList": "العودة إلى الماركات"
+    }
+  },
+  "categories": {
+    "title": "الفئات",
+    "emptyValue": "—",
+    "columns": {
+      "name": "الاسم",
+      "slug": "المعرف",
+      "parent": "الفئة الأب",
+      "description": "الوصف",
+      "sortOrder": "ترتيب العرض"
+    },
+    "list": {
+      "title": "الفئات",
+      "loading": "جارٍ تحميل الفئات…",
+      "empty": {
+        "title": "لا توجد فئات",
+        "description": "لا توجد فئات متاحة في هذا المتجر بعد."
+      },
+      "error": {
+        "title": "تعذر تحميل الفئات"
+      }
+    },
+    "detail": {
+      "title": "الفئة",
+      "loading": "جارٍ تحميل الفئة…",
+      "summary": "تفاصيل الفئة",
+      "error": {
+        "title": "تعذر تحميل الفئة"
+      }
+    },
+    "notFound": {
+      "title": "الفئة غير موجودة",
+      "description": "هذه الفئة غير موجودة أو خارج مساحة عملك."
+    },
+    "actions": {
+      "view": "عرض",
+      "backToList": "العودة إلى الفئات"
+    }
   }
 }

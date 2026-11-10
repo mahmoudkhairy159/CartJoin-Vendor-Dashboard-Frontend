@@ -1,0 +1,44 @@
+<app-entity-card
+  [title]="'categories.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <app-list-page
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="(page()?.items?.length ?? 0) > 0"
+    [isFiltered]="false"
+    [loadingLabel]="'categories.list.loading' | translate"
+    [errorTitle]="'categories.list.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    filteredEmptyTestId="categories-filtered-empty"
+    [filteredEmptyTitle]="'categories.list.empty.title' | translate"
+    [filteredEmptyDescription]="'categories.list.empty.description' | translate"
+    [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+    emptyIcon="ri-folder-3-line"
+    emptyTestId="categories-empty"
+    [emptyTitle]="'categories.list.empty.title' | translate"
+    [emptyDescription]="'categories.list.empty.description' | translate"
+    (retry)="retry()"
+  >
+    @if (page(); as categoryPage) {
+      <app-data-table
+        [columns]="columns()"
+        [data]="categoryPage"
+        [tableLabel]="'categories.title' | translate"
+        (pageChange)="applyPage($event)"
+      >
+        <ng-template appDataTableCell="actions" let-row>
+          <a
+            mat-button
+            [attr.data-testid]="'view-category-' + row.id"
+            [routerLink]="detailLink(row)"
+          >
+            <i class="ri-eye-line" aria-hidden="true"></i>
+            <span>{{ 'categories.actions.view' | translate }}</span>
+          </a>
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
+</app-entity-card>

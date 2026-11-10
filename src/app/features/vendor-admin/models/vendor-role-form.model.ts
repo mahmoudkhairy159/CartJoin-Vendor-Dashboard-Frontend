@@ -1,4 +1,4 @@
-import { AnyPermissionKey } from '@core/authorization/permission-keys';
+import { VendorPermissionKey } from '@core/authorization/permission-keys';
 import { VendorRole } from '@domain/models/vendor-role.model';
 import { TranslationMap, TranslationRows } from '@shared/utils/translations';
 
@@ -36,5 +36,5 @@ export interface VendorRolePayload {
   en: { name: string; description: string | null };
   ar: { name: string; description: string | null };
   permission_type: 'all' | 'custom';
-  permissions?: AnyPermissionKey[];
+  permissions?: VendorPermissionKey[];
 }
