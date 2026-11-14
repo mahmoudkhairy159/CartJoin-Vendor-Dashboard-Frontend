@@ -18,7 +18,7 @@
       variant="secondary"
       icon="ri-check-double-line"
       testId="mark-all-as-read"
-      [disabled]="markingAll()"
+      [disabled]="markingAll() || !hasUnread"
       (clicked)="markAllAsRead()"
     >
       {{ 'notifications.inbox.markAllAsRead' | translate }}

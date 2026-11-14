@@ -88,7 +88,12 @@
       <!-- -------------------------------------------------------- Sales --
            The one period-scoped figure on the page. -->
       <div class="col-xl-3 col-sm-6">
-        <app-dashboard-tile widgetKey="sales" [status]="salesStatus()" [skeletonRows]="2">
+        <app-dashboard-tile
+          widgetKey="sales"
+          [status]="salesStatus()"
+          [skeletonRows]="2"
+          [flushContent]="true"
+        >
           <app-stat-card
             class="dashboard-kpi"
             [flat]="true"
@@ -118,7 +123,12 @@
       <!-- --------------------------------------------------- Open orders --
            Current state: `pending|confirmed|processing`, never period-scoped. -->
       <div class="col-xl-3 col-sm-6">
-        <app-dashboard-tile widgetKey="open_orders" [status]="openOrdersStatus()" [skeletonRows]="2">
+        <app-dashboard-tile
+          widgetKey="open_orders"
+          [status]="openOrdersStatus()"
+          [skeletonRows]="2"
+          [flushContent]="true"
+        >
           <app-stat-card
             class="dashboard-kpi"
             [flat]="true"
@@ -144,7 +154,12 @@
 
       <!-- ----------------------------------------------------- Low stock -->
       <div class="col-xl-3 col-sm-6">
-        <app-dashboard-tile widgetKey="low_stock" [status]="lowStockStatus()" [skeletonRows]="2">
+        <app-dashboard-tile
+          widgetKey="low_stock"
+          [status]="lowStockStatus()"
+          [skeletonRows]="2"
+          [flushContent]="true"
+        >
           <app-stat-card
             class="dashboard-kpi"
             [flat]="true"
@@ -177,6 +192,7 @@
           widgetKey="product_review"
           [status]="productReviewStatus()"
           [skeletonRows]="2"
+          [flushContent]="true"
         >
           <app-stat-card
             class="dashboard-kpi"

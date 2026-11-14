@@ -44,8 +44,12 @@
           [previews]="documentPreview()"
           promptKey="vendorProfile.documents.form.dropPrompt"
           hintKey=""
+          inputDescribedBy="document-file-hint"
           (filesSelected)="onFileDropped($event)"
         />
+        <p class="muted-color mt-8 mb-0" id="document-file-hint" data-testid="document-file-hint">
+          {{ 'vendorProfile.documents.form.fileHint' | translate: fileHintParams }}
+        </p>
         @if (fileError(); as message) {
           <p class="app-field-error" role="alert" id="document-file-error">
             {{ message | translate }}

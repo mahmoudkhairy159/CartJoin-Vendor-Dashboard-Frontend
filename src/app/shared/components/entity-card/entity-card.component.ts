@@ -15,12 +15,15 @@ import { MatCardModule } from '@angular/material/card';
   template: `
     <mat-card class="mb-25 tagus-card">
       <mat-card-header>
-        <h5 class="mb-0">
+        <!-- h2 on the h5 scale via the h5 utility class: the page h1 must
+             not skip to h5 (axe heading-order), and the class keeps Tagus's
+             exact card-title look. -->
+        <h2 class="h5 mb-0">
           {{ title() }}
           @if (count() !== null) {
             <span class="gray-color fw-medium">({{ count() }})</span>
           }
-        </h5>
+        </h2>
         <div class="d-flex align-items-center tagus-card-header-actions">
           <ng-content select="[entityCardActions]" />
         </div>

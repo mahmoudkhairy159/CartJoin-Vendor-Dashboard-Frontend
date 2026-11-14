@@ -1,0 +1,19 @@
+url: http://localhost:4200/products/new
+axe-core: 4.12.1  violations: 3  incomplete: 1  passes: 52
+
+[minor] aria-allowed-role: ARIA role should be appropriate for the element (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/aria-allowed-role?application=axeAPI
+  - aside
+[serious] aria-progressbar-name: ARIA progressbar nodes must have an accessible name (2 nodes)
+  https://dequeuniversity.com/rules/axe/4.12/aria-progressbar-name?application=axeAPI
+  - app-entity-select[formcontrolname="brand_id"] > .entity-select.without-icon.tagus-form-group > .mat-mdc-form-field-has-icon-suffix.mat-form-field-hide-placeholder[hiderequiredmarker=""] > .mat-mdc-text-field-wrapper.mdc-text-field.mdc-text-field--filled > .mat-mdc-form-field-flex > .mat-mdc-form-field-icon-suffix > mat-spinner
+  - .entity-multi-picker > app-entity-select > .entity-select.without-icon.tagus-form-group > .mat-mdc-form-field-has-icon-suffix.mat-form-field-hide-placeholder[hiderequiredmarker=""] > .mat-mdc-text-field-wrapper.mdc-text-field.mdc-text-field--filled > .mat-mdc-form-field-flex > .mat-mdc-form-field-icon-suffix > mat-spinner
+[moderate] heading-order: Heading levels should only increase by one (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/heading-order?application=axeAPI
+  - mat-card-header > h5
+
+incomplete (needs manual review):
+[moderate] form-field-multiple-labels: Form field must not have multiple label elements (2 nodes)
+  https://dequeuniversity.com/rules/axe/4.12/form-field-multiple-labels?application=axeAPI
+  - #entity-select-0
+  - #entity-select-1

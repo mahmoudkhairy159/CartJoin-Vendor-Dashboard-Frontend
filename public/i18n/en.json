@@ -933,7 +933,7 @@
       "retry": "Retry",
       "unavailable": "This widget is not available right now.",
       "basis": {
-        "current": "Right now — the period does not change this",
+        "current": "Live data — not period-scoped",
         "period": "Paid orders, {{period}}",
         "allOrders": "All orders, {{period}}"
       },
@@ -1482,6 +1482,12 @@
         "upload": "Upload document"
       },
       "form": {
+        "title": "Upload a document",
+        "fields": {
+          "type": "Document type",
+          "file": "File"
+        },
+        "fileHint": "{{formats}} up to {{maxSize}}.",
         "dropPrompt": "Drop the document here, or click to browse"
       },
       "previewUnavailable": "File unavailable",

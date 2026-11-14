@@ -1,0 +1,24 @@
+url: http://localhost:4200/dashboard
+axe-core: 4.12.1  violations: 2  incomplete: 1  passes: 48
+
+[minor] aria-allowed-role: ARIA role should be appropriate for the element (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/aria-allowed-role?application=axeAPI
+  - aside
+[moderate] heading-order: Heading levels should only increase by one (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/heading-order?application=axeAPI
+  - mat-card[data-testid="dashboard-widget-sales_trend"] > mat-card-header > .dashboard-tile__heading[_ngcontent-ng-c2210813779=""] > h5
+
+incomplete (needs manual review):
+[serious] color-contrast: Elements must meet minimum color contrast ratio thresholds (18 nodes)
+  https://dequeuniversity.com/rules/axe/4.12/color-contrast?application=axeAPI
+  - #mat-button-toggle-0-button > .mat-button-toggle-label-content
+  - #mat-button-toggle-1-button > .mat-button-toggle-label-content
+  - #mat-button-toggle-2-button > .mat-button-toggle-label-content
+  - .apexcharts-xaxis-label[x="0"][y="254.73000000000002"] > tspan
+  - text[x="83.74910888671874"] > tspan
+  - text[x="167.4982177734375"] > tspan
+  - text[x="251.24732666015626"] > tspan
+  - text[x="334.99643554687503"] > tspan
+  - text[x="418.7455444335938"] > tspan
+  - text[x="502.4946533203126"] > tspan
+  … and 8 more nodes

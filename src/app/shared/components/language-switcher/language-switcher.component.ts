@@ -137,9 +137,12 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
         color: var(--whiteColor);
       }
 
+      // Accent fill + on-accent ink (6.7:1). The previous pale-amber fill
+      // with white text measured ~1.9:1 — axe colour-contrast flagged the
+      // active pill on every auth page in dark appearance.
       .language-switcher .is-active {
-        color: var(--whiteColor);
-        background-color: var(--heraBlueColor);
+        color: var(--appOnAccentColor);
+        background-color: var(--appAccentFillColor);
       }
     }
 

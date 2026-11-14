@@ -99,12 +99,18 @@ const PICKED_ZOOM = 15;
               id="location-picker-search"
               [value]="searchText()"
               [attr.aria-label]="'locationPicker.searchLabel' | translate"
+              [attr.aria-busy]="searching() ? 'true' : null"
               [placeholder]="'locationPicker.searchPlaceholder' | translate"
               [matAutocomplete]="placesAuto"
               (input)="onSearchInput($event)"
             />
             @if (searching()) {
-              <mat-spinner class="location-picker-dialog__search-spinner" diameter="18" />
+              <!-- Decorative: the search input announces its own busy state. -->
+              <mat-spinner
+                class="location-picker-dialog__search-spinner"
+                diameter="18"
+                aria-hidden="true"
+              />
             }
 
             <mat-autocomplete

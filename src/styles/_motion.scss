@@ -37,12 +37,11 @@
    `<input>`/`<textarea>`/`<select>` or the mat-select trigger, inside the
    rounded border. Buttons, chips, links, checkboxes and radios that happen to
    sit inside a field (datepicker toggle, suffix icon buttons, chip rows) are
-   *not* listed, so they keep the global ring. */
-:focus-visible {
-    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
-    outline-offset: 2px;
-    border-radius: 4px;
-}
+   *not* listed, so they keep the global ring.
+
+   The ring itself lives in `styles.scss` ("Keyboard focus ring") — the one
+   declaration, since a plain duplicate here could never win its `!important`
+   and only muddied where the value came from. */
 
 /* `!important` here only because this app's global ring (`styles.scss`, the
    "Keyboard focus ring" rule) carries `!important` of its own to beat Tagus's

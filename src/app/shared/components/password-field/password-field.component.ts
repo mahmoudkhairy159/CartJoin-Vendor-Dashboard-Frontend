@@ -43,6 +43,10 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
         hideRequiredMarker
         [class.mat-form-field-invalid]="!!error()"
       >
+        <!-- Standalone ngModel: this component owns its value through its
+             value input and valueChange output. Without it, the inner ngModel
+             tries to register with a host FormGroupDirective (NG01354) when
+             the field is projected into a reactive form, e.g. the staff form. -->
         <input
           matInput
           [id]="inputId"
@@ -50,6 +54,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
           [type]="visible() ? 'text' : 'password'"
           [disabled]="disabled()"
           [required]="required()"
+          [ngModelOptions]="{ standalone: true }"
           [ngModel]="value()"
           (ngModelChange)="setValue($event)"
           [attr.autocomplete]="autocomplete()"

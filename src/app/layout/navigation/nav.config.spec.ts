@@ -1,4 +1,5 @@
 import {
+  CATALOG_REFERENCE_PERMISSION_KEYS,
   PERMISSION_KEYS,
   REFERENCE_SURFACE_PERMISSION_KEYS,
 } from '@core/authorization/permission-keys';
@@ -34,16 +35,18 @@ const UNGATED_ROUTES: readonly string[] = [
 ];
 
 /**
- * Both generated catalogues. `permission-keys.ts` deliberately keeps the
+ * All three generated catalogues. `permission-keys.ts` deliberately keeps the
  * reference-surface keys (`vendor.configs.show`, `faqs.show`, `settings.show`…)
- * in a second const rather than widening `PermissionKey`, and exposes
- * `AnyPermissionKey` for consumers that accept either. A nav entry may
- * legitimately be gated on either catalogue, so this assertion spans both —
- * checking only `PERMISSION_KEYS` would reject a real, backend-verified key.
+ * and the catalog reference keys (`brands.show`, `categories.show`) in separate
+ * additive consts rather than widening `PermissionKey`, and exposes
+ * `AnyPermissionKey` as their union. A nav entry may legitimately be gated on
+ * any catalogue, so this assertion spans all three — checking only
+ * `PERMISSION_KEYS` would reject a real, backend-verified key.
  */
 const KNOWN_PERMISSION_KEYS: readonly string[] = [
   ...PERMISSION_KEYS,
   ...REFERENCE_SURFACE_PERMISSION_KEYS,
+  ...CATALOG_REFERENCE_PERMISSION_KEYS,
 ];
 
 describe('NAV_ITEMS vendor information architecture', () => {

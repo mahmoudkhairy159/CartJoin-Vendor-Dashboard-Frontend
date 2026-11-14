@@ -69,14 +69,9 @@
 /* ---- KPI row ---------------------------------------------------------
    A KPI tile is a state wrapper around one `app-stat-card`, so the tile's
    own card chrome would double the card already inside it: the header is
-   absent by input (no `title`), and the content padding is zeroed here.
-
-   The card's own frame is dropped through its `[flat]` input rather than by
-   reaching in with `::ng-deep` — the component owns its chrome, this page
-   only says it is nested. */
-.dashboard-kpis ::ng-deep .dashboard-tile .mat-mdc-card-content {
-  padding: 0;
-}
+   absent by input (no `title`), the tile's content padding drops through
+   its `[flushContent]` input, and the stat card's frame through `[flat]` —
+   the components own their chrome, this page only says so. */
 
 /* The drill-through inside each KPI card. Sized to the 44px touch floor —
    it is the one interactive element in the tile. */

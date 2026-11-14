@@ -23,7 +23,9 @@ import { MatButtonModule } from '@angular/material/button';
         [class.app-inline-state__icon--danger]="tone() === 'danger'"
         aria-hidden="true"
       ></i>
-      <h5 class="mb-0" [id]="titleId">{{ title() }}</h5>
+      <!-- h3 on the h5 scale: state blocks sit under their card's heading,
+           and a bare h5 after it skipped heading levels (axe heading-order). -->
+      <h3 class="h5 mb-0" [id]="titleId">{{ title() }}</h3>
       @if (message()) {
         <p class="muted-color mb-0">{{ message() }}</p>
       }

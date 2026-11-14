@@ -1,0 +1,14 @@
+url: http://localhost:4200/notifications/inbox
+axe-core: 4.12.1  violations: 2  incomplete: 1  passes: 47
+
+[minor] aria-allowed-role: ARIA role should be appropriate for the element (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/aria-allowed-role?application=axeAPI
+  - aside
+[moderate] heading-order: Heading levels should only increase by one (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/heading-order?application=axeAPI
+  - mat-card-header > h5
+
+incomplete (needs manual review):
+[serious] link-in-text-block: Links must be distinguishable without relying on color (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/link-in-text-block?application=axeAPI
+  - .breadcrumb-item:nth-child(1) > a[routerlink="/dashboard"][href$="dashboard"]

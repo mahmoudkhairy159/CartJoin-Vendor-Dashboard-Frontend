@@ -105,7 +105,9 @@ export class DataTableActionsDirective {}
     @if (hasHeader()) {
       <mat-card class="tagus-card">
         <mat-card-header>
-          <h5 class="mb-0"><ng-content select="[appDataTableTitle]" /></h5>
+          <!-- h3 on the h5 scale: sits under the enclosing card's h2 (entity
+               card / dashboard tile) in the heading order. -->
+          <h3 class="h5 mb-0"><ng-content select="[appDataTableTitle]" /></h3>
           <div class="d-flex align-items-center">
             <ng-content select="[appDataTableActions]" />
           </div>

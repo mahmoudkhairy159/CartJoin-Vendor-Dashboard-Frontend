@@ -90,6 +90,32 @@ describe('AvatarFieldComponent', () => {
     expect(component.previewUrl()).toBeNull();
   });
 
+  // A logo field has no display name to shorten — the preview used to render
+  // `personInitials`' bare "?" and read as a broken image.
+  it('falls back to a media glyph when there is no image and no display name', () => {
+    fixture.componentRef.setInput('currentImageUrl', null);
+    fixture.componentRef.setInput('displayName', '');
+    fixture.detectChanges();
+
+    const preview = query('.avatar-field__preview');
+    expect(preview?.querySelector('img')).toBeNull();
+    expect(preview?.querySelector('.avatar-field__initials')?.tagName.toLowerCase()).toBe('i');
+    expect(preview?.textContent?.trim()).not.toBe('?');
+  });
+
+  it('still renders initials in the preview when a display name is present', () => {
+    fixture.componentRef.setInput('currentImageUrl', null);
+    fixture.componentRef.setInput('displayName', 'Nile Supplies');
+    fixture.detectChanges();
+
+    expect(query('.avatar-field__preview .avatar-field__initials')?.textContent?.trim()).toBe(
+      'NS',
+    );
+    expect(query('.avatar-field__preview .avatar-field__initials')?.tagName.toLowerCase()).toBe(
+      'span',
+    );
+  });
+
   it('prefers the stored image until a new one is picked', () => {
     fixture.componentRef.setInput('currentImageUrl', 'https://cdn.example.com/a.png');
     expect(component.previewUrl()).toBe('https://cdn.example.com/a.png');

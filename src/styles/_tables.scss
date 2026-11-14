@@ -44,18 +44,29 @@
         margin-bottom: 0;
       }
 
+      // Each field is a `div > span.label + span.value` pair in the markup
+      // (data-table renders them inline, so "BuyerDemo Customer" used to
+      // glue together). Row layout: muted label, then the value, one line
+      // where it fits, wrapping inside the value's box when it doesn't.
+      > div {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        min-width: 0;
+
+        + div {
+          margin-top: 8px;
+        }
+      }
+
       .tagus-table-card-label {
+        flex: 0 0 auto;
         font-size: 13px;
         color: var(--paragraphColor);
-        margin-bottom: 2px;
       }
       .tagus-table-card-value {
         color: var(--blackColor);
-        margin-bottom: 10px;
-
-        &:last-child {
-          margin-bottom: 0;
-        }
+        min-width: 0;
       }
     }
   }

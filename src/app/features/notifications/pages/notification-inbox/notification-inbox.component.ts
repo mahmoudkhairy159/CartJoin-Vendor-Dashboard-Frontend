@@ -114,6 +114,12 @@ export class NotificationInboxComponent implements OnInit {
   get isFiltered() {
     return this.list.isFiltered;
   }
+  /** The visible page has at least one unread row — otherwise "mark all" is
+   *  a no-op and the toolbar button stays disabled (an empty or all-read
+   *  inbox used to offer the action anyway). */
+  get hasUnread(): boolean {
+    return (this.page()?.items ?? []).some((row) => !row.is_read);
+  }
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }

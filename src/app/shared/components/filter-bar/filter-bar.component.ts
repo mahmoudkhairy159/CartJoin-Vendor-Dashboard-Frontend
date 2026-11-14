@@ -808,13 +808,16 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
         max-width: none;
       }
 
+      // One toolbar row on phones: the compact icon-only pill, then the
+      // search filling the rest. (The labels are hidden below — a stretched
+      // 243px icon-only pill read as a broken empty box.)
       .filter-bar__group {
-        width: 100%;
+        width: auto;
+        flex: 0 0 auto;
       }
 
       .filter-bar__pill {
-        flex: 1 1 auto;
-        justify-content: center;
+        flex: 0 0 auto;
       }
 
       .filter-bar__pill-label {
@@ -822,7 +825,9 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       }
 
       .filter-bar__search {
-        width: 100%;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 140px;
         max-width: none;
         margin-inline-start: 0;
       }

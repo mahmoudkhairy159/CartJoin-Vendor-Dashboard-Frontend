@@ -36,8 +36,9 @@ import { I18nService } from '@core/i18n/i18n.service';
         <!-- Focus lands here on mount: every auth screen is a fresh route, so
              moving focus to the new heading announces the step change instead
              of leaving screen-reader attention on the previous screen's
-             submit button. -->
-        <h2 class="mb-0" tabindex="-1" #heading>{{ title() }}</h2>
+             submit button. An h1 (not h2): the auth layout has no other
+             heading, and axe page-has-heading-one flagged these screens. -->
+        <h1 class="mb-0" tabindex="-1" #heading>{{ title() }}</h1>
         @if (subtitle()) {
           <p class="muted-color">{{ subtitle() }}</p>
         }
@@ -89,7 +90,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     .title {
       margin-bottom: 28px;
 
-      h2 {
+      h1 {
         font-size: 26px;
       }
 
@@ -122,7 +123,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       .title {
         margin-bottom: 20px;
 
-        h2 {
+        h1 {
           font-size: 21px;
         }
 

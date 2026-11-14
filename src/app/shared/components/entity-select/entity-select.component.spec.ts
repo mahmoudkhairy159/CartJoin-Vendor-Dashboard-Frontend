@@ -129,9 +129,13 @@ describe('EntitySelectComponent', () => {
     expect(entitySelect().displayOption(null)).toBe('');
   });
 
-  it('shows a select caret instead of stacking a placeholder on the value', () => {
+  // The placeholder text moved onto the input itself (no second mat-label —
+  // axe form-field-multiple-labels): it guides while empty and hides the
+  // moment the value lands, so it never stacks on top of the value.
+  it('shows guiding placeholder text and a select caret, with exactly one label', () => {
     const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
-    expect(input.getAttribute('placeholder')).toBeNull();
+    expect(input.getAttribute('placeholder')).toBe('Search roles');
+    expect(input.labels?.length).toBe(1);
     expect(fixture.nativeElement.querySelector('.entity-select__chevron')).not.toBeNull();
   });
 

@@ -1135,8 +1135,8 @@ button {
                                     height: 30px;
                                 }
                                 .badge {
-                                    color: #14B8A6;
-                                    background: rgba(0, 182, 155, 0.1);
+                                    color: var(--appPositiveColor);
+                                    background: var(--appPositiveSoftColor);
 
                                     &.pending {
                                         color: #EE368C;
@@ -1507,8 +1507,8 @@ button {
                                                         background: rgba(238, 54, 140, 0.1);
                                                     }
                                                     &.passed {
-                                                        color: #14B8A6;
-                                                        background: rgba(0, 182, 155, 0.1);
+                                                        color: var(--appPositiveColor);
+                                                        background: var(--appPositiveSoftColor);
                                                     }
                                                 }
                                                 &:nth-child(2) {
@@ -1766,6 +1766,16 @@ quill-editor {
             }
             a {
                 color: var(--paragraphColor);
+                // Colour alone can't carry "this is a link" here (axe
+                // link-in-text-block): a quiet underline adds a non-colour
+                // affordance while staying muted against the page title.
+                text-decoration: underline;
+                text-decoration-color: color-mix(
+                    in srgb,
+                    var(--paragraphColor) 55%,
+                    transparent
+                );
+                text-underline-offset: 3px;
 
                 &:hover {
                     color: var(--heraBlueColor);
@@ -4967,10 +4977,13 @@ body.dark-theme {
 // App semantic tokens: derived from Tagus palette, shared by feature SCSS
 @include meta.load-css("./styles/tokens");
 
-// Keyboard focus ring (DoD a11y; Tagus does not define one globally)
+// Keyboard focus ring (DoD a11y; Tagus does not define one globally). This is
+// THE global ring — `_motion.scss` no longer repeats it. `!important` only to
+// override Tagus's outline resets.
 :focus-visible {
-    outline: 2px solid var(--heraBlueColor) !important; // Override Tagus outline resets.
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor) !important;
     outline-offset: 2px;
+    border-radius: 4px;
 }
 
 // Material form fields opt out of the ring above on their own bare

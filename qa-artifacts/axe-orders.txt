@@ -1,0 +1,9 @@
+url: http://localhost:4200/orders
+axe-core: 4.12.1  violations: 2  incomplete: 0  passes: 47
+
+[minor] aria-allowed-role: ARIA role should be appropriate for the element (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/aria-allowed-role?application=axeAPI
+  - aside
+[moderate] heading-order: Heading levels should only increase by one (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/heading-order?application=axeAPI
+  - mat-card-header > h5

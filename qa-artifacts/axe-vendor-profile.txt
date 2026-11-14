@@ -1,0 +1,9 @@
+url: http://localhost:4200/vendor-profile
+axe-core: 4.12.1  violations: 2  incomplete: 0  passes: 12
+
+[moderate] landmark-one-main: Document should have one main landmark (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/landmark-one-main?application=axeAPI
+  - html
+[moderate] page-has-heading-one: Page should contain a level-one heading (1 node)
+  https://dequeuniversity.com/rules/axe/4.12/page-has-heading-one?application=axeAPI
+  - html

@@ -80,24 +80,15 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           }
         </label>
       }
-      <mat-form-field
-        appearance="fill"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
-        [floatLabel]="searchText() ? 'always' : 'auto'"
-      >
-        <!-- Form mode: floating label only — a matching input placeholder stacks
-             on top of the value when MatAutocomplete briefly writes a non-string
-             selection. floatLabel is driven off the text signal because the
-             value arrives through a value binding: MatInput recomputes its empty
-             state from user events only, so a programmatic write (restoring a
-             filter from the URL, resolving a label by id) would otherwise leave
-             the label sitting on top of the value.
-             Compact / filter-bar mode: no mat-label (41px fields have no room to
-             float one). Placeholder shows only while empty, matching mat-select. -->
-        @if (!compact()) {
-          <mat-label>{{ placeholder() }}</mat-label>
-        }
+      <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+        <!-- No mat-label in either mode: the outer label above is the field's
+             one label, and a second one (axe form-field-multiple-labels) made
+             screen readers announce the field twice. The placeholder text
+             lives on the input itself, so it hides the moment the value
+             lands — which also removes the MatAutocomplete stacking bug the
+             old floatLabel dance worked around: a programmatic write
+             (restoring a filter from the URL, resolving a label by id) used
+             to leave a floating label sitting on top of the value. -->
         <input
           matInput
           type="text"
@@ -106,7 +97,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [disabled]="disabled()"
           [required]="required()"
           [attr.aria-label]="compact() ? label() : null"
-          [attr.placeholder]="compactPlaceholder()"
+          [attr.placeholder]="compact() ? compactPlaceholder() : placeholder()"
           [matAutocomplete]="autocomplete"
           #autocompleteTrigger="matAutocompleteTrigger"
           [attr.aria-busy]="loading() ? 'true' : null"
@@ -116,7 +107,9 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           (blur)="markTouched()"
         />
         @if (loading()) {
-          <mat-spinner matSuffix diameter="18" />
+          <!-- Decorative: the input announces its own busy state, so an
+               unnamed progressbar must not leak into the a11y tree. -->
+          <mat-spinner matSuffix diameter="18" aria-hidden="true" />
         } @else {
           <!-- Same caret family as mat-select; toggles the panel closed without a pick. -->
           <i

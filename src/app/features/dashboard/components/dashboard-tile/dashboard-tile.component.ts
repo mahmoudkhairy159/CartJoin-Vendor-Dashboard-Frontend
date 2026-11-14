@@ -38,12 +38,13 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
     <mat-card
       class="tagus-card mb-25 dashboard-tile"
       [class.dashboard-tile--flush]="flush()"
+      [class.dashboard-tile--flush-content]="flushContent()"
       [attr.data-testid]="'dashboard-widget-' + widgetKey()"
     >
       @if (title(); as heading) {
         <mat-card-header class="border-bottom">
           <div class="dashboard-tile__heading">
-            <h5 class="mb-0">{{ heading }}</h5>
+            <h2 class="h5 mb-0">{{ heading }}</h2>
             @if (subtitle(); as copy) {
               <span class="dashboard-tile__subtitle gray-color">{{ copy }}</span>
             }
@@ -128,6 +129,10 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
       padding-bottom: 0;
     }
 
+    .dashboard-tile--flush-content mat-card-content {
+      padding: 0;
+    }
+
     .dashboard-tile__subtitle {
       font-size: 12.5px;
     }
@@ -153,6 +158,11 @@ export class DashboardTileComponent {
   readonly subtitle = input<string | null>(null);
   /** Drops the body's horizontal padding, for a tile whose body is a table. */
   readonly flush = input(false);
+
+  /** Zero the content padding entirely — for tiles whose body is a single
+   *  `app-stat-card` that carries its own spacing (the KPI row), so the page
+   *  no longer reaches in with `::ng-deep`. */
+  readonly flushContent = input(false);
   readonly errorMessage = input('errors.generic');
   readonly skeletonRows = input(3);
   readonly retry = output<void>();

@@ -13,6 +13,8 @@ const balance = (overrides: Partial<InventoryBalance> = {}): InventoryBalance =>
   variant_name: 'Large / Red',
   sku: 'TEE-L-RED',
   location_id: 3,
+  location_name: 'Main warehouse',
+  location_code: 'WH-MAIN',
   on_hand: 10,
   reserved: 2,
   available: 8,
@@ -32,11 +34,14 @@ describe('inventoryBalanceColumns', () => {
     expect(keys).toContain('sku');
   });
 
-  it('renders the variant name, falling back to the id when absent', () => {
+  // a57e462: the variant names the goods — variant label first, then the
+  // product name, and only a bare "#id" when neither resolved.
+  it('renders the variant name, falling back to product name, then the id', () => {
     const column = inventoryBalanceColumns(i18n).find((c) => c.key === 'variant_id');
 
     expect(column?.cell?.(balance())).toBe('Large / Red');
-    expect(column?.cell?.(balance({ variant_name: null }))).toBe('#12');
+    expect(column?.cell?.(balance({ variant_name: null }))).toBe('Cotton tee');
+    expect(column?.cell?.(balance({ variant_name: null, product_name: null }))).toBe('#12');
   });
 
   it('renders the sku, falling back to the empty placeholder', () => {

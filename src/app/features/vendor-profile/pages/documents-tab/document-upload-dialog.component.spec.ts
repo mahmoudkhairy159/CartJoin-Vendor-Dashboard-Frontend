@@ -41,16 +41,20 @@ describe('DocumentUploadDialogComponent', () => {
 
     expect(hint).not.toBeNull();
     expect(component.fileHintParams).toEqual({ formats: 'PDF, JPG, PNG, WebP', maxSize: '15 MB' });
-    expect(
-      root().querySelector('[data-testid="document-file-input"]')?.getAttribute('aria-describedby'),
-    ).toContain('document-file-hint');
+    // The native input lives inside app-file-drop-zone; the dialog links the
+    // hint to it through the zone's `inputDescribedBy` input.
+    expect(root().querySelector('#document-file')?.getAttribute('aria-describedby')).toContain(
+      'document-file-hint',
+    );
   });
 
+  // The shared drop zone renders the chosen document's name in its own
+  // preview figure (a file icon plus the name, since PDFs have no thumbnail).
   it('echoes the chosen filename back', () => {
     component.onFileChange(changeEvent(file('trade-license.pdf', 'application/pdf', 1024)));
     fixture.detectChanges();
 
-    expect(root().querySelector('[data-testid="document-file-selected"]')?.textContent).toContain(
+    expect(root().querySelector('.file-drop-zone__preview-name')?.textContent).toContain(
       'trade-license.pdf',
     );
   });

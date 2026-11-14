@@ -123,4 +123,32 @@ describe('NotificationInboxComponent', () => {
     expect(cell?.getAttribute('title')).toBe(long);
     expect(fixture.nativeElement.querySelector('[data-testid="notification-open-3"]')).not.toBeNull();
   });
+
+  // An all-read (or empty) page makes "mark all as read" a no-op — the
+  // button used to stay enabled and look actionable.
+  it('disables mark-all-as-read when the page has no unread rows', async () => {
+    const read = { ...notification('done'), is_read: true };
+    api.listMine.mockReturnValue(of(page([read])));
+
+    const fixture = await build();
+    const button: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      'button[data-testid="mark-all-as-read"]',
+    );
+
+    expect(button).not.toBeNull();
+    expect(button?.disabled).toBe(true);
+  });
+
+  it('enables mark-all-as-read while at least one row is unread', async () => {
+    api.listMine.mockReturnValue(
+      of(page([{ ...notification('new'), is_read: false }, { ...notification('old'), is_read: true }])),
+    );
+
+    const fixture = await build();
+    const button: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      'button[data-testid="mark-all-as-read"]',
+    );
+
+    expect(button?.disabled).toBe(false);
+  });
 });

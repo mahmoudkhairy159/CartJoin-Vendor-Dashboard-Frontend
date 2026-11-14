@@ -670,3 +670,37 @@ body.dark-theme .workspace-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel {
     }
   }
 }
+
+/*
+ * Jump-to-page autocomplete — the header search pill's panel (panelClass on
+ * the mat-autocomplete in layout/nav-search). Each option carries this app's
+ * hit row: page icon, page label, then the sidebar section the page lives in
+ * as end-aligned muted metadata, so long section names never crowd the label.
+ */
+.nav-search-panel.mat-mdc-autocomplete-panel {
+  .nav-search__hit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+
+    > i {
+      flex: 0 0 auto;
+      color: var(--appMutedTextColor);
+    }
+  }
+
+  .nav-search__hit-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-search__hit-section {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    padding-inline-start: 12px;
+    color: var(--appMutedTextColor);
+  }
+}

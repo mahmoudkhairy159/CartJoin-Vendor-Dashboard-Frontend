@@ -79,13 +79,15 @@ interface NavSection {
     '(document:keydown.escape)': 'closeDrawer()',
   },
   template: `
-    <aside
+    <!-- A nav element, not aside+role: aside is a complementary landmark and
+         axe aria-allowed-role rejects the role override on it; nav carries the
+         navigation landmark natively. -->
+    <nav
       class="sidebar-area bg-white box-shadow"
       [class.active]="collapse.collapsed()"
       [class.dark-sidebar]="theme.state().sidebarDark"
       [class.right-sidebar]="theme.state().sidebarRight"
       [class.hide-sidebar]="theme.state().sidebarHidden"
-      role="navigation"
       [attr.aria-label]="'nav.primary' | translate"
     >
       <div class="logo bg-white">
@@ -235,7 +237,7 @@ interface NavSection {
           </ng-template>
         </div>
       </div>
-    </aside>
+    </nav>
     @if (drawerOpen()) {
       <div class="sidebar-scrim" aria-hidden="true" (click)="collapse.close()"></div>
     }

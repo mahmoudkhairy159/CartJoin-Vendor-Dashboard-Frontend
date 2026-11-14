@@ -33,6 +33,11 @@ export class FileDropZoneComponent {
   readonly promptKey = input<string>('products.form.gallery.add');
   readonly hintKey = input<string>('');
 
+  /** `aria-describedby` for the native input — lets a caller link hint or
+   *  error text that lives outside this zone (the input is encapsulated
+   *  here, so only the caller knows those ids). */
+  readonly inputDescribedBy = input<string | null>(null);
+
   /** Image previews (object URLs) rendered inside the zone; empty = none. */
   readonly previews = input<readonly { url: string; name: string }[]>([]);
 

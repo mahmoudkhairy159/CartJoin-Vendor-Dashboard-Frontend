@@ -17,6 +17,13 @@
         min-width: 0;
         flex: 0 1 auto;
 
+        // Let the jump-to-page pill shrink before the right-side cluster can
+        // ever slide underneath it (see the 1200–1599px ladder below).
+        app-nav-search {
+            min-width: 0;
+            flex: 0 1 auto;
+        }
+
         .burger-menu {
             padding: 0;
             border: none;
@@ -131,9 +138,11 @@
     .header-right-side {
         padding-left: 0;
         list-style-type: none;
+        min-width: 0;
 
         li {
             margin-right: 15px;
+            min-width: 0;
 
             .btn {
                 width: 45px;
@@ -336,13 +345,15 @@
                 background-color: #1b1b1e;
                 color: #828690;
             }
+            // Colours only — NO width here. The width (300px base, then the
+            // 1200–1599px ladder's 240/260px) is decided by theme-agnostic
+            // rules: this block's extra class made 300px out-specify the
+            // ladder and re-overlap the right-side icons in dark mode only.
             .search-box {
-                width: 300px;
-    
                 .input-search {
                     background-color: #1b1b1e;
                     color: var(--whiteColor);
-                    
+
                     &::placeholder {
                         color: #828690;
                     }
@@ -396,13 +407,15 @@
                 background-color: #1b1b1e;
                 color: #828690;
             }
+            // Colours only — NO width here. The width (300px base, then the
+            // 1200–1599px ladder's 240/260px) is decided by theme-agnostic
+            // rules: this block's extra class made 300px out-specify the
+            // ladder and re-overlap the right-side icons in dark mode only.
             .search-box {
-                width: 300px;
-    
                 .input-search {
                     background-color: #1b1b1e;
                     color: var(--whiteColor);
-                    
+
                     &::placeholder {
                         color: #828690;
                     }
@@ -1184,8 +1197,15 @@
 
 }
 
-/* Min width 1200px to Max width 1399px */
-@media only screen and (min-width: 1200px) and (max-width: 1399px) {
+/*
+ * 1200–1599px geometry: the sidebar offset steps down to 265px and the
+ * search pill to 240px (260px again from 1400px). The right-side width
+ * shedding for this range — date chip hidden, workspace label truncated,
+ * profile name yielding ≤1399px — lives AFTER the unconditional header-polish
+ * block near the end of this file, where it wins the cascade; a rule here
+ * would be silently dead. ≥1600px keeps the untouched Tagus layout.
+ */
+@media only screen and (min-width: 1200px) and (max-width: 1599px) {
 
     .header-area {
         left: 265px;
@@ -1201,46 +1221,12 @@
                 width: 240px;
             }
         }
-        .header-right-side {
-            li {
-                .date-btn {
-                    font-size: 14px;
-                    padding: {
-                        top: 11px;
-                        left: 38px;
-                        right: 15px;
-                        bottom: 11px;
-                    };
-                    i {
-                        left: 15px;
-                    }
-                }
-                .profile-btn {
-                    font-size: 13px !important;
-                    padding: 1px 15px 1px 50px;
-    
-                    img,
-                    .profile-avatar {
-                        width: 40px;
-                        height: 40px;
-                    }
-                    .fw-semibold {
-                        margin-top: 4px;
-                        font-size: 14.5px;
-                    }
-                    &::before {
-                        bottom: 2px;
-                        font-size: 11px;
-                    }
-                }
-            }
-        }
         &.active {
             left: 85px;
         }
         &.right-sidebar {
             right: 265px;
-    
+
             &.active {
                 right: 85px;
             }
@@ -1269,26 +1255,6 @@
                     };
                 }
             }
-            .header-right-side {
-                li {
-                    .date-btn {
-                        padding: {
-                            right: 38px;
-                            left: 15px;
-                        };
-                        i {
-                            left: auto;
-                            right: 15px;
-                        }
-                    }
-                    .profile-btn {
-                        padding: {
-                            left: 15px;
-                            right: 50px;
-                        };
-                    }
-                }
-            }
             &.active {
                 left: 25px;
                 right: 85px;
@@ -1296,7 +1262,7 @@
             &.right-sidebar {
                 right: 25px;
                 left: 265px;
-        
+
                 &.active {
                     right: 25px;
                     left: 85px;
@@ -1305,6 +1271,22 @@
             &.hide-sidebar {
                 right: 85px;
                 left: 25px;
+            }
+        }
+    }
+
+}
+
+/* 1400–1599px: with the date gone there is room to breathe — widen the
+   search pill back up. (The workspace label keeps the 170px cap set by the
+   after-polish 1200–1599 block below; a wider cap declared here would lose
+   the cascade at equal specificity.) */
+@media only screen and (min-width: 1400px) and (max-width: 1599px) {
+
+    .header-area {
+        .header-left-side {
+            .search-box {
+                width: 260px;
             }
         }
     }
@@ -1484,6 +1466,47 @@
             }
         }
     }
+}
+
+/*
+ * 1200–1599px width shedding, kept AFTER the unconditional header-polish
+ * block above so its rules win the cascade at equal specificity. The full
+ * right-side cluster needs ~920px and this range offers ~520–740px, so
+ * without these rules the first three icon buttons overflow LEFT under the
+ * search pill (flex-end + nowrap). Shed in a defined order: the decorative
+ * date chip first, then the workspace label truncates (the full name is
+ * already the button's title), then the profile name yields at ≤1399px
+ * (the avatar with initials stays; the account menu is one click away).
+ */
+@media only screen and (min-width: 1200px) and (max-width: 1599px) {
+
+    .header-area .header-right-side {
+        li.header-date-item {
+            display: none;
+        }
+
+        li .store-chip__label {
+            max-width: 170px;
+        }
+    }
+
+}
+
+@media only screen and (min-width: 1200px) and (max-width: 1399px) {
+
+    // Same selector shape as the polish block's `.profile-copy { display:
+    // block }` plus its own `.header-profile-trigger` class — it wins on
+    // specificity, so the hide must too. Visually hidden, NOT display: none:
+    // the copy is the profile button's only accessible name (the avatar is
+    // aria-hidden), and the ≤767px block below already established this exact
+    // sr-only technique for the same reason.
+    .header-area .header-right-side li .profile-btn.header-profile-trigger .profile-copy {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        clip-path: inset(50%);
+    }
+
 }
 
 @media only screen and (max-width: 1399px) {

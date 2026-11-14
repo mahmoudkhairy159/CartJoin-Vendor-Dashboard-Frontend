@@ -39,8 +39,12 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       <div class="avatar-field__preview" aria-hidden="true">
         @if (previewUrl(); as url) {
           <img [src]="url" alt="" />
-        } @else {
+        } @else if (hasInitials()) {
           <span class="avatar-field__initials">{{ initials() }}</span>
+        } @else {
+          <!-- No display name to shorten (e.g. a logo field) — a bare "?"
+               circle read as a broken image, so fall back to a media glyph. -->
+          <i class="ri-image-line avatar-field__initials"></i>
         }
       </div>
 
@@ -305,6 +309,10 @@ export class AvatarFieldComponent {
   readonly previewUrl = computed(() => this.objectUrl() ?? this.currentImageUrl());
 
   readonly initials = computed(() => personInitials(this.displayName()));
+
+  /** False when there is no name to shorten, so the preview can fall back to
+   *  a glyph instead of `personInitials`' bare "?" placeholder. */
+  readonly hasInitials = computed(() => this.initials() !== '?');
 
   constructor() {
     this.destroyRef.onDestroy(() => this.revoke());
