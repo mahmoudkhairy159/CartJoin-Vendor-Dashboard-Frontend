@@ -19,6 +19,12 @@ export interface Payout {
   id: number;
   vendor_id: number;
   settlement_id: number;
+  /**
+   * Eager-loaded on index and show — the payout number's parent settlement,
+   * so the detail page labels the link with a readable reference ("SETTLE-…")
+   * instead of "#1".
+   */
+  settlement?: { id: number; settlement_number: string } | null;
   payout_number: string;
   currency_id: number;
   /** `whenLoaded` — absent when the relation was not eager-loaded. */

@@ -93,6 +93,37 @@ export class PayoutDetailComponent {
     id: this.payout()?.settlement_id ?? null,
   }));
 
+  /**
+   * Readable settlement reference for the fact's link text — the settlement
+   * number when the embed resolved, otherwise the bare `#id`.
+   */
+  readonly settlementLabel = computed(() => {
+    const record = this.payout();
+    if (!record) {
+      return '';
+    }
+    return record.settlement?.settlement_number ?? `#${record.settlement_id}`;
+  });
+
+  /**
+   * Two keys, mirroring commission-detail's order subtitle: the settlement
+   * number reads without a `#`, so the named embed uses the plain-named key
+   * and only the id fallback keeps the `#`.
+   */
+  readonly settlementSubtitle = translatedComputed(() => {
+    const record = this.payout();
+    if (!record) {
+      return '';
+    }
+    return record.settlement?.settlement_number
+      ? this.i18n.instant('settlements.payouts.detail.settlementSubtitleNamed', {
+          settlementNumber: record.settlement.settlement_number,
+        })
+      : this.i18n.instant('settlements.payouts.detail.settlementSubtitle', {
+          id: record.settlement_id,
+        });
+  });
+
   readonly transferredAt = computed(() =>
     formatBackendUtcDateTime(this.payout()?.transferred_at ?? null, this.locale, 'long', this.dash()),
   );

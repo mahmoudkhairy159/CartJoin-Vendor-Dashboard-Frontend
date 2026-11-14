@@ -1045,7 +1045,12 @@
       "paymentStatus": "الدفع",
       "shippingStatus": "الشحن",
       "vendorTotal": "نصيبك",
-      "grandTotal": "إجمالي الطلب"
+      "grandTotal": "إجمالي الطلب",
+      "invoice": "الفاتورة",
+      "customer": "العميل",
+      "currency": "العملة",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث"
     },
     "filters": {
       "status": "الحالة",
@@ -1062,7 +1067,7 @@
         "description": "ربما تم حذفه، أو لا تنتمي أي من عناصره إلى متجرك."
       },
       "backToList": "العودة إلى الطلبات",
-      "summary": "الملخص",
+      "summary": "ملخص الطلب",
       "items": "العناصر",
       "noItems": "لا توجد عناصر خاصة بك في هذا الطلب.",
       "shippingAddress": "عنوان الشحن",
@@ -1093,7 +1098,30 @@
         "overview": "نظرة عامة",
         "items": "العناصر",
         "shipping": "الشحن",
-        "timeline": "السجل الزمني"
+        "timeline": "السجل الزمني",
+        "addresses": "العناوين"
+      },
+      "money": "المقاييس",
+      "timing": "التوقيت",
+      "paidAt": "تاريخ الدفع",
+      "refundedTotal": "إجمالي المسترد",
+      "units": "الوحدات",
+      "totals": "المبالغ",
+      "tender": "وسائل الدفع",
+      "tenderHint": "يجب أن يساوي مجموع بطاقة الهدايا والمحفظة والدفع الخارجي المبلغ المستحق.",
+      "amounts": {
+        "payableTotal": "المبلغ المستحق",
+        "giftCardTotal": "بطاقة الهدايا",
+        "walletTotal": "المحفظة",
+        "externalPaymentDue": "الدفع الخارجي المستحق"
+      },
+      "addresses": {
+        "shipping": "عنوان الشحن",
+        "empty": "لا يوجد عنوان مسجل لهذا الطلب."
+      },
+      "timeline": {
+        "empty": "لا توجد تغييرات حالة مسجلة لهذا الطلب.",
+        "systemActor": "النظام"
       }
     },
     "items": {
@@ -1101,7 +1129,9 @@
       "sku": "رمز المنتج",
       "unitPrice": "سعر الوحدة",
       "quantity": "الكمية",
-      "lineTotal": "إجمالي السطر"
+      "lineTotal": "إجمالي السطر",
+      "unitDiscount": "الخصم",
+      "tax": "الضريبة"
     },
     "totals": {
       "subtotal": "الإجمالي الفرعي",
@@ -1137,6 +1167,13 @@
     },
     "actions": {
       "view": "عرض"
+    },
+    "actors": {
+      "admin": "مشرف المنصة",
+      "tenant_admin": "مشرف المستأجر",
+      "vendor_admin": "مشرف البائع",
+      "user": "العميل",
+      "unknown": "جهة غير معروفة"
     }
   },
   "products": {
@@ -1180,6 +1217,7 @@
       "brand": "العلامة التجارية",
       "status": "الحالة",
       "sku": "رمز المنتج",
+      "createdAt": "تاريخ الإنشاء",
       "updatedAt": "آخر تحديث",
       "type": "النوع"
     },
@@ -2465,6 +2503,7 @@
         },
         "backToList": "العودة إلى المدفوعات",
         "settlementSubtitle": "تسوية رقم {{id}}",
+        "settlementSubtitleNamed": "تسوية {{settlementNumber}}",
         "amount": "المبلغ",
         "summary": "الملخص",
         "fields": {
@@ -2519,7 +2558,9 @@
       "7": "مقيدة جزئيًا بإشعار دائن"
     },
     "actions": {
-      "viewDetails": "عرض التفاصيل"
+      "viewDetails": "عرض التفاصيل",
+      "print": "طباعة",
+      "download": "تنزيل"
     },
     "details": {
       "title": "تفاصيل الفاتورة",
@@ -2539,7 +2580,58 @@
       "invoiceTotal": "إجمالي الفاتورة (كل البائعين)",
       "dueAt": "تاريخ الاستحقاق",
       "paidAt": "تاريخ السداد",
-      "viewOrder": "عرض الطلب"
+      "viewOrder": "عرض الطلب",
+      "readOnly": "الفواتير تُنشأ تلقائيًا للقراءة فقط.",
+      "details": "المراجع والتواريخ",
+      "summaryCard": "ملخص الفاتورة",
+      "customer": "العميل",
+      "currency": "العملة",
+      "issuedAt": "تاريخ الإصدار",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث",
+      "series": "السلسلة",
+      "pdf": "PDF",
+      "masthead": {
+        "invoiceNumber": "رقم الفاتورة"
+      },
+      "parties": {
+        "from": "من",
+        "to": "إلى",
+        "taxId": "الرقم الضريبي"
+      },
+      "orders": {
+        "title": "الطلبات في هذه الفاتورة",
+        "hint": "تغطي هذه الفاتورة طلب متجرك.",
+        "orderNumber": "الطلب",
+        "status": "الحالة",
+        "shippingStatus": "الشحن",
+        "subtotal": "المجموع الفرعي",
+        "tax": "الضريبة",
+        "shipping": "الشحن",
+        "grandTotal": "إجمالي الطلب",
+        "empty": "لا يوجد طلب مرتبط بهذه الفاتورة."
+      },
+      "totals": {
+        "title": "إجماليات الفاتورة",
+        "yourSubtotal": "مجموعك الفرعي",
+        "yourDiscount": "خصومات بنودك",
+        "yourTax": "ضريبتك",
+        "dueAmount": "المبلغ المستحق",
+        "dueNote": "لفاتورة الفاتورة كاملة، لجميع البائعين."
+      },
+      "snapshots": {
+        "billing": "إلى (المشتري)",
+        "issuer": "من (المُصدر)",
+        "hint": "القيم المثبتة عند إصدار الفاتورة.",
+        "empty": "لا شيء مسجل."
+      },
+      "tabs": {
+        "snapshots": "اللقطات"
+      },
+      "items": {
+        "discount": "الخصم",
+        "tax": "الضريبة"
+      }
     },
     "columns": {
       "invoiceNumber": "رقم الفاتورة",
@@ -2551,6 +2643,17 @@
     "filters": {
       "status": "الحالة",
       "searchHint": "ابحث في الفواتير"
+    },
+    "series": {
+      "standard": "فاتورة قياسية",
+      "creditNote": "إشعار دائن",
+      "proforma": "فاتورة مبدئية"
+    },
+    "pdf": {
+      "ready": "ملف PDF جاهز",
+      "pending": "بانتظار ملف PDF",
+      "hint": "يُنشأ من المنصة عند إصدار الفاتورة.",
+      "printToPdf": "اختر «الحفظ بصيغة PDF» في نافذة الطباعة لتنزيل هذه الفاتورة."
     }
   },
   "reviews": {
@@ -2972,6 +3075,10 @@
       "title": "الماركة",
       "loading": "جارٍ تحميل الماركة…",
       "summary": "تفاصيل الماركة",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "products": "المنتجات"
+      },
       "error": {
         "title": "تعذر تحميل الماركة"
       }
@@ -3010,6 +3117,10 @@
       "title": "الفئة",
       "loading": "جارٍ تحميل الفئة…",
       "summary": "تفاصيل الفئة",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "products": "المنتجات"
+      },
       "error": {
         "title": "تعذر تحميل الفئة"
       }
@@ -3021,6 +3132,43 @@
     "actions": {
       "view": "عرض",
       "backToList": "العودة إلى الفئات"
+    }
+  },
+  "detailPresentation": {
+    "summary": "الملخص",
+    "copy": "نسخ القيمة",
+    "copied": "تم النسخ",
+    "copyFailed": "تعذر النسخ"
+  },
+  "payments": {
+    "title": "المدفوعات",
+    "emptyValue": "—",
+    "list": {
+      "empty": {
+        "title": "لا توجد مدفوعات مسجلة لهذا الطلب."
+      }
+    },
+    "columns": {
+      "provider": "المزود",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "refundedAmount": "المسترد",
+      "paidAt": "تاريخ الدفع"
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "awaitingConfirmation": "بانتظار التأكيد",
+      "pendingApproval": "بانتظار الموافقة",
+      "paid": "مدفوع",
+      "failed": "فاشل",
+      "refunded": "مسترد",
+      "partialRefund": "استرداد جزئي"
+    },
+    "provider": {
+      "cod": "الدفع عند الاستلام",
+      "bankTransfer": "تحويل بنكي",
+      "paymob": "بايموب",
+      "systemCredit": "رصيد النظام"
     }
   }
 }

@@ -1045,7 +1045,12 @@
       "paymentStatus": "Payment",
       "shippingStatus": "Shipping",
       "vendorTotal": "Your share",
-      "grandTotal": "Order total"
+      "grandTotal": "Order total",
+      "invoice": "Invoice",
+      "customer": "Customer",
+      "currency": "Currency",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
     },
     "filters": {
       "status": "Status",
@@ -1062,7 +1067,7 @@
         "description": "It may have been removed, or none of its items belong to your store."
       },
       "backToList": "Back to orders",
-      "summary": "Summary",
+      "summary": "Order summary",
       "items": "Items",
       "noItems": "This order has no items of yours.",
       "shippingAddress": "Shipping address",
@@ -1093,7 +1098,30 @@
         "overview": "Overview",
         "items": "Items",
         "shipping": "Shipping",
-        "timeline": "Timeline"
+        "timeline": "Timeline",
+        "addresses": "Addresses"
+      },
+      "money": "Metrics",
+      "timing": "Timing",
+      "paidAt": "Paid",
+      "refundedTotal": "Refunded total",
+      "units": "Units",
+      "totals": "Amounts",
+      "tender": "Payment tender",
+      "tenderHint": "How the customer settled the invoice — gift card and wallet credit first, the balance paid externally.",
+      "amounts": {
+        "payableTotal": "Payable total",
+        "giftCardTotal": "Gift card",
+        "walletTotal": "Wallet",
+        "externalPaymentDue": "External payment due"
+      },
+      "addresses": {
+        "shipping": "Shipping address",
+        "empty": "No address on file for this order."
+      },
+      "timeline": {
+        "empty": "No status changes recorded yet.",
+        "systemActor": "System"
       }
     },
     "items": {
@@ -1101,7 +1129,9 @@
       "sku": "SKU",
       "unitPrice": "Unit price",
       "quantity": "Qty",
-      "lineTotal": "Line total"
+      "lineTotal": "Line total",
+      "unitDiscount": "Discount",
+      "tax": "Tax"
     },
     "totals": {
       "subtotal": "Subtotal",
@@ -1137,6 +1167,13 @@
     },
     "actions": {
       "view": "View"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Unknown actor"
     }
   },
   "products": {
@@ -1180,6 +1217,7 @@
       "brand": "Brand",
       "status": "Status",
       "sku": "SKU",
+      "createdAt": "Created",
       "updatedAt": "Updated",
       "type": "Type"
     },
@@ -2465,6 +2503,7 @@
         },
         "backToList": "Back to payouts",
         "settlementSubtitle": "Settlement #{{id}}",
+        "settlementSubtitleNamed": "Settlement {{settlementNumber}}",
         "amount": "Amount",
         "summary": "Summary",
         "fields": {
@@ -2519,7 +2558,9 @@
       "7": "Partially credited"
     },
     "actions": {
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "print": "Print",
+      "download": "Download"
     },
     "details": {
       "title": "Invoice details",
@@ -2539,7 +2580,58 @@
       "invoiceTotal": "Invoice total (all vendors)",
       "dueAt": "Due",
       "paidAt": "Paid",
-      "viewOrder": "View order"
+      "viewOrder": "View order",
+      "readOnly": "Invoices are system-generated and read-only.",
+      "details": "References & dates",
+      "summaryCard": "Invoice summary",
+      "customer": "Customer",
+      "currency": "Currency",
+      "issuedAt": "Issued",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "series": "Series",
+      "pdf": "PDF",
+      "masthead": {
+        "invoiceNumber": "Invoice number"
+      },
+      "parties": {
+        "from": "Bill from",
+        "to": "Bill to",
+        "taxId": "Tax registration number"
+      },
+      "orders": {
+        "title": "Orders in this purchase",
+        "hint": "This invoice covers this order from your store.",
+        "orderNumber": "Order",
+        "status": "Status",
+        "shippingStatus": "Shipping",
+        "subtotal": "Subtotal",
+        "tax": "Tax",
+        "shipping": "Shipping",
+        "grandTotal": "Order total",
+        "empty": "No order is attached to this invoice."
+      },
+      "totals": {
+        "title": "Invoice totals",
+        "yourSubtotal": "Your subtotal",
+        "yourDiscount": "Your line discounts",
+        "yourTax": "Your tax",
+        "dueAmount": "Due amount",
+        "dueNote": "For the whole invoice, all vendors."
+      },
+      "snapshots": {
+        "billing": "Bill to (buyer)",
+        "issuer": "Bill from (issuer)",
+        "hint": "Values frozen when the invoice was issued.",
+        "empty": "Nothing recorded."
+      },
+      "tabs": {
+        "snapshots": "Snapshots"
+      },
+      "items": {
+        "discount": "Discount",
+        "tax": "Tax"
+      }
     },
     "columns": {
       "invoiceNumber": "Invoice #",
@@ -2551,6 +2643,17 @@
     "filters": {
       "status": "Status",
       "searchHint": "Search invoices"
+    },
+    "series": {
+      "standard": "Standard invoice",
+      "creditNote": "Credit note",
+      "proforma": "Proforma"
+    },
+    "pdf": {
+      "ready": "PDF ready",
+      "pending": "PDF pending",
+      "hint": "Generated by the platform when issued.",
+      "printToPdf": "Choose “Save as PDF” in the print dialog to download this invoice."
     }
   },
   "reviews": {
@@ -2972,6 +3075,10 @@
       "title": "Brand",
       "loading": "Loading brand…",
       "summary": "Brand details",
+      "tabs": {
+        "overview": "Overview",
+        "products": "Products"
+      },
       "error": {
         "title": "Could not load the brand"
       }
@@ -3010,6 +3117,10 @@
       "title": "Category",
       "loading": "Loading category…",
       "summary": "Category details",
+      "tabs": {
+        "overview": "Overview",
+        "products": "Products"
+      },
       "error": {
         "title": "Could not load the category"
       }
@@ -3021,6 +3132,43 @@
     "actions": {
       "view": "View",
       "backToList": "Back to categories"
+    }
+  },
+  "detailPresentation": {
+    "summary": "Summary",
+    "copy": "Copy value",
+    "copied": "Copied",
+    "copyFailed": "Copy failed"
+  },
+  "payments": {
+    "title": "Payments",
+    "emptyValue": "—",
+    "list": {
+      "empty": {
+        "title": "No payments recorded for this order."
+      }
+    },
+    "columns": {
+      "provider": "Provider",
+      "amount": "Amount",
+      "status": "Status",
+      "refundedAmount": "Refunded",
+      "paidAt": "Paid at"
+    },
+    "status": {
+      "pending": "Pending",
+      "awaitingConfirmation": "Awaiting confirmation",
+      "pendingApproval": "Pending approval",
+      "paid": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "partialRefund": "Partly refunded"
+    },
+    "provider": {
+      "cod": "Cash on delivery",
+      "bankTransfer": "Bank transfer",
+      "paymob": "Paymob",
+      "systemCredit": "System credit"
     }
   }
 }

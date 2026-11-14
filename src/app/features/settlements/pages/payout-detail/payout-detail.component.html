@@ -16,7 +16,7 @@
       [recordId]="record.id"
       [title]="record.payout_number"
       [subtitleReference]="settlementReference()"
-      [subtitle]="'settlements.payouts.detail.settlementSubtitle' | translate: { id: record.settlement_id }"
+      [subtitle]="settlementSubtitle()"
       icon="ri-bank-card-line"
     >
       <ng-container detailHeaderChips>
@@ -62,7 +62,7 @@
             </dt>
             <dd>
               <app-entity-link type="settlement" [id]="record.settlement_id">
-                <bdi dir="ltr">#{{ record.settlement_id }}</bdi>
+                <bdi dir="ltr">{{ settlementLabel() }}</bdi>
               </app-entity-link>
             </dd>
           </div>
