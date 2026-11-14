@@ -89,7 +89,9 @@ describe('TaxListComponent', () => {
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('[data-testid="view-tax-2"]')).not.toBeNull();
-    expect(host.textContent).toContain('taxes.actions.view');
+    // The row action renders through the shared app-row-action with the
+    // unified label key.
+    expect(host.textContent).toContain('common.view');
     expect(host.textContent).not.toContain('reviews.actions.view');
   });
 });
