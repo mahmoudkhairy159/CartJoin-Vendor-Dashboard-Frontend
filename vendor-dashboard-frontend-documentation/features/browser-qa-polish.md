@@ -393,6 +393,30 @@ vite overlays) and leaves two red specs (`catalogue.spec` — the WIP
 references `products.columns.createdAt`, which is not in the catalogues yet —
 and a product-detail tab-stamping test). Both are theirs to finish.
 
+## Seventh pass (payout settlement reference, 2026-11-14)
+
+The payout detail Settlement fact (and header subtitle) read `#1`: the
+vendor PayoutResource carried only `settlement_id`. Fixed with the repo
+precedent (Shipment embeds `order {id, order_number}`):
+
+- backend (`CartJoin-Backend` b1313ac7): `Vendor/PayoutResource` embeds
+  `settlement {id, settlement_number}` via `whenLoaded(settlement)`,
+  eager-loaded on index and show alongside `currency` (both belongsTo).
+- frontend (1c90d74): the fact link and the header subtitle label with the
+  settlement number (`SETTLE-SHOWCASE-006-001`), falling back to `#id`
+  when the embed is absent; i18n adds
+  `settlements.payouts.detail.settlementSubtitleNamed` (en/ar parity).
+
+**Verified:** the embed measured live in the API response; 3 new
+payout-detail specs cover the named label, the `/settlements/:id` link,
+and the no-embed fallback (all green). Browser-level confirmation of the
+rendered text was blocked this pass — a separate session was actively
+refactoring order/invoice/product surfaces in the same tree and it did not
+compile while they worked (errors attributed entirely to those files;
+zero in the files this pass touched). The code path is the one the specs
+pin, so the rendered label follows the embed this pass verified at the
+API boundary.
+
 ## Verified sound, left alone
 
 Status chips, skeletons, empty/filtered-empty/error/404/403 states, form 422
