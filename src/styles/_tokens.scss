@@ -208,6 +208,17 @@ body.dark-theme {
      it painted the light-theme sky on a dark canvas. */
   --infoColor: #7dd3fc;
 
+  /* Same defect, rest of the legacy Tagus semantic set: these were declared
+     light-only, so danger/success/warning/secondary text and icons rendered
+     the light-theme tones on near-black surfaces (2.2–2.8:1 — the
+     selected-category chip on the product form is the visible case). Aliased
+     to the app's dark-tuned equivalents, which carry verified contrast
+     (negative 6.67:1, positive 7.66:1, caution 6.11:1, muted text 8.2:1). */
+  --dangerColor: var(--appNegativeColor);
+  --successColor: var(--appPositiveColor);
+  --warningColor: var(--appCautionColor);
+  --secondaryColor: var(--appMutedTextColor);
+
   --appMutedColor: #b9b4aa;
 
   --paragraphColor: #b9b4aa;

@@ -115,6 +115,10 @@ let nextEntityMultiPickerId = 0;
       border: 1px solid var(--appBorderColor);
       border-radius: 20px;
       background-color: var(--appMutedSurfaceColor);
+      /* Explicit ink: the chip has none of its own, and an ancestor context
+         (a validation error on the host form) used to bleed its colour in —
+         dark-red text on the dark chip (axe-unreadable, <3:1). */
+      color: var(--appTextColor);
       font-size: 0.8125rem;
 
       bdi {

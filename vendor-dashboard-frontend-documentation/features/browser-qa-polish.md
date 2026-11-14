@@ -331,6 +331,68 @@ warnings, full suite **872/872**, `environment.development.ts` restored.
 Testing again used the local seeded backend (deployed API still 530); all
 local servers stopped afterwards.
 
+## Sixth pass (selected-category chip contrast, 2026-11-14)
+
+**Reported bug:** on the product form's Categories multi-picker, the selected
+category chip ("#17" with its remove button) rendered dark-red text on the
+dark chip surface — well below WCAG AA.
+
+**Root cause (two layers):**
+
+1. `.entity-multi-picker__chip` declared no `color` of its own, so the chip
+   inherited whatever ink its ancestor context carried (on the edit screen, a
+   validation-error context paints `--dangerColor`).
+2. That token had **no dark-theme value**: `--dangerColor: #be123c` is a
+   light-theme rose (6.3:1 on white) that measures **~2.7:1** on the dark
+   chip — the same missing-override defect the Bootstrap-shaped `infoColor`
+   had before its Wave-1 fix, present in the rest of the legacy Tagus
+   semantic set.
+
+**Fix (at the source):**
+
+- `src/styles/_tokens.scss`: the dark theme now aliases the legacy semantic
+  set to the app's dark-tuned tokens — `--dangerColor: var(--appNegativeColor)`
+  (6.67:1), `--successColor: var(--appPositiveColor)` (7.66:1),
+  `--warningColor: var(--appCautionColor)` (6.11:1),
+  `--secondaryColor: var(--appMutedTextColor)` (8.2:1). This covers every
+  danger/success/warning/secondary read across 17 files plus ~23 inline
+  `var(--dangerColor)` usages, not just the chip.
+- `entity-multi-picker.component.ts`: the chip now sets
+  `color: var(--appTextColor)` explicitly, so no ancestor context (validation
+  error, alert tone) can bleed its ink into chips again.
+
+**Verified live** (local seeded backend; Northstar, product form):
+
+- dark chip: `rgb(185, 180, 170)` on `rgb(27, 27, 30)` = **8.32:1**; remove
+  button same ink; light chip 6.41:1.
+- Reproduced the reported scenario by injecting `color: #be123c` on the
+  picker's parent: the chip kept its explicit ink (8.32:1) — immune.
+- `--dangerColor` probed in both themes: dark `rgb(251, 113, 133)`
+  (lightened rose), light `rgb(190, 18, 60)` — alias confirmed.
+- Danger alert (form 422) renders the dark-tuned rose over its 16% tint
+  (~5.9:1 composited; the token comment records 6.67:1 against the card).
+
+**Audit of the same bug class (chips, badges, tags, colored labels):**
+
+- `filter-bar__chip` (active filter chips): explicit `var(--appTextColor)` on
+  `--appControlSurfaceColor` — sound in both themes.
+- `status-chip`: soft-background + ink token pairs
+  (`app*SoftColor` + `app*Color`), all dark-tuned with verified contrast —
+  sound; no hand-rolled badge markup found in feature templates (the
+  `badge.text-bg-light` Bootstrap pill was already restyled by the earlier
+  audit).
+- Token-set diff (light vs dark declarations in `_tokens.scss`): **zero
+  light-only tokens remain** after this pass — every declared token now has a
+  dark value, so the class of bug cannot recur through a missing override.
+
+Scope note: this pass ran while a separate in-progress change
+(`status-timeline` / `actor-reference`, order-detail and product-views edits)
+was being written in the same working tree by another session. Those files
+were not touched; their mid-write state broke `ng serve` twice (transient
+vite overlays) and leaves two red specs (`catalogue.spec` — the WIP
+references `products.columns.createdAt`, which is not in the catalogues yet —
+and a product-detail tab-stamping test). Both are theirs to finish.
+
 ## Verified sound, left alone
 
 Status chips, skeletons, empty/filtered-empty/error/404/403 states, form 422
