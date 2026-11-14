@@ -1,0 +1,42 @@
+@let current = record();
+<app-summary-strip [recordId]="record().id" [label]="'detailPresentation.summary' | translate">
+  <!--
+    The vendor's own share leads (Σ line_total over this vendor's lines) — the
+    figure the vendor reconciles against. The umbrella total follows with its
+    all-vendors label so the two scopes never read as one figure.
+  -->
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
+    <dd>
+      <bdi dir="ltr">{{ current.vendor_line_subtotal | money: currencyCode() }}</bdi>
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'invoices.details.invoiceTotal' | translate }}</dt>
+    <dd>
+      <bdi dir="ltr">{{ current.invoice_grand_total | money: currencyCode() }}</bdi>
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'invoices.columns.status' | translate }}</dt>
+    <dd>
+      @if (current.status !== null && current.status !== undefined) {
+        <app-status-chip
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusTone()"
+        />
+      } @else {
+        <bdi dir="ltr">{{ emptyValue() }}</bdi>
+      }
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'invoices.details.dueAt' | translate }}</dt>
+    <dd>
+      <bdi dir="ltr">
+        <app-relative-date [value]="current.due_at" [empty]="emptyValue()" />
+      </bdi>
+    </dd>
+  </div>
+</app-summary-strip>

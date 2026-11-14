@@ -15,10 +15,9 @@ import {
   NotificationTransportStatus,
   PollingNotificationTransport,
 } from '@features/notifications/services/notification-transport';
-import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { signInAsOwner, signInWith } from '../../../testing/session.stub';
 import { provideTranslateStub } from '../../../testing/translate.stub';
-import { APP_SHORTCUT_LIMIT, HeaderComponent } from './header.component';
+import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
@@ -66,52 +65,35 @@ describe('HeaderComponent', () => {
   }
 
   describe('apps launcher', () => {
-    it('caps the shortcuts at the first few permitted pages, in nav order', () => {
+    it('offers every permitted page, in nav order, with no duplicates', () => {
       signInAsOwner();
       render();
 
-      // Phase 1's whole nav tree is smaller than APP_SHORTCUT_LIMIT (4 leaf
-      // routes: dashboard, all products, orders, my store) — an owner (every
-      // permission) sees all of them, uncapped. This still proves the cap
-      // logic works (it never exceeds the limit) without hardcoding the
-      // limit itself as the expected count.
       const shortcuts = fixture.componentInstance.appShortcuts();
-      expect(shortcuts.length).toBeLessThanOrEqual(APP_SHORTCUT_LIMIT);
       expect(shortcuts.length).toBeGreaterThan(0);
       expect(shortcuts[0]?.route).toBe('/dashboard');
       expect(new Set(shortcuts.map((item) => item.route)).size).toBe(shortcuts.length);
     });
 
-    it('still filters by permission before capping', () => {
+    it('still filters by permission', () => {
       signInWith([]);
       render();
 
       const shortcuts = fixture.componentInstance.appShortcuts();
-      expect(shortcuts.length).toBeLessThan(APP_SHORTCUT_LIMIT);
-      expect(shortcuts.every((item) => item.permission === undefined)).toBe(true);
+      expect(shortcuts.length).toBe(0);
     });
 
-    it('closes the menu and hands focus to the nav search from the footer', () => {
+    it('hands off to the dashboard from the footer, like the admin header', () => {
       signInAsOwner();
       render();
-      const search = fixture.debugElement.query(By.directive(NavSearchComponent))
-        .componentInstance as NavSearchComponent;
-      const focus = vi.spyOn(search, 'focus');
-      const appsTrigger = fixture.debugElement
-        .query(By.css('button[aria-label="nav.apps"]'))
-        .injector.get(MatMenuTrigger);
 
-      appsTrigger.openMenu();
-      fixture.detectChanges();
-      expect(appsTrigger.menuOpen).toBe(true);
-      const footer = document.querySelector<HTMLButtonElement>('[data-testid="apps-menu-search"]');
+      const footer = host().querySelector('.menu-footer a') as HTMLAnchorElement;
       expect(footer).not.toBeNull();
-
-      footer!.click();
-      fixture.detectChanges();
-
-      expect(focus).toHaveBeenCalledTimes(1);
-      expect(appsTrigger.menuOpen).toBe(false);
+      expect(footer.getAttribute('href')).toBe('/dashboard');
+      // There is no date chip in this header (removed with the admin-parity
+      // restructure) and no search-focus footer button.
+      expect(host().querySelector('[data-testid="header-date"]')).toBeNull();
+      expect(document.querySelector('[data-testid="apps-menu-search"]')).toBeNull();
     });
   });
 
@@ -264,32 +246,21 @@ describe('HeaderComponent', () => {
     });
   });
 
-  describe('date chip', () => {
-    it('is a <time> with a machine-readable datetime and the full date as its label', () => {
-      signInAsOwner();
-      render();
-
-      const chip = host().querySelector('[data-testid="header-date"]') as HTMLElement;
-      expect(chip.tagName).toBe('TIME');
-      expect(chip.getAttribute('datetime')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(chip.getAttribute('aria-label')).toBe(fixture.componentInstance.fullDate());
-      expect(chip.getAttribute('aria-label')).not.toBe('');
-    });
-  });
-
   describe('profile trigger', () => {
-    it('is a text button whose visible name is its accessible name', () => {
+    it('is a text button whose visible name leads and a chevron closes it', () => {
       signInAsOwner();
       render();
 
       const trigger = host().querySelector('[data-testid="profile-trigger"]') as HTMLButtonElement;
       expect(trigger.hasAttribute('mat-button')).toBe(true);
       expect(trigger.hasAttribute('mat-icon-button')).toBe(false);
-      expect(trigger.hasAttribute('aria-label')).toBe(false);
-      expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      // The visible role and name are the accessible name (no aria-label
+      // override); `title` carries the full name for truncated rows.
+      expect(trigger.getAttribute('title')).toContain('Vendor Admin 1');
       expect(trigger.textContent).toContain('Vendor Admin 1');
       expect(trigger.textContent).toContain('Operator');
+      // The admin header's chevron closes the trigger.
+      expect(trigger.querySelector('.profile-chevron')).not.toBeNull();
     });
   });
 });

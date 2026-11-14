@@ -1,5 +1,6 @@
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { MoneyCurrency } from '@domain/models/currency.model';
+import { VendorPayment } from '@domain/models/payment.model';
 
 /**
  * An invoice, as seen through the vendor-api surface —
@@ -64,6 +65,8 @@ export interface InvoiceVendorOrder {
 export interface Invoice {
   id: number;
   invoice_number: string;
+  /** String-backed enum value: `standard` | `credit_note` | `proforma`. */
+  series: string | null;
   status: InvoiceStatus;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */
   status_label: string | null;
@@ -80,11 +83,28 @@ export interface Invoice {
   currency_id: number | null;
   /** `whenLoaded` — absent rather than null when the relation was not loaded. */
   currency?: MoneyCurrency | null;
+
+  // WHOLE-INVOICE HEADER FIGURES (all vendors' lines on the umbrella invoice,
+  // admin's own column names verbatim). Shown only next to explicitly
+  // all-vendors labels — never as the vendor's share.
+  subtotal: string;
+  discount_total: string;
+  tax_total: string;
+  shipping_total: string;
+  tax_rate: string;
+  /** Informational only — there is no vendor PDF route, so never a link. */
+  pdf_ready: boolean;
+
   /**
-   * **This vendor's share.** A bcmath sum (scale 2) of this vendor's own
-   * lines' `line_total`, computed server-side. Never a float, never another
-   * vendor's money.
+   * **This vendor's share**: bcmath sums (scale 2) over this vendor's own
+   * lines, computed server-side (the build-up: gross subtotal → line
+   * discounts → tax, landing on `vendor_line_subtotal`). Never a float,
+   * never another vendor's money.
    */
+  vendor_subtotal: string;
+  vendor_discount_total: string;
+  vendor_tax_total: string;
+  /** Σ(line_total) — tax-inclusive, the figure the vendor reconciles against. */
   vendor_line_subtotal: string;
   /**
    * **The whole invoice, every vendor on it.** Named so it can never be
@@ -100,6 +120,11 @@ export interface Invoice {
 /** `GET /invoices/{id}` — `Vendor/Invoice/InvoiceResource`. */
 export interface InvoiceDetail extends Invoice {
   issuer_snapshot: Record<string, unknown> | null;
+  /**
+   * The umbrella invoice's money trail (`payments.invoice_id`) — invoice-level
+   * reference data, gateway-identifier-redacted (vendor PaymentResource).
+   */
+  payments?: VendorPayment[];
   items: InvoiceDetailItem[];
   orders: InvoiceVendorOrder[];
   created_at: string | null;

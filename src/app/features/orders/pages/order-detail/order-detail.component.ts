@@ -1,51 +1,81 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  LOCALE_ID,
   computed,
   inject,
-  signal,
 } from '@angular/core';
-import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
+import { ToastService } from '@core/notifications/toast.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { ToastService } from '@core/notifications/toast.service';
 import { OrderStatus } from '@domain/enums/order-status';
-import { Order, canTransitionOrder, isTerminalOrderStatus } from '@domain/models/order.model';
+import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
+import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
+import {
+  Order,
+  OrderItem,
+  OrderShippingAddress,
+  canTransitionOrder,
+  isTerminalOrderStatus,
+} from '@domain/models/order.model';
+import { VendorPayment } from '@domain/models/payment.model';
 import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
-import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import {
   DetailTabContentDirective,
   DetailTabDescriptor,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusTimelineComponent,
+  StatusTimelineEntry,
+} from '@shared/components/status-timeline/status-timeline.component';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
-import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
-import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { OrdersApiService } from '../../services/orders-api.service';
+import {
+  orderStatusLabels,
+  orderUnitCount,
+  paymentStatusLabels,
+  shippingStatusLabels,
+} from '../order-views';
+import {
+  orderPaymentStatusVariant,
+  orderShippingStatusVariant,
+  orderStatusVariant,
+  paymentRowStatusVariant,
+} from '../../order-display.util';
+import { orderActorLabelKey } from '../../order-actors';
+import { OrderDetailSummaryComponent } from './order-detail-summary.component';
+import { OrderMoneyDetailsComponent } from './order-money-details.component';
 import {
   CreateShipmentDialogComponent,
   CreateShipmentDialogData,
@@ -55,68 +85,57 @@ import {
   UpdateOrderStatusDialogData,
   UpdateOrderStatusDialogResult,
 } from './update-status-dialog.component';
-import {
-  orderItemColumns,
-  orderStatusLabels,
-  orderStatusVariant,
-  orderTotalRows,
-  orderUnitCount,
-  vendorTotalRows,
-  paymentStatusLabels,
-  paymentStatusVariant,
-  shippingStatusLabels,
-  shippingStatusVariant,
-} from '../order-views';
 
 /**
- * One order, from this vendor's point of view: what this vendor sold on it,
- * what it cost, where it ships, and what the vendor can do about it.
+ * One order, from this vendor's point of view — laid out like the admin
+ * dashboard's order detail: hero header with the three status chips, a summary
+ * strip, then a tabbed card whose overview splits into a main column (facts,
+ * items/addresses accordion, totals + tender) and an aside (timing + status
+ * timeline).
  *
- * **Header + horizontal tabs**, like every other detail screen here. The tab
- * set is derived strictly from what the vendor `GET orders/{id}` response
- * actually carries — summary/totals, the vendor-scoped `items[]`, the single
- * `shipping_address`, and `status_history[]`. There is deliberately no
- * Shipments, Returns, Refunds or Invoices tab: none of those vendor list
- * endpoints exposes an `order_id` filter (see `SHIPMENT_FILTER_SPEC`,
- * `RETURN_FILTER_SPEC`, `REFUND_FILTER_SPEC`, `INVOICE_FILTER_SPEC`), and the
- * order payload embeds none of them, so such a tab could only show an
- * unscoped list pretending to belong to this order.
- *
- * Tabs are lazily stamped by `matTabContent`, so each body reads only from the
- * one `show()` response this page already holds — no tab fetches anything.
+ * Every tab renders from the **one** `show()` response this page already
+ * holds — the embedded `items` / `shipping_address` / `status_history` /
+ * `payments` collections are complete, not partial API pages, so they render
+ * whole rather than fake-paginated. Related tabs (refunds, returns,
+ * shipments, commissions) stay server-filtered lists via `relatedDetailTabs`.
  *
  * **PII-redacted.** `buyer_name` and `shipping_address` (phone stripped) are
  * the only buyer-identifying fields the backend sends — no email, no phone,
  * anywhere on this page. There is nothing to fall back to, so none is
  * rendered, not even as a dash placeholder.
  *
- * **Only legal, vendor-permitted status moves are offered**, mirroring
- * `OrderService::TRANSITION_MAP` intersected with the vendor-specific
- * cancellation restriction (`ORDER_TRANSITIONS` in the domain model). An
- * illegal move throws server-side (422) regardless; the message is surfaced
- * and the order is reloaded afterwards so the page reflects whatever the
- * order's real current status turned out to be.
+ * **Vendor write path preserved.** Unlike the admin (read-only), this page
+ * keeps the two vendor verbs in the header: the status transition (only legal,
+ * vendor-permitted moves — an illegal one 422s and the page re-reads the
+ * order) and shipment creation, both above the tabs because they act on the
+ * whole order.
  */
 @Component({
   selector: 'app-order-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     MoneyPipe,
     TranslatePipe,
+    MatExpansionModule,
     ActionButtonComponent,
     AlertComponent,
     DataTableCellDirective,
     DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
+    DetailSectionComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
-    EmptyStateComponent,
-    EntityCardComponent,
+    RelativeDateComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     HasPermissionDirective,
     StatusChipComponent,
+    StatusTimelineComponent,
+    OrderDetailSummaryComponent,
+    OrderMoneyDetailsComponent,
   ],
   templateUrl: './order-detail.component.html',
   styleUrl: './order-detail.component.scss',
@@ -127,7 +146,6 @@ export class OrderDetailComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
-  private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
@@ -136,40 +154,112 @@ export class OrderDetailComponent {
   readonly permissionsMap = ORDER_PERMISSIONS;
   readonly shippingPermissions = SHIPPING_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly loadError = signal('errors.generic');
-  readonly order = signal<Order | null>(null);
-  readonly orderId = signal<number | null>(null);
+  private readonly detail = createDetailPage<Order>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
   readonly paymentLabels = translatedComputed(() => paymentStatusLabels(this.i18n));
   readonly shippingLabels = translatedComputed(() => shippingStatusLabels(this.i18n));
-  readonly dash = translatedComputed(() => this.i18n.instant('orders.emptyValue'));
+  /** Labels for a payment row's own status (`payments.status.*`). */
+  readonly paymentRowLabels = translatedComputed<Record<string, string>>(() => ({
+    [PaymentPaymentStatus.PENDING]: this.i18n.instant('payments.status.pending'),
+    [PaymentPaymentStatus.AWAITING_CONFIRMATION]: this.i18n.instant(
+      'payments.status.awaitingConfirmation',
+    ),
+    [PaymentPaymentStatus.PENDING_APPROVAL]: this.i18n.instant('payments.status.pendingApproval'),
+    [PaymentPaymentStatus.PAID]: this.i18n.instant('payments.status.paid'),
+    [PaymentPaymentStatus.FAILED]: this.i18n.instant('payments.status.failed'),
+    [PaymentPaymentStatus.REFUNDED]: this.i18n.instant('payments.status.refunded'),
+    [PaymentPaymentStatus.PARTIAL_REFUND]: this.i18n.instant('payments.status.partialRefund'),
+  }));
+  /** Gateway provider display names (`payments.provider.*`). */
+  readonly providerLabels = translatedComputed<Record<string, string>>(() => ({
+    [PaymentGatewayProvider.COD]: this.i18n.instant('payments.provider.cod'),
+    [PaymentGatewayProvider.BANK_TRANSFER]: this.i18n.instant('payments.provider.bankTransfer'),
+    [PaymentGatewayProvider.PAYMOB]: this.i18n.instant('payments.provider.paymob'),
+    [PaymentGatewayProvider.SYSTEM_CREDIT]: this.i18n.instant('payments.provider.systemCredit'),
+  }));
 
   readonly statusVariant = orderStatusVariant;
-  readonly paymentVariant = paymentStatusVariant;
-  readonly shippingVariant = shippingStatusVariant;
+  readonly paymentVariant = orderPaymentStatusVariant;
+  readonly shippingVariant = orderShippingStatusVariant;
+  readonly paymentRowVariant = paymentRowStatusVariant;
 
-  readonly items = computed(() => this.order()?.items ?? []);
-  readonly itemColumns = translatedComputed(() => orderItemColumns(this.i18n));
-  readonly shippingAddress = computed(() => this.order()?.shipping_address ?? null);
-
-  /** Σ(quantity) over this vendor's lines; `null` when `items` was not loaded. */
-  readonly unitCount = computed(() => {
-    const current = this.order();
-    return current ? orderUnitCount(current) : null;
-  });
-
-  /** Newest first: the most recent change is the one being acted on. */
-  readonly history = computed(() => [...(this.order()?.status_history ?? [])].reverse());
+  readonly items = computed<readonly OrderItem[]>(() => this.record()?.items ?? []);
+  readonly shippingAddress = computed(() => this.record()?.shipping_address ?? null);
+  /**
+   * The show endpoint eager-loads `payments` (embedded through the Payment
+   * module's vendor resource) — a complete embedded collection, not a partial
+   * API page.
+   */
+  readonly payments = computed<readonly VendorPayment[]>(() => this.record()?.payments ?? []);
 
   /**
-   * This vendor's own share. Empty when the backend did not load `items`, in
-   * which case only the whole-order block renders — see `vendorTotalRows`.
+   * Newest first. `OrderStatusHistory` applies no ordering to the eager-load,
+   * so the order is imposed here (mirrors the admin page).
    */
-  readonly vendorTotals = computed(() => {
-    const current = this.order();
-    return current ? vendorTotalRows(current) : [];
+  readonly history = computed(() =>
+    [...(this.record()?.status_history ?? [])].sort(
+      (a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '') || b.id - a.id,
+    ),
+  );
+
+  /**
+   * The shared timeline's entries, mapped from the newest-first history: the
+   * chip reads the from → to transition (a null from-status is the origin),
+   * the timestamp and the reduced actor ride the timeline's own slots, and the
+   * operator's comment becomes the note.
+   */
+  readonly timelineEntries = computed<readonly StatusTimelineEntry[]>(() =>
+    this.history().map((entry) => ({
+      label: this.timelineLabel(entry),
+      at: entry.created_at,
+      actor: this.timelineActor(entry),
+      variant: this.statusVariant((entry.to_status ?? null) as never),
+      note: entry.comment ?? null,
+    })),
+  );
+
+  /** "From → To" like the admin timeline; a null from-status is the origin. */
+  timelineLabel(entry: OrderStatusHistoryLike): string {
+    const to = this.historyStatusLabel(entry.to_status);
+    return entry.from_status ? `${this.historyStatusLabel(entry.from_status)} → ${to}` : to;
+  }
+
+  /**
+   * The reduced actor kind ("Vendor admin") rides the name slot so the shared
+   * label keeps the kind + muted `#id` treatment — the raw FQCN never
+   * renders. A row with no actor id at all contributes no actor line.
+   */
+  private timelineActor(entry: OrderStatusHistoryLike): StatusTimelineEntry['actor'] {
+    if (!entry.changed_by_id) {
+      return null;
+    }
+    const labelKey = orderActorLabelKey(entry.changed_by_type);
+    return {
+      id: entry.changed_by_id,
+      name:
+        (labelKey ? this.i18n.instant(labelKey) : this.i18n.instant('orders.actors.unknown')) ||
+        null,
+      type: entry.changed_by_type ?? null,
+    };
+  }
+
+  readonly title = computed(() => this.record()?.order_number ?? '');
+  /** Σ(quantity) over this vendor's lines; `null` when `items` was not loaded. */
+  readonly unitCount = computed(() => {
+    const current = this.record();
+    return current ? orderUnitCount(current) : null;
   });
 
   /**
@@ -177,24 +267,10 @@ export class OrderDetailComponent {
    * not eager-loaded — `money` then formats the figure without a code rather
    * than guessing one.
    */
-  readonly currencyCode = computed(() => this.order()?.currency?.code ?? null);
-
-  readonly totals = computed(() => {
-    const current = this.order();
-    return current ? orderTotalRows(current) : [];
-  });
-
-  readonly placedAt = computed(() =>
-    formatBackendUtcDateTime(
-      this.order()?.placed_at ?? this.order()?.created_at ?? null,
-      this.locale,
-      'long',
-      this.dash(),
-    ),
-  );
+  readonly currencyCode = computed(() => this.record()?.currency?.code ?? null);
 
   readonly isTerminal = computed(() => {
-    const current = this.order();
+    const current = this.record();
     return current ? isTerminalOrderStatus(current.status) : false;
   });
 
@@ -204,7 +280,7 @@ export class OrderDetailComponent {
 
   /** The forward moves this vendor admin is both technically and permission-wise allowed to make. */
   readonly availableTransitions = computed<readonly OrderStatus[]>(() => {
-    const current = this.order();
+    const current = this.record();
     if (!current || !this.canUpdateStatus()) {
       return [];
     }
@@ -214,17 +290,11 @@ export class OrderDetailComponent {
   });
 
   /**
-   * Counts come from the already-loaded payload, so no tab costs a request to
-   * label itself. `shipping` counts the single embedded address (0 or 1), not
-   * shipments — the vendor order payload carries no shipments.
-   */
-  /**
-   * Order-scoped related lists (refunds/returns/shipments/commissions), each
-   * enforced server-side inside this vendor's own scope — see
-   * `relatedDetailTabs` for the per-filter verification notes.
-   */
-  readonly relatedTabs = computed(() => relatedDetailTabs('order', this.order()?.id));
-
+     * Counts come from the already-loaded payload, so no tab costs a request to
+     * label itself. `addresses` counts the single embedded shipping address
+     * (0 or 1); there is deliberately no notes tab — order notes are
+     * staff-internal content the vendor guard never receives.
+     */
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'orders.detail.tabs.overview', icon: 'ri-information-line' },
     {
@@ -234,8 +304,8 @@ export class OrderDetailComponent {
       count: this.items().length,
     },
     {
-      id: 'shipping',
-      labelKey: 'orders.detail.tabs.shipping',
+      id: 'addresses',
+      labelKey: 'orders.detail.tabs.addresses',
       icon: 'ri-map-pin-line',
       count: this.shippingAddress() ? 1 : 0,
     },
@@ -245,26 +315,50 @@ export class OrderDetailComponent {
       icon: 'ri-time-line',
       count: this.history().length,
     },
+    {
+      id: 'payments',
+      labelKey: 'payments.title',
+      icon: 'ri-bank-card-line',
+      count: this.payments().length,
+    },
   ]);
 
-  constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = numericRouteId(params.get('id'));
-      this.orderId.set(id);
-      if (id === null) {
-        this.status.set('not-found');
-        return;
-      }
-      this.load(id);
-    });
-  }
+  /**
+   * Order-scoped related lists (refunds/returns/shipments/commissions), each
+   * enforced server-side inside this vendor's own scope — see
+   * `relatedDetailTabs` for the per-filter verification notes.
+   */
+  readonly relatedTabs = computed(() => relatedDetailTabs('order', this.record()?.id));
 
-  reload(): void {
-    const id = this.orderId();
-    if (id !== null) {
-      this.load(id);
-    }
-  }
+  /** Line-item columns mirror the admin table's set, now that the payload carries the per-unit figures. */
+  readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'product', header: this.i18n.instant('orders.items.product') },
+    { key: 'sku', header: this.i18n.instant('orders.items.sku') },
+    { key: 'unit_price', header: this.i18n.instant('orders.items.unitPrice'), align: 'end' },
+    { key: 'unit_discount', header: this.i18n.instant('orders.items.unitDiscount'), align: 'end' },
+    { key: 'tax_amount', header: this.i18n.instant('orders.items.tax'), align: 'end' },
+    { key: 'quantity', header: this.i18n.instant('orders.items.quantity'), align: 'end' },
+    { key: 'line_total', header: this.i18n.instant('orders.items.lineTotal'), align: 'end' },
+  ]);
+
+  /** Embedded payments table — gateway transaction identifiers stay redacted server-side. */
+  readonly paymentColumns = translatedComputed<readonly DataTableColumn<VendorPayment>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
+    {
+      key: 'provider',
+      header: this.i18n.instant('payments.columns.provider'),
+      cell: (payment) => this.providerLabel(payment.provider),
+    },
+    { key: 'amount', header: this.i18n.instant('payments.columns.amount'), align: 'end' },
+    { key: 'status', header: this.i18n.instant('payments.columns.status') },
+    {
+      key: 'refunded_amount',
+      header: this.i18n.instant('payments.columns.refundedAmount'),
+      align: 'end',
+    },
+    { key: 'paid_at', header: this.i18n.instant('payments.columns.paidAt'), align: 'end' },
+  ]);
 
   backToList(): void {
     void this.router.navigate(['/orders']);
@@ -276,8 +370,8 @@ export class OrderDetailComponent {
    * this page already has in hand.
    */
   createShipment(): void {
-    const id = this.orderId();
-    if (id === null) {
+    const id = this.record()?.id;
+    if (id === undefined) {
       return;
     }
 
@@ -299,13 +393,18 @@ export class OrderDetailComponent {
     return this.statusLabels()[status] ?? status;
   }
 
+  /** Provider display name for the embedded payments tab. */
+  providerLabel(provider: string | null): string {
+    return provider ? (this.providerLabels()[provider] ?? provider) : this.emptyValue();
+  }
+
   /**
    * Opens the status-change dialog; the dialog is the confirmation step, so a
    * non-null result is a decision already taken and is applied straight away.
    */
   openStatusDialog(): void {
-    const record = this.order();
-    if (!record || this.availableTransitions().length === 0) {
+    const current = this.record();
+    if (!current || this.availableTransitions().length === 0) {
       return;
     }
 
@@ -316,7 +415,7 @@ export class OrderDetailComponent {
         UpdateOrderStatusDialogResult | null
       >(UpdateOrderStatusDialogComponent, {
         data: {
-          orderNumber: record.order_number,
+          orderNumber: current.order_number,
           transitions: this.availableTransitions(),
           labels: this.statusLabels(),
         },
@@ -331,14 +430,57 @@ export class OrderDetailComponent {
       });
   }
 
-  formatDate(value: string | null): string {
-    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
+  /**
+   * The umbrella invoice's number. `show` eager-loads `invoice`, so
+   * `invoice_number` is present whenever `invoice_id` is; `#id` is the
+   * defensive fallback and the dash covers a pre-invoice-module order.
+   */
+  invoiceLabel(current: Order): string {
+    return (
+      current.invoice_number?.trim() ||
+      (current.invoice_id ? `#${current.invoice_id}` : this.emptyValue())
+    );
   }
 
-  /** Moves the order to the chosen target status and re-reads it afterwards. */
+  currencyName(current: Order): string {
+    return (
+      current.currency?.name?.trim() ||
+      (current.currency_id ? `#${current.currency_id}` : this.emptyValue())
+    );
+  }
+
+  addressName(address: OrderShippingAddress): string {
+    return [address.first_name, address.last_name].filter(Boolean).join(' ') || this.emptyValue();
+  }
+
+  /** Street → city → state → postcode → country, skipping the blank parts. */
+  addressLines(address: OrderShippingAddress): readonly string[] {
+    return [
+      address.address_line_1,
+      address.address_line_2,
+      [address.city, address.state, address.postal_code].filter(Boolean).join(', '),
+      address.country,
+    ].filter((line): line is string => Boolean(line && line.trim()));
+  }
+
+  historyStatusLabel(value: string | null): string {
+    return value ? (this.statusLabels()[value] ?? value) : this.emptyValue();
+  }
+
+  emptyValue(): string {
+    return this.i18n.instant('orders.emptyValue');
+  }
+
+  /**
+   * Moves the order to the chosen target status and re-reads it afterwards. A
+   * rejected transition is a 422, and it means the order moved underneath the
+   * page — another vendor staffer, or an event from the payment provider.
+   * Surfacing the server's reason and reloading shows what the state actually
+   * is now.
+   */
   private applyStatusChange(result: UpdateOrderStatusDialogResult): void {
-    const id = this.orderId();
-    if (id === null) {
+    const id = this.record()?.id;
+    if (id === undefined) {
       return;
     }
 
@@ -350,59 +492,26 @@ export class OrderDetailComponent {
           // Status endpoints answer message-only envelopes, so "changed" and
           // "already in that state" are indistinguishable here — both succeed.
           this.toast.success('orders.transitions.success');
-          this.load(id);
+          this.reload();
         },
         error: (error: ApiError) => {
-          if (!this.handleTransitionError(error, id)) {
-            this.toast.error(error.message || 'errors.generic');
+          if (error.statusCode === 422) {
+            this.toast.error(error.message || 'orders.transitions.illegal');
+            this.reload();
+            return;
           }
+          this.toast.error(error.message || 'errors.generic');
         },
       });
   }
+}
 
-  /**
-   * A rejected transition is a 422, and it means the order moved underneath
-   * the page — another vendor staffer, or an event from the payment provider.
-   * Surfacing the server's reason and reloading shows what the state actually
-   * is now.
-   */
-  private handleTransitionError(
-    error: { statusCode: number; message?: string },
-    id: number,
-  ): boolean {
-    if (error.statusCode === 422) {
-      this.toast.error(error.message || 'orders.transitions.illegal');
-      this.load(id);
-      return true;
-    }
-    return false;
-  }
-
-  private load(id: number): void {
-    this.status.set('loading');
-
-    this.api
-      .show(id)
-      .pipe(
-        tap((order) => {
-          if (!order) {
-            this.status.set('not-found');
-            return;
-          }
-          this.order.set(order);
-          this.status.set('ready');
-        }),
-        catchError((error: ApiError) => {
-          if (error.statusCode === 404) {
-            this.status.set('not-found');
-            return of(undefined);
-          }
-          this.loadError.set(error.message || 'errors.generic');
-          this.status.set('error');
-          return of(undefined);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-  }
+/** The slice of a `status_history` row the timeline mapping reads. */
+interface OrderStatusHistoryLike {
+  from_status: string | null;
+  to_status: string | null;
+  comment: string | null;
+  changed_by_id: number | null;
+  changed_by_type: string | null;
+  created_at: string | null;
 }

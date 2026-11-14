@@ -1,116 +1,573 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'invoices.list.loading' | translate"
   [notFoundTitle]="'errors.notFound.title' | translate"
   [notFoundDescription]="'errors.notFound.message' | translate"
   [notFoundActionLabel]="'invoices.details.backToList' | translate"
-  [errorTitle]="'invoices.list.error.title' | translate"
+  [errorTitle]="'errors.generic' | translate"
   [errorMessage]="errorMessage() | translate"
   [retryLabel]="'actions.retry' | translate"
   (retry)="reload()"
   (notFoundAction)="backToList()"
 >
-  @if (invoice(); as record) {
-    <app-detail-header
-      detailPageHeader
-      [recordId]="record.id"
-      [title]="record.invoice_number"
-      [subtitle]="formatDate(record.issued_at)"
-      icon="ri-bill-line"
-    >
+  @if (record(); as current) {
+    <app-detail-header detailPageHeader [title]="title()" [subtitle]="subtitle()" icon="ri-bill-line">
       <ng-container detailHeaderChips>
-        <app-status-chip
-          [value]="record.status"
-          [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
-        />
-        @if (record.order_id; as orderId) {
-          <app-entity-link type="order" [id]="orderId">
-            <bdi dir="auto">{{
-              record.orders[0]?.order_number || ('invoices.details.viewOrder' | translate)
-            }}</bdi>
-          </app-entity-link>
+        @if (current.status !== null && current.status !== undefined) {
+          <app-status-chip
+            [value]="current.status"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(current.status)"
+          />
         }
+      </ng-container>
+
+      <!--
+        Read-only surface: Print drives the browser's own pipeline over the
+        shared @media print stylesheet; Download is print-to-PDF guidance.
+        No vendor route issues, cancels or renders an invoice.
+      -->
+      <ng-container detailHeaderActions>
+        <app-action-button
+          variant="primary"
+          icon="ri-printer-line"
+          testId="invoice-print"
+          (clicked)="printInvoice()"
+        >
+          {{ 'invoices.actions.print' | translate }}
+        </app-action-button>
+        <app-action-button
+          variant="secondary"
+          icon="ri-download-2-line"
+          testId="invoice-download"
+          (clicked)="downloadInvoice()"
+        >
+          {{ 'invoices.actions.download' | translate }}
+        </app-action-button>
+        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+          {{ 'invoices.details.backToList' | translate }}
+        </app-action-button>
       </ng-container>
     </app-detail-header>
   }
 
-  @if (invoice(); as record) {
-    @let currency = record.currency?.code ?? null;
-    <app-entity-card [title]="'invoices.details.totalsSection' | translate">
-      <dl class="entity-detail__facts">
-        <div class="entity-detail__fact">
-          <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
-          <dd>
-            <bdi dir="ltr">{{ record.vendor_line_subtotal | money: currency }}</bdi>
-          </dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>{{ 'invoices.details.invoiceTotal' | translate }}</dt>
-          <dd>
-            <bdi dir="ltr">{{ record.invoice_grand_total | money: currency }}</bdi>
-          </dd>
-        </div>
-        @if (record.due_at) {
-          <div class="entity-detail__fact">
-            <dt>{{ 'invoices.details.dueAt' | translate }}</dt>
-            <dd>{{ formatDate(record.due_at) }}</dd>
-          </div>
-        }
-        @if (record.paid_at) {
-          <div class="entity-detail__fact">
-            <dt>{{ 'invoices.details.paidAt' | translate }}</dt>
-            <dd>{{ formatDate(record.paid_at) }}</dd>
-          </div>
-        }
-      </dl>
-    </app-entity-card>
-
-    <app-entity-card [title]="'invoices.details.buyerSection' | translate">
-      <p class="mb-4">
-        <bdi dir="auto">{{ record.buyer.name ?? ('invoices.emptyValue' | translate) }}</bdi>
-      </p>
-      @if (record.buyer.address_line_1) {
-        <p class="mb-4">
-          <bdi dir="auto">{{ record.buyer.address_line_1 }}</bdi>
-        </p>
-      }
-      @if (record.buyer.address_line_2) {
-        <p class="mb-4">
-          <bdi dir="auto">{{ record.buyer.address_line_2 }}</bdi>
-        </p>
-      }
-      <p class="muted-color mb-0">
-        <bdi dir="auto">{{ buyerRegionLine(record.buyer) }}</bdi>
-      </p>
-    </app-entity-card>
-
-    <app-entity-card [title]="'invoices.details.itemsSection' | translate">
-      @if (record.items.length > 0) {
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as current) {
+    <ng-template #itemsContent>
+      @if (items().length > 0) {
         <app-data-table
-          [rows]="record.items"
+          [rows]="items()"
           [columns]="itemColumns()"
           [compact]="true"
           [tableLabel]="'invoices.details.itemsSection' | translate"
         >
-          <ng-template appDataTableCell="sku" let-item
-            ><bdi dir="ltr">{{ item.sku }}</bdi></ng-template
-          >
-          <ng-template appDataTableCell="name" let-item>
-            <app-entity-link type="product" [id]="item.product_id">
-              <bdi dir="auto">{{ item.name }}</bdi>
-            </app-entity-link>
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name ?? emptyValue() }}</bdi>
           </ng-template>
-          <ng-template appDataTableCell="unit_price" let-item>
-            <bdi dir="ltr">{{ item.unit_price | money: currency }}</bdi>
+          <!-- DECIMAL strings through the shared money pipe — never parsed. -->
+          <ng-template appDataTableCell="unit_price" let-row>
+            <bdi dir="ltr">{{ row.unit_price | money: currencyCode() }}</bdi>
           </ng-template>
-          <ng-template appDataTableCell="line_total" let-item>
-            <bdi dir="ltr">{{ item.line_total | money: currency }}</bdi>
+          <ng-template appDataTableCell="discount_amount" let-row>
+            <bdi dir="ltr">{{ row.discount_amount | money: currencyCode() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="tax_amount" let-row>
+            <bdi dir="ltr">{{ row.tax_amount | money: currencyCode() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="line_total" let-row>
+            <bdi dir="ltr" class="invoice-detail__amount">{{
+              row.line_total | money: currencyCode()
+            }}</bdi>
           </ng-template>
         </app-data-table>
       } @else {
-        <p class="muted-color mb-0">{{ 'invoices.details.noItems' | translate }}</p>
+        <p class="invoice-detail__empty">{{ 'invoices.details.noItems' | translate }}</p>
       }
-    </app-entity-card>
+
+      <!--
+        The paper-invoice totals block, right-aligned under the line items.
+        TWO SCOPES, never interchangeable: the build-up rows are this vendor's
+        own lines only (server-side bcmath sums over the vendor-scoped items);
+        the last row is the whole umbrella invoice, labelled as such so the two
+        never read as one figure.
+      -->
+      @if (items().length > 0) {
+        <dl
+          class="invoice-summary"
+          data-testid="invoice-summary"
+          [attr.aria-label]="'invoices.details.totals.title' | translate"
+        >
+          <div class="invoice-summary__row">
+            <dt>{{ 'invoices.details.totals.yourSubtotal' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.vendor_subtotal | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+          <div class="invoice-summary__row">
+            <dt>{{ 'invoices.details.totals.yourDiscount' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.vendor_discount_total | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+          <div class="invoice-summary__row">
+            <dt>{{ 'invoices.details.totals.yourTax' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.vendor_tax_total | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+          <div class="invoice-summary__row invoice-summary__row--total">
+            <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.vendor_line_subtotal | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+          <div class="invoice-summary__row">
+            <dt>{{ 'invoices.details.invoiceTotal' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.invoice_grand_total | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+          <!-- The umbrella invoice settles as a whole — the due figure is
+               invoice-level (no per-vendor paid tracking exists), and the
+               note states it. -->
+          <div class="invoice-summary__due" data-testid="invoice-summary-due">
+            <div class="invoice-summary__due-label">
+              <span>{{ 'invoices.details.totals.dueAmount' | translate }}</span>
+              <span class="invoice-summary__due-note">
+                {{ 'invoices.details.totals.dueNote' | translate }}
+              </span>
+            </div>
+            <dd>
+              <bdi dir="ltr">{{ dueAmount(current) | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+        </dl>
+      }
+    </ng-template>
+
+    <!--
+      079-multi-vendor-checkout: this invoice's child order for THIS vendor —
+      embedded complete in the show response, rendered directly rather than
+      pretending to be a paginated related list.
+    -->
+    <ng-template #ordersContent>
+      <p class="invoice-detail__hint">{{ 'invoices.details.orders.hint' | translate }}</p>
+      @if (orders().length > 0) {
+        <app-data-table
+          [rows]="orders()"
+          [columns]="orderColumns()"
+          [compact]="true"
+          [tableLabel]="'invoices.details.orders.title' | translate"
+        >
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null && row.status !== undefined) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="orderStatusLabels()"
+                [variant]="orderRowVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="shipping_status" let-row>
+            <bdi dir="auto">{{ orderShippingStatusLabel(row) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="subtotal" let-row>
+            <bdi dir="ltr">{{ row.subtotal | money: currencyCode() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="tax_total" let-row>
+            <bdi dir="ltr">{{ row.tax_total | money: currencyCode() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="shipping_total" let-row>
+            <bdi dir="ltr">{{ row.shipping_total | money: currencyCode() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="invoice-detail__amount">{{
+              row.grand_total | money: currencyCode()
+            }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <p class="invoice-detail__empty">{{ 'invoices.details.orders.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <app-detail-tabs [tabs]="tabs()" testId="invoice-detail-tabs">
+      <ng-template appDetailTabContent="overview">
+        <app-invoice-detail-summary
+          [record]="current"
+          [statusLabels]="statusLabels()"
+          [statusTone]="statusVariant(current.status)"
+          [emptyValue]="emptyValue()"
+          [currencyCode]="currencyCode()"
+        />
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="invoice-detail__content app-detail-main-stack">
+                <p class="invoice-detail__read-only" data-testid="invoice-read-only">
+                  <i class="ri-lock-line" aria-hidden="true"></i>
+                  {{ 'invoices.details.readOnly' | translate }}
+                </p>
+
+                <!--
+                  Read-only facts: identifiers and dates only. The money
+                  figures live in the Lines totals block; the buyer/issuer
+                  identities live in the parties block below.
+                -->
+                <app-info-card [title]="'invoices.details.details' | translate">
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'invoices.details.customer' | translate }}</dt>
+                      <dd>
+                        <bdi dir="auto">{{ current.buyer.name ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.details.currency' | translate }}</dt>
+                      <dd>
+                        <!-- ISO code leads; the display name rides along as a
+                             muted qualifier when it differs. -->
+                        <bdi dir="ltr">
+                          {{ current.currency?.code ?? emptyValue() }}
+                          @if (current.currency?.code; as code) {
+                            @if (currencyName(current) !== code) {
+                              <span class="invoice-detail__value-meta">
+                                — {{ currencyName(current) }}
+                              </span>
+                            }
+                          }
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.details.issuedAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.issued_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.details.dueAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.due_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.details.paidAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.paid_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.details.createdAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.details.updatedAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                  </ng-container>
+                </app-info-card>
+
+                <!--
+                  Bill from / Bill to — the issuance-time identities presented
+                  as a paper invoice's two-party header. "Bill from" is the
+                  vendor's own tenant (issuer snapshot, full contact details);
+                  "Bill to" is the buyer from the resource's redacted `buyer{}`
+                  block — name + postal address, never email/phone
+                  (REQ-078-013).
+                -->
+                @if (buyerParty().length > 0 || issuerParty().length > 0) {
+                  <section class="invoice-parties" data-testid="invoice-parties">
+                    <header class="invoice-parties__masthead">
+                      <div>
+                        <span class="invoice-parties__masthead-label">
+                          {{ 'invoices.details.masthead.invoiceNumber' | translate }}
+                        </span>
+                        <strong class="invoice-parties__masthead-value">
+                          <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                        </strong>
+                      </div>
+                      <div>
+                        <span class="invoice-parties__masthead-label">
+                          {{ 'invoices.details.issuedAt' | translate }}
+                        </span>
+                        <strong class="invoice-parties__masthead-value">
+                          @if (current.issued_at) {
+                            <app-relative-date [value]="current.issued_at" />
+                          } @else {
+                            —
+                          }
+                        </strong>
+                      </div>
+                      @if (current.status !== null && current.status !== undefined) {
+                        <div>
+                          <span class="invoice-parties__masthead-label">
+                            {{ 'invoices.columns.status' | translate }}
+                          </span>
+                          <strong class="invoice-parties__masthead-value">
+                            {{ statusLabels()[current.status] }}
+                          </strong>
+                        </div>
+                      }
+                    </header>
+                    @if (issuerParty().length > 0 || issuerSnapshotValue('legal_name')) {
+                      <div class="invoice-parties__card" data-testid="invoice-parties-from">
+                        <h3 class="invoice-parties__role">
+                          <i class="ri-building-2-line" aria-hidden="true"></i>
+                          {{ 'invoices.details.parties.from' | translate }}
+                        </h3>
+                        <p class="invoice-parties__name">
+                          {{ issuerSnapshotValue('legal_name') ?? emptyValue() }}
+                        </p>
+                        @for (entry of issuerParty(); track entry.key) {
+                          <p class="invoice-parties__line">
+                            @if (entry.key === 'phone') {
+                              <bdi dir="ltr">{{ entry.value }}</bdi>
+                            } @else {
+                              {{ entry.value }}
+                            }
+                          </p>
+                        }
+                        @if (issuerSnapshotValue('tax_registration_number'); as trn) {
+                          <p class="invoice-parties__line">
+                            <span class="invoice-parties__meta"
+                              >{{ 'invoices.details.parties.taxId' | translate }}:</span
+                            >
+                            <bdi dir="ltr">{{ trn }}</bdi>
+                          </p>
+                        }
+                      </div>
+                    }
+                    @if (buyerParty().length > 0 || current.buyer.name) {
+                      <div class="invoice-parties__card" data-testid="invoice-parties-to">
+                        <h3 class="invoice-parties__role">
+                          <i class="ri-user-location-line" aria-hidden="true"></i>
+                          {{ 'invoices.details.parties.to' | translate }}
+                        </h3>
+                        <p class="invoice-parties__name">
+                          {{ current.buyer.name ?? emptyValue() }}
+                        </p>
+                        @for (line of buyerAddressLines(); track $index) {
+                          <p class="invoice-parties__line">{{ line }}</p>
+                        }
+                      </div>
+                    }
+                  </section>
+                }
+
+                <mat-accordion class="invoice-detail__overview-sections" multi>
+                  <mat-expansion-panel expanded data-testid="invoice-overview-items">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-list-check-2" aria-hidden="true"></i>
+                        {{ 'invoices.details.itemsSection' | translate }}
+                        <span class="invoice-detail__section-count">{{ items().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="itemsContent" />
+                  </mat-expansion-panel>
+
+                  <mat-expansion-panel expanded data-testid="invoice-overview-orders">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                        {{ 'invoices.details.orders.title' | translate }}
+                        <span class="invoice-detail__section-count">{{ orders().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="ordersContent" />
+                  </mat-expansion-panel>
+                </mat-accordion>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'invoices.details.summaryCard' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'invoices.details.masthead.invoiceNumber' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.details.series' | translate }}</dt>
+                  <dd>
+                    <bdi dir="auto">{{ seriesLabel(current) }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.columns.status' | translate }}</dt>
+                  <dd>
+                    @if (current.status !== null && current.status !== undefined) {
+                      <app-status-chip
+                        [value]="current.status"
+                        [labelMap]="statusLabels()"
+                        [variant]="statusVariant(current.status)"
+                      />
+                    } @else {
+                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <!-- Informational only: the vendor guard has no /pdf route, so
+                     this is a badge and never a link or a download button. -->
+                <div>
+                  <dt>{{ 'invoices.details.pdf' | translate }}</dt>
+                  <dd>
+                    <span
+                      class="badge invoice-detail__pdf-badge"
+                      [class.delivered]="current.pdf_ready"
+                      data-testid="invoice-pdf-badge"
+                    >
+                      {{
+                        (current.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending')
+                          | translate
+                      }}
+                    </span>
+                    <span class="invoice-detail__hint invoice-detail__hint--inline">
+                      {{ 'invoices.pdf.hint' | translate }}
+                    </span>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </aside>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="items">
+        <div class="app-detail-tabs__panel">
+          <ng-container [ngTemplateOutlet]="itemsContent" />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="orders">
+        <div class="app-detail-tabs__panel">
+          <ng-container [ngTemplateOutlet]="ordersContent" />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="snapshots">
+        <div class="app-detail-tabs__panel">
+          <p class="invoice-detail__hint">{{ 'invoices.details.snapshots.hint' | translate }}</p>
+
+          <div class="invoice-detail__snapshots">
+            <!--
+              The buyer side is the resource's redacted `buyer{}` block — the
+              fields REQ-078-013 allows a vendor to see, flattened; the raw
+              billing snapshot (email/phone) never reaches this surface. The
+              issuer is the vendor's own tenant entity, flattened in full.
+            -->
+            <section class="invoice-detail__snapshot" data-testid="invoice-billing-snapshot">
+              <h3 class="invoice-detail__snapshot-title">
+                {{ 'invoices.details.snapshots.billing' | translate }}
+              </h3>
+              @if (billingSnapshot().length > 0) {
+                <dl class="invoice-detail__snapshot-facts">
+                  @for (entry of billingSnapshot(); track entry.key) {
+                    <div class="invoice-detail__snapshot-fact">
+                      <dt>
+                        <bdi dir="ltr">{{ entry.key }}</bdi>
+                      </dt>
+                      <dd dir="auto">{{ entry.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p class="invoice-detail__empty">
+                  {{ 'invoices.details.snapshots.empty' | translate }}
+                </p>
+              }
+            </section>
+
+            <section class="invoice-detail__snapshot" data-testid="invoice-issuer-snapshot">
+              <h3 class="invoice-detail__snapshot-title">
+                {{ 'invoices.details.snapshots.issuer' | translate }}
+              </h3>
+              @if (issuerSnapshot().length > 0) {
+                <dl class="invoice-detail__snapshot-facts">
+                  @for (entry of issuerSnapshot(); track entry.key) {
+                    <div class="invoice-detail__snapshot-fact">
+                      <dt>
+                        <bdi dir="ltr">{{ entry.key }}</bdi>
+                      </dt>
+                      <dd dir="auto">{{ entry.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p class="invoice-detail__empty">
+                  {{ 'invoices.details.snapshots.empty' | translate }}
+                </p>
+              }
+            </section>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="payments">
+        <div class="app-detail-tabs__panel">
+          @if (payments().length > 0) {
+            <!--
+              The umbrella invoice's money trail. Provider, amount and refund
+              figures only — gateway intent / transaction identifiers are
+              redacted server-side and have no column here.
+            -->
+            <app-data-table
+              [rows]="payments()"
+              [columns]="paymentColumns()"
+              [compact]="true"
+              [tableLabel]="'payments.title' | translate"
+            >
+              <ng-template appDataTableCell="amount" let-payment>
+                <bdi dir="ltr">{{ payment.amount | money: currencyCode() }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="status" let-payment>
+                @if (payment.status) {
+                  <app-status-chip
+                    [value]="payment.status"
+                    [labelMap]="paymentRowLabels()"
+                    [variant]="paymentRowVariant(payment.status)"
+                  />
+                } @else {
+                  <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                }
+              </ng-template>
+              <ng-template appDataTableCell="refunded_amount" let-payment>
+                <bdi dir="ltr">{{ payment.refunded_amount | money: currencyCode() }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="paid_at" let-payment>
+                <bdi dir="ltr">
+                  <app-relative-date [value]="payment.paid_at" [empty]="emptyValue()" />
+                </bdi>
+              </ng-template>
+            </app-data-table>
+          } @else {
+            <p class="invoice-detail__empty">{{ 'payments.list.empty.title' | translate }}</p>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

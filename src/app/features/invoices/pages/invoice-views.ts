@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { InvoiceStatus, InvoiceStatusValues } from '@domain/enums/invoice-status';
-import { Invoice, InvoiceItem } from '../models/invoice.model';
+import { Invoice } from '../models/invoice.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -11,6 +11,7 @@ export function invoiceColumns(i18n: I18nService, locale: string): readonly Data
   const dash = i18n.instant('invoices.emptyValue');
 
   return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'invoice_number',
       header: i18n.instant('invoices.columns.invoiceNumber'),
@@ -37,25 +38,6 @@ export function invoiceColumns(i18n: I18nService, locale: string): readonly Data
       align: 'end',
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
-  ];
-}
-
-/**
- * The nested line items shown on the detail page. A complete embedded set,
- * so `app-data-table` renders it with `rows` and no pager.
- *
- * Each line now carries a stable `id` (`Vendor/Invoice/BaseInvoiceResource`
- * emits it), so these rows are no longer tracked positionally — the same SKU
- * appearing twice at different prices is an ordinary case, not a duplicate
- * key.
- */
-export function invoiceItemColumns(i18n: I18nService): readonly DataTableColumn<InvoiceItem>[] {
-  return [
-    { key: 'sku', header: i18n.instant('invoices.details.columns.sku') },
-    { key: 'name', header: i18n.instant('invoices.details.columns.name') },
-    { key: 'quantity', header: i18n.instant('invoices.details.columns.quantity'), align: 'end' },
-    { key: 'unit_price', header: i18n.instant('invoices.details.columns.unitPrice'), align: 'end' },
-    { key: 'line_total', header: i18n.instant('invoices.details.columns.lineTotal'), align: 'end' },
   ];
 }
 

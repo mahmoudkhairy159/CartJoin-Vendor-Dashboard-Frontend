@@ -59,6 +59,17 @@
   --appProgressColor: #5b21b6;
   --appCautionColor: #b3400a;
 
+  /* ---- Print (the invoice detail sheet) -----------------------------
+     Paper-locked values: a printed sheet is always white stock, so these
+     deliberately have no dark-theme override — the @media print block in
+     styles.scss lays the invoice out black-on-white whatever the dashboard
+     theme is. (Same values as the admin dashboard's print sheet.) */
+  --appPrintSurfaceColor: #ffffff;
+  --appPrintTextColor: #111111;
+  --appPrintMutedColor: #555555;
+  --appPrintBorderColor: #e2e2e2;
+  --appPrintInsetColor: #f2f2f2;
+
   --appPositiveSoftColor: rgba(62, 107, 74, 0.1);
   --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
   --appNeutralSoftColor: rgba(115, 87, 36, 0.1);

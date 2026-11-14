@@ -13,13 +13,14 @@
   </app-entity-card>
 } @else {
   <!--
-    Three independent reference sections, not a filterable list — the
-    `list-page` scaffold is deliberately not used here. What each section DOES
-    need from it is the distinction it enforces: a section that failed is an
-    error with a retry, never an empty state claiming there is nothing here.
+    One horizontal tab per reference group (counts in the labels, tabs
+    permission-filtered by the shared component). Inside a tab the section
+    keeps its independence: a failed section is a retryable error, never an
+    empty state claiming there is nothing here.
   -->
-  <div class="core-config__sections">
-    <div *appHasPermission="permissionsMap.configsShow">
+  <app-detail-tabs [tabs]="tabs()" testId="core-config-tabs">
+    <!-- ------------------------------------------------------------ -->
+    <ng-template appDetailTabContent="configs">
       <app-entity-card [title]="'coreConfig.configs.title' | translate" [count]="configRows().length">
         @if (configsFailed()) {
           <app-error-state
@@ -30,14 +31,25 @@
             (retry)="retry()"
           />
         } @else if (configRows().length > 0) {
-          <app-data-table [columns]="configColumns()" [rows]="configRows()" [tableLabel]="'coreConfig.configs.title' | translate" />
+          <!--
+            The Setting column is localized copy (labels map → backend
+            display_name → raw key as the last resort) — the raw key itself
+            never renders. Values keep their wire form; Arabic text
+            self-isolates through the table's bdi handling.
+          -->
+          <app-data-table
+            [columns]="configColumns()"
+            [rows]="configRows()"
+            [tableLabel]="'coreConfig.configs.title' | translate"
+          />
         } @else {
           <app-empty-state icon="ri-settings-3-line" [title]="'coreConfig.configs.empty' | translate" />
         }
       </app-entity-card>
-    </div>
+    </ng-template>
 
-    <div *appHasPermission="permissionsMap.colorsShow">
+    <!-- ------------------------------------------------------------ -->
+    <ng-template appDetailTabContent="colors">
       <app-entity-card [title]="'coreConfig.colors.title' | translate" [count]="colorItems().length">
         @if (colorsFailed()) {
           <app-error-state
@@ -59,9 +71,10 @@
           <app-empty-state icon="ri-palette-line" [title]="'coreConfig.colors.empty' | translate" />
         }
       </app-entity-card>
-    </div>
+    </ng-template>
 
-    <div *appHasPermission="permissionsMap.tagsShow">
+    <!-- ------------------------------------------------------------ -->
+    <ng-template appDetailTabContent="tags">
       <app-entity-card [title]="'coreConfig.tags.title' | translate" [count]="tagItems().length">
         @if (tagsFailed()) {
           <app-error-state
@@ -82,6 +95,6 @@
           <app-empty-state icon="ri-price-tag-3-line" [title]="'coreConfig.tags.empty' | translate" />
         }
       </app-entity-card>
-    </div>
-  </div>
+    </ng-template>
+  </app-detail-tabs>
 }

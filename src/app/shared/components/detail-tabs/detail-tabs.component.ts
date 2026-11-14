@@ -18,7 +18,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { PermissionKey } from '@core/authorization/permission-keys';
+import { VendorPermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { FilterSpec } from '@shared/utils/list-query';
@@ -28,7 +28,7 @@ export interface DetailTabDescriptor {
   id: string;
   labelKey: string;
   icon: string;
-  permission?: PermissionKey;
+  permission?: VendorPermissionKey;
   count?: number | null;
 }
 

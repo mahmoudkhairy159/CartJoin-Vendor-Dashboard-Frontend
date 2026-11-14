@@ -38,6 +38,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { ListQuerySort } from '@shared/utils/list-query';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   VENDOR_ADMIN_FILTER_SPEC,
   VENDOR_ADMIN_SORTABLE_COLUMNS,
@@ -79,7 +80,9 @@ import {
   ],
   template: `
     <app-entity-card
-      [title]="'vendorStaff.list.title' | translate"
+      [title]="
+        (isEmbedded ? 'relatedTabs.headings.vendorStaff' : 'vendorStaff.list.title') | translate
+      "
       [count]="page()?.pagination.total ?? null"
     >
       <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
@@ -95,43 +98,45 @@ import {
           (sortChange)="applySort($event)"
         />
 
-        <app-export-button
-          *appHasPermission="permissionsMap.export"
-          [api]="exportApi"
-          mode="sync"
-          filenamePrefix="vendor-staff"
-          resourceKey="vendorStaff"
-        />
+        @if (!isEmbedded) {
+          <app-export-button
+            *appHasPermission="permissionsMap.export"
+            [api]="exportApi"
+            mode="sync"
+            filenamePrefix="vendor-staff"
+            resourceKey="vendorStaff"
+          />
 
-        <app-action-button
-          *appHasPermission="permissionsMap.import"
-          variant="secondary"
-          icon="ri-upload-2-line"
-          testId="import-vendor-staff"
-          (clicked)="openImportDialog()"
-        >
-          {{ 'export.import.title' | translate }}
-        </app-action-button>
+          <app-action-button
+            *appHasPermission="permissionsMap.import"
+            variant="secondary"
+            icon="ri-upload-2-line"
+            testId="import-vendor-staff"
+            (clicked)="openImportDialog()"
+          >
+            {{ 'export.import.title' | translate }}
+          </app-action-button>
 
-        <app-action-button
-          *appHasPermission="permissionsMap.create"
-          variant="secondary"
-          icon="ri-mail-send-line"
-          testId="invite-vendor-staff"
-          (clicked)="openInviteDialog()"
-        >
-          {{ 'vendorStaff.actions.invite' | translate }}
-        </app-action-button>
+          <app-action-button
+            *appHasPermission="permissionsMap.create"
+            variant="secondary"
+            icon="ri-mail-send-line"
+            testId="invite-vendor-staff"
+            (clicked)="openInviteDialog()"
+          >
+            {{ 'vendorStaff.actions.invite' | translate }}
+          </app-action-button>
 
-        <app-action-button
-          *appHasPermission="permissionsMap.create"
-          variant="primary"
-          icon="ri-add-fill"
-          testId="create-vendor-staff"
-          (clicked)="create()"
-        >
-          {{ 'vendorStaff.actions.create' | translate }}
-        </app-action-button>
+          <app-action-button
+            *appHasPermission="permissionsMap.create"
+            variant="primary"
+            icon="ri-add-fill"
+            testId="create-vendor-staff"
+            (clicked)="create()"
+          >
+            {{ 'vendorStaff.actions.create' | translate }}
+          </app-action-button>
+        }
       </div>
 
       @if (status() === 'loading' && !page()) {
@@ -181,12 +186,18 @@ import {
                     #rowMenuTrigger="matMenuTrigger"
                     [class.is-open]="rowMenuTrigger.menuOpen"
                     [attr.data-testid]="'vendor-staff-row-menu-' + row.id"
-                    [attr.aria-label]="'vendorStaff.list.actionsFor' | translate: { name: row.name ?? row.id }"
+                    [attr.aria-label]="
+                      'vendorStaff.list.actionsFor' | translate: { name: row.name ?? row.id }
+                    "
                     [matMenuTriggerFor]="rowActionsMenu"
                   >
                     <i class="ri-more-2-fill" aria-hidden="true"></i>
                   </button>
-                  <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                  <mat-menu
+                    #rowActionsMenu="matMenu"
+                    class="dotMenu two monthMenu"
+                    xPosition="before"
+                  >
                     <a mat-menu-item class="position-relative" [routerLink]="detailLink(row)">
                       <i class="ri-eye-line" aria-hidden="true"></i>
                       <span>{{ 'vendorStaff.actions.view' | translate }}</span>
@@ -209,8 +220,10 @@ import {
                     >
                       <i class="ri-toggle-line" aria-hidden="true"></i>
                       <span>{{
-                        (row.is_active ? 'vendorStaff.actions.deactivate' : 'vendorStaff.actions.activate')
-                          | translate
+                        (row.is_active
+                          ? 'vendorStaff.actions.deactivate'
+                          : 'vendorStaff.actions.activate'
+                        ) | translate
                       }}</span>
                     </button>
                     <button
@@ -250,6 +263,16 @@ import {
   `,
 })
 export class VendorAdminListComponent implements OnInit {
+  /**
+   * Lets a role-detail page embed this list scoped to itself — the role page's
+   * Staff tab provides `{ roleId }`, which lands in `ListPageController`'s
+   * `fixedFilters` and is re-applied over the URL query on every request, so a
+   * hand-written `?roleId=` cannot widen it.
+   */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+
+  readonly isEmbedded = Boolean(this.relatedScope);
+
   private readonly api = inject(VendorAdminsApiService);
   private readonly rolesApi = inject(VendorRolesApiService);
   private readonly route = inject(ActivatedRoute);
@@ -316,7 +339,11 @@ export class VendorAdminListComponent implements OnInit {
 
   ngOnInit(): void {
     this.list = new ListPageController<VendorAdminStaff, VendorAdminFilters>(
-      { filters: VENDOR_ADMIN_FILTER_SPEC, fetch: (query) => this.api.listRecords(query) },
+      {
+        fixedFilters: this.relatedScope ?? undefined,
+        filters: VENDOR_ADMIN_FILTER_SPEC,
+        fetch: (query) => this.api.listRecords(query),
+      },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },
     );
   }

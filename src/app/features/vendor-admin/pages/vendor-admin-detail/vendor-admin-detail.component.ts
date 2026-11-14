@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -8,147 +16,71 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
+import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { VendorAdminStaff } from '../../models/vendor-admin-staff.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import {
+  DetailTabContentDirective,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
+import { personInitials } from '@shared/utils/person-initials';
+import { createDetailPage } from '@shared/utils/detail-page';
+import { PermissionsApiService } from '../../services/permissions-api.service';
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
 import { VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
 import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
 
+/**
+ * One staff member, laid out like the admin dashboard's vendor-admin detail:
+ * hero header with the active/owner chips and the write actions, a summary
+ * strip, then the Overview tab — profile + address cards in the main column,
+ * the account card in the aside, and the role's permission grant as a
+ * read-only matrix.
+ *
+ * **Write actions preserved** (unlike the admin, the vendor owns these
+ * records): toggle active, edit (route) and delete, each behind its own
+ * permission key and the shared confirm dialog. There is no restore action —
+ * the vendor surface has no restore-account route.
+ */
 @Component({
   selector: 'app-vendor-admin-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DatePipe,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
-    EntityCardComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailSectionComponent,
     EntityLinkComponent,
     HasPermissionDirective,
-    LocalDateTimePipe,
+    InfoCardComponent,
+    PermissionMatrixComponent,
+    RelativeDateComponent,
     StatusChipComponent,
+    SummaryStripComponent,
   ],
-  template: `
-    <app-detail-page
-      [status]="status()"
-      [loadingLabel]="'vendorStaff.detail.loading' | translate"
-      [notFoundTitle]="'vendorStaff.detail.notFound.title' | translate"
-      [notFoundDescription]="'vendorStaff.detail.notFound.description' | translate"
-      [notFoundActionLabel]="'vendorStaff.actions.backToList' | translate"
-      [errorTitle]="'vendorStaff.detail.error.title' | translate"
-      [errorMessage]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="reload()"
-      (notFoundAction)="backToList()"
-    >
-      @if (record(); as current) {
-        <app-detail-header
-          detailPageHeader
-          [recordId]="current.id"
-          [title]="current.name"
-          [subtitle]="current.email"
-          icon="ri-user-line"
-        >
-          <ng-container detailHeaderChips>
-            <app-status-chip
-              [value]="current.is_active ? 1 : 0"
-              [labelMap]="statusLabels()"
-              [variant]="statusVariant(current.is_active)"
-            />
-            @if (current.is_owner) {
-              <app-status-chip
-                value="owner"
-                [labelMap]="{ owner: ('vendorStaff.detail.owner' | translate) }"
-                variant="neutral"
-                [outline]="true"
-              />
-            }
-          </ng-container>
-
-          <ng-container detailHeaderActions>
-            <app-action-button
-              *appHasPermission="permissions.update"
-              variant="secondary"
-              icon="ri-toggle-line"
-              [testId]="'vendor-staff-toggle-' + current.id"
-              (clicked)="confirmToggleActive(current)"
-            >
-              {{
-                (current.is_active ? 'vendorStaff.actions.deactivate' : 'vendorStaff.actions.activate')
-                  | translate
-              }}
-            </app-action-button>
-            <app-action-button
-              *appHasPermission="permissions.update"
-              variant="secondary"
-              icon="ri-pencil-line"
-              [testId]="'vendor-staff-edit-' + current.id"
-              [routerLink]="editLink(current)"
-            >
-              {{ 'vendorStaff.actions.edit' | translate }}
-            </app-action-button>
-            <app-action-button
-              *appHasPermission="permissions.destroy"
-              variant="danger"
-              icon="ri-delete-bin-line"
-              [testId]="'vendor-staff-delete-' + current.id"
-              (clicked)="confirmDelete(current)"
-            >
-              {{ 'vendorStaff.actions.delete' | translate }}
-            </app-action-button>
-          </ng-container>
-        </app-detail-header>
-      }
-      @if (record(); as current) {
-        <app-entity-card [title]="'vendorStaff.detail.overview' | translate">
-          <dl class="entity-detail__facts">
-            <div class="entity-detail__fact">
-              <dt><i class="ri-shield-user-line" aria-hidden="true"></i>{{ 'vendorStaff.columns.role' | translate }}</dt>
-              <dd>
-                <app-entity-link type="vendorRole" [id]="current.role_id">{{
-                  current.role?.name ?? dash()
-                }}</app-entity-link>
-              </dd>
-            </div>
-            <div class="entity-detail__fact">
-              <dt><i class="ri-earth-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.nationality' | translate }}</dt>
-              <dd>{{ current.profile?.nationality ?? dash() }}</dd>
-            </div>
-            <div class="entity-detail__fact">
-              <dt><i class="ri-cake-2-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.dateOfBirth' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ current.profile?.date_of_birth ?? dash() }}</bdi></dd>
-            </div>
-            <div class="entity-detail__fact">
-              <dt><i class="ri-map-pin-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressLine' | translate }}</dt>
-              <dd><bdi dir="auto">{{ current.address?.address ?? dash() }}</bdi></dd>
-            </div>
-            <div class="entity-detail__fact">
-              <dt><i class="ri-phone-line" aria-hidden="true"></i>{{ 'vendorStaff.form.fields.addressPhone' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ current.address?.phone ?? dash() }}</bdi></dd>
-            </div>
-            <div class="entity-detail__fact">
-              <dt><i class="ri-calendar-line" aria-hidden="true"></i>{{ 'vendorStaff.detail.createdAt' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
-            </div>
-          </dl>
-        </app-entity-card>
-      }
-    </app-detail-page>
-  `,
+  templateUrl: './vendor-admin-detail.component.html',
+  styleUrl: './vendor-admin-detail.component.scss',
 })
 export class VendorAdminDetailComponent {
   private readonly api = inject(VendorAdminsApiService);
+  private readonly permissionsApi = inject(PermissionsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
@@ -157,34 +89,56 @@ export class VendorAdminDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissions = VENDOR_STAFF_PERMISSIONS;
+  readonly allPermissionType = VendorRolePermissionType.ALL;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<VendorAdminStaff | null>(null);
-  readonly staffId = signal<number | null>(null);
+  private readonly detail = createDetailPage<VendorAdminStaff>({
+    route: this.route,
+    fetch: (id) => this.api.showRecord(id),
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => activeStatusLabels(this.i18n));
   readonly statusVariant = activeStatusVariant;
   readonly dash = translatedComputed(() => this.i18n.instant('vendorStaff.emptyValue'));
 
+  /**
+   * The catalogue only supplies labels and grouping for the permission
+   * matrix, so a failure degrades to the raw-key fallback panel instead of
+   * failing the page (lookups degrade gracefully).
+   */
+  readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
+
   constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = numericRouteId(params.get('id'));
-      this.staffId.set(id);
-      if (id === null) {
-        this.status.set('not-found');
-        return;
-      }
-      this.load(id);
-    });
+    this.permissionsApi
+      .groups()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (groups) => this.permissionGroups.set(groups),
+        error: () => this.permissionGroups.set([]),
+      });
   }
 
-  reload(): void {
-    const id = this.staffId();
-    if (id !== null) {
-      this.load(id);
-    }
-  }
+  readonly initials = computed(() => personInitials(this.record()?.name ?? ''));
+
+  readonly tabs = computed<readonly { id: string; labelKey: string; icon: string }[]>(() => [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ]);
+
+  /** The role's grant, when the embed carries it (custom roles with keys). */
+  readonly rolePermissions = computed<readonly string[] | null>(
+    () => this.record()?.role?.permissions ?? null,
+  );
+
+  readonly isAllAccessRole = computed(
+    () => this.record()?.role?.permission_type === this.allPermissionType,
+  );
 
   backToList(): void {
     void this.router.navigate(['/vendor-staff']);
@@ -228,8 +182,7 @@ export class VendorAdminDetailComponent {
         onError: (error) => {
           if (error.statusCode === 404) {
             this.toast.info('vendorStaff.delete.notFound');
-            this.status.set('not-found');
-            this.record.set(null);
+            this.detail.markNotFound();
             return true;
           }
           return false;
@@ -238,31 +191,7 @@ export class VendorAdminDetailComponent {
     );
   }
 
-  private load(id: number): void {
-    this.status.set('loading');
-
-    this.api
-      .showRecord(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (staff) => {
-          if (!staff) {
-            this.status.set('not-found');
-            this.record.set(null);
-            return;
-          }
-          this.record.set(staff);
-          this.status.set('ready');
-        },
-        error: (error: ApiError) => {
-          if (error.statusCode === 404) {
-            this.status.set('not-found');
-            this.record.set(null);
-            return;
-          }
-          this.errorMessage.set(error.message || 'errors.generic');
-          this.status.set('error');
-        },
-      });
+  emptyValue(): string {
+    return this.i18n.instant('vendorStaff.emptyValue');
   }
 }

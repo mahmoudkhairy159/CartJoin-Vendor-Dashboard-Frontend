@@ -1,16 +1,25 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, forkJoin, of } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
-import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ReferenceSurfacePermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailTabDescriptor } from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailTabsComponent } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -18,15 +27,17 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { ListStatus } from '@shared/utils/list-page';
 import { CORE_CONFIG_PERMISSIONS } from '../../core-config.permissions';
 import { Color } from '../../models/color.model';
-import { CoreConfigMap } from '../../models/core-config.model';
+import { CoreConfigEntry, CoreConfigMap } from '../../models/core-config.model';
 import { Tag } from '../../models/tag.model';
 import { ColorsApiService } from '../../services/colors-api.service';
 import { ConfigsApiService } from '../../services/configs-api.service';
 import { TagsApiService } from '../../services/tags-api.service';
 
-/** One flattened `key: value` row for the config table. */
+/** One flattened setting row for the storefront-settings table. */
 export interface ConfigRow {
   key: string;
+  /** Localized, human-readable setting name — never the raw key. */
+  label: string;
   value: string;
 }
 
@@ -36,9 +47,18 @@ const REFERENCE_PAGE_SIZE = 200;
  * Read-only "Store Configuration" reference page for
  * `Modules/Core/routes/vendor-api.php`'s three reference-data endpoints
  * (`configs`, `colors`, `tags`) — platform-wide data with no dedicated
- * frontend surface elsewhere. Each section is independently permission-gated
- * (`vendorPermission:vendor.{colors,tags,configs}.show` on the backend), so a
- * vendor missing one of the three keys still sees the others.
+ * frontend surface elsewhere.
+ *
+ * The three sections render as **horizontal tabs** (one per group, count in
+ * the label), permission-filtered by the shared tabs component: a vendor
+ * missing one of the backend's `vendorPermission:vendor.{colors,tags,configs}.show`
+ * keys simply gets no tab for it. Within a tab, each section loads
+ * independently and a failure is a retryable error, never an empty state.
+ *
+ * Storefront settings are **localized per row**: the Key column shows a
+ * translated setting name (`coreConfig.configs.labels.<key>`), falling back to
+ * the backend's English `display_name`, then the raw key — the raw key itself
+ * never renders.
  *
  * **Deferred**: wiring these into the product variant/attribute forms as a
  * color/tag picker is out of scope here (`src/app/features/products/**` is
@@ -53,10 +73,11 @@ const REFERENCE_PAGE_SIZE = 200;
     TranslatePipe,
     AlertComponent,
     DataTableComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
     EmptyStateComponent,
     EntityCardComponent,
     ErrorStateComponent,
-    HasPermissionDirective,
     LoadingBlockComponent,
   ],
   templateUrl: './core-config.component.html',
@@ -85,12 +106,43 @@ export class CoreConfigComponent {
   private readonly colors = signal<Color[]>([]);
   private readonly tags = signal<Tag[]>([]);
 
-  readonly configRows = computed<ConfigRow[]>(() =>
-    Object.entries(this.configs()).map(([key, entry]) => ({
+  /** One tab per group; the shared tabs component filters by permission. */
+  readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
+    {
+      id: 'configs',
+      labelKey: 'coreConfig.configs.title',
+      icon: 'ri-settings-3-line',
+      count: this.configRows().length,
+      permission: this.permissionsMap.configsShow,
+    },
+    {
+      id: 'colors',
+      labelKey: 'coreConfig.colors.title',
+      icon: 'ri-palette-line',
+      count: this.colorItems().length,
+      permission: this.permissionsMap.colorsShow,
+    },
+    {
+      id: 'tags',
+      labelKey: 'coreConfig.tags.title',
+      icon: 'ri-price-tag-3-line',
+      count: this.tagItems().length,
+      permission: this.permissionsMap.tagsShow,
+    },
+  ]);
+
+  /**
+   * Re-derived through `translatedComputed` so the localized setting names
+   * follow a language switch without a refetch.
+   */
+  readonly configRows = translatedComputed<ConfigRow[]>(() => {
+    this.i18n.language();
+    return Object.entries(this.configs()).map(([key, entry]) => ({
       key,
+      label: this.configLabel(key, entry),
       value: formatConfigValue(entry?.value),
-    })),
-  );
+    }));
+  });
 
   readonly colorItems = computed(() => this.colors());
   readonly tagItems = computed(() => this.tags());
@@ -123,7 +175,11 @@ export class CoreConfigComponent {
   ]);
 
   readonly configColumns = translatedComputed<readonly DataTableColumn<ConfigRow>[]>(() => [
-    { key: 'key', header: this.i18n.instant('coreConfig.configs.columns.key') },
+    {
+      key: 'label',
+      header: this.i18n.instant('coreConfig.configs.columns.setting'),
+      cell: (row) => row.label,
+    },
     { key: 'value', header: this.i18n.instant('coreConfig.configs.columns.value') },
   ]);
 
@@ -133,6 +189,25 @@ export class CoreConfigComponent {
 
   retry(): void {
     this.load();
+  }
+
+  /**
+   * The localized setting name: the `coreConfig.configs.labels.<key>` map
+   * first (real en/ar copy owned here), then the backend's English
+   * `display_name`, then the raw key. `instant()` echoes an unknown key back,
+   * which is exactly the miss signal.
+   */
+  configLabel(key: string, entry: CoreConfigEntry | undefined): string {
+    const labelKey = `coreConfig.configs.labels.${key}`;
+    const translated = this.i18n.instant(labelKey);
+    if (translated !== labelKey) {
+      return translated;
+    }
+    const displayName = entry?.['display_name'];
+    if (typeof displayName === 'string' && displayName.trim() !== '') {
+      return displayName;
+    }
+    return key;
   }
 
   private load(): void {

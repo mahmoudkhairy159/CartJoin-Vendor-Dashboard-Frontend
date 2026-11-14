@@ -1,1655 +1,475 @@
-/**
- * Ported from Tagus `common/header/header.component.scss`. Loaded globally so
- * the production `anyComponentStyle` budget is not blown, and so `.header-area`
- * positions correctly against the sidebar. The profile chevron uses Remix
- * (`\EA4E`) instead of Tagus's flaticon font.
- */
+/* Tagus common/header: muted circular actions, pill search, avatar and menu
+ * chrome. Shared geometry replaces the original per-breakpoint control sizes. */
 .header-area {
-    transition: var(--transition);
-    padding: 20px 25px;
-    position: fixed;
-    left: 285px;
-    right: 25px;
-    z-index: 22;
-    top: 0;
+  --header-sidebar-offset: 285px;
+  --header-edge: 25px;
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: var(--header-sidebar-offset);
+  inset-inline-end: var(--header-edge);
+  z-index: 22;
+  padding: 20px 25px;
+  color: var(--blackColor);
+  transition:
+    inset-inline-start var(--app-motion-duration) var(--app-motion-ease),
+    inset-inline-end var(--app-motion-duration) var(--app-motion-ease);
 
-    .header-left-side {
-        min-width: 0;
-        flex: 0 1 auto;
-
-        // Let the jump-to-page pill shrink before the right-side cluster can
-        // ever slide underneath it (see the 1200–1599px ladder below).
-        app-nav-search {
-            min-width: 0;
-            flex: 0 1 auto;
-        }
-
-        .burger-menu {
-            padding: 0;
-            border: none;
-            background: none;
-            cursor: pointer;
-            margin-right: 18px;
-            transition: var(--transition);
-
-            span {
-                height: 1px;
-                width: 25px;
-                margin: 6px 0;
-                display: block;
-                background: var(--blackColor);
-                transition: var(--transition);
-            }
-            &.active {
-                span {
-                    &.top-bar {
-                        transform: rotate(45deg);
-                        transform-origin: 10% 10%;
-                    }
-                    &.middle-bar {
-                        opacity: 0;
-                    }
-                    &.bottom-bar {
-                        transform: rotate(-45deg);
-                        transform-origin: 10% 90%;
-                        margin-top: 5px;
-                    }
-                }
-            }
-        }
-        .menu-btn {
-            width: 45px;
-            height: 45px;
-            cursor: pointer;
-            margin-right: 18px;
-            font-size: 17px !important;
-            background-color: #f5f5f9;
-            color: var(--paragraphColor);
-            transition: var(--transition);
-
-            i, img {
-                left: 0;
-                right: 0;
-                top: 50%;
-                line-height: 1;
-                margin-top: .5px;
-                position: absolute;
-                transform: translateY(-50%);
-            }
-            img {
-                width: 22px;
-                margin-top: -1px;
-                margin: {
-                    left: auto;
-                    right: auto;
-                };
-            }
-        }
-        .search-box {
-            width: 300px;
-            max-width: 100%;
-            min-width: 170px;
-
-            .input-search {
-                background-color: #f5F7fa;
-                padding: 0 20px 2px 20px;
-                color: var(--blackColor);
-                outline: 0 !important;
-                // Tagus strips the native outline; keep a visible keyboard
-                // focus ring that survives the dark surface.
-                &:focus-visible {
-                    box-shadow: 0 0 0 2px var(--heraBlueColor);
-                }
-                border-radius: 30px;
-                height: 45px;
-                width: 100%;
-                border: 0;
-                
-                &::placeholder {
-                    color: var(--appMutedTextColor);
-                    transition: var(--transition);
-                }
-                &:focus {
-                    &::placeholder {
-                        color: transparent;
-                    }
-                }
-            }
-            button {
-                top: 50%;
-                padding: 0;
-                right: 20px;
-                border: none;
-                line-height: 1;
-                cursor: pointer;
-                position: absolute;
-                font-size: 22px !important;
-                transform: translateY(-50%);
-                color: var(--heraBlueColor);
-                background-color: transparent;
-                transition: var(--transition);
-
-                &:hover {
-                    color: var(--blackColor);
-                }
-            }
-        }
+  &.rtl-enabled {
+    direction: rtl;
+  }
+  &.active,
+  &.hide-sidebar {
+    --header-sidebar-offset: 85px;
+  }
+  &.right-sidebar {
+    inset-inline-start: var(--header-edge);
+    inset-inline-end: var(--header-sidebar-offset);
+  }
+  &.hide-sidebar .burger-menu {
+    display: none;
+  }
+  &.card-borderd-theme {
+    box-shadow: var(--borderBoxShadow) !important;
+  }
+  &.card-border-radius {
+    border-radius: 0 !important;
+  }
+  &.dark-header,
+  &.component-dark-theme {
+    background-color: var(--appSurfaceColor) !important;
+    &.card-borderd-theme {
+      box-shadow: var(--borderWhiteBoxShadow) !important;
     }
-    .header-right-side {
-        padding-left: 0;
-        list-style-type: none;
-        min-width: 0;
+  }
 
-        li {
-            margin-right: 15px;
-            min-width: 0;
+  .header-toolbar,
+  .header-left-side,
+  .header-right-side {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .header-toolbar {
+    gap: 20px;
+  }
+  .header-left-side {
+    flex: 1;
+    gap: 8px;
+  }
+  .header-right-side {
+    flex: none;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    > li {
+      display: flex;
+      align-items: center;
+      flex: none;
+    }
+    > li:last-child {
+      padding-inline-start: 12px;
+      margin-inline-start: 4px;
+      border-inline-start: 1px solid var(--appBorderColor);
+    }
+  }
+  app-language-switcher,
+  app-notification-bell,
+  app-tenant-scope-picker {
+    display: flex;
+  }
 
-            .btn {
-                width: 45px;
-                height: 45px;
-                cursor: pointer;
-                color: var(--blackColor);
-                font-size: 19px !important;
-                background-color: #f5f5f9;
-                transition: var(--transition);
-
-                i, img {
-                    left: 0;
-                    right: 0;
-                    top: 50%;
-                    line-height: 1;
-                    margin-top: 1px;
-                    position: absolute;
-                    transform: translateY(-50%);
-                }
-                img {
-                    width: 22px;
-                    height: auto;
-                    margin-top: -1px;
-                    margin: {
-                        left: auto;
-                        right: auto;
-                    };
-                }
-                &.notification-btn {
-                    &::before {
-                        top: 12px;
-                        z-index: 1;
-                        width: 7px;
-                        inset-inline-end: 14px;
-                        height: 7px;
-                        content: '';
-                        border-radius: 50%;
-                        position: absolute;
-                        background: var(--appNegativeColor);
-                    }
-                    &::after {
-                        top: 12px;
-                        z-index: 1;
-                        width: 7px;
-                        inset-inline-end: 14px;
-                        height: 7px;
-                        content: '';
-                        border-radius: 50%;
-                        position: absolute;
-                        background: var(--whiteColor);
-                        animation: ripple 1.2s ease-out infinite;
-                    }
-                }
-            }
-            .date-btn {
-                border: 1px solid #e2e8f0;
-                border-radius: 4px;
-                font-size: 15px;
-                padding: {
-                    top: 11px;
-                    left: 38px;
-                    right: 15px;
-                    bottom: 11px;
-                };
-                i {
-                    top: 50%;
-                    left: 15px;
-                    line-height: 1;
-                    position: absolute;
-                    transform: translateY(-50%);
-                }
-            }
-            .profile-btn {
-                width: auto;
-                height: auto;
-                cursor: pointer;
-                text-align: left;
-                border-radius: 0;
-                font-size: 14px !important;
-                padding: 2px 20px 2px 57px;
-
-                img,
-                .profile-avatar {
-                    left: 0;
-                    top: 50%;
-                    width: 45px;
-                    height: 45px;
-                    display: grid;
-                    place-items: center;
-                    overflow: hidden;
-                    position: absolute;
-                    transform: translateY(-50%);
-                    color: var(--whiteColor);
-                    background-color: var(--appAccentFillColor);
-                    font-size: 15px;
-                    font-weight: 700;
-                    margin-top: 0;
-                }
-                img,
-                .profile-avatar img {
-                    object-fit: cover;
-                    width: 45px;
-                    height: 45px;
-                }
-                .fw-semibold {
-                    display: block;
-                    margin-top: 5px;
-                    color: var(--blackColor);
-                    font: {
-                        size: 16px;
-                        family: var(--headingFontFamily);
-                    };
-                }
-                &::before {
-                    right: 0;
-                    bottom: 3px;
-                    content: "\EA4E";
-                    position: absolute;
-                    color: var(--blackColor);
-                    font: {
-                        family: remixicon;
-                        weight: 400;
-                    };
-                }
-                &.mat-mdc-icon-button {
-                    .mat-mdc-button-persistent-ripple, .mat-ripple {
-                        display: none;
-                    }
-                }
-                // Text button (`mat-button`) carrying the same look: the MDC
-                // sizing, letter-spacing and ripple are reset so the avatar,
-                // role and name stack exactly as before.
-                &.header-profile-trigger {
-                    min-width: 0;
-                    height: auto;
-                    line-height: normal;
-                    letter-spacing: normal;
-                    border-radius: var(--appRadiusButton);
-
-                    .mdc-button__label {
-                        display: block;
-                        text-align: inherit;
-                    }
-                    .mat-mdc-button-persistent-ripple, .mat-mdc-button-touch-target, .mat-ripple {
-                        display: none;
-                    }
-                    &:focus-visible {
-                        outline: 2px solid var(--heraBlueColor);
-                        outline-offset: 2px;
-                    }
-                }
-            }
-            // The date chip keeps Tagus's bordered look but is a label, not a
-            // control: no pointer, no hover, and it is not selectable text.
-            .header-date {
-                display: inline-block;
-                cursor: default;
-                user-select: none;
-            }
-            &:last-child {
-                margin-right: 0;
-            }
-        }
+  .burger-menu,
+  .menu-btn,
+  .header-right-side .btn {
+    --mdc-icon-button-state-layer-size: 44px;
+    --mat-icon-button-touch-target-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--appMutedSurfaceColor);
+    color: var(--blackColor);
+    cursor: pointer;
+    font-size: 19px;
+    i {
+      line-height: 1;
+    }
+  }
+  button,
+  .input-search {
+    box-sizing: border-box;
+    transition:
+      background-color var(--app-motion-duration) var(--app-motion-ease),
+      color var(--app-motion-duration) var(--app-motion-ease);
+    &:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: 2px;
+    }
+  }
+  button:hover {
+    background-color: var(--appNeutralSoftColor);
+  }
+  .burger-menu {
+    flex-direction: column;
+    gap: 5px;
+    background: transparent;
+    span {
+      display: block;
+      height: 1px;
+      width: 25px;
+      background: currentColor;
+      transition:
+        transform var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
     &.active {
-        left: 85px;
-    }
-    &.right-sidebar {
-        left: 25px;
-        right: 285px;
-
-        &.active {
-            right: 85px;
-        }
-        &.hide-sidebar {
-            left: 25px;
-            right: 85px;
-        }
-    }
-    &.hide-sidebar {
-        left: 85px;
-
-        .header-left-side {
-            .burger-menu {
-                width: 0;
-                opacity: 0;
-                margin-right: 0;
-                visibility: hidden;
-            }
-        }
-    }
-    &.dark-header {
-        .header-left-side {
-            .burger-menu {
-                span {
-                    background: var(--whiteColor);
-                }
-            }
-            .menu-btn {
-                background-color: #1b1b1e;
-                color: #828690;
-            }
-            // Colours only — NO width here. The width (300px base, then the
-            // 1200–1599px ladder's 240/260px) is decided by theme-agnostic
-            // rules: this block's extra class made 300px out-specify the
-            // ladder and re-overlap the right-side icons in dark mode only.
-            .search-box {
-                .input-search {
-                    background-color: #1b1b1e;
-                    color: var(--whiteColor);
-
-                    &::placeholder {
-                        color: #828690;
-                    }
-                    &:focus {
-                        &::placeholder {
-                            color: transparent;
-                        }
-                    }
-                }
-                button {
-                    &:hover {
-                        color: var(--whiteColor);
-                    }
-                }
-            }
-        }
-        .header-right-side {
-            li {
-                .btn {
-                    color: var(--whiteColor);
-                    background-color: #1b1b1e;
-                }
-                .date-btn {
-                    border-color: #1f2226;
-                }
-                .profile-btn {
-                    span.fw-semibold {
-                        color: var(--whiteColor);
-                    }
-                    &::before {
-                        color: var(--whiteColor);
-                    }
-                }
-            }
-        }
-        &.bg-white {
-            background-color: #151517 !important;
-        }
-        &.card-borderd-theme {
-            box-shadow: var(--borderWhiteBoxShadow) !important;
-        }
-    }
-    &.component-dark-theme {
-        .header-left-side {
-            .burger-menu {
-                span {
-                    background: var(--whiteColor);
-                }
-            }
-            .menu-btn {
-                background-color: #1b1b1e;
-                color: #828690;
-            }
-            // Colours only — NO width here. The width (300px base, then the
-            // 1200–1599px ladder's 240/260px) is decided by theme-agnostic
-            // rules: this block's extra class made 300px out-specify the
-            // ladder and re-overlap the right-side icons in dark mode only.
-            .search-box {
-                .input-search {
-                    background-color: #1b1b1e;
-                    color: var(--whiteColor);
-
-                    &::placeholder {
-                        color: #828690;
-                    }
-                    &:focus {
-                        &::placeholder {
-                            color: transparent;
-                        }
-                    }
-                }
-                button {
-                    &:hover {
-                        color: var(--whiteColor);
-                    }
-                }
-            }
-        }
-        .header-right-side {
-            li {
-                .btn {
-                    color: var(--whiteColor);
-                    background-color: #1b1b1e;
-                }
-                .date-btn {
-                    border-color: #1f2226;
-                }
-                .profile-btn {
-                    span.fw-semibold {
-                        color: var(--whiteColor);
-                    }
-                    &::before {
-                        color: var(--whiteColor);
-                    }
-                }
-            }
-        }
-        &.card-borderd-theme {
-            box-shadow: var(--borderWhiteBoxShadow) !important;
-        }
-    }
-    &.card-borderd-theme {
-        box-shadow: var(--borderBoxShadow) !important;
-    }
-    &.card-border-radius {
-        border-radius: 0 !important;
-    }
-    &.rtl-enabled {
-        right: 285px;
-        left: 25px;
-
-        .header-left-side {
-            .burger-menu {
-                margin: {
-                    left: 18px;
-                    right: 0;
-                };
-            }
-            .menu-btn {
-                margin: {
-                    right: 0;
-                    left: 18px;
-                };
-            }
-            .search-box {
-                button {
-                    right: auto;
-                    left: 20px;
-                }
-            }
-        }
-        .header-right-side {
-            padding-right: 0;
-    
-            li {
-                margin: {
-                    right: 0;
-                    left: 15px;
-                };
-                .btn {
-                    &.notification-btn {
-                        &::before {
-                            right: auto;
-                            left: 14px;
-                        }
-                        &::after {
-                            right: auto;
-                            left: 14px;
-                        }
-                    }
-                }
-                .date-btn {
-                    padding: {
-                        right: 38px;
-                        left: 15px;
-                    };
-                    i {
-                        left: auto;
-                        right: 15px;
-                    }
-                }
-                .profile-btn {
-                    text-align: right;
-                    padding: {
-                        left: 20px;
-                        right: 57px;
-                    };
-                    img,
-                    .profile-avatar {
-                        left: auto;
-                        right: 0;
-                    }
-                    &::before {
-                        right: auto;
-                        left: 0;
-                    }
-                }
-                &:last-child {
-                    margin: {
-                        right: 0;
-                        left: 0;
-                    };
-                }
-            }
-        }
-        &.active {
-            right: 85px;
-            left: 25px;
-        }
-        &.right-sidebar {
-            right: 25px;
-            left: 285px;
-    
-            &.active {
-                left: 85px;
-                right: 25px;
-            }
-        }
-        &.hide-sidebar {
-            right: 85px;
-            left: 25px;
-    
-            .header-left-side {
-                .burger-menu {
-                    margin-left: 0;
-                }
-            }
-            &.right-sidebar {
-                left: 85px;
-                right: 25px;
-            }
-        }
-    }
-}
-@keyframes fadeInDown {
-    0% {
+      .top-bar {
+        transform: translateY(6px) rotate(45deg);
+      }
+      .middle-bar {
         opacity: 0;
-        transform: translate3d(0,-100%,0)
-    } to {
-        opacity: 1;
-        transform: translateZ(0)
+      }
+      .bottom-bar {
+        transform: translateY(-6px) rotate(-45deg);
+      }
     }
+  }
+
+  app-nav-search {
+    flex: 1;
+    min-width: 44px;
+    max-width: 300px;
+  }
+  .search-box {
+    width: 100%;
+    margin: 0;
+    .input-search {
+      height: 44px;
+      width: 100%;
+      min-width: 0;
+      padding-inline: 16px 44px;
+      border: 0;
+      border-radius: var(--appRadiusPill);
+      background: var(--appMutedSurfaceColor);
+      color: var(--blackColor);
+      text-overflow: ellipsis;
+      &::placeholder {
+        color: var(--appMutedTextColor);
+      }
+    }
+    button {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--heraBlueColor);
+      font-size: 20px;
+      cursor: pointer;
+    }
+  }
+
+  .tenant-scope {
+    display: flex;
+    align-items: stretch;
+    .tenant-scope-btn,
+    .tenant-scope-clear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      border: 0;
+      background: var(--appMutedSurfaceColor);
+      color: var(--blackColor);
+      cursor: pointer;
+      font-family: inherit;
+      &:hover {
+        background: var(--appNeutralSoftColor);
+      }
+    }
+    .tenant-scope-btn {
+      gap: 8px;
+      max-width: 200px;
+      padding-inline: 16px 12px;
+      border-radius: var(--appRadiusPill);
+      font-size: 14px;
+      text-align: start;
+    }
+    .tenant-scope-icon,
+    .tenant-scope-chevron {
+      flex: none;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .tenant-scope-chevron {
+      transition: transform var(--app-motion-duration) var(--app-motion-ease);
+      &.is-open {
+        transform: rotate(180deg);
+      }
+    }
+    .tenant-scope-avatar {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--appAccentFillColor);
+      color: var(--appOnAccentColor);
+      font-size: 10px;
+      font-weight: 700;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+    .tenant-scope-label {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .tenant-scope-clear {
+      width: 44px;
+      padding: 0;
+      border-inline-start: 1px solid var(--appBorderColor);
+      border-start-end-radius: var(--appRadiusPill);
+      border-end-end-radius: var(--appRadiusPill);
+      font-size: 16px;
+      &:hover {
+        color: var(--dangerColor);
+      }
+    }
+    &.is-scoped .tenant-scope-btn {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
+  .profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    max-width: 220px;
+    padding: 0 4px;
+    border-radius: var(--appRadiusPill);
+    background: transparent;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+    .profile-avatar {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 36px;
+      height: 36px;
+      overflow: hidden;
+      background: var(--appAccentFillColor);
+      color: var(--appOnAccentColor);
+      font-size: 14px;
+      font-weight: 700;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+    .profile-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .profile-name,
+    .profile-role {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .profile-name {
+      color: var(--blackColor);
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .profile-role {
+      color: var(--paragraphColor);
+      font-size: 12px;
+      line-height: 16px;
+    }
+    .profile-chevron {
+      flex: none;
+      font-size: 18px;
+      color: var(--paragraphColor);
+    }
+  }
 }
 
-/* Max width 767px */
-@media only screen and (max-width : 767px) {
-
-    .header-area {
-        padding: 15px;
-        right: 15px;
-        left: 15px;
-        
-        .header-left-side {
-            justify-content: center;
-            margin-bottom: 10px;
-
-            .burger-menu {
-                margin-right: 10px;
-    
-                span {
-                    width: 20px;
-                    margin: 5px 0;
-                }
-            }
-            .menu-btn {
-                width: 38px;
-                height: 38px;
-                margin-right: 10px;
-                font-size: 15px !important;
-
-                img, i {
-                    margin-top: 0;
-                }
-            }
-            .search-box {
-                width: 175px;
-    
-                .input-search {
-                    padding: 0 15px 2px 15px;
-                    height: 38px;
-                }
-                button {
-                    right: 15px;
-                    font-size: 18px;
-                }
-            }
-        }
-        .header-right-side {
-            justify-content: center;
-    
-            li {
-                margin: {
-                    left: 4px;
-                    right: 4px;
-                };
-                .btn {
-                    width: 38px;
-                    height: 38px;
-                    font-size: 17px !important;
-    
-                    i, img {
-                        margin-top: 0;
-                    }
-                    img {
-                        width: 20px;
-                    }
-                    &.notification-btn {
-                        &::before {
-                            top: 9px;
-                            right: 11px;
-                        }
-                        &::after {
-                            top: 9px;
-                            right: 11px;
-                        }
-                    }
-                }
-                .profile-btn {
-                    font-size: 13px !important;
-                    padding: 0 0 0 43px;
-    
-                    img,
-                    .profile-avatar {
-                        width: 35px;
-                        height: 35px;
-                    }
-                    .fw-semibold {
-                        font-size: 13.5px;
-                        margin-top: 2px;
-                    }
-                    &::before {
-                        display: none;
-                    }
-                }
-                &:first-child {
-                    margin-left: 0;
-                }
-            }
-        }
-        &.active {
-            left: 15px;
-        }
-        &.right-sidebar {
-            right: 15px;
-            left: 15px;
-    
-            &.active {
-                right: 15px;
-            }
-            &.hide-sidebar {
-                left: 15px;
-                right: 15px;
-            }
-        }
-        &.hide-sidebar {
-            left: 15px;
-
-            .header-left-side {
-                .burger-menu {
-                    opacity: 1;
-                    width: auto;
-                    margin-right: 10px;
-                    visibility: visible;
-                }
-            }
-        }
-        &.rtl-enabled {
-            right: 15px;
-            left: 15px;
-
-            .header-left-side {
-                .burger-menu {
-                    margin: {
-                        right: 0;
-                        left: 10px;
-                    };
-                }
-                .menu-btn {
-                    margin: {
-                        right: 0;
-                        left: 10px;
-                    };
-                }
-                .search-box {
-                    button {
-                        right: auto;
-                        left: 15px;
-                    }
-                }
-            }
-            .header-right-side {
-                li {
-                    margin: {
-                        left: 4px;
-                        right: 4px;
-                    };
-                    .btn {
-                        &.notification-btn {
-                            &::before {
-                                right: auto;
-                                left: 11px;
-                            }
-                            &::after {
-                                right: auto;
-                                left: 11px;
-                            }
-                        }
-                    }
-                    .profile-btn {
-                        padding: {
-                            left: 0;
-                            right: 43px;
-                        };
-                    }
-                    &:last-child {
-                        margin-right: 3px;
-                    }
-                }
-            }
-            &.active {
-                left: 15px;
-                right: 15px;
-            }
-            &.right-sidebar {
-                right: 15px;
-                left: 15px;
-        
-                &.hide-sidebar {
-                    right: 15px;
-                    left: 15px;
-                }
-            }
-            &.hide-sidebar {
-                left: 15px;
-                right: 15px;
-    
-                .header-left-side {
-                    .burger-menu {
-                        margin: {
-                            right: 0;
-                            left: 10px;
-                        };
-                    }
-                }
-            }
-        }
-    }
-
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .header-area:not(.active):not(.hide-sidebar) {
+    --header-sidebar-offset: 265px;
+  }
 }
-
-/* Min width 576px to Max width 767px */
-@media only screen and (min-width : 576px) and (max-width : 767px) {
-
-    .header-area {
-        .header-left-side {
-            .burger-menu {
-                margin-right: 15px;
-            }
-            .menu-btn {
-                width: 40px;
-                height: 40px;
-                margin-right: 15px;
-                font-size: 15px !important;
-            }
-            .search-box {
-                width: 260px;
-            }
-        }
-        .header-right-side {
-            li {
-                margin: {
-                    left: 7px;
-                    right: 7px;
-                };
-                .btn {
-                    width: 40px;
-                    height: 40px;
-                    font-size: 17px !important;
-    
-                    &.notification-btn {
-                        &::before {
-                            top: 9px;
-                            right: 13px;
-                        }
-                        &::after {
-                            top: 9px;
-                            right: 13px;
-                        }
-                    }
-                }
-                .profile-btn {
-                    font-size: 13px !important;
-                    padding: 0 18px 0 50px;
-    
-                    img,
-                    .profile-avatar {
-                        width: 40px;
-                        height: 40px;
-                    }
-                    .fw-semibold {
-                        font-size: 14px;
-                        margin-top: 3px;
-                    }
-                    &::before {
-                        display: block;
-                        bottom: 1px;
-                    }
-                }
-            }
-        }
-        &.hide-sidebar {
-            .header-left-side {
-                .burger-menu {
-                    margin-right: 15px;
-                }
-            }
-        }
-        &.rtl-enabled {
-            .header-left-side {
-                .burger-menu {
-                    margin: {
-                        right: 0;
-                        left: 15px;
-                    };
-                }
-                .menu-btn {
-                    margin: {
-                        right: 0;
-                        left: 15px;
-                    };
-                }
-            }
-            .header-right-side {
-                li {
-                    margin: {
-                        left: 7px;
-                        right: 7px;
-                    };
-                    .btn {
-                        &.notification-btn {
-                            &::before {
-                                right: auto;
-                                left: 13px;
-                            }
-                            &::after {
-                                right: auto;
-                                left: 13px;
-                            }
-                        }
-                    }
-                    .profile-btn {
-                        padding: {
-                            left: 18px;
-                            right: 50px;
-                        };
-                    }
-                    &:last-child {
-                        margin-right: 7px;
-                    }
-                }
-            }
-            &.hide-sidebar {
-                .header-left-side {
-                    .burger-menu {
-                        margin: {
-                            right: 0;
-                            left: 15px;
-                        };
-                    }
-                }
-            }
-        }
-    }
-
+@media (min-width: 1600px) {
+  .header-area:not(.active):not(.hide-sidebar) {
+    --header-sidebar-offset: 325px;
+  }
 }
-
-/* Min width 768px to Max width 991px */
-@media only screen and (min-width : 768px) and (max-width : 991px) {
-
-    .header-area {
-        padding: 20px;
-        right: 25px;
-        left: 25px;
-    
-        .header-left-side {
-            .burger-menu {
-                margin-right: 15px;
-            }
-            .menu-btn {
-                width: 40px;
-                height: 40px;
-                margin-right: 15px;
-                font-size: 16px !important;
-    
-                i, img {
-                    margin-top: .5px;
-                }
-                img {
-                    width: 20px;
-                }
-            }
-            .search-box {
-                width: 230px;
-    
-                .input-search {
-                    padding: 0 15px 1px 15px;
-                    height: 40px;
-                }
-                button {
-                    right: 15px;
-                    font-size: 20px;
-                }
-            }
-        }
-        .header-right-side {
-            li {
-                margin-right: 15px;
-    
-                .btn {
-                    width: 40px;
-                    height: 40px;
-                    font-size: 16px !important;
-        
-                    i, img {
-                        margin-top: .5px;
-                    }
-                    img {
-                        width: 20px;
-                    }
-                    &.notification-btn {
-                        &::before {
-                            width: 5px;
-                            height: 5px;
-                        }
-                        &::after {
-                            width: 5px;
-                            height: 5px;
-                        }
-                    }
-                }
-                .profile-btn {
-                    padding: 2px 20px 2px 50px;
-    
-                    img,
-                    .profile-avatar {
-                        width: 40px;
-                        height: 40px;
-                    }
-                    .fw-semibold {
-                        margin-top: 4px;
-                        font-size: 15px;
-                    }
-                }
-            }
-        }
-        &.active {
-            left: 25px;
-        }
-        &.right-sidebar {
-            right: 25px;
-            left: 25px;
-    
-            &.active {
-                right: 25px;
-            }
-            &.hide-sidebar {
-                right: 25px;
-            }
-        }
-        &.hide-sidebar {
-            left: 25px;
-
-            .header-left-side {
-                .burger-menu {
-                    opacity: 1;
-                    width: auto;
-                    margin-right: 15px;
-                    visibility: visible;
-                }
-            }
-        }
-        &.rtl-enabled {
-            right: 25px;
-            left: 25px;
-
-            .header-left-side {
-                .burger-menu {
-                    margin: {
-                        left: 15px;
-                        right: 0;
-                    };
-                }
-                .menu-btn {
-                    margin: {
-                        left: 15px;
-                        right: 0;
-                    };
-                }
-                .search-box {
-                    button {
-                        right: auto;
-                        left: 15px;
-                    }
-                }
-            }
-            .header-right-side {
-                li {
-                    margin: {
-                        right: 0;
-                        left: 15px;
-                    };
-                    .profile-btn {
-                        padding: {
-                            left: 20px;
-                            right: 50px;
-                        };
-                    }
-                }
-            }
-            &.active {
-                left: 25px;
-                right: 25px;
-            }
-            &.right-sidebar {
-                right: 25px;
-                left: 25px;
-        
-                &.hide-sidebar {
-                    right: 25px;
-                    left: 25px;
-                }
-            }
-            &.hide-sidebar {
-                left: 25px;
-                right: 25px;
-    
-                .header-left-side {
-                    .burger-menu {
-                        margin: {
-                            right: 0;
-                            left: 15px;
-                        };
-                    }
-                }
-            }
-        }
+@media (max-width: 1399px) {
+  .header-area {
+    .profile-btn {
+      max-width: 170px;
     }
-
+    .tenant-scope .tenant-scope-btn {
+      max-width: 170px;
+    }
+  }
 }
-
-/* Min width 992px to Max width 1199px */
-@media only screen and (min-width : 992px) and (max-width : 1199px) {
-
-    .header-area {
-        right: 25px;
-        left: 25px;
-
-        .header-left-side {
-            .burger-menu {
-                margin-right: 15px;
-            }
-            .menu-btn {
-                margin-right: 15px;
-            }
-            .search-box {
-                width: 240px;
-            }
-        }
-        .header-right-side {
-            li {
-                .date-btn {
-                    font-size: 14px;
-                }
-                .profile-btn {
-                    padding: 2px 20px 2px 55px;
-                }
-            }
-        }
-        &.active {
-            left: 25px;
-        }
-        &.right-sidebar {
-            right: 25px;
-            left: 25px;
-    
-            &.active {
-                right: 25px;
-            }
-            &.hide-sidebar {
-                right: 25px;
-            }
-        }
-        &.hide-sidebar {
-            left: 25px;
-
-            .header-left-side {
-                .burger-menu {
-                    opacity: 1;
-                    width: auto;
-                    margin-right: 15px;
-                    visibility: visible;
-                }
-            }
-        }
-        &.rtl-enabled {
-            right: 25px;
-            left: 25px;
-
-            .header-left-side {
-                .burger-menu {
-                    margin: {
-                        left: 15px;
-                        right: 0;
-                    };
-                }
-                .menu-btn {
-                    margin: {
-                        right: 0;
-                        left: 15px;
-                    };
-                }
-            }
-            .header-right-side {
-                li {
-                    .profile-btn {
-                        padding: {
-                            left: 20px;
-                            right: 55px;
-                        };
-                    }
-                }
-            }
-            &.active {
-                left: 25px;
-                right: 25px;
-            }
-            &.right-sidebar {
-                right: 25px;
-                left: 25px;
-        
-                &.hide-sidebar {
-                    right: 25px;
-                    left: 25px;
-                }
-            }
-            &.hide-sidebar {
-                left: 25px;
-                right: 25px;
-    
-                .header-left-side {
-                    .burger-menu {
-                        margin: {
-                            right: 0;
-                            left: 15px;
-                        };
-                    }
-                }
-            }
-        }
+@media (max-width: 1199px) {
+  .header-area {
+    &,
+    &.active,
+    &.hide-sidebar {
+      --header-sidebar-offset: var(--header-edge);
     }
-
+    &.hide-sidebar .burger-menu {
+      display: inline-flex;
+    }
+    .profile-btn {
+      max-width: 170px;
+    }
+    .tenant-scope .tenant-scope-btn {
+      max-width: 170px;
+    }
+  }
 }
-
-/*
- * 1200–1599px geometry: the sidebar offset steps down to 265px and the
- * search pill to 240px (260px again from 1400px). The right-side width
- * shedding for this range — date chip hidden, workspace label truncated,
- * profile name yielding ≤1399px — lives AFTER the unconditional header-polish
- * block near the end of this file, where it wins the cascade; a rule here
- * would be silently dead. ≥1600px keeps the untouched Tagus layout.
- */
-@media only screen and (min-width: 1200px) and (max-width: 1599px) {
-
-    .header-area {
-        left: 265px;
-
-        .header-left-side {
-            .burger-menu {
-                margin-right: 15px;
-            }
-            .menu-btn {
-                margin-right: 15px;
-            }
-            .search-box {
-                width: 240px;
-            }
-        }
-        &.active {
-            left: 85px;
-        }
-        &.right-sidebar {
-            right: 265px;
-
-            &.active {
-                right: 85px;
-            }
-            &.hide-sidebar {
-                right: 85px;
-            }
-        }
-        &.hide-sidebar {
-            left: 85px;
-        }
-        &.rtl-enabled {
-            right: 265px;
-            left: 25px;
-
-            .header-left-side {
-                .burger-menu {
-                    margin: {
-                        right: 0;
-                        left: 15px;
-                    };
-                }
-                .menu-btn {
-                    margin: {
-                        right: 0;
-                        left: 15px;
-                    };
-                }
-            }
-            &.active {
-                left: 25px;
-                right: 85px;
-            }
-            &.right-sidebar {
-                right: 25px;
-                left: 265px;
-
-                &.active {
-                    right: 25px;
-                    left: 85px;
-                }
-            }
-            &.hide-sidebar {
-                right: 85px;
-                left: 25px;
-            }
-        }
+@media (max-width: 991px) {
+  .header-area {
+    .header-toolbar {
+      gap: 12px;
     }
-
+    .profile-btn .profile-copy {
+      display: none;
+    }
+    .profile-btn {
+      gap: 0;
+    }
+    .profile-chevron {
+      display: none;
+    }
+    .header-right-side > li:last-child {
+      padding-inline-start: 8px;
+      margin-inline-start: 0;
+    }
+  }
 }
+@media (max-width: 767px) {
+  .header-area {
+    --header-edge: 15px;
+    padding: 15px 8px 66px;
 
-/* 1400–1599px: with the date gone there is room to breathe — widen the
-   search pill back up. (The workspace label keeps the 170px cap set by the
-   after-polish 1200–1599 block below; a wider cap declared here would lose
-   the cascade at equal specificity.) */
-@media only screen and (min-width: 1400px) and (max-width: 1599px) {
-
-    .header-area {
-        .header-left-side {
-            .search-box {
-                width: 260px;
-            }
-        }
+    .header-right-side > .header-tenant-scope {
+      position: absolute;
+      inset-inline: 8px;
+      inset-block-end: 10px;
     }
 
-}
-
-/* Min width 1600px */
-@media only screen and (min-width: 1600px) {
-
-    .header-area {
-        left: 325px;
-
-        &.active {
-            left: 85px;
-        }
-        &.right-sidebar {
-            right: 325px;
-
-            &.active {
-                right: 85px;
-            }
-            &.hide-sidebar {
-                right: 85px;
-            }
-        }
-        &.hide-sidebar {
-            left: 85px;
-        }
-        &.rtl-enabled {
-            right: 325px;
-            left: 25px;
-
-            &.active {
-                left: 25px;
-                right: 85px;
-            }
-            &.right-sidebar {
-                left: 325px;
-                right: 25px;
-        
-                &.active {
-                    left: 85px;
-                    right: 25px;
-                }
-            }
-            &.hide-sidebar {
-                right: 25px;
-                left: 85px;
-
-                &.right-sidebar {
-                    right: 25px;
-                    left: 85px;
-                }
-            }
-        }
+    .header-toolbar {
+      gap: 8px;
     }
-
-}
-
-/*
- * Tenant-dashboard header polish: keep the right-side controls from crowding,
- * clip long role/name/date labels, and use logical flow so RTL mirrors without
- * overlapping the avatar or chevron.
- */
-.header-area {
-    /* The header is one visual bar: the right-side controls must never wrap
-       onto a second row (a wrapped profile block grows the bar to ~107px and
-       reads as a layout bug). The row keeps every control on one line and
-       sheds width in a defined order instead: search shrinks, then the date
-       chip drops below 1400px (existing rule), then the profile label
-       truncates. Only under 768px does it legitimately stack, centred. */
-    .d-md-flex {
-        flex-wrap: nowrap;
-        align-items: center;
-    }
-
+    .header-left-side,
     .header-right-side {
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 10px 15px;
-        min-width: 0;
-        flex: 1 1 auto;
-
-        li {
-            margin-right: 0;
-            flex: 0 0 auto;
-
-            &.header-date-item {
-                display: block;
-            }
-
-            .header-date {
-                display: inline-flex;
-                align-items: center;
-                min-height: 45px;
-                max-width: 210px;
-                line-height: 1.2;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            .profile-btn.header-profile-trigger {
-                max-width: 300px;
-                min-width: 0;
-                min-height: 45px;
-                padding: 2px 28px 2px 0 !important;
-                flex: 0 1 auto;
-
-                .mdc-button__label {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 12px;
-                    min-width: 0;
-                    width: 100%;
-                    padding-inline-end: 20px;
-                }
-
-                .profile-avatar {
-                    position: relative;
-                    left: auto;
-                    top: auto;
-                    flex: 0 0 auto;
-                    transform: none;
-                }
-
-                .profile-copy {
-                    display: block;
-                    min-width: 0;
-                    overflow: hidden;
-                    line-height: 1.15;
-                }
-
-                .profile-role,
-                .profile-name {
-                    display: block;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                }
-
-                .profile-role {
-                    color: var(--appMutedTextColor);
-                }
-
-                // The chevron rides beside the stacked role/name, vertically
-                // centered — Tagus parked it under the clipped name row.
-                &::before {
-                    bottom: auto;
-                    top: 50%;
-                    transform: translateY(-50%);
-                }
-            }
-        }
+      gap: 4px;
     }
-
-    &.rtl-enabled {
-        .header-right-side {
-            li {
-                margin-left: 0;
-
-                .profile-btn.header-profile-trigger {
-                    padding: 2px 0 2px 28px !important;
-
-                    .mdc-button__label {
-                        flex-direction: row-reverse;
-                        padding-inline-end: 0;
-                        padding-inline-start: 20px;
-                    }
-
-                    &::before {
-                        right: auto;
-                        left: 0;
-                    }
-                }
-            }
-        }
+    .header-right-side > li:last-child {
+      padding-inline-start: 0;
+      border: 0;
     }
+    .menu-btn {
+      display: none;
+    }
+    app-nav-search {
+      flex: none;
+      width: 44px;
+    }
+    .search-box:not(:focus-within) {
+      .input-search {
+        padding: 0;
+        color: transparent;
+        cursor: text;
+        &::placeholder {
+          color: transparent;
+        }
+      }
+      button {
+        pointer-events: none;
+      }
+    }
+    .search-box:focus-within {
+      position: absolute !important;
+      inset-inline: 8px;
+      inset-block-start: 15px;
+      width: auto;
+      z-index: 2;
+      border-radius: var(--appRadiusPill);
+      background: var(--appSurfaceColor);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-area,
+  .header-area *,
+  .header-area *::before,
+  .header-area *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
-/*
- * 1200–1599px width shedding, kept AFTER the unconditional header-polish
- * block above so its rules win the cascade at equal specificity. The full
- * right-side cluster needs ~920px and this range offers ~520–740px, so
- * without these rules the first three icon buttons overflow LEFT under the
- * search pill (flex-end + nowrap). Shed in a defined order: the decorative
- * date chip first, then the workspace label truncates (the full name is
- * already the button's title), then the profile name yields at ≤1399px
- * (the avatar with initials stays; the account menu is one click away).
- */
-@media only screen and (min-width: 1200px) and (max-width: 1599px) {
+/* ------------------------------------------------------------------ */
+/* Vendor addition: the workspace scope picker occupies the admin's
+   tenant-selector slot (`li.header-tenant-scope` on the admin), with the
+   same responsive max-widths so long marketplace names ellipsize the
+   same way. The chip's own pill styling lives in the header component. */
+.header-area {
+  li.header-store-item {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
 
-    .header-area .header-right-side {
-        li.header-date-item {
-            display: none;
-        }
+  .store-chip {
+    min-block-size: 44px;
+    padding-inline: 8px;
+    max-inline-size: 100%;
+  }
 
-        li .store-chip__label {
-            max-width: 170px;
-        }
-    }
-
+  .mdc-button__label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 0;
+  }
 }
 
-@media only screen and (min-width: 1200px) and (max-width: 1399px) {
-
-    // Same selector shape as the polish block's `.profile-copy { display:
-    // block }` plus its own `.header-profile-trigger` class — it wins on
-    // specificity, so the hide must too. Visually hidden, NOT display: none:
-    // the copy is the profile button's only accessible name (the avatar is
-    // aria-hidden), and the ≤767px block below already established this exact
-    // sr-only technique for the same reason.
-    .header-area .header-right-side li .profile-btn.header-profile-trigger .profile-copy {
-        position: absolute;
-        inline-size: 1px;
-        block-size: 1px;
-        clip-path: inset(50%);
-    }
-
+@media (max-width: 1399px) {
+  .header-area .header-store-item .store-chip {
+    max-width: 170px;
+  }
 }
 
-@media only screen and (max-width: 1399px) {
-    .header-area {
-        .header-left-side app-nav-search {
-            min-inline-size: 0;
-
-            .search-box {
-                max-inline-size: 100%;
-                min-inline-size: 0;
-            }
-        }
-
-        .header-right-side {
-            li.header-date-item {
-                display: none;
-            }
-
-            li.header-profile-item {
-                flex: 0 1 auto;
-                min-inline-size: 0;
-
-                .profile-btn.header-profile-trigger {
-                    max-inline-size: 100%;
-                }
-            }
-        }
-    }
+@media (max-width: 1199px) {
+  .header-area .header-store-item .store-chip {
+    max-width: 170px;
+  }
 }
-
-@media only screen and (max-width: 991px) {
-    /* Below desktop the header becomes two tidy rows: search row, then the
-       account row. The search pill must not overlap the icon buttons, and the
-       rows must not overflow horizontally. */
-    .header-area {
-        padding: 12px 15px;
-        position: static;
-
-        .d-md-flex {
-            flex-wrap: wrap;
-            gap: 10px 0;
-        }
-
-        .header-left-side {
-            flex: 1 1 100%;
-
-            .burger-menu {
-                margin-right: 12px;
-            }
-            .menu-btn {
-                margin-right: 12px;
-            }
-            .search-box {
-                flex: 1 1 auto;
-                min-width: 0;
-            }
-        }
-
-        .header-right-side {
-            flex: 1 1 100%;
-            flex-wrap: nowrap;
-            justify-content: flex-end;
-            gap: 6px;
-
-            li {
-                margin: 0;
-                flex: 0 0 auto;
-
-                .btn,
-                .header-date {
-                    min-height: 40px;
-                }
-            }
-        }
-    }
-}
-
-@media only screen and (max-width: 767px) {
-    .header-area,
-    .header-area.rtl-enabled {
-        .header-left-side {
-            app-nav-search {
-                flex: 1 1 auto;
-                min-inline-size: 0;
-            }
-        }
-
-        .header-right-side {
-            gap: 4px;
-
-            li {
-                margin: 0;
-
-                .btn,
-                .profile-btn.header-profile-trigger {
-                    inline-size: 44px;
-                    min-block-size: 44px;
-                }
-
-                .profile-btn.header-profile-trigger {
-                    padding: 0 !important;
-
-                    .mdc-button__label {
-                        justify-content: center;
-                        padding-inline: 0;
-                    }
-
-                    .profile-copy {
-                        position: absolute;
-                        inline-size: 1px;
-                        block-size: 1px;
-                        clip-path: inset(50%);
-                    }
-
-                    &::before {
-                        display: none;
-                    }
-                }
-            }
-
-            li.header-profile-item {
-                flex: 0 0 44px;
-            }
-
-            .header-store-item {
-                flex: 0 1 auto;
-                min-inline-size: 0;
-
-                .store-chip {
-                    max-inline-size: 100%;
-                    min-inline-size: 0;
-                    min-block-size: 44px;
-                    padding-inline: 8px;
-                }
-
-                .mdc-button__label {
-                    display: flex;
-                    align-items: center;
-                    gap: 4px;
-                    min-inline-size: 0;
-                }
-            }
-        }
-    }
-}
-

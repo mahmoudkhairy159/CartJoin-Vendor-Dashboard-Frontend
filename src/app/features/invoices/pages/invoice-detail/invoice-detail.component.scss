@@ -1,0 +1,318 @@
+// Tokens and table treatment ported from the admin dashboard's invoice detail,
+// which is itself a port of the Tagus card/table styling. No colour is invented
+// here: everything is a Tagus CSS variable or the badge palette the shared
+// status chip already uses. (Vendor difference: the display-face token is
+// `--fontFamilyDisplay`, not the admin's `--headingFontFamily`.)
+
+.invoice-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.invoice-detail__amount {
+  font-weight: 600;
+}
+
+/* Secondary qualifier after a primary value ("EGP — Egyptian Pound",
+   "Sara Nabil #55"): quieter, so the primary value still reads first. */
+.invoice-detail__value-meta {
+  color: var(--appMutedColor);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/*
+ * Bill from / Bill to — the two-party header of a paper invoice. Two equal
+ * cards separated by a dashed divider that mirrors in RTL automatically
+ * (border-inline-*). All theme tokens.
+ */
+.invoice-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Invoice identity strip above the two parties — also the printed sheet's
+   masthead (number / issue date / status). */
+.invoice-parties__masthead {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 48px;
+  margin: 0 0 4px;
+  padding: 12px 18px;
+  border: 1px solid var(--appBorderColor);
+  border-inline-start: 3px solid var(--appAccentFillColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+}
+
+.invoice-parties__masthead-label {
+  display: block;
+  color: var(--appMutedColor);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.invoice-parties__masthead-value {
+  color: var(--appHeadingColor);
+  font-family: var(--fontFamilyDisplay);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.invoice-parties__card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appTintSurfaceColor);
+  min-width: 0;
+}
+
+.invoice-parties__role {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--appMutedColor);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  i {
+    font-size: 14px;
+  }
+}
+
+.invoice-parties__name {
+  margin: 0 0 4px;
+  color: var(--appHeadingColor);
+  font-family: var(--fontFamilyDisplay);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.invoice-parties__line {
+  margin: 0;
+  color: var(--appTextColor);
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.invoice-parties__meta {
+  color: var(--appMutedColor);
+  font-size: 12.5px;
+}
+
+@media (max-width: 767px) {
+  .invoice-parties {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
+ * Invoice summary — a paper-invoice totals block right-aligned under the
+ * line items. All theme tokens, so dark mode and RTL follow automatically:
+ * the block hugs the inline-end (right in LTR, left in RTL) via margin-inline-start.
+ */
+.invoice-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(420px, 100%);
+  margin: 4px 12px 0 auto; // inline-end alignment in both directions
+
+  dt,
+  dd {
+    margin: 0;
+  }
+}
+
+.invoice-summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--appHairlineColor);
+
+  dt {
+    color: var(--appMutedColor);
+    font-size: 13.5px;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+
+  &--total {
+    border-bottom: none;
+
+    dt {
+      color: var(--appHeadingColor);
+      font-weight: 600;
+    }
+
+    dd {
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+}
+
+.invoice-summary__due {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--appRadiusControl);
+  background: var(--appPrimarySoftColor);
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+.invoice-summary__due-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  > span:first-child {
+    color: var(--appHeadingColor);
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+.invoice-summary__due-note {
+  color: var(--appMutedColor);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.invoice-detail__read-only {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+
+  i {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+}
+
+.invoice-detail__hint {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.invoice-detail__hint--inline {
+  display: block;
+  margin: 6px 0 0;
+}
+
+.invoice-detail__pdf-badge {
+  display: inline-block;
+  font-size: 14px;
+  border-radius: 4px;
+  padding: 4px 13px 5px;
+  color: var(--heraBlueColor);
+  background: var(--appNeutralSoftColor);
+
+  &.delivered {
+    background: var(--appPositiveSoftColor);
+    color: var(--appPositiveColor);
+  }
+}
+
+.invoice-detail__empty {
+  color: var(--paragraphColor);
+  padding: 16px 0;
+  margin: 0;
+}
+
+.invoice-detail__section-count {
+  margin-inline-start: 6px;
+  color: var(--paragraphColor);
+  font-weight: 400;
+}
+
+.invoice-detail__snapshots {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.invoice-detail__snapshot {
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.invoice-detail__snapshot-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.invoice-detail__snapshot-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.invoice-detail__snapshot-fact {
+  display: grid;
+  grid-template-columns: minmax(120px, 40%) 1fr;
+  gap: 4px 12px;
+  min-width: 0;
+
+  dt {
+    color: var(--paragraphColor);
+    font-size: 13px;
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    // Free-form JSON: a nested object renders as its JSON text, which must
+    // wrap rather than stretch the card.
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .invoice-detail__snapshot-fact {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-detail__overview-sections ::ng-deep .mat-expansion-panel,
+  .invoice-detail__overview-sections ::ng-deep .mat-expansion-panel-content {
+    transition: none !important;
+    animation: none !important;
+  }
+}

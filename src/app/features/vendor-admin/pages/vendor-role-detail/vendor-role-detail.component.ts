@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -11,10 +11,16 @@ import { ToastService } from '@core/notifications/toast.service';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { VendorRoleDetail } from '../../models/vendor-role-form.model';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -30,11 +36,12 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
     EntityCardComponent,
     HasPermissionDirective,
     PermissionMatrixComponent,
@@ -86,7 +93,13 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
         </app-detail-header>
       }
       @if (record(); as current) {
-        <app-entity-card [title]="'vendorRoles.detail.overview' | translate">
+        <app-detail-tabs
+          [tabs]="overviewTabs"
+          [relatedTabs]="relatedTabs()"
+          testId="vendor-role-detail-tabs"
+        >
+          <ng-template appDetailTabContent="overview">
+            <app-entity-card [title]="'vendorRoles.detail.overview' | translate">
           <dl class="entity-detail__facts">
             <div class="entity-detail__fact">
               <dt><i class="ri-file-text-line" aria-hidden="true"></i>{{ 'vendorRoles.form.fields.description' | translate }}</dt>
@@ -113,7 +126,15 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
               [readOnly]="true"
             />
           }
-        </app-entity-card>
+          </app-entity-card>
+          </ng-template>
+
+          <!--
+            The related "Staff" tab is appended by app-detail-tabs from
+            relatedTabs() — a server-filtered staff list scoped to this role
+            (and, behind it, to this vendor).
+          -->
+        </app-detail-tabs>
       }
     </app-detail-page>
   `,
@@ -131,6 +152,11 @@ export class VendorRoleDetailComponent {
   readonly permissions = VENDOR_ROLE_PERMISSIONS;
   readonly customPermissionType = VendorRolePermissionType.CUSTOM;
 
+  /** The static Overview tab; the related Staff tab is appended from `relatedTabs()`. */
+  readonly overviewTabs: readonly DetailTabDescriptor[] = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
+
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<VendorRoleDetail | null>(null);
@@ -139,6 +165,13 @@ export class VendorRoleDetailComponent {
 
   readonly permissionLabels = translatedComputed(() => permissionTypeLabels(this.i18n));
   readonly permissionVariant = permissionTypeVariant;
+
+  /**
+   * The staff assigned this role — a server-filtered list tab
+   * (`VendorAdminFilter::roleId()` inside the forced vendor scope), appended
+   * by `app-detail-tabs` after the Overview tab.
+   */
+  readonly relatedTabs = computed(() => relatedDetailTabs('vendorRole', this.record()?.id));
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

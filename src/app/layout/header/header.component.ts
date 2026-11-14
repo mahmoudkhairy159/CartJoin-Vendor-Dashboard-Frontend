@@ -6,11 +6,10 @@ import {
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
+import { MatMenuModule } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -31,11 +30,15 @@ import { personInitials } from '@shared/utils/person-initials';
 
 /**
  * Tagus `common/header/header.component.html` — burger, apps launcher, search
- * pill, circular icon buttons, date chip and stacked profile trigger. Demo
- * photography, flag assets and fake email/notification rows are not ported;
- * the dropdown chrome is Tagus's `.menu-dropdown`, filled with real routes or
- * an empty state. Dark mode uses Tagus's `component-dark-theme` class on the
- * header itself (`body.dark-theme` still drives the rest of the app).
+ * pill, circular icon buttons and stacked profile trigger; structurally
+ * identical to the admin dashboard's header (`.header-toolbar` grid, "View
+ * all" launcher footer, chevron profile trigger), with the vendor's
+ * workspace scope picker in the tenant-selector slot. There is deliberately
+ * no date chip — the admin header does not carry one. Demo photography, flag
+ * assets and fake email/notification rows are not ported; the dropdown chrome
+ * is Tagus's `.menu-dropdown`, filled with real routes or an empty state.
+ * Dark mode uses Tagus's `component-dark-theme` class on the header itself
+ * (`body.dark-theme` still drives the rest of the app).
  */
 @Component({
   selector: 'app-header',
@@ -62,7 +65,7 @@ import { personInitials } from '@shared/utils/person-initials';
       [class.card-border-radius]="!theme.state().cardRounded"
       [class.rtl-enabled]="i18n.direction() === 'rtl'"
     >
-      <div class="d-md-flex align-items-center justify-content-space-between">
+      <div class="header-toolbar">
         <div class="header-left-side d-flex align-items-center">
           <button
             type="button"
@@ -81,7 +84,6 @@ import { personInitials } from '@shared/utils/person-initials';
             type="button"
             mat-icon-button
             class="menu-btn rounded-circle p-0 border-none position-relative"
-            #appsTrigger="matMenuTrigger"
             [matMenuTriggerFor]="appsMenu"
             [attr.aria-label]="'nav.apps' | translate"
           >
@@ -102,22 +104,15 @@ import { personInitials } from '@shared/utils/person-initials';
               </div>
             </div>
             <div class="menu-footer">
-              <!-- The launcher shows only the first few pages; the rest are one
-                   search away, so the footer hands focus to the search box. -->
-              <button
-                type="button"
-                class="menu-footer__search fw-medium position-relative"
-                data-testid="apps-menu-search"
-                (click)="focusSearch()"
-              >
-                {{ 'nav.searchAllPages' | translate }}
+              <a routerLink="/dashboard" class="fw-medium position-relative">
+                {{ 'nav.viewAll' | translate }}
                 <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
-              </button>
+              </a>
             </div>
           </mat-menu>
 
           <!-- Tagus's search box, wired as a jump-to-page control (no global
-               search endpoint exists on the admin guard). -->
+               search endpoint exists on the vendor guard). -->
           <app-nav-search />
         </div>
 
@@ -247,28 +242,14 @@ import { personInitials } from '@shared/utils/person-initials';
             </li>
           }
 
-          <li class="header-date-item">
-            <!-- Tagus draws this as a button; it is a label. -->
-            <time
-              class="date-btn header-date main-color fw-semibold position-relative"
-              [attr.datetime]="isoDate"
-              [attr.aria-label]="fullDate()"
-              data-testid="header-date"
-            >
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ formattedDate() }}
-            </time>
-          </li>
-
           <li class="header-profile-item">
-            <!-- A text button, not an icon button: the visible role and name
-                 are the accessible name, so no aria-label overrides them. -->
             <button
               type="button"
-              mat-button
-              class="profile-btn header-profile-trigger main-color border-none bg-transparent position-relative"
+              class="profile-btn main-color border-none position-relative"
+              [title]="displayName()"
               data-testid="profile-trigger"
               [matMenuTriggerFor]="profileMenu"
+              [attr.aria-label]="'nav.account' | translate"
             >
               <span class="profile-avatar rounded-circle" aria-hidden="true">
                 @if (imageUrl(); as url) {
@@ -278,9 +259,10 @@ import { personInitials } from '@shared/utils/person-initials';
                 }
               </span>
               <span class="profile-copy">
-                <span class="profile-role">{{ roleName() }}</span>
-                <span class="fw-semibold profile-name">{{ displayName() }}</span>
+                <bdi class="profile-name fw-semibold">{{ displayName() }}</bdi>
+                <bdi class="profile-role">{{ roleName() }}</bdi>
               </span>
+              <i class="ri-arrow-down-s-line profile-chevron" aria-hidden="true"></i>
             </button>
 
             <mat-menu #profileMenu="matMenu" class="profile-menu-dropdown" xPosition="before">
@@ -378,9 +360,6 @@ export class HeaderComponent {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
-  private readonly today = new Date();
-  private readonly appsTrigger = viewChild.required<MatMenuTrigger>('appsTrigger');
-  private readonly navSearch = viewChild.required(NavSearchComponent);
 
   constructor() {
     // `--workspace-menu-width` is written onto the document root (the panel is
@@ -506,55 +485,20 @@ export class HeaderComponent {
     }
   }
 
-  /** Machine-readable `datetime` for the header's date chip (`YYYY-MM-DD`). */
-  readonly isoDate = toIsoDate(this.today);
-
-  /**
-   * `Intl` rather than `DatePipe`: Angular ships only `en` locale data, so the
-   * pipe printed an English month under Arabic unless locale data is
-   * registered per locale. The platform formatter needs no registration.
-   */
-  readonly formattedDate = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.language(), {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    }).format(this.today),
-  );
-
-  /** The weekday form, read out in full where the chip shows the short one. */
-  readonly fullDate = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.language(), { dateStyle: 'full' }).format(this.today),
-  );
-
   readonly displayName = computed(() => this.session.vendorAdmin()?.name ?? '');
   readonly imageUrl = computed(() => this.session.vendorAdmin()?.image_url ?? null);
   readonly roleName = computed(() => this.session.vendorAdmin()?.role?.name ?? '');
 
   /**
-   * The first few permitted pages, in navigation order. Every permitted leaf
-   * (some eighty) used to land here, which made the launcher a second, longer
-   * sidebar; the rest are reachable through the search the footer focuses.
+   * Every permitted page, in navigation order — the launcher footer's
+   * "View all" hands off to the dashboard, and the nav search covers the rest.
    */
   readonly appShortcuts = computed(() => {
     const role = this.session.vendorAdmin()?.role ?? null;
-    return flattenNavLinks(NAV_ITEMS)
-      .filter((item) => this.permissions.hasAny(role, item.permission))
-      .slice(0, APP_SHORTCUT_LIMIT);
+    return flattenNavLinks(NAV_ITEMS).filter((item) =>
+      this.permissions.hasAny(role, item.permission),
+    );
   });
 
   readonly initials = computed(() => personInitials(this.displayName()));
-
-  focusSearch(): void {
-    this.appsTrigger().closeMenu();
-    this.navSearch().focus();
-  }
-}
-
-export const APP_SHORTCUT_LIMIT = 8;
-
-function toIsoDate(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
 }

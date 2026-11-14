@@ -1,0 +1,87 @@
+@let current = record();
+<app-detail-section [title]="'orders.detail.totals' | translate">
+  <app-money-summary class="order-detail__totals">
+    <div>
+      <dt>{{ 'orders.totals.subtotal' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.subtotal | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'orders.totals.discount' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.discount_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'orders.totals.couponDiscount' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.coupon_discount | money: currencyCode() }}</bdi>
+        @if (current.coupon_code) {
+          <span class="order-detail__coupon badge text-bg-light" dir="ltr">
+            {{ current.coupon_code }}
+          </span>
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'orders.totals.tax' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.tax_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'orders.totals.shipping' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.shipping_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <!--
+      This vendor's own share (Σ line_total over the vendor-scoped items),
+      placed between the build-up and the order total so the two scopes read
+      side by side. Absent when `items` was not loaded — the row then renders
+      the dash, never a zero.
+    -->
+    <div>
+      <dt>{{ 'orders.totals.vendorTotal' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.vendor_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <div class="order-detail__totals-row--strong">
+      <dt>{{ 'orders.totals.grandTotal' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.grand_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+  </app-money-summary>
+</app-detail-section>
+<app-detail-section [title]="'orders.detail.tender' | translate">
+  <p class="order-detail__hint">{{ 'orders.detail.tenderHint' | translate }}</p>
+  <app-money-summary class="order-detail__totals">
+    <div class="order-detail__totals-row--strong">
+      <dt>{{ 'orders.detail.amounts.payableTotal' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.payable_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'orders.detail.amounts.giftCardTotal' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.gift_card_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'orders.detail.amounts.walletTotal' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.wallet_total | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'orders.detail.amounts.externalPaymentDue' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">{{ current.external_payment_due | money: currencyCode() }}</bdi>
+      </dd>
+    </div>
+  </app-money-summary>
+</app-detail-section>

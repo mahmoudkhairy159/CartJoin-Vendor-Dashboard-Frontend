@@ -1,17 +1,14 @@
+/* Shared composition (entity-detail hooks) comes from src/styles/_entity-detail.scss. */
+
 .order-detail__content {
   display: grid;
   gap: 25px;
 }
 
-.order-detail__facts {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
-
-.order-detail__numeric {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.order-detail__hint {
+  margin: 0 0 15px;
+  color: var(--paragraphColor);
+  font-size: 13px;
 }
 
 /* A lifecycle notice opens the timeline panel; it needs to clear the list
@@ -21,125 +18,139 @@
   margin-block-end: 20px;
 }
 
-/* Scope label above each totals block. Right-aligned with the block it
-   introduces (logical property, so it mirrors in RTL) and muted, so the
-   figures stay the loudest thing in the card. */
-.order-detail__totals-heading {
-  margin: 20px 0 0;
-  margin-inline-start: auto;
-  max-width: 360px;
-  color: var(--appMutedTextColor);
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.order-detail__overview-sections {
+  display: grid;
+  gap: 20px;
+
+  .mat-expansion-panel {
+    border: 1px solid var(--appBorderColor);
+    border-radius: 10px !important;
+    box-shadow: none;
+  }
+
+  .mat-expansion-panel-header {
+    padding-inline: 20px;
+  }
+
+  .mat-expansion-panel-header-title {
+    align-items: center;
+    gap: 9px;
+    color: var(--appHeadingColor);
+    font-weight: 600;
+
+    i {
+      color: var(--heraBlueColor);
+      font-size: 18px;
+    }
+  }
+}
+
+.order-detail__section-count {
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--appNeutralSoftColor);
+  color: var(--heraBlueColor);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
 }
 
 .order-detail__totals {
-  margin: 20px 0 0;
-  margin-inline-start: auto;
-  max-width: 360px;
-
-  :first-child {
-    margin-top: 0;
-  }
+  display: grid;
+  gap: 10px;
+  margin: 0;
 
   > div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 20px;
-    padding: 6px 0;
+    gap: 15px;
+    padding-block: 6px;
+    border-bottom: 1px solid var(--appBorderColor);
+  }
+
+  > div:last-child {
+    border-bottom: 0;
   }
 
   dt {
-    color: var(--appMutedColor);
+    margin: 0;
+    color: var(--paragraphColor);
+    font-weight: 500;
   }
 
   dd {
     margin: 0;
+    color: var(--appHeadingColor);
+    font-weight: 600;
   }
 }
 
-.order-detail__total--emphasis {
-  border-top: 1px solid var(--appBorderColor);
-  margin-top: 6px;
-  padding-top: 10px;
-  font-weight: 700;
-
-  dt {
-    color: inherit;
+.order-detail__totals-row--strong {
+  dt,
+  dd {
+    color: var(--appHeadingColor);
+    font-size: 1rem;
+    font-weight: 700;
   }
 }
 
-/*
- * A connector-line timeline (dot per entry, a joining line between them)
- * instead of a flat list separated by dashes — status history is
- * chronological and reads better as a real timeline than as stacked rows.
- */
-.order-detail__timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
+.order-detail__coupon {
+  margin-inline-start: 8px;
 }
 
-.order-detail__timeline-entry {
-  position: relative;
-  padding-inline-start: 24px;
-  padding-block-end: 18px;
+/* --- items / payments tables: shared app-data-table [rows] ------------ */
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: 5px;
-    top: 14px;
-    bottom: 0;
-    width: 2px;
-    background: var(--appBorderColor);
-  }
-
-  &:last-child {
-    padding-block-end: 0;
-
-    &::before {
-      display: none;
-    }
-  }
-}
-
-.order-detail__timeline-dot {
-  position: absolute;
-  inset-inline-start: 0;
-  top: 4px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--appControlSurfaceColor);
-  border: 2px solid var(--appBorderColor);
-}
-
-.order-detail__timeline-entry:first-child .order-detail__timeline-dot {
-  border-color: var(--heraBlueColor);
-  background: var(--heraBlueColor);
-}
-
-.order-detail__timeline-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
-
-.order-detail__timeline-time {
-  color: var(--appMutedColor);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.order-detail__timeline-comment {
-  margin-top: 6px;
+.order-detail__variant {
+  display: block;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: 12px;
+}
+
+/* --- addresses --------------------------------------------------------- */
+
+.order-detail__addresses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.order-detail__address {
+  padding: 18px 20px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 10px;
+  background-color: var(--appMutedSurfaceColor);
+
+  h3 {
+    margin: 0 0 10px;
+    color: var(--appHeadingColor);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 4px;
+    color: var(--paragraphColor);
+    font-size: 14px;
+  }
+}
+
+.order-detail__address-name {
+  color: var(--appHeadingColor) !important;
+  font-weight: 600;
+}
+
+.order-detail__empty {
+  margin: 0;
+  padding: 30px 0;
+  color: var(--paragraphColor);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .order-detail__addresses {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

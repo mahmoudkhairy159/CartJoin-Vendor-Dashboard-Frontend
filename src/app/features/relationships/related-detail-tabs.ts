@@ -13,6 +13,8 @@ import { SHIPPING_PERMISSIONS } from '@features/shipping/shipping.permissions';
 import { SHIPMENT_FILTER_SPEC } from '@features/shipping/models/shipment-filters.model';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { COMMISSION_FILTER_SPEC } from '@features/commissions/models/commission-filters.model';
+import { VENDOR_STAFF_PERMISSIONS } from '@features/vendor-admin/vendor-admin.permissions';
+import { VENDOR_ADMIN_FILTER_SPEC } from '@features/vendor-admin/models/vendor-admin-filters.model';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { FilterSpec } from '@shared/utils/list-query';
 import { RelatedListTab } from '@shared/utils/related-list';
@@ -113,6 +115,16 @@ const lists = {
         (m) => m.CommissionListComponent,
       ),
   },
+  'vendor-staff': {
+    labelKey: 'nav.vendorStaff',
+    icon: 'ri-team-line',
+    permission: VENDOR_STAFF_PERMISSIONS.show,
+    filters: VENDOR_ADMIN_FILTER_SPEC as FilterSpec<object>,
+    load: () =>
+      import('@features/vendor-admin/pages/vendor-admin-list/vendor-admin-list.component').then(
+        (m) => m.VendorAdminListComponent,
+      ),
+  },
 } as const satisfies Record<string, Omit<RelatedListTab, 'id' | 'scope' | 'inputs'>>;
 
 const NO_TABS: readonly RelatedListTab[] = Object.freeze([]);
@@ -201,6 +213,13 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('questions', 'productId'),
         tab('orders', 'productId'),
       ];
+    case 'vendorRole':
+      // Every filter below is applied by the vendor backend *after* it merges
+      // the vendor/tenant keys in last, so each can only narrow:
+      //   VendorAdminFilter::roleId() — where('role_id'), inside the forced
+      //     `vendorId` = auth context scope (VendorAdminController::indexFilters
+      //     merges the vendor key in last).
+      return [tab('vendor-staff', 'roleId')];
     default:
       // Every other detail page either embeds its relations itself (the
       // commission page provides RELATED_LIST_SCOPE directly) or has no list

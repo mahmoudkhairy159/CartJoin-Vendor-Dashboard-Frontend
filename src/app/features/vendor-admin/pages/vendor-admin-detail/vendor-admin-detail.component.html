@@ -1,0 +1,239 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'vendorStaff.detail.loading' | translate"
+  [notFoundTitle]="'vendorStaff.detail.notFound.title' | translate"
+  [notFoundDescription]="'vendorStaff.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'vendorStaff.actions.backToList' | translate"
+  [errorTitle]="'vendorStaff.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name"
+      [subtitle]="current.email"
+      [initials]="initials()"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.is_active ? 1 : 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.is_active)"
+        />
+        @if (current.is_owner) {
+          <app-status-chip
+            value="owner"
+            [labelMap]="{ owner: ('vendorStaff.detail.owner' | translate) }"
+            variant="neutral"
+            [outline]="true"
+          />
+        }
+      </ng-container>
+
+      <!--
+        The vendor owns these records, so — unlike the admin's cross-vendor
+        view — the write actions stay: toggle, edit (route) and delete. There
+        is no restore action; the vendor surface has no restore-account route.
+      -->
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="primary"
+          icon="ri-pencil-line"
+          [testId]="'vendor-staff-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'vendorStaff.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [testId]="'vendor-staff-toggle-' + current.id"
+          (clicked)="confirmToggleActive(current)"
+        >
+          {{
+            (current.is_active ? 'vendorStaff.actions.deactivate' : 'vendorStaff.actions.activate')
+              | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'vendor-staff-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'vendorStaff.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="vendor-staff-detail-tabs">
+      <ng-template appDetailTabContent="overview">
+        <app-summary-strip [recordId]="current.id" [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'vendorStaff.detail.createdAt' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">
+                <app-relative-date [value]="current.created_at" [empty]="dash()" />
+              </bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'vendorStaff.detail.updatedAt' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">
+                <app-relative-date [value]="current.updated_at" [empty]="dash()" />
+              </bdi>
+            </dd>
+          </div>
+        </app-summary-strip>
+
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="row app-detail-main-stack">
+                <div class="col-xxl-6">
+                  <app-info-card [title]="'vendorStaff.detail.profile' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.bio' | translate }}</dt>
+                        <dd dir="auto">{{ current.profile?.bio ?? dash() }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.dateOfBirth' | translate }}</dt>
+                        <dd>
+                          @if (current.profile?.date_of_birth; as dob) {
+                            <bdi dir="ltr">{{ dob | date: 'mediumDate' : 'UTC' }}</bdi>
+                          } @else {
+                            {{ dash() }}
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.nationality' | translate }}</dt>
+                        <dd>{{ current.profile?.nationality ?? dash() }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.nationalId' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.profile?.national_id ?? dash() }}</bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
+                </div>
+                <div class="col-xxl-6">
+                  <app-info-card [title]="'vendorStaff.detail.address' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.addressLabel' | translate }}</dt>
+                        <dd>{{ current.address?.label ?? dash() }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.addressLine' | translate }}</dt>
+                        <dd dir="auto">{{ current.address?.address ?? dash() }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.addressPhone' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.address?.phone ?? dash() }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'vendorStaff.form.fields.postalCode' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.address?.postal_code ?? dash() }}</bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
+                </div>
+              </div>
+
+              <!--
+                The role's grant, rendered read-only: an ALL-permission role
+                says so in one line; a custom role renders the same matrix the
+                role detail page uses, fed by the permission keys that now ride
+                the staff show payload — no second round-trip.
+              -->
+              @if (rolePermissions() !== null || isAllAccessRole()) {
+                <app-detail-section [title]="'vendorStaff.detail.rolePermissions' | translate">
+                  @if (isAllAccessRole()) {
+                    <p class="vendor-staff-detail__note">
+                      {{ 'vendorStaff.detail.roleAllAccess' | translate }}
+                    </p>
+                  }
+                  @if (rolePermissions(); as keys) {
+                    @if (keys.length) {
+                      <app-permission-matrix
+                        [groups]="permissionGroups()"
+                        [selectedKeys]="keys"
+                        [selectAllLabel]="'vendorRoles.form.permissionMatrix.selectAll' | translate"
+                        [unknownGroupLabel]="'vendorRoles.form.permissionMatrix.unknown' | translate"
+                        [readOnly]="true"
+                      />
+                    }
+                  }
+                </app-detail-section>
+              }
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'vendorStaff.detail.account' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'vendorStaff.columns.role' | translate }}</dt>
+                  <dd>
+                    <app-entity-link type="vendorRole" [id]="current.role_id">{{
+                      current.role?.name ?? dash()
+                    }}</app-entity-link>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'vendorStaff.form.fields.email' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.email }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'vendorStaff.columns.status' | translate }}</dt>
+                  <dd>
+                    <app-status-chip
+                      [value]="current.is_active ? 1 : 0"
+                      [labelMap]="statusLabels()"
+                      [variant]="statusVariant(current.is_active)"
+                    />
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'vendorStaff.detail.createdAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      <app-relative-date [value]="current.created_at" [empty]="dash()" />
+                    </bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'vendorStaff.detail.updatedAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      <app-relative-date [value]="current.updated_at" [empty]="dash()" />
+                    </bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </aside>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

@@ -2,6 +2,7 @@ import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { OrderStatus } from '@domain/enums/order-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
 import { MoneyCurrency } from '@domain/models/currency.model';
+import { VendorPayment } from '@domain/models/payment.model';
 
 /**
  * A (possibly multi-vendor) order, as seen through the vendor-api surface —
@@ -87,7 +88,11 @@ export interface Order {
   /** Resolved server-side; the enum's own `label()` returns a translation key. */
   status_label: string | null;
   payment_status: OrderPaymentStatus | null;
+  /** Resolved server-side from the payment status enum's `label()`. */
+  payment_status_label: string | null;
   shipping_status: ShippingStatus | null;
+  /** Resolved server-side from the shipping status enum's `label()`. */
+  shipping_status_label: string | null;
 
   // Money, all decimal strings.
   subtotal: string;
@@ -98,6 +103,16 @@ export interface Order {
   shipping_total: string;
   /** The whole order's total, not just this vendor's line items. */
   grand_total: string;
+
+  // Order-level tender + refund figures (plain `orders` columns). One order =
+  // one vendor, so `refunded_total` is this vendor's refunds. `payable_total`
+  // is the tender target; the other three break it down by tender source.
+  payable_total: string;
+  gift_card_total: string;
+  wallet_total: string;
+  external_payment_due: string;
+  refunded_total: string;
+  paid_at: string | null;
 
   // Vendor-scoped money: bcmath sums over THIS vendor's `items` only, so they
   // are the figures a vendor reconciles against. Present only when `items`
@@ -127,6 +142,12 @@ export interface Order {
 
   /** Loaded on index and show, already restricted to this vendor's own lines. */
   items?: OrderItem[];
+  /** Show only. Gateway-identifier-redacted vendor payment embed. */
+  payments?: VendorPayment[];
+  /** Umbrella invoice reference; the vendor invoice detail re-scopes lines to this vendor. */
+  invoice_id: number | null;
+  /** Show only (`whenLoaded('invoice')`). */
+  invoice_number?: string | null;
   /** Show only. */
   status_history?: OrderStatusHistoryEntry[];
 

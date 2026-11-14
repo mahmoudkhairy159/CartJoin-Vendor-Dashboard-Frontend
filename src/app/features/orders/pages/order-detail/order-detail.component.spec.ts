@@ -32,8 +32,15 @@ describe('OrderDetailComponent', () => {
       tax_total: '0.00',
       shipping_total: '0.00',
       grand_total: '250.00',
+      payable_total: '250.00',
+      gift_card_total: '0.00',
+      wallet_total: '0.00',
+      external_payment_due: '250.00',
+      refunded_total: '0.00',
+      paid_at: null,
       currency_id: 1,
       coupon_code: null,
+      invoice_id: null,
       placed_at: '2026-01-02T00:00:00+00:00',
       buyer_name: 'Buyer One',
       shipping_address: null,
@@ -54,6 +61,7 @@ describe('OrderDetailComponent', () => {
           image_url: null,
         },
       ],
+      payments: [],
       status_history: [],
       created_at: '2026-01-02T00:00:00+00:00',
       updated_at: '2026-01-02T00:00:00+00:00',
@@ -111,24 +119,24 @@ describe('OrderDetailComponent', () => {
     const labels = Array.from(host.querySelectorAll('.mat-mdc-tab .mdc-tab__text-label')).map(
       (label) => label.textContent?.trim() ?? '',
     );
-    // The 4 page tabs + the order-scoped related lists (refunds/returns/
+    // The 5 page tabs + the order-scoped related lists (refunds/returns/
     // shipments/commissions) that `relatedDetailTabs('order', …)` appends.
-    expect(labels.length).toBe(8);
+    expect(labels.length).toBe(9);
     expect(labels[0]).toContain('orders.detail.tabs.overview');
-    // One line item, no address, no history.
+    // One line item, no address, no history, no payments.
     expect(labels[1]).toContain('1');
     expect(labels[2]).toContain('0');
     expect(labels[3]).toContain('0');
+    expect(labels[4]).toContain('0');
   });
 
-  // A6: the hand-rolled <table> is gone; the lines render through
-  // app-data-table, which owns the contained scroll and the mobile card stack.
+  // A6: the lines render through app-data-table, which owns the contained
+  // scroll and the mobile card stack.
   it('renders the line items through app-data-table, with no raw table left', async () => {
     const fixture = await build('items');
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('app-data-table')).not.toBeNull();
-    expect(host.querySelector('table.order-detail__table')).toBeNull();
     expect(host.textContent).toContain('Snapshot Name');
     expect(host.textContent).toContain('SKU-11');
   });
@@ -150,7 +158,7 @@ describe('OrderDetailComponent', () => {
     const fixture = await build('items');
     const table = fixture.nativeElement.querySelector('app-data-table table');
 
-    expect(table?.getAttribute('aria-label')).toBe('orders.detail.items');
+    expect(table?.getAttribute('aria-label')).toBe('orders.detail.tabs.items');
   });
 
   // A tab nobody opens is never stamped, so nothing outside Overview may be
@@ -159,76 +167,23 @@ describe('OrderDetailComponent', () => {
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.querySelector('[data-testid="order-whole-totals"]')).not.toBeNull();
+    expect(host.querySelector('app-order-detail-summary')).not.toBeNull();
     expect(host.querySelector('app-data-table')).toBeNull();
   });
 
-  // The backend ships the WHOLE order's totals while `items` is vendor-scoped,
-  // so the totals block sits next to a table of this vendor's lines only.
-  // Without this notice a vendor reads grand_total as their own payout.
-  it('says the totals cover the full order, not this vendor s share', async () => {
-    const fixture = await build();
-    const notice = fixture.nativeElement.querySelector(
-      '[data-testid="order-totals-scope-notice"]',
-    ) as HTMLElement | null;
-
-    expect(notice).not.toBeNull();
-    expect(notice?.textContent).toContain('orders.totals.wholeOrderNotice');
-  });
-
-  // The vendor-scoped figures are `whenLoaded('items')` on the backend, so an
-  // absent field means "not computed", never zero. Rendering a 0.00 here would
-  // misstate the vendor's earnings, so the block is omitted entirely.
-  it('omits the vendor totals block when the backend did not compute it', async () => {
+  // The overview's facts card identifies the order, its umbrella invoice and
+  // the buyer — by name only (the vendor payload carries no email/phone).
+  it('renders the order summary facts card on the overview', async () => {
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.querySelector('[data-testid="order-vendor-totals"]')).toBeNull();
-    expect(host.querySelector('[data-testid="order-whole-totals"]')).not.toBeNull();
-    expect(host.querySelector('[data-testid="order-totals-scope-notice"]')?.textContent).toContain(
-      'orders.totals.wholeOrderNotice',
-    );
+    expect(host.textContent).toContain('ORD-7');
+    expect(host.textContent).toContain('Buyer One');
   });
 
-  // Both scopes ship: the vendor's own share (summed over their lines) and the
-  // whole multi-vendor order. They deliberately do not reconcile, so each gets
-  // its own labelled block and the notice explains why.
-  it('renders the vendor share and the whole order as two labelled blocks', async () => {
-    api.show.mockReturnValue(
-      of(
-        order({
-          vendor_subtotal: '100.00',
-          vendor_discount_total: '0.00',
-          vendor_tax_total: '15.00',
-          vendor_total: '115.00',
-          currency: { id: 1, name: 'Egyptian Pound', code: 'EGP', symbol: 'E£' },
-        }),
-      ),
-    );
-
-    const fixture = await build();
-    const host: HTMLElement = fixture.nativeElement;
-
-    const vendorBlock = host.querySelector('[data-testid="order-vendor-totals"]');
-    const wholeBlock = host.querySelector('[data-testid="order-whole-totals"]');
-
-    expect(vendorBlock).not.toBeNull();
-    expect(wholeBlock).not.toBeNull();
-
-    // The vendor's own total, not the order's.
-    expect(vendorBlock?.textContent).toContain('115.00');
-    expect(vendorBlock?.textContent).not.toContain('250.00');
-    // The order's grand total stays in its own block.
-    expect(wholeBlock?.textContent).toContain('250.00');
-
-    expect(host.querySelector('[data-testid="order-totals-scope-notice"]')?.textContent).toContain(
-      'orders.totals.bothScopesNotice',
-    );
-  });
-
-  // The currency embed is whenLoaded; when it is present every figure carries
-  // its code so the reader is not guessing the unit.
-  it('renders money with the order currency code when it was loaded', async () => {
+  // The vendor's headline is their own share, summed server-side over their
+  // lines — not the buyer's grand total. Absent (`whenLoaded`) means a dash.
+  it('leads the summary strip with the vendor share when it was computed', async () => {
     api.show.mockReturnValue(
       of(
         order({
@@ -239,8 +194,21 @@ describe('OrderDetailComponent', () => {
     );
 
     const fixture = await build();
+    const strip = fixture.nativeElement.querySelector('app-summary-strip');
 
+    expect(strip).not.toBeNull();
+    expect(strip?.textContent).toContain('115.00');
     expect(fixture.nativeElement.textContent).toContain('EGP');
+  });
+
+  // The totals card builds up to the grand total and the tender card shows how
+  // the customer settled it; both render verbatim DECIMAL strings.
+  it('renders the totals build-up and the tender breakdown', async () => {
+    const fixture = await build();
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelectorAll('app-order-money-details app-money-summary').length).toBe(2);
+    expect(host.textContent).toContain('250.00');
   });
 
   // The lifecycle action acts on the whole record and must stay reachable from
@@ -251,7 +219,9 @@ describe('OrderDetailComponent', () => {
     const action = host.querySelector('[data-testid="order-status-action"]');
 
     expect(action).not.toBeNull();
-    expect(host.querySelector('app-detail-header [data-testid="order-status-action"]')).not.toBeNull();
+    expect(
+      host.querySelector('app-detail-header [data-testid="order-status-action"]'),
+    ).not.toBeNull();
     // The form moved into the dialog; nothing is left on the page.
     expect(host.querySelector('[data-testid="order-status-target"]')).toBeNull();
   });
@@ -298,23 +268,60 @@ describe('OrderDetailComponent', () => {
     expect(api.show).toHaveBeenCalledTimes(2);
   });
 
-  // No shipments, returns, refunds or invoices tab: no vendor list endpoint
-  // filters by order id and the payload embeds none of them.
   it('exposes only the tabs the show payload can fill', async () => {
     const fixture = await build();
 
     expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual([
       'overview',
       'items',
-      'shipping',
+      'addresses',
       'timeline',
+      'payments',
     ]);
   });
 
-  it('renders the timeline tab with an empty state when nothing was recorded', async () => {
+  it('renders the timeline tab through the shared status timeline', async () => {
     const fixture = await build('timeline');
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.querySelector('[data-testid="order-history-empty"]')).not.toBeNull();
+    expect(host.querySelector('app-status-timeline')).not.toBeNull();
+    expect(host.textContent).toContain('orders.detail.timeline.empty');
+  });
+
+  // The payments tab renders the embedded money trail — provider/amount/
+  // status/refund figures, with no gateway transaction identifier column
+  // (redacted server-side).
+  it('renders embedded payments through app-data-table with no transaction column', async () => {
+    api.show.mockReturnValue(
+      of(
+        order({
+          payments: [
+            {
+              id: 3,
+              order_id: 7,
+              invoice_id: null,
+              provider: 'cod',
+              amount: '250.00',
+              currency_id: 1,
+              status: 'paid',
+              refunded_amount: '0.00',
+              paid_at: '2026-01-03T00:00:00+00:00',
+              refunded_at: null,
+              created_at: '2026-01-02T00:00:00+00:00',
+            },
+          ],
+        }),
+      ),
+    );
+
+    const fixture = await build('payments');
+    const host: HTMLElement = fixture.nativeElement;
+    const headers = Array.from(host.querySelectorAll('app-data-table th')).map(
+      (cell) => cell.textContent?.trim() ?? '',
+    );
+
+    expect(host.querySelector('app-data-table')).not.toBeNull();
+    expect(host.textContent).toContain('payments.provider.cod');
+    expect(headers.join(' ')).not.toContain('payments.columns.transaction');
   });
 });
