@@ -50,7 +50,6 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RowActionComponent,
-    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MoneyPipe,
