@@ -100,13 +100,24 @@
               }
             </dd>
           </div>
+          <!-- The order line itself: named by its product snapshot and linked
+               to the product (the line has no page of its own). When the
+               snapshot no longer resolves, the link degrades to the bare
+               line id. -->
           <div class="entity-detail__fact">
             <dt>
               <i class="ri-file-list-3-line" aria-hidden="true"></i>
               {{ 'commissions.detail.fields.orderItemId' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr">#{{ record.order_item_id }}</bdi>
+              <app-entity-link type="product" [id]="productId()">
+                <bdi dir="auto">{{ productLabel() }}</bdi>
+              </app-entity-link>
+              @if (record.product_name) {
+                <small class="muted-color d-block" data-testid="commission-order-item-id"
+                  ><bdi dir="ltr">#{{ record.order_item_id }}</bdi></small
+                >
+              }
             </dd>
           </div>
           <div class="entity-detail__fact">

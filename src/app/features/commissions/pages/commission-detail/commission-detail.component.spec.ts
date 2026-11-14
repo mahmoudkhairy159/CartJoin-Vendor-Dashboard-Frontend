@@ -129,6 +129,20 @@ describe('CommissionDetailComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="commission-sku"]')).toBeNull();
   });
 
+  // The order-item fact names the line's product and links to it — the line
+  // has no page of its own, so "#25"-style raw ids were dead ends.
+  it('renders the order item as a product link carrying the line id', async () => {
+    const fixture = await build();
+
+    const fact = fixture.nativeElement.querySelector('[data-testid="commission-order-item-id"]');
+    expect(fact).not.toBeNull();
+    expect(fact?.textContent).toContain('#4711');
+
+    const productLink = fixture.nativeElement.querySelector('a[href*="/products/501"]');
+    expect(productLink).not.toBeNull();
+    expect(productLink?.textContent).toContain('Cedar Desk — Walnut');
+  });
+
   // Money is a decimal string end to end; the code is appended, never parsed in.
   it('renders the figures with the embedded currency code', async () => {
     const fixture = await build();
