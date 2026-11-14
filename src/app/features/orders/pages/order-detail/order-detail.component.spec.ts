@@ -161,14 +161,26 @@ describe('OrderDetailComponent', () => {
     expect(table?.getAttribute('aria-label')).toBe('orders.detail.tabs.items');
   });
 
-  // A tab nobody opens is never stamped, so nothing outside Overview may be
-  // in the DOM on first paint.
+  // A tab nobody opens is never stamped. The default Overview tab now carries
+  // the line-items table inline (the overview redesign embeds `#itemsContent`),
+  // so on first paint exactly one data-table exists — the items one — and no
+  // other tab body (timeline, payments, addresses) is stamped.
   it('stamps only the default tab body', async () => {
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('app-order-detail-summary')).not.toBeNull();
-    expect(host.querySelector('app-data-table')).toBeNull();
+    const tables = Array.from(host.querySelectorAll('app-data-table'));
+    expect(tables.length).toBe(1);
+    // `tableLabel` is applied as aria-label on the inner <table> element.
+    expect(tables[0]?.querySelector('table')?.getAttribute('aria-label')).toBe(
+      'orders.detail.tabs.items',
+    );
+    // The overview embeds a compact timeline (no testid); the timeline TAB's
+    // instance carries data-testid="order-status-timeline" and must stay
+    // unstamped on first paint — like the payments tab, whose second table
+    // is already excluded by the tables.length assertion above.
+    expect(host.querySelector('[data-testid="order-status-timeline"]')).toBeNull();
   });
 
   // The overview's facts card identifies the order, its umbrella invoice and

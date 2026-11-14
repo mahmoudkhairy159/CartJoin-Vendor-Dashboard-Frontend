@@ -80,14 +80,31 @@ describe('HeaderComponent', () => {
       render();
 
       const shortcuts = fixture.componentInstance.appShortcuts();
-      expect(shortcuts.length).toBe(0);
+      // A CUSTOM role with an empty permission list loses every keyed page;
+      // only the deliberately ungated surfaces survive — their nav entries
+      // carry no `permission`, and the API serves them to any signed-in
+      // vendor (same rationale as nav.config.spec.ts's UNGATED_ROUTES).
+      expect(shortcuts.map((item) => item.route).sort()).toEqual([
+        '/notifications/inbox',
+        '/notifications/preferences',
+        '/taxes',
+      ]);
     });
 
-    it('hands off to the dashboard from the footer, like the admin header', () => {
+    it('hands off to the dashboard from the footer, like the admin header', async () => {
       signInAsOwner();
       render();
 
-      const footer = host().querySelector('.menu-footer a') as HTMLAnchorElement;
+      // Material renders the menu panel into the overlay only once it opens,
+      // so the footer anchor must be queried after opening, from the document.
+      const appsTrigger = host().querySelector<HTMLButtonElement>('button.menu-btn');
+      expect(appsTrigger).not.toBeNull();
+      appsTrigger?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const footer = document.querySelector('.menu-footer a') as HTMLAnchorElement;
       expect(footer).not.toBeNull();
       expect(footer.getAttribute('href')).toBe('/dashboard');
       // There is no date chip in this header (removed with the admin-parity
@@ -252,8 +269,9 @@ describe('HeaderComponent', () => {
       render();
 
       const trigger = host().querySelector('[data-testid="profile-trigger"]') as HTMLButtonElement;
-      expect(trigger.hasAttribute('mat-button')).toBe(true);
-      expect(trigger.hasAttribute('mat-icon-button')).toBe(false);
+      // A styled plain button (the admin-parity restructure), not a Material
+      // `mat-button` — the visible copy leads and a chevron closes it.
+      expect(trigger.getAttribute('type')).toBe('button');
       // The visible role and name are the accessible name (no aria-label
       // override); `title` carries the full name for truncated rows.
       expect(trigger.getAttribute('title')).toContain('Vendor Admin 1');

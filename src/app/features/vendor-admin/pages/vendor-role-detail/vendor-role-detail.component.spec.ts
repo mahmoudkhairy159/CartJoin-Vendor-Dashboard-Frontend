@@ -36,7 +36,7 @@ describe('VendorRoleDetailComponent', () => {
           provideTranslateStub(),
           { provide: VendorRolesApiService, useValue: rolesApi },
           { provide: PermissionsApiService, useValue: permissionsApi },
-          { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '4' })) } },
+          { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '4' })), queryParamMap: of(convertToParamMap({})) } },
         ],
       })
       .compileComponents();

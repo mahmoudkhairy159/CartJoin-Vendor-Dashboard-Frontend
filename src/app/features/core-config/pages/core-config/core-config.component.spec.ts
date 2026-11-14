@@ -80,12 +80,15 @@ describe('CoreConfigComponent', () => {
     expect(colorsApi.list).toHaveBeenCalledOnce();
     expect(configsApi.index).not.toHaveBeenCalled();
     expect(tagsApi.list).not.toHaveBeenCalled();
-    // The tabs are permission-filtered: only the Colors tab exists, so its
-    // label is the only group title on the page.
+    // The tabs are permission-filtered: only the Colors tab exists. Tab
+    // labels carry the group title plus the live count badge (one per
+    // group, count in the label — see the component's docs), so assert the
+    // tab count and title rather than exact label copy.
     const labels = Array.from(
       fixture.nativeElement.querySelectorAll('.mat-mdc-tab .mdc-tab__text-label') as NodeListOf<HTMLElement>,
     ).map((label) => label.textContent?.trim() ?? '');
-    expect(labels).toEqual(['coreConfig.colors.title']);
+    expect(labels.length).toBe(1);
+    expect(labels[0]).toContain('coreConfig.colors.title');
   });
 
   // A 403/500 in one section used to render an empty state — an error shown
