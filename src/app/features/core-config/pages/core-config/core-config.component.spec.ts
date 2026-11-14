@@ -83,7 +83,7 @@ describe('CoreConfigComponent', () => {
     // The tabs are permission-filtered: only the Colors tab exists, so its
     // label is the only group title on the page.
     const labels = Array.from(
-      fixture.nativeElement.querySelectorAll('.mat-mdc-tab .mdc-tab__text-label'),
+      fixture.nativeElement.querySelectorAll('.mat-mdc-tab .mdc-tab__text-label') as NodeListOf<HTMLElement>,
     ).map((label) => label.textContent?.trim() ?? '');
     expect(labels).toEqual(['coreConfig.colors.title']);
   });

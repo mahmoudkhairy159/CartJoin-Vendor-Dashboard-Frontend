@@ -257,176 +257,181 @@ button {
 
 // Menu Dropdown CSS
 .menu-dropdown {
+  &.mat-mdc-menu-panel {
     &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-            width: 330px;
-            min-width: unset;
-            max-width: unset;
-            border-radius: 5px;
-            box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
-            overflow: {
-                y: auto;
-                x: hidden;
-            };
-            .menu-header {
-                background-color: var(--appAccentFillColor);
-                border-radius: 5px 5px 0 0;
-                padding: 15px;
+      width: 330px;
+      min-width: unset;
+      max-width: unset;
+      border-radius: 5px;
+      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
+      overflow: {
+        y: auto;
+        x: hidden;
+      }
 
-                h5 {
-                    color: var(--whiteColor);
-                    font-size: 18px;
-                }
-                button {
-                    color: var(--whiteColor);
-                    cursor: pointer;
-                    font-size: 14px;
-                }
-            }
-            .menu-body {
-                list-style-type: none;
-                padding-left: 0;
-                margin: {
-                    top: 0;
-                    bottom: 0;
-                };
-                li {
-                    border-bottom: 1px solid #eeeeee;
-                    transition: var(--transition);
-                    padding: 15px 35px 15px 15px;
-                    
-                    img {
-                        width: 50px;
-                        border-radius: 50%;
-                    }
-                    .title {
-                        margin-left: 14px;
+      .menu-header {
+        background-color: var(--appAccentFillColor);
+        border-radius: 5px 5px 0 0;
+        padding: 15px;
 
-                        h6 {
-                            margin: 0 0 4px;
-                            font: {
-                                size: 15px;
-                                weight: 600;
-                            };
-                        }
-                        span {
-                            font-size: 13px;
-                            position: relative;
-                            padding-left: 18px;
-                            color: var(--paragraphColor);
-
-                            i {
-                                left: 0;
-                                top: 50%;
-                                line-height: 1;
-                                margin-top: 0.7px;
-                                position: absolute;
-                                transform: translateY(-50%);
-                            }
-                        }
-                    }
-                    .link-btn {
-                        top: 0;
-                        left: 0;
-                        right: 0;
-                        bottom: 0;
-                        z-index: 1;
-                        display: block;
-                        position: absolute;
-                    }
-                    .close-btn {
-                        transition: var(--transition);
-                        color: var(--paragraphColor);
-                        transform: translateY(-50%);
-                        position: absolute;
-                        cursor: pointer;
-                        right: 15px;
-                        z-index: 2;
-                        top: 50%;
-
-                        &:hover {
-                            color: red;
-                        }
-                    }
-                    .icon {
-                        position: relative;
-                        font-size: 30px;
-                        top: 2px;
-                    }
-                    &:hover {
-                        background-color: #f8f8f8;
-                    }
-                    &:last-child {
-                        border-bottom: none;
-                    }
-                }
-                .dropdown-item {
-                    width: 25%;
-                    flex: 0 0 auto;
-                    display: block;
-                    text-align: center;
-                    color: var(--paragraphColor);
-                    padding: {
-                        top: 8px;
-                        bottom: 8px;
-                    };
-                    span {
-                        margin-top: 4px;
-                        font-size: 14px;
-                    }
-                    i {
-                        display: block;
-                        font-size: 28px;
-                        line-height: 1;
-                        color: var(--heraBlueColor);
-                    }
-                    &:hover {
-                        color: var(--heraBlueColor);
-                    }
-                }
-                .d-flex {
-                    &.flex-wrap {
-                        padding: 7px;
-                    }
-                }
-            }
-            .menu-footer {
-                border-top: 1px solid #eeeeee;
-                text-align: center;
-                padding: {
-                    top: 15px;
-                    bottom: 16px;
-                };
-                a,
-                .menu-footer__search {
-                    font-size: 14px;
-                    padding-right: 18px;
-                    color: var(--heraBlueColor);
-                    // Also a plain `<button>` in the apps launcher.
-                    border: 0;
-                    background: transparent;
-                    cursor: pointer;
-                    font-family: inherit;
-
-                    i {
-                        top: 50%;
-                        right: 0;
-                        line-height: 1;
-                        margin-top: 1px;
-                        position: absolute;
-                        transform: translateY(-50%);
-                    }
-                    &:hover {
-                        color: var(--blackColor);
-                    }
-                }
-            }
-            .mat-mdc-menu-content {
-                padding: 0;
-            }
+        h5 {
+          color: var(--whiteColor);
+          font-size: 18px;
         }
+
+        button {
+          color: var(--whiteColor);
+          cursor: pointer;
+          font-size: 14px;
+        }
+      }
+
+      .menu-body {
+        list-style-type: none;
+        padding-left: 0;
+        margin: {
+          top: 0;
+          bottom: 0;
+        }
+
+        li {
+          border-bottom: 1px solid var(--appBorderColor);
+          transition: var(--transition);
+          padding: 15px 35px 15px 15px;
+
+          img {
+            width: 50px;
+            border-radius: 50%;
+          }
+
+          .title {
+            margin-left: 14px;
+
+            h6 {
+              margin: 0 0 4px;
+              font: {
+                size: 15px;
+                weight: 600;
+              }
+            }
+
+            span {
+              font-size: 13px;
+              position: relative;
+              padding-left: 18px;
+              color: var(--paragraphColor);
+
+              i {
+                left: 0;
+                top: 50%;
+                line-height: 1;
+                margin-top: 0.7px;
+                position: absolute;
+                transform: translateY(-50%);
+              }
+            }
+          }
+
+          .close-btn {
+            transition: var(--transition);
+            color: var(--paragraphColor);
+            transform: translateY(-50%);
+            position: absolute;
+            cursor: pointer;
+            right: 15px;
+            z-index: 2;
+            top: 50%;
+
+            &:hover {
+              color: red;
+            }
+          }
+
+          .icon {
+            position: relative;
+            font-size: 30px;
+            top: 2px;
+          }
+
+          &:hover {
+            background-color: var(--appMutedSurfaceColor);
+          }
+
+          &:last-child {
+            border-bottom: none;
+          }
+        }
+
+        .dropdown-item {
+          width: 25%;
+          flex: 0 0 auto;
+          display: block;
+          text-align: center;
+          color: var(--paragraphColor);
+          padding: {
+            top: 8px;
+            bottom: 8px;
+          }
+
+          span {
+            margin-top: 4px;
+            font-size: 14px;
+          }
+
+          i {
+            display: block;
+            font-size: 28px;
+            line-height: 1;
+            color: var(--heraBlueColor);
+          }
+
+          &:hover {
+            color: var(--heraBlueColor);
+          }
+        }
+
+        .d-flex {
+          &.flex-wrap {
+            padding: 7px;
+          }
+        }
+      }
+
+      .menu-footer {
+        border-top: 1px solid var(--appBorderColor);
+        text-align: center;
+        padding: {
+          top: 15px;
+          bottom: 16px;
+        }
+
+        a {
+          font-size: 14px;
+          padding-right: 18px;
+          color: var(--heraBlueColor);
+
+          i {
+            top: 50%;
+            right: 0;
+            line-height: 1;
+            margin-top: 1px;
+            position: absolute;
+            transform: translateY(-50%);
+          }
+
+          &:hover {
+            color: var(--blackColor);
+          }
+        }
+      }
+
+      .mat-mdc-menu-content {
+        padding: 0;
+      }
     }
+  }
 }
+
 // Tenant-dashboard polish: the profile panel is wide enough that no label
 // ("Change password") ever wraps to a second line.
 .profile-menu-dropdown {

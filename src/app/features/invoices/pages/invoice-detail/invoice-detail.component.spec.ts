@@ -304,7 +304,7 @@ describe('InvoiceDetailComponent', () => {
       'payments',
     );
     const host = fixture.nativeElement;
-    const headers = Array.from(host.querySelectorAll<HTMLElement>('app-data-table th')).map((cell) => cell.textContent?.trim() ?? '',
+    const headers = Array.from(host.querySelectorAll('app-data-table th') as NodeListOf<HTMLElement>).map((cell) => cell.textContent?.trim() ?? '',
     );
 
     expect(host.querySelector('app-data-table')).not.toBeNull();
