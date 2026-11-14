@@ -7,6 +7,7 @@ import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { workspaceGuard } from '@core/guards/workspace.guard';
+import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { CORE_CONFIG_PAGE_PERMISSIONS } from '@features/core-config/core-config.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
@@ -268,10 +269,19 @@ export const routes: Routes = [
         },
       },
       {
+        // `Modules/Brand/config/vendor_acl.php` declares the real, enforced
+        // `brands.show` key (unlike `/categories`, whose module ships no
+        // `vendor_acl.php`) — so this route is gated like every other key'd
+        // surface, keeping it in step with its `nav.config.ts` entry.
         path: 'brands',
+        canMatch: [permissionGuard],
         loadChildren: () =>
           import('@features/brands/brands.routes').then((module) => module.brandsRoutes),
-        data: { title: 'brands.title', breadcrumb: 'brands.title' },
+        data: {
+          permission: BRAND_PERMISSIONS.show,
+          title: 'brands.title',
+          breadcrumb: 'brands.title',
+        },
       },
       {
         path: 'categories',
