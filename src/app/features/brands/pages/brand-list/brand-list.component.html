@@ -1,7 +1,4 @@
-<app-entity-card
-  [title]="'brands.title' | translate"
-  [count]="page()?.pagination.total ?? null"
->
+<app-entity-card [title]="'brands.title' | translate" [count]="page()?.pagination.total ?? null">
   <!--
     `BrandController::index` merges `search` into its filter array, so a
     filter-bar search would be real — but this pass keeps parity with the
@@ -35,14 +32,11 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="actions" let-row>
-          <a
-            mat-button
-            [attr.data-testid]="'view-brand-' + row.id"
-            [routerLink]="detailLink(row)"
-          >
-            <i class="ri-eye-line" aria-hidden="true"></i>
-            <span>{{ 'brands.actions.view' | translate }}</span>
-          </a>
+          <app-row-action
+            [link]="detailLink(row)"
+            [label]="'common.view' | translate"
+            [testId]="'view-brand-' + row.id"
+          />
         </ng-template>
       </app-data-table>
     }

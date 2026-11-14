@@ -451,7 +451,8 @@
       "sales": "المبيعات",
       "catalogue": "الكتالوج",
       "operations": "العمليات"
-    }
+    },
+    "vendorStaff": "الفريق"
   },
   "notifications": {
     "title": "الإشعارات",
@@ -2065,7 +2066,13 @@
       "error": {
         "title": "تعذر تحميل هذا الموظف"
       },
-      "title": "موظف"
+      "title": "موظف",
+      "profile": "الملف الشخصي",
+      "address": "العنوان",
+      "account": "الحساب",
+      "updatedAt": "آخر تحديث",
+      "rolePermissions": "صلاحيات الدور",
+      "roleAllAccess": "يمنح هذا الدور صلاحية كاملة على المتجر."
     },
     "activate": {
       "title": "تفعيل الموظف",
@@ -2974,7 +2981,24 @@
       "sectionError": "ليس لديك صلاحية لعرض إعدادات واجهة المتجر.",
       "columns": {
         "key": "المفتاح",
-        "value": "القيمة"
+        "value": "القيمة",
+        "setting": "الإعداد"
+      },
+      "labels": {
+        "title_en": "العنوان (بالإنجليزية)",
+        "title_ar": "العنوان (بالعربية)",
+        "slogan_en": "الشعار (بالإنجليزية)",
+        "slogan_ar": "الشعار (بالعربية)",
+        "summary_en": "الملخص (بالإنجليزية)",
+        "summary_ar": "الملخص (بالعربية)",
+        "auth_user_phone_login_enabled": "تفعيل تسجيل الدخول برقم الهاتف",
+        "auth_user_dual_login_enabled": "تفعيل تسجيل الدخول المزدوج",
+        "auth_user_sms_otp_enabled": "تفعيل رمز التحقق عبر الرسائل",
+        "auth_user_otp_ttl_minutes": "مدة صلاحية رمز التحقق (بالدقائق)",
+        "auth_user_otp_max_attempts": "أقصى عدد لمحاولات رمز التحقق",
+        "auth_user_otp_resend_cooldown_seconds": "مدة الانتظار قبل إعادة إرسال الرمز (بالثواني)",
+        "auto_delete_notifications": "الحذف التلقائي للإشعارات",
+        "auto_delete_notifications_days": "حذف الإشعارات تلقائيًا بعد (أيام)"
       }
     },
     "colors": {
@@ -3044,11 +3068,13 @@
       "orders": "الطلبات التي تتضمن هذا المنتج",
       "inventoryBalances": "أرصدة مخزون هذا المنتج",
       "reviews": "تقييمات هذا المنتج",
-      "questions": "الأسئلة حول هذا المنتج"
+      "questions": "الأسئلة حول هذا المنتج",
+      "vendorStaff": "الفريق بهذا الدور"
     }
   },
   "common": {
-    "remove": "إزالة"
+    "remove": "إزالة",
+    "view": "عرض"
   },
   "brands": {
     "title": "الماركات",

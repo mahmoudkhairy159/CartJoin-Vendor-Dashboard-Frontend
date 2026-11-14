@@ -48,7 +48,9 @@
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="gross_amount" let-row>
-            <bdi dir="ltr" class="commission-list__numeric">{{ row.gross_amount | money: currencyCodeFor(row) }}</bdi>
+            <bdi dir="ltr" class="commission-list__numeric">{{
+              row.gross_amount | money: currencyCodeFor(row)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="commission_amount" let-row>
@@ -58,14 +60,11 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              [attr.data-testid]="'view-commission-' + row.id"
-              [routerLink]="detailLink(row)"
-            >
-              <i class="ri-eye-line" aria-hidden="true"></i>
-              <span>{{ 'commissions.actions.view' | translate }}</span>
-            </a>
+            <app-row-action
+              [link]="detailLink(row)"
+              [label]="'common.view' | translate"
+              [testId]="'view-commission-' + row.id"
+            />
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

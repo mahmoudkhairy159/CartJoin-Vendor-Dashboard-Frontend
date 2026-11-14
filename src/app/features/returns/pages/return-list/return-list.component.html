@@ -48,14 +48,11 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              [attr.data-testid]="'view-return-' + row.id"
-              [routerLink]="detailLink(row)"
-            >
-              <i class="ri-eye-line" aria-hidden="true"></i>
-              <span>{{ 'returns.actions.view' | translate }}</span>
-            </a>
+            <app-row-action
+              [link]="detailLink(row)"
+              [label]="'common.view' | translate"
+              [testId]="'view-return-' + row.id"
+            />
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

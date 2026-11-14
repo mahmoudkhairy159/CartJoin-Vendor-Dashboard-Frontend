@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { ListPageController } from '@shared/utils/list-page';
@@ -26,7 +30,7 @@ import { BrandsApiService, BrandListQuery } from '../../services/brands-api.serv
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
+    RowActionComponent,
     TranslatePipe,
     MatButtonModule,
     DataTableCellDirective,

@@ -451,7 +451,8 @@
       "sales": "Sales",
       "catalogue": "Catalogue",
       "operations": "Operations"
-    }
+    },
+    "vendorStaff": "Staff"
   },
   "notifications": {
     "title": "Notifications",
@@ -2065,7 +2066,13 @@
       "error": {
         "title": "Couldn't load this staff member"
       },
-      "title": "Staff member"
+      "title": "Staff member",
+      "profile": "Profile",
+      "address": "Address",
+      "account": "Account",
+      "updatedAt": "Updated",
+      "rolePermissions": "Role permissions",
+      "roleAllAccess": "This role has full access to the store."
     },
     "activate": {
       "title": "Activate staff member",
@@ -2974,7 +2981,24 @@
       "sectionError": "You don't have permission to view storefront settings.",
       "columns": {
         "key": "Key",
-        "value": "Value"
+        "value": "Value",
+        "setting": "Setting"
+      },
+      "labels": {
+        "title_en": "Title (English)",
+        "title_ar": "Title (Arabic)",
+        "slogan_en": "Slogan (English)",
+        "slogan_ar": "Slogan (Arabic)",
+        "summary_en": "Summary (English)",
+        "summary_ar": "Summary (Arabic)",
+        "auth_user_phone_login_enabled": "Phone login enabled",
+        "auth_user_dual_login_enabled": "Dual login enabled",
+        "auth_user_sms_otp_enabled": "SMS OTP enabled",
+        "auth_user_otp_ttl_minutes": "OTP validity (minutes)",
+        "auth_user_otp_max_attempts": "OTP max attempts",
+        "auth_user_otp_resend_cooldown_seconds": "OTP resend cooldown (seconds)",
+        "auto_delete_notifications": "Auto-delete notifications",
+        "auto_delete_notifications_days": "Auto-delete notifications after (days)"
       }
     },
     "colors": {
@@ -3044,11 +3068,13 @@
       "orders": "Orders containing this product",
       "inventoryBalances": "Stock levels for this product",
       "reviews": "Reviews of this product",
-      "questions": "Questions about this product"
+      "questions": "Questions about this product",
+      "vendorStaff": "Staff with this role"
     }
   },
   "common": {
-    "remove": "Remove"
+    "remove": "Remove",
+    "view": "View"
   },
   "brands": {
     "title": "Brands",

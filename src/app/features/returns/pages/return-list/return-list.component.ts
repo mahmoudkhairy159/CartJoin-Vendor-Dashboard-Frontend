@@ -15,6 +15,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { OrderReturn } from '../../models/return.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -30,7 +31,12 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { RETURN_PERMISSIONS } from '../../returns.permissions';
 import { RETURN_FILTER_SPEC, ReturnFilters } from '../../models/return-filters.model';
 import { ReturnsApiService } from '../../services/returns-api.service';
-import { returnColumns, returnFilters, returnStatusLabels, returnStatusVariant } from '../return-views';
+import {
+  returnColumns,
+  returnFilters,
+  returnStatusLabels,
+  returnStatusVariant,
+} from '../return-views';
 
 /**
  * Returns that touch at least one line this vendor sold.
@@ -43,6 +49,7 @@ import { returnColumns, returnFilters, returnStatusLabels, returnStatusVariant }
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

@@ -55,14 +55,11 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              [routerLink]="[row.id]"
-              [attr.data-testid]="'view-invoice-' + row.id"
-            >
-              <i class="ri-eye-line" aria-hidden="true"></i>
-              <span>{{ 'invoices.actions.viewDetails' | translate }}</span>
-            </a>
+            <app-row-action
+              [link]="[row.id]"
+              [label]="'common.view' | translate"
+              [testId]="'view-invoice-' + row.id"
+            />
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

@@ -96,25 +96,20 @@
         </ng-template>
 
         <ng-template appDataTableCell="actions" let-row>
-          <a
-            mat-button
-            class="gray"
-            [routerLink]="detailLink(row)"
-            [attr.data-testid]="'notification-open-' + row.id"
-          >
-            {{ 'notifications.inbox.open' | translate }}
-          </a>
+          <app-row-action
+            [link]="detailLink(row)"
+            [label]="'notifications.inbox.open' | translate"
+            icon="ri-external-link-line"
+            [testId]="'notification-open-' + row.id"
+          />
           @if (!row.is_read) {
-            <button
-              type="button"
-              mat-button
-              class="gray"
+            <app-row-action
+              [label]="'notifications.inbox.markAsRead' | translate"
+              icon="ri-check-double-line"
+              [testId]="'notification-mark-read-' + row.id"
               [disabled]="markingId() !== null"
-              [attr.data-testid]="'notification-mark-read-' + row.id"
-              (click)="markAsRead(row)"
-            >
-              {{ 'notifications.inbox.markAsRead' | translate }}
-            </button>
+              (clicked)="markAsRead(row)"
+            />
           }
         </ng-template>
       </app-data-table>

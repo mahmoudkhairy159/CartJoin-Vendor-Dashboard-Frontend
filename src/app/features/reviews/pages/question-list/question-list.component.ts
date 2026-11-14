@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, OnInit, Signal, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+  inject,
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -7,6 +15,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ProductQuestion } from '../../models/question.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -22,7 +31,12 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { QUESTION_FILTER_SPEC, QuestionFilters } from '../../models/question-filters.model';
 import { QuestionsApiService } from '../../services/questions-api.service';
-import { questionColumns, questionFilters, questionStatusLabels, questionStatusVariant } from '../question-views';
+import {
+  questionColumns,
+  questionFilters,
+  questionStatusLabels,
+  questionStatusVariant,
+} from '../question-views';
 
 /**
  * Questions asked on at least one of this vendor's products.
@@ -40,7 +54,7 @@ import { questionColumns, questionFilters, questionStatusLabels, questionStatusV
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
+    RowActionComponent,
     TranslatePipe,
     MatButtonModule,
     DataTableCellDirective,

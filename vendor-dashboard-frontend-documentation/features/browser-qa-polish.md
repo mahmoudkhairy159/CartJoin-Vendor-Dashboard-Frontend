@@ -417,6 +417,32 @@ zero in the files this pass touched). The code path is the one the specs
 pin, so the rendered label follows the embed this pass verified at the
 API boundary.
 
+## Eighth pass (unified row actions, 2026-11-14)
+
+The Actions columns had four different hand-rolled implementations: 12
+identical `mat-button` + eye-icon + per-feature 'View' copies (the two
+screenshots: 'View' vs 'View details'), an icon-only 'dot-btn' on
+orders, gray buttons on notifications, and per-tab markup in the
+vendor-profile tabs. Unified at the source:
+
+- new shared `app-row-action` (link mode + button mode, `testId`,
+  `ariaLabel`, `disabled`, `clicked` output, eye-icon default) — every
+  single-action Actions cell now renders through it;
+- copy unified on one shared key `common.view` (en 'View' / ar 'عرض'),
+  replacing the 12 per-feature view keys as the referenced label (the old
+  keys stay declared; removing them is separate churn);
+- orders moved from an icon-only dot-btn to the same visible-label link
+  (its number-context aria-label preserved);
+- notifications moved its Open link and Mark-as-read button onto it (the
+  button mode covers the disabled + clicked contract);
+- the multi-action dot-btn menus (products, pricing, addresses,
+  payout-accounts) deliberately stay — one consistent menu pattern for rows
+  with several actions.
+
+Note: this pass ran while another session was refactoring order/invoice/
+core-config surfaces in the same working tree; commits here deliberately
+stage only the files this pass owns.
+
 ## Verified sound, left alone
 
 Status chips, skeletons, empty/filtered-empty/error/404/403 states, form 422

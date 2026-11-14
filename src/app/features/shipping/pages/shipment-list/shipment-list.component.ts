@@ -7,7 +7,7 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -15,6 +15,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Shipment } from '../../models/shipment.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import {
@@ -28,7 +29,12 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { SHIPPING_PERMISSIONS } from '../../shipping.permissions';
 import { SHIPMENT_FILTER_SPEC, ShipmentFilters } from '../../models/shipment-filters.model';
 import { SHIPMENT_PAGE_SIZE, ShippingApiService } from '../../services/shipping-api.service';
-import { shipmentColumns, shipmentFilters, shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
+import {
+  shipmentColumns,
+  shipmentFilters,
+  shipmentStatusLabels,
+  shipmentStatusVariant,
+} from '../shipping-views';
 
 /**
  * Shipments backing at least one line of an order this vendor sold.
@@ -46,7 +52,7 @@ import { shipmentColumns, shipmentFilters, shipmentStatusLabels, shipmentStatusV
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
+    RowActionComponent,
     TranslatePipe,
     MatButtonModule,
     DataTableCellDirective,

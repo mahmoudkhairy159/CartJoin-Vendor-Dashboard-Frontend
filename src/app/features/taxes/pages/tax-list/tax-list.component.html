@@ -1,7 +1,4 @@
-<app-entity-card
-  [title]="'taxes.title' | translate"
-  [count]="page()?.pagination.total ?? null"
->
+<app-entity-card [title]="'taxes.title' | translate" [count]="page()?.pagination.total ?? null">
   <!--
     No filter bar: `TaxController::index` accepts only `per_page`, so
     `isFiltered` is structurally false here and the filtered-empty branch is
@@ -35,14 +32,11 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="actions" let-row>
-          <a
-            mat-button
-            [attr.data-testid]="'view-tax-' + row.id"
-            [routerLink]="detailLink(row)"
-          >
-            <i class="ri-eye-line" aria-hidden="true"></i>
-            <span>{{ 'taxes.actions.view' | translate }}</span>
-          </a>
+          <app-row-action
+            [link]="detailLink(row)"
+            [label]="'common.view' | translate"
+            [testId]="'view-tax-' + row.id"
+          />
         </ng-template>
       </app-data-table>
     }

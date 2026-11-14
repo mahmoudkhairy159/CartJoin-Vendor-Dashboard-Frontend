@@ -14,6 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { Refund } from '../../models/refund.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
@@ -31,7 +32,12 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import { REFUND_FILTER_SPEC, RefundFilters } from '../../models/refund-filters.model';
 import { RefundsApiService } from '../../services/refunds-api.service';
-import { refundColumns, refundFilters, refundStatusLabels, refundStatusVariant } from '../refund-views';
+import {
+  refundColumns,
+  refundFilters,
+  refundStatusLabels,
+  refundStatusVariant,
+} from '../refund-views';
 
 /**
  * Refunds that touch at least one line this vendor sold.
@@ -43,6 +49,7 @@ import { refundColumns, refundFilters, refundStatusLabels, refundStatusVariant }
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

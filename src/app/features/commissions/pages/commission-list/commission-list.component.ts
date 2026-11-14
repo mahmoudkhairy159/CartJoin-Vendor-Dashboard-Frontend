@@ -7,13 +7,14 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { OrderItemCommission } from '../../models/commission.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
@@ -48,7 +49,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
+    RowActionComponent,
     TranslatePipe,
     MatButtonModule,
     MoneyPipe,

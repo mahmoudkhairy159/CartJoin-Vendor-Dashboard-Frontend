@@ -7,13 +7,14 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { Payout } from '../../models/payout.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
@@ -30,7 +31,12 @@ import { ListPageController } from '@shared/utils/list-page';
 import { PAYOUT_PERMISSIONS } from '../../settlements.permissions';
 import { PAYOUT_FILTER_SPEC, PayoutFilters } from '../../models/payout-filters.model';
 import { PayoutsApiService } from '../../services/payouts-api.service';
-import { payoutColumns, payoutFilters, payoutStatusLabels, payoutStatusVariant } from '../payout-views';
+import {
+  payoutColumns,
+  payoutFilters,
+  payoutStatusLabels,
+  payoutStatusVariant,
+} from '../payout-views';
 
 /**
  * Payouts this vendor has been issued. Pure read: no create button, no write
@@ -41,7 +47,7 @@ import { payoutColumns, payoutFilters, payoutStatusLabels, payoutStatusVariant }
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
+    RowActionComponent,
     TranslatePipe,
     MatButtonModule,
     MoneyPipe,

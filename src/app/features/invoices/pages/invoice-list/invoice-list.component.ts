@@ -7,7 +7,7 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -15,6 +15,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Invoice } from '../../models/invoice.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -30,7 +31,12 @@ import { ListPageController } from '@shared/utils/list-page';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { INVOICE_FILTER_SPEC, InvoiceFilters } from '../../models/invoice-filters.model';
 import { InvoicesApiService } from '../../services/invoices-api.service';
-import { invoiceColumns, invoiceFilters, invoiceStatusLabels, invoiceStatusVariant } from '../invoice-views';
+import {
+  invoiceColumns,
+  invoiceFilters,
+  invoiceStatusLabels,
+  invoiceStatusVariant,
+} from '../invoice-views';
 
 /** Invoices covering at least one line this vendor sold. */
 @Component({
@@ -38,8 +44,8 @@ import { invoiceColumns, invoiceFilters, invoiceStatusLabels, invoiceStatusVaria
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     TranslatePipe,
-    RouterLink,
     MatButtonModule,
     DataTableCellDirective,
     DataTableComponent,
@@ -113,5 +119,4 @@ export class InvoiceListComponent implements OnInit {
   retry(): void {
     this.list.retry();
   }
-
 }
