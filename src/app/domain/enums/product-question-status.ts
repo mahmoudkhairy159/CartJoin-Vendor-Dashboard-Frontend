@@ -1,14 +1,10 @@
 // ---------------------------------------------------------------------------
-// HAND-WRITTEN STOPGAP — `gen:types` has not been pointed at the vendor-api
-// guard yet (see `core/authorization/permission-keys.ts`). Confirmed against
-// `Modules/Review/App/Enums/ProductQuestionStatus.php` (int-backed, 1-indexed).
+// GENERATED FILE — DO NOT EDIT.
+// Source: Laravel backend (Modules/**) at commit 369b85f9. Regenerate with:
+//   bun run gen:types
 // ---------------------------------------------------------------------------
+// Source: Modules/Review/App/Enums/ProductQuestionStatus.php  (backed by int)
 
-/**
- * Lifecycle of a product question. Not settable from the vendor guard at all
- * — `Modules/Review/routes/vendor-api.php` exposes only `POST
- * questions/{question}/answer`, no publish/moderation verb.
- */
 export const ProductQuestionStatus = {
   PENDING: 1,
   PUBLISHED: 2,
@@ -17,8 +13,17 @@ export const ProductQuestionStatus = {
 
 export type ProductQuestionStatus = (typeof ProductQuestionStatus)[keyof typeof ProductQuestionStatus];
 
-export const ProductQuestionStatusValues: readonly ProductQuestionStatus[] =
-  Object.values(ProductQuestionStatus);
+export const ProductQuestionStatusValues: readonly ProductQuestionStatus[] = Object.values(ProductQuestionStatus);
+
+/**
+ * Fallback display labels. The backend's label() returns translation keys, not
+ * text, so labels are owned here. Wire these through the i18n service for ar.
+ */
+export const ProductQuestionStatusLabels: Record<ProductQuestionStatus, string> = {
+  [ProductQuestionStatus.PENDING]: 'Pending',
+  [ProductQuestionStatus.PUBLISHED]: 'Published',
+  [ProductQuestionStatus.HIDDEN]: 'Hidden',
+};
 
 export function isProductQuestionStatus(value: unknown): value is ProductQuestionStatus {
   return (ProductQuestionStatusValues as readonly unknown[]).includes(value);

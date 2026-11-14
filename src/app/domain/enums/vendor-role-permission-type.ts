@@ -1,4 +1,10 @@
-// Source: Modules/VendorAdmin/App/Enums/VendorRolePermissionType.php.
+// ---------------------------------------------------------------------------
+// GENERATED FILE — DO NOT EDIT.
+// Source: Laravel backend (Modules/**) at commit 369b85f9. Regenerate with:
+//   bun run gen:types
+// ---------------------------------------------------------------------------
+// Source: Modules/VendorAdmin/App/Enums/VendorRolePermissionType.php  (backed by int)
+
 export const VendorRolePermissionType = {
   ALL: 1,
   CUSTOM: 2,

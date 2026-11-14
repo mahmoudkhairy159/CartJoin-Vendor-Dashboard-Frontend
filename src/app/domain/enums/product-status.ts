@@ -1,11 +1,9 @@
 // ---------------------------------------------------------------------------
-// Hand-written for Phase 1 (see plan §6) — mirrors
-// `Modules/Product/App/Enums/ProductStatus.php` (backed by int). Shared by the
-// tenant and vendor surfaces; only the vendor surface's ability to *set* it is
-// restricted (StoreProductRequest / UpdateProductRequest mark `status`
-// `prohibited` — a vendor moves a draft to `UNDER_REVIEW` only via
-// `POST .../submit-for-review`).
+// GENERATED FILE — DO NOT EDIT.
+// Source: Laravel backend (Modules/**) at commit 369b85f9. Regenerate with:
+//   bun run gen:types
 // ---------------------------------------------------------------------------
+// Source: Modules/Product/App/Enums/ProductStatus.php  (backed by int)
 
 export const ProductStatus = {
   DRAFT: 1,
@@ -18,6 +16,18 @@ export const ProductStatus = {
 export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus];
 
 export const ProductStatusValues: readonly ProductStatus[] = Object.values(ProductStatus);
+
+/**
+ * Fallback display labels. The backend's label() returns translation keys, not
+ * text, so labels are owned here. Wire these through the i18n service for ar.
+ */
+export const ProductStatusLabels: Record<ProductStatus, string> = {
+  [ProductStatus.DRAFT]: 'Draft',
+  [ProductStatus.ACTIVE]: 'Active',
+  [ProductStatus.INACTIVE]: 'Inactive',
+  [ProductStatus.ARCHIVED]: 'Archived',
+  [ProductStatus.UNDER_REVIEW]: 'Under Review',
+};
 
 export function isProductStatus(value: unknown): value is ProductStatus {
   return (ProductStatusValues as readonly unknown[]).includes(value);
