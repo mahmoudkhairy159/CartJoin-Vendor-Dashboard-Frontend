@@ -17,59 +17,49 @@
     </div>
   }
 
-  @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'returns.list.loading' | translate" />
-  } @else if (status() === 'error' && !page()) {
-    <app-error-state
-      [title]="'returns.list.error.title' | translate"
-      [message]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="retry()"
-    />
-  } @else if (page(); as returnPage) {
-    <div
-      class="return-list__body"
-      [class.is-refreshing]="status() === 'loading'"
-      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
-    >
-      @if (returnPage.items.length > 0) {
-        <app-data-table
-          [columns]="columns()"
-          [data]="returnPage"
-          [tableLabel]="'returns.list.title' | translate"
-          (pageChange)="applyPage($event)"
-        >
-          <ng-template appDataTableCell="status" let-row>
-            <app-status-chip
-              [value]="row.status"
-              [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
-            />
-          </ng-template>
+  <app-list-page
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="(page()?.items?.length ?? 0) > 0"
+    [isFiltered]="isFiltered()"
+    [loadingLabel]="'returns.list.loading' | translate"
+    [errorTitle]="'returns.list.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    filteredEmptyTestId="returns-filtered-empty"
+    [filteredEmptyTitle]="'returns.list.filteredEmpty.title' | translate"
+    [filteredEmptyDescription]="'returns.list.filteredEmpty.description' | translate"
+    [filteredEmptyActionLabel]="'filters.clearAll' | translate"
+    emptyIcon="ri-arrow-go-back-line"
+    emptyTestId="returns-empty"
+    [emptyTitle]="'returns.list.empty.title' | translate"
+    [emptyDescription]="'returns.list.empty.description' | translate"
+    (retry)="retry()"
+    (clearFilters)="clearFilters()"
+  >
+    @if (page(); as returnPage) {
+      <app-data-table
+        [columns]="columns()"
+        [data]="returnPage"
+        [tableLabel]="'returns.list.title' | translate"
+        (pageChange)="applyPage($event)"
+      >
+        <ng-template appDataTableCell="status" let-row>
+          <app-status-chip
+            [value]="row.status"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(row.status)"
+          />
+        </ng-template>
 
-          <ng-template appDataTableCell="actions" let-row>
-            <app-row-action
-              [link]="detailLink(row)"
-              [label]="'common.view' | translate"
-              [testId]="'view-return-' + row.id"
-            />
-          </ng-template>
-        </app-data-table>
-      } @else if (isFiltered()) {
-        <app-empty-state
-          icon="ri-filter-off-line"
-          [title]="'returns.list.filteredEmpty.title' | translate"
-          [description]="'returns.list.filteredEmpty.description' | translate"
-          [actionLabel]="'filters.clearAll' | translate"
-          (action)="clearFilters()"
-        />
-      } @else {
-        <app-empty-state
-          icon="ri-arrow-go-back-line"
-          [title]="'returns.list.empty.title' | translate"
-          [description]="'returns.list.empty.description' | translate"
-        />
-      }
-    </div>
-  }
+        <ng-template appDataTableCell="actions" let-row>
+          <app-row-action
+            [link]="detailLink(row)"
+            [label]="'common.view' | translate"
+            [testId]="'view-return-' + row.id"
+          />
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
 </app-entity-card>
