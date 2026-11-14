@@ -93,7 +93,7 @@ Use `bun` / `bunx` — never `npm` or `yarn`.
    here and only fails at `ng build`)
 2. `bunx ng build`
 3. `bunx ng test --filter "Name1|Name2"` for targeted specs; full suite when
-   shared code changed. The suite is green at 149 files / 897 tests — a red
+   shared code changed. The suite is green at 154 files / 928 tests — a red
    suite is a blocker, not a warning.
 4. Live verification against the dev server (`.claude/launch.json` runs it on
    :4200). The Caddy/:8903/Cloudflare deployment notes that used to sit here

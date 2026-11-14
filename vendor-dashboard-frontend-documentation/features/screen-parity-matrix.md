@@ -32,10 +32,10 @@ files in the feature (count at time of writing, refreshed 2026-11-15). **Status*
 | Questions | `/questions`, `/:id` | `reviews.show` | Review | (shared 4) | done | |
 | Taxes | `/taxes`, `/:id` | ✳ ungated | Tax (no `vendor_acl.php`) | 1 | done | Read-only reference data |
 | FAQs | `/faqs` | `faqs.show` | Faqs | 1 | done | |
-| Brands | `/brands`, `/:id` | `brands.show` (route gate added 2026-11-15) | Brand | **0** | done | Spec gap — list/detail untested |
-| Categories | `/categories`, `/:id` | ✳ ungated | Category (no `vendor_acl.php`) | **0** | done | Read-only; `categories.show` is typing-only. Spec gap |
+| Brands | `/brands`, `/:id` | `brands.show` (route gate added 2026-11-15) | Brand | 2 | done | Was untested; specs added 2026-11-15 |
+| Categories | `/categories`, `/:id` | ✳ ungated | Category (no `vendor_acl.php`) | 2 | done | Read-only; `categories.show` is typing-only. Specs added 2026-11-15 |
 | Store configuration | `/store-configuration` | `vendor.{colors,tags,configs}.show` (array) | Core | 1 | done | Independent per-section load/error |
-| Workspace terms | `/workspace-terms` | `WORKSPACE_TERMS_PERMISSIONS.show` | Settings | **0** | done | Spec gap |
+| Workspace terms | `/workspace-terms` | `WORKSPACE_TERMS_PERMISSIONS.show` | Settings | 1 | done | Specs added 2026-11-15 |
 | Reports | `/reports/:type` (10 types) | `reports.show` | Reports | 1 | done | ApexCharts; generator tables |
 | Notifications | `/notifications/inbox`, `/preferences` | ✳ ungated | Notification (no `vendor_acl.php`) | 2 | done | Own inbox/prefs per signed-in staff |
 | Vendor profile | `/vendor-profile` (4 tabs) | `my-vendor.show` + per-tab | Vendor | 5 | done | Geo cascade + maps picker, documents, payout accounts |
@@ -56,7 +56,7 @@ files in the feature (count at time of writing, refreshed 2026-11-15). **Status*
 
 ## Known gaps / backlog (post-overhaul)
 
-1. **Unit-spec gaps**: brands (list + detail), categories (list + detail), workspace-terms.
+1. ~~Unit-spec gaps~~ — closed 2026-11-15 (brands, categories, workspace-terms specs added; suite 154 files / 928 tests).
 2. **`app-list-page` migration unfinished**: refunds, returns (and ~10 more lists) still
    import `EmptyState`/`ErrorState`/`LoadingBlock` directly and repeat `ListPageController`
    accessor boilerplate instead of the shared scaffold.
