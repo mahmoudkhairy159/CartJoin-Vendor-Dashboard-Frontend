@@ -1,6 +1,7 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductStatus, ProductStatusValues } from '@domain/enums/product-status';
 import { ProductType, ProductTypeValues } from '@domain/enums/product-type';
+import { ScopedProductScopeKey } from '../models/product-filters.model';
 import {
   Product,
   ProductCategorySummary,
@@ -172,6 +173,76 @@ export function productSortDefinition(i18n: I18nService): FilterBarSortDefinitio
       { label: i18n.instant('products.columns.sku'), value: 'sku' },
       { label: i18n.instant('products.columns.type'), value: 'type' },
       { label: i18n.instant('products.columns.status'), value: 'status' },
+    ],
+  };
+}
+
+/**
+ * Columns for the scoped Products tab (brand / category detail pages): the
+ * products-list information set re-centered on what a parent page needs —
+ * SKU and created replace the category column, type joins status as a badge,
+ * and brand stays plain text because every row of a brand tab shares it.
+ * Same confirmed absences as {@link productColumns}: no price or stock column
+ * (the vendor `ProductResource` carries neither on list rows).
+ */
+export function scopedProductColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<Product>[] {
+  const dash = i18n.instant('products.emptyValue');
+
+  return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    {
+      rowLink: true,
+      reference: (row) => ({ type: 'product' as const, id: row.id }),
+      key: 'name',
+      header: i18n.instant('products.columns.name'),
+      cell: (row) => row.name ?? dash,
+    },
+    { key: 'sku', header: i18n.instant('products.columns.sku'), cell: (row) => row.sku ?? dash },
+    {
+      key: 'brand',
+      header: i18n.instant('products.columns.brand'),
+      cell: (row) => row.brand?.name ?? dash,
+    },
+    { key: 'type', header: i18n.instant('products.columns.type') },
+    { key: 'status', header: i18n.instant('products.columns.status') },
+    {
+      key: 'created_at',
+      header: i18n.instant('products.columns.createdAt'),
+      cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
+    },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+/**
+ * Filter-bar definitions for a scoped Products tab: {@link productFilters}
+ * minus the entity select of the pinned dimension — the list is already
+ * scoped to the parent page's brand / category.
+ */
+export function scopedProductFilters(
+  i18n: I18nService,
+  sources: { brand: EntitySelectSource; category: EntitySelectSource },
+  scopeKey: ScopedProductScopeKey,
+): readonly FilterDefinition[] {
+  return productFilters(i18n, sources).filter((definition) => definition.key !== scopeKey);
+}
+
+/**
+ * Sort menu for a scoped Products tab, restricted to
+ * `SCOPED_PRODUCTS_SORTABLE_COLUMNS` — the honest subset the vendor product
+ * index sorts by (sku/type/status requests silently fall back to
+ * `created_at` server-side).
+ */
+export function scopedProductSortDefinition(i18n: I18nService): FilterBarSortDefinition {
+  return {
+    ...productSortDefinition(i18n),
+    options: [
+      { label: i18n.instant('table.columns.id'), value: 'id' },
+      { label: i18n.instant('products.columns.createdAt'), value: 'created_at' },
+      { label: i18n.instant('products.columns.updatedAt'), value: 'updated_at' },
     ],
   };
 }

@@ -1,0 +1,12 @@
+.scoped-products-tab__toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.scoped-products-tab__filters {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+// The refreshing dim lives on `app-list-page`'s own body wrapper and is
+// styled once, globally, in `src/styles/_list-toolbar.scss`.

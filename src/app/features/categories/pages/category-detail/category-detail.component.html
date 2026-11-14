@@ -31,59 +31,75 @@
     slot when it is the sole root node of its control-flow block (NG8011).
   -->
   @if (category(); as record) {
-    <app-entity-card [title]="'categories.detail.summary' | translate">
-      <dl class="entity-detail__facts">
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-hashtag" aria-hidden="true"></i>
-            {{ 'table.columns.id' | translate }}
-          </dt>
-          <dd><bdi dir="ltr">{{ record.id }}</bdi></dd>
+    <app-detail-tabs [tabs]="detailTabs" [filterSpecs]="[categoryProductFilterSpec]">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <app-entity-card [title]="'categories.detail.summary' | translate">
+            <dl class="entity-detail__facts">
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-hashtag" aria-hidden="true"></i>
+                  {{ 'table.columns.id' | translate }}
+                </dt>
+                <dd><bdi dir="ltr">{{ record.id }}</bdi></dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-folder-3-line" aria-hidden="true"></i>
+                  {{ 'categories.columns.name' | translate }}
+                </dt>
+                <dd><bdi dir="auto">{{ record.name }}</bdi></dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-link" aria-hidden="true"></i>
+                  {{ 'categories.columns.slug' | translate }}
+                </dt>
+                <dd><bdi dir="ltr">{{ record.slug }}</bdi></dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-git-branch-line" aria-hidden="true"></i>
+                  {{ 'categories.columns.parent' | translate }}
+                </dt>
+                <dd>
+                  @if (record.parent_id; as parentId) {
+                    <app-entity-link
+                      type="category"
+                      [id]="parentId"
+                      [name]="record.parent?.name ?? parentNames().get(parentId) ?? null"
+                    >
+                      <bdi dir="ltr">#{{ parentId }}</bdi>
+                    </app-entity-link>
+                  } @else {
+                    {{ dash }}
+                  }
+                </dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-file-text-line" aria-hidden="true"></i>
+                  {{ 'categories.columns.description' | translate }}
+                </dt>
+                <dd><bdi dir="auto">{{ record.description || dash }}</bdi></dd>
+              </div>
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-sort-asc" aria-hidden="true"></i>
+                  {{ 'categories.columns.sortOrder' | translate }}
+                </dt>
+                <dd><bdi dir="ltr">{{ record.sort_order }}</bdi></dd>
+              </div>
+            </dl>
+          </app-entity-card>
         </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-folder-3-line" aria-hidden="true"></i>
-            {{ 'categories.columns.name' | translate }}
-          </dt>
-          <dd><bdi dir="auto">{{ record.name }}</bdi></dd>
+      </ng-template>
+
+      <ng-template appDetailTabContent="products">
+        <div class="app-detail-tabs__panel">
+          <app-scoped-products-tab scopeKey="categoryId" [scopeId]="record.id" />
         </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-link" aria-hidden="true"></i>
-            {{ 'categories.columns.slug' | translate }}
-          </dt>
-          <dd><bdi dir="ltr">{{ record.slug }}</bdi></dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-git-branch-line" aria-hidden="true"></i>
-            {{ 'categories.columns.parent' | translate }}
-          </dt>
-          <dd>
-            @if (record.parent_id; as parentId) {
-              <app-entity-link type="category" [id]="parentId">
-                <bdi dir="ltr">#{{ parentId }}</bdi>
-              </app-entity-link>
-            } @else {
-              {{ dash }}
-            }
-          </dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-file-text-line" aria-hidden="true"></i>
-            {{ 'categories.columns.description' | translate }}
-          </dt>
-          <dd><bdi dir="auto">{{ record.description || dash }}</bdi></dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-sort-asc" aria-hidden="true"></i>
-            {{ 'categories.columns.sortOrder' | translate }}
-          </dt>
-          <dd><bdi dir="ltr">{{ record.sort_order }}</bdi></dd>
-        </div>
-      </dl>
-    </app-entity-card>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>
