@@ -16,7 +16,8 @@ export function returnColumns(i18n: I18nService, locale: string): readonly DataT
   const dash = i18n.instant('returns.emptyValue');
 
   return [
-    {
+
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },    {
       key: 'return_number',
       header: i18n.instant('returns.columns.number'),
       cell: (row) => row.return_number,

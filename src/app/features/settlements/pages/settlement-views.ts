@@ -16,7 +16,8 @@ export function settlementColumns(
   const dash = i18n.instant('settlements.emptyValue');
 
   return [
-    {
+
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },    {
       key: 'settlement_number',
       header: i18n.instant('settlements.columns.settlementNumber'),
     },

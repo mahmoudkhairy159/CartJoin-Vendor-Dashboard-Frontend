@@ -11,6 +11,8 @@ export function payoutColumns(i18n: I18nService, locale: string): readonly DataT
   const dash = i18n.instant('settlements.emptyValue');
 
   return [
+
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'payout_number', header: i18n.instant('settlements.payouts.columns.payoutNumber') },
     {
       key: 'settlement_id',

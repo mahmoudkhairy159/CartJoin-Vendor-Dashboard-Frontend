@@ -11,7 +11,8 @@ export function refundColumns(i18n: I18nService, locale: string): readonly DataT
   const dash = i18n.instant('refunds.emptyValue');
 
   return [
-    {
+
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },    {
       key: 'order_id',
       header: i18n.instant('refunds.columns.order'),
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
