@@ -49,26 +49,28 @@ interface Crumb {
     <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-space-between">
       <!-- The page's one h1, kept at Tagus's h5 size through the .h5 scale class. -->
       <h1 class="h5 mb-0 page-header__title">{{ title() | translate }}</h1>
-      <nav [attr.aria-label]="'nav.breadcrumb' | translate">
-        <ol class="breadcrumb mb-0 ps-0">
-          <li class="breadcrumb-item">
-            <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
-          </li>
-          @for (crumb of crumbs(); track crumb.path) {
-            <li
-              class="breadcrumb-item"
-              [class.active]="crumb.active"
-              [attr.aria-current]="crumb.active ? 'page' : null"
-            >
-              @if (crumb.active) {
-                {{ crumb.label | translate }}
-              } @else {
-                <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
-              }
+      @if (hasCrumbs()) {
+        <nav [attr.aria-label]="'nav.breadcrumb' | translate">
+          <ol class="breadcrumb mb-0 ps-0">
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
             </li>
-          }
-        </ol>
-      </nav>
+            @for (crumb of crumbs(); track crumb.path) {
+              <li
+                class="breadcrumb-item"
+                [class.active]="crumb.active"
+                [attr.aria-current]="crumb.active ? 'page' : null"
+              >
+                @if (crumb.active) {
+                  {{ crumb.label | translate }}
+                } @else {
+                  <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
+                }
+              </li>
+            }
+          </ol>
+        </nav>
+      }
     </div>
   `,
 })

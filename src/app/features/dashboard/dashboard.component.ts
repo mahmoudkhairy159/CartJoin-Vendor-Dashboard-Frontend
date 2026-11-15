@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subject, switchMap } from 'rxjs';
@@ -7,21 +15,24 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
-import { SessionStore } from '@core/auth/session.store';
-import { WorkspaceStore } from '@core/auth/workspace.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ThemeService } from '@core/preferences/theme.service';
-import { OrderStatus } from '@domain/enums/order-status';
 import { ProductStatus } from '@domain/enums/product-status';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { orderStatusLabels, orderStatusVariant } from '@features/orders/pages/order-views';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
-import { ChartColorRole, chartColors } from '@shared/charts/chart-colors.util';
-import { ChartAxisSeries, ChartAxisSpec, ChartComponent, ChartValueSeries } from '@shared/components/chart/chart.component';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { ChartColorRole } from '@shared/charts/chart-colors.util';
+import {
+  ChartAxisSeries,
+  ChartAxisSpec,
+  ChartComponent,
+} from '@shared/components/chart/chart.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -29,7 +40,10 @@ import { StatCardComponent } from '@shared/components/stat-card/stat-card.compon
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
-import { DashboardTileComponent, DashboardTileStatus } from './components/dashboard-tile/dashboard-tile.component';
+import {
+  DashboardTileComponent,
+  DashboardTileStatus,
+} from './components/dashboard-tile/dashboard-tile.component';
 import { DASHBOARD_PERMISSIONS } from './dashboard.permissions';
 import {
   DASHBOARD_PERIODS,
@@ -47,7 +61,9 @@ import {
 } from './services/dashboard-widgets-api.service';
 
 /** A tile's own status derives from its slice, or `loading` before the first response lands. */
-function tileStatus(slice: DashboardWidgetSlice<DashboardWidgetKey> | undefined): DashboardTileStatus {
+function tileStatus(
+  slice: DashboardWidgetSlice<DashboardWidgetKey> | undefined,
+): DashboardTileStatus {
   if (!slice) {
     return 'loading';
   }
@@ -171,18 +187,8 @@ const KPI_LINKS: Record<'sales' | 'openOrders' | 'lowStock' | 'productReview', K
 export class DashboardComponent {
   private readonly api = inject(DashboardWidgetsApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly session = inject(SessionStore);
   private readonly locale = inject(LOCALE_ID);
   private readonly i18n = inject(I18nService);
-  private readonly theme = inject(ThemeService);
-
-  /**
-   * Read-only, for the scope line. A vendor can be approved on several tenant
-   * marketplaces and every figure on this page belongs to exactly one of them,
-   * so the header names it. The store is never mutated from here — switching
-   * workspaces is the header's job.
-   */
-  protected readonly workspace = inject(WorkspaceStore);
 
   protected readonly permissionKeys = DASHBOARD_PERMISSIONS;
   protected readonly periods = DASHBOARD_PERIODS;
@@ -204,7 +210,9 @@ export class DashboardComponent {
   protected readonly lowStockStatus = computed(() => tileStatus(this.result()?.lowStock));
   protected readonly productReviewStatus = computed(() => tileStatus(this.result()?.productReview));
   protected readonly salesTrendStatus = computed(() => tileStatus(this.result()?.salesTrend));
-  protected readonly ordersByStatusStatus = computed(() => tileStatus(this.result()?.ordersByStatus));
+  protected readonly ordersByStatusStatus = computed(() =>
+    tileStatus(this.result()?.ordersByStatus),
+  );
   protected readonly topProductsStatus = computed(() => tileStatus(this.result()?.topProducts));
   protected readonly recentOrdersStatus = computed(() => tileStatus(this.result()?.recentOrders));
   protected readonly lowStockItemsStatus = computed(() => tileStatus(this.result()?.lowStockItems));
@@ -228,7 +236,8 @@ export class DashboardComponent {
   );
 
   protected readonly errorMessage = computed(
-    () => this.kpiSlices().find((slice) => slice.status === 'error')?.errorMessage ?? 'errors.generic',
+    () =>
+      this.kpiSlices().find((slice) => slice.status === 'error')?.errorMessage ?? 'errors.generic',
   );
 
   /**
@@ -239,12 +248,6 @@ export class DashboardComponent {
   protected readonly hasVisibleWidgets = computed(() => {
     const slices = this.kpiSlices();
     return slices.length === 0 || slices.some((slice) => slice.status !== 'unavailable');
-  });
-
-  /** The signed-in vendor admin's first name, for the greeting; `null` falls back to the plain title. */
-  protected readonly greetingName = computed(() => {
-    const name = this.session.vendorAdmin()?.name?.trim() ?? '';
-    return name.split(/\s+/)[0] || null;
   });
 
   /**
@@ -259,7 +262,14 @@ export class DashboardComponent {
     if (typeof value !== 'string' || value === '') {
       return null;
     }
-    const formatted = formatBackendUtcDateTime(value, this.locale, 'short', '');
+    const date = formatBackendUtcDateTime(value, this.locale, 'yyyy-MM-dd', '');
+    const today = formatBackendUtcDateTime(new Date(), this.locale, 'yyyy-MM-dd', '');
+    const formatted = formatBackendUtcDateTime(
+      value,
+      this.locale,
+      date === today ? 'shortTime' : 'short',
+      '',
+    );
     return formatted === '' ? null : formatted;
   });
 
@@ -284,12 +294,12 @@ export class DashboardComponent {
   protected readonly trendSeries = translatedComputed<ChartAxisSeries>(() => [
     {
       name: this.i18n.instant('dashboard.charts.orders'),
-      type: 'column',
+      type: 'line',
       data: this.trendPoints().map((point) => point.orders ?? 0),
     },
     {
       name: this.i18n.instant('dashboard.charts.revenue'),
-      type: 'area',
+      type: 'line',
       data: this.trendPoints().map((point) => Number(point.revenue ?? 0)),
     },
   ]);
@@ -298,7 +308,14 @@ export class DashboardComponent {
     this.trendPoints().map((point) => this.bucketLabel(point.bucket)),
   );
 
-  protected readonly trendColors: readonly ChartColorRole[] = ['primary', 'positive'];
+  protected readonly trendTickAmount = computed(() =>
+    this.result()?.salesTrend?.data?.granularity === 'hour'
+      ? Math.min(5, Math.max(1, this.trendPoints().length - 1))
+      : undefined,
+  );
+
+  protected readonly trendCurves: ('stepline' | 'smooth')[] = ['stepline', 'smooth'];
+  protected readonly trendColors: readonly ChartColorRole[] = ['muted', 'primary'];
 
   /** Counts are whole; the axis must not invent `1.5 orders`. */
   protected readonly wholeNumber = (value: number): string => String(Math.round(value));
@@ -340,41 +357,22 @@ export class DashboardComponent {
   // Order mix — a donut, with the legend rendered as HTML
   // ------------------------------------------------------------------
 
-  protected readonly orderStatusBuckets = computed(
-    () => this.result()?.ordersByStatus?.data?.items ?? [],
-  );
-
-  protected readonly orderStatusSeries = computed<ChartValueSeries>(() =>
-    this.orderStatusBuckets().map((bucket) => bucket.count ?? 0),
+  protected readonly orderStatusBuckets = computed(() =>
+    [...(this.result()?.ordersByStatus?.data?.items ?? [])].sort(
+      (a, b) => (b.count ?? 0) - (a.count ?? 0),
+    ),
   );
 
   protected readonly orderStatusLabelsList = translatedComputed(() => {
     const labels = orderStatusLabels(this.i18n);
-    return this.orderStatusBuckets().map((bucket) => labels[bucket.status ?? ''] ?? bucket.status ?? '');
+    return this.orderStatusBuckets().map(
+      (bucket) => labels[bucket.status ?? ''] ?? bucket.status ?? '',
+    );
   });
-
-  protected readonly orderStatusRoles = computed<readonly ChartColorRole[]>(() =>
-    this.orderStatusBuckets().map((bucket) => statusRole(bucket.status)),
-  );
 
   protected readonly orderStatusTotal = computed(() =>
     this.orderStatusBuckets().reduce((sum, bucket) => sum + (bucket.count ?? 0), 0),
   );
-
-  /**
-   * The hex behind each legend swatch. ApexCharts paints on a canvas, so the
-   * donut's own colours come from `resolveChartColors`; the HTML legend has to
-   * resolve the same roles itself or the two drift apart in dark mode.
-   *
-   * The `void` read of the theme is what makes this re-resolve when the
-   * appearance flips — `chartColors()` reads CSS custom properties off the
-   * document and is invisible to the signal graph on its own.
-   */
-  protected readonly orderStatusColors = computed(() => {
-    void this.theme.state().appearance;
-    const palette = chartColors();
-    return this.orderStatusRoles().map((role) => palette[role]);
-  });
 
   protected readonly ordersLink = ['/orders'];
   protected readonly ordersPermission = ORDER_PERMISSIONS.show;
@@ -446,7 +444,9 @@ export class DashboardComponent {
   // Low stock rows
   // ------------------------------------------------------------------
 
-  protected readonly lowStockItems = computed(() => this.result()?.lowStockItems?.data?.items ?? []);
+  protected readonly lowStockItems = computed(
+    () => this.result()?.lowStockItems?.data?.items ?? [],
+  );
 
   /**
    * Load requests, funnelled through one `switchMap`.
@@ -569,9 +569,7 @@ export class DashboardComponent {
    */
   private kpiSlices(): ReadonlyArray<DashboardWidgetSlice<DashboardWidgetKey>> {
     const result = this.result();
-    return result
-      ? [result.sales, result.openOrders, result.lowStock, result.productReview]
-      : [];
+    return result ? [result.sales, result.openOrders, result.lowStock, result.productReview] : [];
   }
 
   /**
@@ -591,10 +589,12 @@ export class DashboardComponent {
     const formatted = formatBackendUtcDateTime(
       bucket,
       this.locale,
-      hourly ? 'shortTime' : 'shortDate',
+      hourly ? 'h a' : 'shortDate',
       '',
     );
-    return formatted === '' ? bucket : formatted;
+    // SVG chart labels keep LTR geometry. Locale bidi marks otherwise reorder
+    // dates inside ApexCharts' measured text and clip the first/last labels.
+    return (formatted === '' ? bucket : formatted).replace(/[\u061c\u200e\u200f]/g, '');
   }
 
   private load(options: { background?: boolean } = {}): void {
@@ -603,34 +603,5 @@ export class DashboardComponent {
     }
 
     this.loadRequests.next(options);
-  }
-}
-
-/**
- * The chart colour an order status paints with.
- *
- * Deliberately mirrors `orderStatusVariant()`'s chip tones rather than
- * inventing a second scheme: a reader who has learned that `delivered` is
- * green in the status column must not meet a different green — or a different
- * hue entirely — in the donut beside it.
- */
-function statusRole(status: string | undefined): ChartColorRole {
-  switch (status) {
-    case OrderStatus.DELIVERED:
-      return 'positive';
-    case OrderStatus.SHIPPED:
-      return 'info';
-    case OrderStatus.PROCESSING:
-    case OrderStatus.CONFIRMED:
-      return 'progress';
-    case OrderStatus.PENDING:
-      return 'primary';
-    case OrderStatus.REFUND_REQUESTED:
-      return 'caution';
-    case OrderStatus.CANCELLED:
-    case OrderStatus.REFUNDED:
-      return 'muted';
-    default:
-      return 'muted';
   }
 }

@@ -1,5 +1,9 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { EntityReference, ENTITY_DESTINATIONS, entityCommands } from '@shared/utils/entity-destinations';
+import {
+  EntityReference,
+  ENTITY_DESTINATIONS,
+  entityCommands,
+} from '@shared/utils/entity-destinations';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -297,8 +301,7 @@ export class DataTableActionsDirective {}
     }
 
     table.app-stagger-in tr[mat-row] {
-      animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) both;
-      animation-delay: calc(var(--app-stagger-index, 0) * var(--app-motion-stagger-step));
+      animation: none;
     }
 
     .tagus-table-cards {
@@ -440,7 +443,9 @@ export class DataTableComponent<T extends object> {
 
   /** Only the designated identity column can make the whole row clickable. */
   rowCommands(row: T): (string | number)[] | null {
-    const reference = this.columns().find((column) => column.rowLink)?.reference?.(row);
+    const reference = this.columns()
+      .find((column) => column.rowLink)
+      ?.reference?.(row);
     if (!reference) {
       return null;
     }

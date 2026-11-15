@@ -20,6 +20,7 @@ import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ToastService } from '@core/notifications/toast.service';
 import { ThemeService } from '@core/preferences/theme.service';
+import { CustomizerTriggerComponent } from '@layout/customizer/customizer-trigger.component';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { flattenNavLinks } from '@layout/navigation/nav-tree.utils';
@@ -52,6 +53,7 @@ import { personInitials } from '@shared/utils/person-initials';
     LanguageSwitcherComponent,
     NavSearchComponent,
     NotificationBellComponent,
+    CustomizerTriggerComponent,
   ],
   template: `
     <header
@@ -147,13 +149,15 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
           </li>
 
+          <li><app-customizer-trigger /></li>
+
           @if (activeWorkspace(); as workspace) {
             <li class="header-store-item">
               <!-- Opening the menu refreshes the approved list, even with one known workspace. -->
               <button
                 type="button"
                 mat-button
-                class="store-chip fw-semibold border-none bg-transparent"
+                class="store-chip border-none bg-transparent"
                 data-testid="header-store-name"
                 [attr.title]="workspace.name"
                 [matMenuTriggerFor]="workspaceMenu"
@@ -259,7 +263,7 @@ import { personInitials } from '@shared/utils/person-initials';
                 }
               </span>
               <span class="profile-copy">
-                <bdi class="profile-name fw-semibold">{{ displayName() }}</bdi>
+                <bdi class="profile-name">{{ displayName() }}</bdi>
                 <bdi class="profile-role">{{ roleName() }}</bdi>
               </span>
               <i class="ri-arrow-down-s-line profile-chevron" aria-hidden="true"></i>
@@ -290,18 +294,21 @@ import { personInitials } from '@shared/utils/person-initials';
     .store-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border: 1px solid var(--appBorderColor);
-      border-radius: var(--appRadiusPill);
+      gap: var(--appSpace2);
+      padding-inline: var(--appSpace2);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
       color: var(--appHeadingColor);
-      font-size: 13px;
+      font-size: var(--appTextSmall);
+      font-weight: 500;
       white-space: nowrap;
     }
 
     .store-chip i {
-      color: var(--appPositiveColor);
-      font-size: 15px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appIconSize);
+      inline-size: var(--appIconSize);
+      flex: none;
     }
 
     .store-chip__label {
@@ -342,7 +349,7 @@ import { personInitials } from '@shared/utils/person-initials';
       background-color: transparent;
       color: var(--appHeadingColor);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
     }
   `,

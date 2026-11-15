@@ -24,7 +24,7 @@
     color: var(--textMutedColor, #9aa0a8);
     background: rgba(255, 255, 255, 0.02);
     border: 1px dashed var(--appControlBorderColor, #3a3f47);
-    border-radius: 10px;
+    border-radius: var(--appRadiusControl);
     transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 
     i {

@@ -7,11 +7,13 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
-export function payoutColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Payout>[] {
+export function payoutColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<Payout>[] {
   const dash = i18n.instant('settlements.emptyValue');
 
   return [
-
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'payout_number', header: i18n.instant('settlements.payouts.columns.payoutNumber') },
     {
@@ -48,13 +50,15 @@ export function payoutStatusVariant(status: PayoutStatus): StatusChipVariant {
   return statusTone(status, {
     positive: [PayoutStatus.PAID],
     pending: [PayoutStatus.PENDING, PayoutStatus.PROCESSING, PayoutStatus.HELD],
-    negative: [PayoutStatus.FAILED],
-    inactive: [PayoutStatus.CANCELLED],
+    negative: [PayoutStatus.FAILED, PayoutStatus.CANCELLED],
   });
 }
 
 export function payoutStatusLabels(i18n: I18nService): Record<string, string> {
   return Object.fromEntries(
-    PayoutStatusValues.map((value) => [value, i18n.instant(`settlements.payouts.statuses.${value}`)]),
+    PayoutStatusValues.map((value) => [
+      value,
+      i18n.instant(`settlements.payouts.statuses.${value}`),
+    ]),
   );
 }

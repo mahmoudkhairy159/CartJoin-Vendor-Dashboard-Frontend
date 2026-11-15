@@ -56,7 +56,12 @@
           larger and is shown separately on the detail page.
         -->
         <ng-template appDataTableCell="vendor_line_subtotal" let-row>
-          <bdi dir="ltr">{{ row.vendor_line_subtotal | money: row.currency?.code ?? null }}</bdi>
+          <bdi dir="ltr" class="app-money"
+            >{{ row.vendor_line_subtotal | money: null }}
+            @if ((row.vendor_line_subtotal | money) !== '—' && (row.currency?.code ?? null)) {
+              <span class="app-money__currency"> {{ row.currency?.code ?? null }}</span>
+            }
+          </bdi>
         </ng-template>
 
         <ng-template appDataTableCell="actions" let-row>

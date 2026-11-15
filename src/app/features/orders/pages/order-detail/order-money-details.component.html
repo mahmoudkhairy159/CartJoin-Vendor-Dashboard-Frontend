@@ -4,19 +4,34 @@
     <div>
       <dt>{{ 'orders.totals.subtotal' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.subtotal | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.subtotal | money: null }}
+          @if ((current.subtotal | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <div>
       <dt>{{ 'orders.totals.discount' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.discount_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.discount_total | money: null }}
+          @if ((current.discount_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <div>
       <dt>{{ 'orders.totals.couponDiscount' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.coupon_discount | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.coupon_discount | money: null }}
+          @if ((current.coupon_discount | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
         @if (current.coupon_code) {
           <span class="order-detail__coupon badge text-bg-light" dir="ltr">
             {{ current.coupon_code }}
@@ -27,13 +42,23 @@
     <div>
       <dt>{{ 'orders.totals.tax' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.tax_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.tax_total | money: null }}
+          @if ((current.tax_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <div>
       <dt>{{ 'orders.totals.shipping' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.shipping_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.shipping_total | money: null }}
+          @if ((current.shipping_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <!--
@@ -45,13 +70,23 @@
     <div>
       <dt>{{ 'orders.totals.vendorTotal' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.vendor_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.vendor_total | money: null }}
+          @if ((current.vendor_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <div class="order-detail__totals-row--strong">
       <dt>{{ 'orders.totals.grandTotal' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.grand_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.grand_total | money: null }}
+          @if ((current.grand_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
   </app-money-summary>
@@ -62,25 +97,45 @@
     <div class="order-detail__totals-row--strong">
       <dt>{{ 'orders.detail.amounts.payableTotal' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.payable_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.payable_total | money: null }}
+          @if ((current.payable_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <div>
       <dt>{{ 'orders.detail.amounts.giftCardTotal' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.gift_card_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.gift_card_total | money: null }}
+          @if ((current.gift_card_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <div>
       <dt>{{ 'orders.detail.amounts.walletTotal' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.wallet_total | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.wallet_total | money: null }}
+          @if ((current.wallet_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
     <div>
       <dt>{{ 'orders.detail.amounts.externalPaymentDue' | translate }}</dt>
       <dd>
-        <bdi dir="ltr">{{ current.external_payment_due | money: currencyCode() }}</bdi>
+        <bdi dir="ltr" class="app-money"
+          >{{ current.external_payment_due | money: null }}
+          @if ((current.external_payment_due | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
       </dd>
     </div>
   </app-money-summary>

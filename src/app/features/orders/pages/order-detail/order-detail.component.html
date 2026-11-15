@@ -12,7 +12,12 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as current) {
-    <app-detail-header detailPageHeader [title]="title()" [subtitle]="current.buyer_name" icon="ri-shopping-cart-2-line">
+    <app-detail-header
+      detailPageHeader
+      [title]="title()"
+      [subtitle]="current.buyer_name"
+      icon="ri-shopping-cart-2-line"
+    >
       <ng-container detailHeaderChips>
         @if (current.status) {
           <app-status-chip
@@ -62,7 +67,11 @@
         >
           {{ 'orders.detail.createShipment.action' | translate }}
         </app-action-button>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'orders.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -102,19 +111,39 @@
             <bdi dir="ltr">{{ item.sku ?? emptyValue() }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="unit_price" let-item>
-            <bdi dir="ltr">{{ item.unit_price | money: currencyCode() }}</bdi>
+            <bdi dir="ltr" class="app-money"
+              >{{ item.unit_price | money: null }}
+              @if ((item.unit_price | money) !== '—' && currencyCode()) {
+                <span class="app-money__currency"> {{ currencyCode() }}</span>
+              }
+            </bdi>
           </ng-template>
           <ng-template appDataTableCell="unit_discount" let-item>
-            <bdi dir="ltr">{{ item.unit_discount | money: currencyCode() }}</bdi>
+            <bdi dir="ltr" class="app-money"
+              >{{ item.unit_discount | money: null }}
+              @if ((item.unit_discount | money) !== '—' && currencyCode()) {
+                <span class="app-money__currency"> {{ currencyCode() }}</span>
+              }
+            </bdi>
           </ng-template>
           <ng-template appDataTableCell="tax_amount" let-item>
-            <bdi dir="ltr">{{ item.tax_amount | money: currencyCode() }}</bdi>
+            <bdi dir="ltr" class="app-money"
+              >{{ item.tax_amount | money: null }}
+              @if ((item.tax_amount | money) !== '—' && currencyCode()) {
+                <span class="app-money__currency"> {{ currencyCode() }}</span>
+              }
+            </bdi>
           </ng-template>
           <ng-template appDataTableCell="quantity" let-item>
             <bdi dir="ltr">{{ item.quantity }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="line_total" let-item>
-            <bdi dir="ltr">{{ item.line_total | money: currencyCode() }}</bdi>
+            <bdi dir="ltr" class="app-money"
+              >{{ item.line_total | money: null }}
+              @if ((item.line_total | money) !== '—' && currencyCode()) {
+                <span class="app-money__currency"> {{ currencyCode() }}</span>
+              }
+            </bdi>
           </ng-template>
         </app-data-table>
       } @else {
@@ -166,7 +195,7 @@
                     <div>
                       <dt>{{ 'orders.columns.number' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr">{{ current.order_number }}</bdi>
+                        <bdi dir="ltr" class="app-order-reference">{{ current.order_number }}</bdi>
                       </dd>
                     </div>
                     <!--
@@ -216,7 +245,12 @@
                       <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
                       <dd>
                         <!-- DECIMAL string, rendered verbatim — never parsed. -->
-                        <bdi dir="ltr">{{ current.refunded_total | money: currencyCode() }}</bdi>
+                        <bdi dir="ltr" class="app-money"
+                          >{{ current.refunded_total | money: null }}
+                          @if ((current.refunded_total | money) !== '—' && currencyCode()) {
+                            <span class="app-money__currency"> {{ currencyCode() }}</span>
+                          }
+                        </bdi>
                       </dd>
                     </div>
                   </ng-container>
@@ -319,7 +353,9 @@
         <div class="app-detail-tabs__panel">
           @if (isTerminal()) {
             <app-alert tone="info" [autofocus]="false" data-testid="order-terminal-notice">
-              {{ 'orders.transitions.terminal' | translate: { status: statusText(current.status) } }}
+              {{
+                'orders.transitions.terminal' | translate: { status: statusText(current.status) }
+              }}
             </app-alert>
           } @else if (availableTransitions().length === 0) {
             <app-alert tone="info" [autofocus]="false" data-testid="order-no-actions">
@@ -356,7 +392,12 @@
               [tableLabel]="'payments.title' | translate"
             >
               <ng-template appDataTableCell="amount" let-payment>
-                <bdi dir="ltr">{{ payment.amount | money: currencyCode() }}</bdi>
+                <bdi dir="ltr" class="app-money"
+                  >{{ payment.amount | money: null }}
+                  @if ((payment.amount | money) !== '—' && currencyCode()) {
+                    <span class="app-money__currency"> {{ currencyCode() }}</span>
+                  }
+                </bdi>
               </ng-template>
               <ng-template appDataTableCell="status" let-payment>
                 @if (payment.status) {
@@ -370,7 +411,12 @@
                 }
               </ng-template>
               <ng-template appDataTableCell="refunded_amount" let-payment>
-                <bdi dir="ltr">{{ payment.refunded_amount | money: currencyCode() }}</bdi>
+                <bdi dir="ltr" class="app-money"
+                  >{{ payment.refunded_amount | money: null }}
+                  @if ((payment.refunded_amount | money) !== '—' && currencyCode()) {
+                    <span class="app-money__currency"> {{ currencyCode() }}</span>
+                  }
+                </bdi>
               </ng-template>
               <ng-template appDataTableCell="paid_at" let-payment>
                 <bdi dir="ltr">

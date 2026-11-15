@@ -28,7 +28,7 @@
   border: none;
   background: none;
   color: var(--appPrimaryColor, var(--blackColor));
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   cursor: pointer;
 
@@ -94,7 +94,7 @@
   gap: 6px;
   padding: 22px 14px;
   border: 1px dashed var(--appBorderColor);
-  border-radius: 10px;
+  border-radius: var(--appRadiusCard);
   background-color: color-mix(in srgb, var(--heraBlueColor) 4%, transparent);
   color: var(--paragraphColor);
   font-size: 13px;

@@ -7,7 +7,10 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 import { Shipment } from '../models/shipment.model';
 
-export function shipmentColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Shipment>[] {
+export function shipmentColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<Shipment>[] {
   const dash = i18n.instant('shipping.emptyValue');
 
   return [
@@ -65,13 +68,8 @@ export function shipmentStatusVariant(status: ShipmentStatus): StatusChipVariant
   return statusTone(status, {
     positive: [ShipmentStatus.DELIVERED],
     negative: [ShipmentStatus.RETURNED],
-    pending: [
-      ShipmentStatus.PENDING,
-      ShipmentStatus.PICKED,
-      ShipmentStatus.PACKED,
-      ShipmentStatus.DISPATCHED,
-      ShipmentStatus.IN_TRANSIT,
-    ],
+    pending: [ShipmentStatus.PENDING, ShipmentStatus.PICKED, ShipmentStatus.PACKED],
+    neutral: [ShipmentStatus.DISPATCHED, ShipmentStatus.IN_TRANSIT],
   });
 }
 

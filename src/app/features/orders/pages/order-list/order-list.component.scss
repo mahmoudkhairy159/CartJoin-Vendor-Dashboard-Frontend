@@ -1,7 +1,7 @@
 .order-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--appSpace3);
   justify-content: flex-end;
   min-width: 0;
 }
@@ -17,7 +17,7 @@
 /* Order numbers and money read as one token and scan against a shared edge;
    tabular figures keep the two money columns aligned digit-for-digit. */
 .order-list__number {
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
 }
 
@@ -25,4 +25,3 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-

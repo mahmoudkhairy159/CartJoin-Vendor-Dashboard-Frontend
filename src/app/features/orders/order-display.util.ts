@@ -3,20 +3,7 @@ import { OrderStatus } from '@domain/enums/order-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 
-/**
- * Chip tone maps for the ORDER DETAIL page, mirroring the admin dashboard's
- * `order-display.util.ts` so an order reads identically on both dashboards:
- * amber → cobalt → violet → sky → green along the happy path, rose for
- * cancelled, orange for the refund that still needs a decision, gray once the
- * money has gone back.
- *
- * The orders LIST keeps its own action-oriented tones (`pages/order-views.ts`)
- * — those are scoped to this redesign, not a surface-wide retheme.
- *
- * `status-chip` derives its polarity from `0 | 1`, which never matches a
- * string-backed enum, so every lifecycle chip would render neutral without an
- * explicit map.
- */
+/** Lifecycle tones follow meaning: attention, positive, negative, or neutral. */
 export function orderStatusVariant(status: OrderStatus | null): StatusChipVariant {
   switch (status) {
     case OrderStatus.PENDING:
@@ -24,15 +11,15 @@ export function orderStatusVariant(status: OrderStatus | null): StatusChipVarian
     case OrderStatus.CONFIRMED:
       return 'neutral';
     case OrderStatus.PROCESSING:
-      return 'progress';
+      return 'warning';
     case OrderStatus.SHIPPED:
-      return 'info';
+      return 'neutral';
     case OrderStatus.DELIVERED:
       return 'success';
     case OrderStatus.CANCELLED:
       return 'danger';
     case OrderStatus.REFUND_REQUESTED:
-      return 'caution';
+      return 'warning';
     case OrderStatus.REFUNDED:
       return 'muted';
     default:
@@ -45,15 +32,15 @@ export function orderPaymentStatusVariant(status: OrderPaymentStatus | null): St
     case OrderPaymentStatus.PENDING:
       return 'warning';
     case OrderPaymentStatus.AWAITING_CONFIRMATION:
-      return 'info';
+      return 'warning';
     case OrderPaymentStatus.PENDING_APPROVAL:
-      return 'progress';
+      return 'warning';
     case OrderPaymentStatus.PAID:
       return 'success';
     case OrderPaymentStatus.FAILED:
       return 'danger';
     case OrderPaymentStatus.PARTIAL_REFUND:
-      return 'caution';
+      return 'muted';
     case OrderPaymentStatus.REFUNDED:
       return 'muted';
     default:
@@ -66,13 +53,13 @@ export function orderShippingStatusVariant(status: ShippingStatus | null): Statu
     case ShippingStatus.PENDING:
       return 'warning';
     case ShippingStatus.PROCESSING:
-      return 'progress';
+      return 'warning';
     case ShippingStatus.SHIPPED:
-      return 'info';
+      return 'neutral';
     case ShippingStatus.DELIVERED:
       return 'success';
     case ShippingStatus.RETURNED:
-      return 'caution';
+      return 'danger';
     default:
       return 'neutral';
   }
@@ -91,13 +78,13 @@ export function paymentRowStatusVariant(status: string | null): StatusChipVarian
     case 'failed':
       return 'danger';
     case 'partial_refund':
-      return 'caution';
+      return 'muted';
     case 'refunded':
       return 'muted';
     case 'awaiting_confirmation':
-      return 'info';
+      return 'warning';
     case 'pending_approval':
-      return 'progress';
+      return 'warning';
     case 'pending':
       return 'warning';
     default:

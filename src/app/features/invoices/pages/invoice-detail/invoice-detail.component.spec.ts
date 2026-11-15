@@ -186,7 +186,8 @@ describe('InvoiceDetailComponent', () => {
       currency: { id: 1, name: 'Egyptian pound', code: 'EGP', symbol: 'E£' },
     });
 
-    const text = fixture.nativeElement.textContent;
+    // The currency now has its own muted span; ignore markup whitespace.
+    const text = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
     expect(text).toContain('60.00 EGP');
     expect(text).toContain('100.00 EGP');
   });

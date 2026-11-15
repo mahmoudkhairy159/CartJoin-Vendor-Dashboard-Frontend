@@ -27,7 +27,11 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'settlements.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -67,7 +71,7 @@
               {{ 'settlements.detail.fields.grossAmount' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr">{{ record.gross_amount | money }}</bdi>
+              <bdi dir="ltr" class="app-money">{{ record.gross_amount | money }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -76,7 +80,7 @@
               {{ 'settlements.detail.fields.commissionAmount' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr">{{ record.commission_amount | money }}</bdi>
+              <bdi dir="ltr" class="app-money">{{ record.commission_amount | money }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -85,7 +89,7 @@
               {{ 'settlements.detail.fields.carryForwardAmount' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr">{{ record.carry_forward_amount | money }}</bdi>
+              <bdi dir="ltr" class="app-money">{{ record.carry_forward_amount | money }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -151,7 +155,9 @@
               <bdi dir="auto">{{ line.description ?? dash() }}</bdi>
             </ng-template>
             <ng-template appDataTableCell="amount" let-line>
-              <bdi dir="ltr" class="settlement-detail__numeric">{{ line.amount | money }}</bdi>
+              <bdi dir="ltr" class="settlement-detail__numeric app-money">{{
+                line.amount | money
+              }}</bdi>
             </ng-template>
             <ng-template appDataTableCell="effective_at" let-line>
               {{ lineEffectiveAt(line) }}
@@ -190,7 +196,9 @@
               />
             </ng-template>
             <ng-template appDataTableCell="amount" let-payout>
-              <bdi dir="ltr" class="settlement-detail__numeric">{{ payout.amount | money }}</bdi>
+              <bdi dir="ltr" class="settlement-detail__numeric app-money">{{
+                payout.amount | money
+              }}</bdi>
             </ng-template>
             <ng-template appDataTableCell="provider" let-payout>
               <bdi dir="auto">{{ payout.provider ?? dash() }}</bdi>

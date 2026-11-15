@@ -33,7 +33,7 @@ import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/loc
     .app-relative-date__relative {
       margin-inline-start: 0.375rem;
       color: var(--appMutedTextColor, var(--appTextColor));
-      font-size: 0.875em;
+      font-size: max(var(--appTextMinimum), 0.875em);
     }
   `,
 })

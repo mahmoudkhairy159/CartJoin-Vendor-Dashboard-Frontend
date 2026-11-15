@@ -1,7 +1,46 @@
 .inventory-adjustment-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--appTouchTarget);
+  column-gap: var(--appSpace4);
+  align-items: start;
+  margin-inline: 0;
   margin-block-end: 8px;
   padding-block-end: 8px;
   border-block-end: 1px solid var(--appBorderColor);
+
+  > * {
+    min-inline-size: 0;
+    padding-inline: 0;
+  }
+}
+
+.inventory-adjustment-form__field {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / span 4;
+  min-inline-size: 0;
+
+  .tagus-form-group {
+    display: contents;
+  }
+}
+
+.inventory-adjustment-form__remove {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: start;
+  padding-block-start: var(--appSpace1);
+
+  button {
+    inline-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget);
+    border-radius: var(--appRadiusControl);
+    color: var(--appTextColor);
+
+    i {
+      font-size: var(--appIconSize);
+    }
+  }
 }
 
 .inventory-adjustment-form__row:last-of-type {

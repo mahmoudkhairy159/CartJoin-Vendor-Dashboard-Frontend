@@ -7,6 +7,30 @@
 // Keep every rule prefixed with the panel's own `panelClass`, so it can only
 // reach the overlay it was written for.
 
+.notification-bell-menu.mat-mdc-menu-panel.mat-mdc-menu-panel .menu-body .notification-bell__row {
+  .title h6 {
+    position: relative;
+    padding-inline-start: calc(var(--appUnreadDotSize) + var(--appSpace2));
+    color: var(--appTextColor);
+    font-weight: 500;
+  }
+
+  &.is-unread .title h6 {
+    color: var(--appHeadingColor);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: calc(0.5lh - var(--appUnreadDotSize) / 2);
+      inline-size: var(--appUnreadDotSize);
+      block-size: var(--appUnreadDotSize);
+      border-radius: 50%;
+      background: var(--heraBlueColor);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Filter bar popover (`<mat-menu class="filter-bar-menu">`)
 // ---------------------------------------------------------------------------
@@ -191,7 +215,7 @@ body.dark-theme {
 
     &[aria-checked='true'] {
       color: var(--heraBlueColor);
-      font-weight: 600;
+      font-weight: 500;
       background-color: var(--appNeutralSoftColor);
 
       i {
@@ -279,7 +303,7 @@ body.dark-theme {
   margin: 0 0 16px;
   color: var(--blackColor);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /*
@@ -334,7 +358,7 @@ body.dark-theme {
   text-align: center;
   background: var(--appNeutralTintColor);
   border: 1px dashed #b1b5c3;
-  border-radius: 10px;
+  border-radius: var(--appRadiusControl);
   transition:
     border-color 0.15s ease,
     background 0.15s ease,
@@ -414,7 +438,7 @@ body.dark-theme {
   max-width: 28rem;
   color: var(--blackColor);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.45;
 }
 
@@ -443,7 +467,7 @@ body.dark-theme {
   min-width: 0;
   flex: 1 1 auto;
   color: var(--blackColor);
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -460,7 +484,7 @@ body.dark-theme {
   background: none;
   border: none;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   flex: 0 0 auto;
 
@@ -586,7 +610,7 @@ body.dark-theme {
   overflow: {
     y: auto;
     x: hidden;
-  };
+  }
 
   ul {
     padding-left: 0;
@@ -614,7 +638,7 @@ body.dark-theme {
           size: 15px;
           weight: 500;
           family: var(--headingFontFamily);
-        };
+        }
 
         i:first-child {
           font-size: 17px;

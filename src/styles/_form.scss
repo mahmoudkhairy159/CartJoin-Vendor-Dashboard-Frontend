@@ -18,7 +18,7 @@ input[type="file"] {
         border: none;
         border-radius: var(--appRadiusButton);
         font-family: var(--fontFamily);
-        font-weight: 600;
+        font-weight: 500;
         font-size: 14px;
         cursor: pointer;
         transition: background-color var(--app-motion-duration) var(--app-motion-ease);
@@ -91,7 +91,7 @@ input[type="file"] {
         min-height: 48px;
         display: block;
         box-shadow: unset;
-        border-radius: 10px;
+        border-radius: var(--appRadiusControl);
         /* Semantic tokens: --appControlSurfaceColor is white in light and
            #1e2227 in dark; --appHeadingColor flips the same way. The literal
            --blackColor/--whiteColor pair never flips and would paint a white
@@ -151,7 +151,7 @@ input[type="file"] {
     min-height: 48px;
     display: block;
     box-shadow: unset;
-    border-radius: 10px;
+    border-radius: var(--appRadiusControl);
     color: var(--appHeadingColor);
     font-size: var(--fontSize);
     background-color: var(--appControlSurfaceColor);
@@ -281,7 +281,7 @@ mat-select.input-control {
 
 .mat-mdc-text-field-wrapper {
     border: 1px solid var(--appControlBorderColor);
-    border-radius: 10px;
+    border-radius: var(--appRadiusControl);
     padding: 0 15px 0 60px;
     /* `--transition` is the Tagus 500ms catch-all; a field border has to
        answer focus inside the 120-200ms state-change budget. */
@@ -305,7 +305,7 @@ mat-select.input-control {
 }
 .tagus-form-group .mat-mdc-text-field-wrapper {
     border: 1px solid var(--appControlBorderColor);
-    border-radius: 10px;
+    border-radius: var(--appRadiusControl);
     /* One field height for every control on a form row (inputs, native and
        Material selects): 48px. entity-select beside a date input must match.
        `min-height`, not `height` — a field whose mat-label floats above a
@@ -379,7 +379,7 @@ mat-select.input-control {
     }
     input[type="file"] {
         border: 1px solid #B1B5C3;
-        border-radius: 10px;
+        border-radius: var(--appRadiusControl);
         padding: 15px 25px;
         cursor: pointer;
         display: block;
@@ -522,7 +522,7 @@ mat-select.input-control {
         &:focus-visible {
             box-shadow: 0 0 0 2px var(--heraBlueColor);
         }
-        border-radius: 30px;
+        border-radius: var(--appRadiusControl);
         display: block;
         height: 50px;
         border: none;
@@ -572,7 +572,7 @@ mat-select.input-control {
         }
         &.mdc-button {
             font-size: var(--fontSize) !important;
-            border-radius: 30px !important;
+            border-radius: var(--appRadiusControl) !important;
             height: 50px !important;
             margin-top: 0;
             height: 50px;
@@ -599,7 +599,7 @@ mat-select.input-control {
             width: 45px;
             font: {
                 size: 20px;
-                weight: 700;
+                weight: 500;
             };
         }
     }
@@ -612,7 +612,7 @@ mat-select.input-control {
         background: var(--whiteColor);
         font: {
             size: var(--fontSize);
-            weight: 700;
+            weight: 500;
         };
     }
     .mat-step-header {
@@ -648,7 +648,7 @@ mat-select.input-control {
             width: 45px;
             font: {
                 size: 20px;
-                weight: 700;
+                weight: 500;
             };
         }
         .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {

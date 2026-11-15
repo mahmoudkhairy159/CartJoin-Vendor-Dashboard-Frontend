@@ -287,7 +287,7 @@ interface ClockParts {
         resolves.
       */
       background: var(--mat-menu-container-color, #fff);
-      border-radius: 10px;
+      border-radius: var(--appRadiusControl);
       overflow: hidden;
       min-width: 330px;
       border: 1px solid rgba(128, 128, 128, 0.22);
@@ -314,7 +314,7 @@ interface ClockParts {
       padding: 14px 14px 10px;
       font-size: 12px;
       letter-spacing: 0.04em;
-      text-transform: uppercase;
+      text-transform: none;
       opacity: 0.6;
     }
 
@@ -368,7 +368,7 @@ interface ClockParts {
     .time-field__option--selected {
       background: var(--heraBlueColor);
       color: var(--whiteColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .time-field__footer {

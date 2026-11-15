@@ -15,8 +15,8 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
  * through a JS `number` (CLAUDE.md hard rule 6). The caller formats; this
  * component only presents.
  *
- * The tile is not actionable, so it carries no hover state; `tone` colours the
- * icon well and the figure from the status tokens (`styles/_tokens.scss`).
+ * The tile is not actionable. Figures share primary ink; money uses the receipt face.
+ * Legacy icon/tone inputs remain compatible with existing callers.
  *
  * Set `flat` when the card is already inside another card — the dashboard
  * nests one of these per KPI tile — so it drops its own shadow and bottom
@@ -30,68 +30,74 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
   imports: [MatCardModule],
   template: `
     <mat-card
-      class="single-stats-box tagus-card app-stat-card"
+      class="tagus-card app-stat-card"
       [class.mb-25]="!flat()"
       [class.app-stat-card--flat]="flat()"
-      [class]="'app-stat-card--' + tone()"
     >
-      <div class="d-flex justify-content-space-between align-items-center">
-        <div class="title">
-          <span class="d-block gray-color">{{ label() }}</span>
-          <h3 class="mb-0 app-stat-card__value" [class]="'app-stat-card__value--' + tone()">
-            <bdi [attr.dir]="valueDir()">{{ value() }}</bdi>
-          </h3>
-          @if (hint()) {
-            <span class="d-block gray-color app-stat-card__hint">{{ hint() }}</span>
+      <span class="app-stat-card__label">{{ label() }}</span>
+      <div class="app-stat-card__value" [class.app-stat-card__value--money]="money()">
+        <bdi [attr.dir]="valueDir()"
+          >{{ value() }}
+          @if (currency() && value() !== '—') {
+            <span class="app-money__currency"> {{ currency() }}</span>
           }
-        </div>
-        @if (icon()) {
-          <div class="icon">
-            <i [class]="icon()" aria-hidden="true"></i>
-          </div>
-        }
+        </bdi>
       </div>
-      <ng-content />
+      @if (hint()) {
+        <span class="app-stat-card__hint">{{ hint() }}</span>
+      }
+      <div class="app-stat-card__action"><ng-content /></div>
     </mat-card>
   `,
   styles: `
     :host {
       display: block;
-      min-width: 0;
+      min-inline-size: 0;
+      block-size: 100%;
     }
-
-    .app-stat-card__value {
-      /* Money and point totals are long; never let one blow out the tile. */
-      overflow-wrap: anywhere;
-      font-variant-numeric: tabular-nums;
+    .app-stat-card {
+      display: flex !important;
+      flex-direction: column;
+      gap: var(--appSpace2);
+      block-size: 100%;
+      min-block-size: var(--appStatMinHeight);
+      padding: var(--appSpace5) !important;
     }
-
-    .app-stat-card__value--success {
-      color: var(--appPositiveColor);
-    }
-
-    .app-stat-card__value--warning {
-      color: var(--appWarningColor);
-    }
-
-    .app-stat-card__value--danger {
-      color: var(--appNegativeColor);
-    }
-
+    .app-stat-card__label,
     .app-stat-card__hint {
-      margin-block-start: 4px;
-      font-size: 12px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+      line-height: 1.5;
     }
-
-    /* Nested inside another card: drop the frame, keep the contents. */
+    .app-stat-card__value {
+      color: var(--appHeadingColor);
+      font-family: var(--fontFamily);
+      font-size: var(--appStatSize);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .app-stat-card__value--money {
+      font-family: var(--appFontMono);
+      font-size: var(--appSalesSize);
+    }
+    .app-stat-card__action {
+      margin-block-start: auto;
+    }
     .app-stat-card--flat {
+      min-block-size: calc(var(--appStatMinHeight) - var(--appHairlineWidth) * 2);
       box-shadow: none;
+      border: 0 !important;
+      margin: 0;
     }
   `,
 })
 export class StatCardComponent {
   readonly label = input.required<string>();
   readonly value = input.required<string>();
+  readonly money = input(false, { transform: booleanAttribute });
+  readonly currency = input<string | null>(null);
   readonly hint = input<string | null>(null);
   readonly icon = input<string | null>(null);
   readonly tone = input<StatCardTone>('neutral');

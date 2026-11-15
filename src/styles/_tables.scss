@@ -90,7 +90,7 @@ body.dark-theme {
   color: var(--blackColor);
   font: {
     size: 16px;
-    weight: 600;
+    weight: 500;
     family: var(--headingFontFamily);
   }
 
@@ -108,7 +108,7 @@ body.dark-theme {
     place-items: center;
     color: var(--whiteColor);
     background: var(--appAccentFillColor);
-    font-weight: 700;
+    font-weight: 500;
   }
 
   .title h5 {
@@ -135,11 +135,11 @@ body.dark-theme {
   --mat-button-text-touch-target-display: block;
   --mat-button-text-touch-target-size: 44px;
   position: relative;
-  width: 30px;
-  height: 30px !important;
+  width: var(--appRowActionSize, 30px);
+  height: var(--appRowActionSize, 30px) !important;
   line-height: 30px;
   padding: 0 !important;
-  min-width: unset !important;
+  min-width: var(--appRowActionSize, unset) !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -165,6 +165,18 @@ body.dark-theme {
   }
 }
 
+@media (pointer: coarse), (max-width: 575px) {
+  app-data-table .dot-btn,
+  .tagus-mat-table .dot-btn,
+  .tagus-table-cards .dot-btn {
+    --appRowActionSize: var(--appTouchTarget);
+  }
+
+  .mat-mdc-paginator {
+    --appPaginatorTarget: var(--appTouchTarget);
+  }
+}
+
 .tagus-card-header-actions {
   flex-wrap: wrap;
   gap: 10px;
@@ -186,7 +198,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     border: 1px solid var(--appControlBorderColor);
 
     i {
@@ -214,7 +226,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 
     i {
       position: static;
@@ -242,7 +254,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     border: 1px solid var(--appNegativeColor);
     background-color: transparent !important;
 
@@ -348,9 +360,9 @@ body.dark-theme {
     background-color: var(--appAccentFillColor);
     color: var(--whiteColor);
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
-    text-transform: uppercase;
+    text-transform: none;
 
     img {
       width: 100%;
@@ -359,14 +371,14 @@ body.dark-theme {
     }
 
     &.app-detail-header__avatar--icon {
-      width: 62px;
-      height: 62px;
-      border-radius: 12px;
-      background: var(--appNeutralSoftColor);
-      color: var(--heraBlueColor);
+      width: var(--appIconSize);
+      height: var(--appIconSize);
+      border-radius: 0;
+      background: transparent;
+      color: var(--appMutedTextColor);
 
       i {
-        font-size: 28px;
+        font-size: var(--appIconSize);
         line-height: 1;
       }
     }
@@ -407,7 +419,7 @@ body.dark-theme {
   align-items: center;
   gap: 5px;
   padding: 4px 11px;
-  border-radius: var(--appRadiusPill);
+  border-radius: var(--appRadiusBadge);
   background-color: var(--appMutedFillColor);
   color: var(--appTextColor);
   font-size: 13px;
@@ -431,7 +443,7 @@ body.dark-theme {
   .app-detail-header__status-label {
     color: var(--appTextColor);
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
   }
@@ -455,7 +467,7 @@ body.dark-theme {
     background-color: var(--appNeutralSoftColor);
     color: var(--heraBlueColor);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 18px;
   }
 }
@@ -575,7 +587,7 @@ body.dark-theme {
 /* Info-card owns the personal-info emphasis for projected custom rows too. */
 .app-info-card__rows {
   dt {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   dd {
@@ -659,9 +671,8 @@ body.dark-theme {
       font-size: 19px;
 
       &.app-detail-header__avatar--icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 10px;
+        width: var(--appIconSize);
+        height: var(--appIconSize);
       }
     }
 
@@ -715,6 +726,83 @@ body.dark-theme {
       height: 48px !important;
       width: auto;
       min-width: 120px;
+    }
+  }
+}
+
+/* Receipt figures and order references keep a stable scan line in either direction. */
+.app-money,
+.app-order-summary .app-summary-strip__id,
+.app-order-reference,
+.order-list__number,
+.mat-column-order_number app-entity-link {
+  font-family: var(--appFontMono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.app-money__currency {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-weight: 400;
+}
+.app-order-reference,
+.order-list__number {
+  color: var(--appHeadingColor);
+}
+a:hover .app-order-reference,
+a:hover .order-list__number {
+  color: var(--heraBlueColor);
+}
+app-entity-link:has(.app-order-reference, .order-list__number) a,
+.mat-column-order_number app-entity-link a {
+  color: var(--appHeadingColor) !important;
+  font-weight: 400;
+  &:hover {
+    color: var(--heraBlueColor) !important;
+  }
+}
+.tagus-mat-table .mat-mdc-table {
+  .mat-mdc-header-cell,
+  .mat-mdc-cell {
+    text-align: start !important;
+    padding-block: var(--appSpace3) !important;
+    padding-inline: var(--appSpace4);
+    font-variant-numeric: tabular-nums;
+  }
+  .mat-mdc-header-cell {
+    font-weight: 500 !important;
+    color: var(--appMutedTextColor) !important;
+    background: var(--appRaisedSurfaceColor);
+    border-inline: none !important;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+  .mat-mdc-row {
+    height: var(--appTableRowHeight);
+  }
+  .mat-mdc-header-row {
+    height: var(--appTouchTarget);
+  }
+  .mat-sort-header-container {
+    justify-content: flex-start !important;
+  }
+  .mat-sort-header-content {
+    text-align: start;
+  }
+  .app-datatable__cell--end {
+    text-align: end !important;
+    .mat-sort-header-container {
+      justify-content: flex-end !important;
+    }
+    .mat-sort-header-content {
+      text-align: end;
+    }
+    .mat-sort-header-arrow {
+      order: -1;
+      margin-inline: 0 var(--appSpace1);
     }
   }
 }

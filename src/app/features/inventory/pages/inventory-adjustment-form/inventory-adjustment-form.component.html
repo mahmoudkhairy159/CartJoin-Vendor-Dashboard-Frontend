@@ -48,7 +48,7 @@
 
         @for (row of itemRows(); track row; let index = $index) {
           <div class="row inventory-adjustment-form__row" [formGroup]="row">
-            <div class="col-lg-5 col-md-6">
+            <div class="inventory-adjustment-form__field">
               <div class="tagus-form-group">
                 <label
                   class="d-block mb-12 fw-semibold gray-color"
@@ -80,7 +80,7 @@
               </div>
             </div>
 
-            <div class="col-lg-5 col-md-6">
+            <div class="inventory-adjustment-form__field">
               <div class="tagus-form-group">
                 <label
                   class="d-block mb-12 fw-semibold gray-color"
@@ -114,18 +114,16 @@
               </div>
             </div>
 
-            <div class="col-lg-2 col-md-12 d-flex align-items-start">
+            <div class="inventory-adjustment-form__remove">
               <button
-                mat-button
+                mat-icon-button
                 type="button"
-                class="text-danger mt-25"
                 [disabled]="!canRemoveRow()"
                 [attr.data-testid]="'adjustment-remove-row-' + index"
                 [attr.aria-label]="'inventory.adjustmentForm.removeRow' | translate: { index: index + 1 }"
                 (click)="removeRow(index)"
               >
                 <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                {{ 'inventory.adjustmentForm.removeRow' | translate: { index: index + 1 } }}
               </button>
             </div>
           </div>

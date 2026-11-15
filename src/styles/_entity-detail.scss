@@ -26,7 +26,7 @@
 .app-detail-section-heading {
   font-size: 16px;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .app-summary-strip__fact {
@@ -47,7 +47,7 @@
     margin: 0;
     color: var(--appHeadingColor);
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
@@ -80,7 +80,7 @@
 .app-money-summary__total,
 .app-money-summary > [class*='--strong'] {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .app-detail-layout {
@@ -222,7 +222,7 @@
     background: var(--appElevatedSurfaceColor);
     color: var(--appTextColor);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     box-shadow: var(--appCardShadow);
   }
 }
@@ -237,7 +237,7 @@
   place-items: center;
   width: 88px;
   height: 88px;
-  border-radius: 24px;
+  border-radius: var(--appRadiusCard);
   background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
 
@@ -273,7 +273,7 @@
     margin: 0;
     color: var(--appTextColor);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
@@ -286,7 +286,7 @@
     margin: 0;
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
@@ -322,7 +322,7 @@
     margin: 0 0 3px;
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   p {
@@ -343,8 +343,8 @@
   background-color: var(--appAccentFillColor);
   color: var(--whiteColor);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .entity-detail__locale-fields {
@@ -364,7 +364,7 @@
     margin: 0 0 6px;
     color: var(--appTextColor);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   dd {

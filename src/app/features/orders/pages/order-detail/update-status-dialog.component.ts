@@ -13,6 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { OrderStatus } from '@domain/enums/order-status';
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 
 export interface UpdateOrderStatusDialogData {
   orderNumber: string;
@@ -47,6 +48,7 @@ export interface UpdateOrderStatusDialogResult {
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    BidiTranslateComponent,
     MatButtonModule,
     MatDialogTitle,
     MatDialogContent,

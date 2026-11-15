@@ -92,16 +92,17 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
     :host {
       display: block;
       min-width: 0;
+      height: 100%;
     }
 
     .dashboard-tile {
-      height: calc(100% - 25px);
+      height: calc(100% - var(--appSpace6));
     }
 
     .dashboard-tile__heading {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: var(--appSpace1);
       min-width: 0;
     }
 
@@ -114,7 +115,7 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
     .dashboard-tile__actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--appSpace2);
       margin-inline-start: auto;
     }
 
@@ -124,9 +125,12 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
      * would leave a visible gutter beside every rule.
      */
     .dashboard-tile--flush mat-card-content {
-      padding-left: 0;
-      padding-right: 0;
+      padding-inline: 0;
       padding-bottom: 0;
+    }
+
+    .dashboard-tile--flush-content {
+      padding: 0 !important;
     }
 
     .dashboard-tile--flush-content mat-card-content {
@@ -134,14 +138,14 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
     }
 
     .dashboard-tile__subtitle {
-      font-size: 12.5px;
+      font-size: var(--appTextSmall);
     }
 
     .dashboard-tile__unavailable {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
+      gap: var(--appSpace2);
+      font-size: var(--appTextSmall);
     }
   `,
 })

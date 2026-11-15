@@ -1,5 +1,5 @@
 @let current = record();
-<app-summary-strip [recordId]="record().id" [label]="'detailPresentation.summary' | translate">
+<app-summary-strip class="app-order-summary" [recordId]="record().id" [label]="'detailPresentation.summary' | translate">
   <!--
     The vendor's own headline is their share of the order (Σ line_total over
     this vendor's lines), NOT the buyer's grand total — the strip leads with
@@ -9,7 +9,12 @@
   <div class="app-summary-strip__fact">
     <dt>{{ 'orders.totals.vendorTotal' | translate }}</dt>
     <dd>
-      <bdi dir="ltr">{{ current.vendor_total | money: currencyCode() : emptyValue() }}</bdi>
+      <bdi dir="ltr" class="app-money"
+        >{{ current.vendor_total | money: null : emptyValue() }}
+        @if ((current.vendor_total | money) !== '—' && currencyCode()) {
+          <span class="app-money__currency"> {{ currencyCode() }}</span>
+        }
+      </bdi>
     </dd>
   </div>
   <div class="app-summary-strip__fact">
@@ -22,7 +27,12 @@
     <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
     <dd>
       <!-- DECIMAL string, rendered verbatim — never parsed. -->
-      <bdi dir="ltr">{{ current.refunded_total | money: currencyCode() : emptyValue() }}</bdi>
+      <bdi dir="ltr" class="app-money"
+        >{{ current.refunded_total | money: null : emptyValue() }}
+        @if ((current.refunded_total | money) !== '—' && currencyCode()) {
+          <span class="app-money__currency"> {{ currencyCode() }}</span>
+        }
+      </bdi>
     </dd>
   </div>
 </app-summary-strip>

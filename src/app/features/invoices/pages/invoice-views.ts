@@ -7,7 +7,10 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
-export function invoiceColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Invoice>[] {
+export function invoiceColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<Invoice>[] {
   const dash = i18n.instant('invoices.emptyValue');
 
   return [
@@ -62,8 +65,10 @@ export function invoiceFilters(i18n: I18nService): readonly FilterDefinition[] {
  */
 export function invoiceStatusVariant(status: InvoiceStatus): StatusChipVariant {
   return statusTone(status, {
-    positive: [InvoiceStatus.PAID, InvoiceStatus.CREDITED],
-    pending: [InvoiceStatus.DRAFT, InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PARTIALLY_CREDITED],
+    positive: [InvoiceStatus.PAID],
+    pending: [InvoiceStatus.PARTIALLY_PAID],
+    neutral: [InvoiceStatus.ISSUED],
+    inactive: [InvoiceStatus.DRAFT, InvoiceStatus.CREDITED, InvoiceStatus.PARTIALLY_CREDITED],
     negative: [InvoiceStatus.CANCELLED],
   });
 }

@@ -95,22 +95,28 @@
             is a dash — printing 0.00 would misstate the vendor's earnings.
           -->
           <ng-template appDataTableCell="vendor_total" let-row>
-            <bdi dir="ltr" class="order-list__numeric">{{
-              row.vendor_total | money: row.currency?.code
-            }}</bdi>
+            <bdi dir="ltr" class="order-list__numeric app-money"
+              >{{ row.vendor_total | money: null }}
+              @if ((row.vendor_total | money) !== '—' && row.currency?.code) {
+                <span class="app-money__currency"> {{ row.currency?.code }}</span>
+              }
+            </bdi>
           </ng-template>
 
           <!-- The WHOLE order, other vendors' items included — not this share. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="order-list__numeric">{{
-              row.grand_total | money: row.currency?.code
-            }}</bdi>
+            <bdi dir="ltr" class="order-list__numeric app-money"
+              >{{ row.grand_total | money: null }}
+              @if ((row.grand_total | money) !== '—' && row.currency?.code) {
+                <span class="app-money__currency"> {{ row.currency?.code }}</span>
+              }
+            </bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
             <app-row-action
               [link]="detailLink(row)"
-              [label]="('common.view' | translate)"
+              [label]="'common.view' | translate"
               [testId]="'view-order-' + row.id"
               [ariaLabel]="'orders.list.viewOrder' | translate: { number: row.order_number }"
             />

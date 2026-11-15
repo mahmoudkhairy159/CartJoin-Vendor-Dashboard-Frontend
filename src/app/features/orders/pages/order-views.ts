@@ -17,9 +17,7 @@ import { statusTone } from '@shared/utils/status-tone';
  * means "not sent", never zero, and a zero would understate the order.
  */
 export function orderUnitCount(order: Order): number | null {
-  return order.items
-    ? order.items.reduce((total, item) => total + (item.quantity ?? 0), 0)
-    : null;
+  return order.items ? order.items.reduce((total, item) => total + (item.quantity ?? 0), 0) : null;
 }
 
 /**
@@ -87,25 +85,14 @@ export function orderFilters(i18n: I18nService): readonly FilterDefinition[] {
   ];
 }
 
-/**
- * Colour follows what the vendor has to do about it, not where the order sits
- * in the sequence: `delivered` is the good terminal outcome; `cancelled` and
- * `refunded` both mean "no longer selling this" rather than being failures on
- * the vendor's part, so they read as inactive rather than negative — the
- * vendor cannot even cause a `cancelled` past `processing` (see the order
- * model's transition-graph note).
- */
+/** The list and detail share semantic status roles. */
 export function orderStatusVariant(status: OrderStatus): StatusChipVariant {
   return statusTone(status, {
     positive: [OrderStatus.DELIVERED],
-    pending: [
-      OrderStatus.PENDING,
-      OrderStatus.CONFIRMED,
-      OrderStatus.PROCESSING,
-      OrderStatus.SHIPPED,
-      OrderStatus.REFUND_REQUESTED,
-    ],
-    inactive: [OrderStatus.CANCELLED, OrderStatus.REFUNDED],
+    pending: [OrderStatus.PENDING, OrderStatus.PROCESSING, OrderStatus.REFUND_REQUESTED],
+    negative: [OrderStatus.CANCELLED],
+    neutral: [OrderStatus.CONFIRMED, OrderStatus.SHIPPED],
+    inactive: [OrderStatus.REFUNDED],
   });
 }
 
@@ -113,7 +100,11 @@ export function paymentStatusVariant(status: OrderPaymentStatus | null): StatusC
   return statusTone(status, {
     positive: [OrderPaymentStatus.PAID],
     negative: [OrderPaymentStatus.FAILED],
-    pending: [OrderPaymentStatus.PENDING_APPROVAL, OrderPaymentStatus.AWAITING_CONFIRMATION],
+    pending: [
+      OrderPaymentStatus.PENDING,
+      OrderPaymentStatus.PENDING_APPROVAL,
+      OrderPaymentStatus.AWAITING_CONFIRMATION,
+    ],
     inactive: [OrderPaymentStatus.REFUNDED, OrderPaymentStatus.PARTIAL_REFUND],
   });
 }
@@ -122,7 +113,8 @@ export function shippingStatusVariant(status: ShippingStatus | null): StatusChip
   return statusTone(status, {
     positive: [ShippingStatus.DELIVERED],
     negative: [ShippingStatus.RETURNED],
-    pending: [ShippingStatus.PENDING, ShippingStatus.PROCESSING, ShippingStatus.SHIPPED],
+    pending: [ShippingStatus.PENDING, ShippingStatus.PROCESSING],
+    neutral: [ShippingStatus.SHIPPED],
   });
 }
 

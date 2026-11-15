@@ -1,5 +1,8 @@
 <app-entity-card
-  [title]="(isEmbedded ? 'commissions.detail.adjustmentsHeading' : 'commissions.adjustments.title') | translate"
+  [title]="
+    (isEmbedded ? 'commissions.detail.adjustmentsHeading' : 'commissions.adjustments.title')
+      | translate
+  "
   [count]="page()?.pagination.total ?? null"
 >
   @if (!isEmbedded) {
@@ -55,11 +58,13 @@
         <ng-template appDataTableCell="amount" let-row>
           <bdi
             dir="ltr"
-            class="commission-adjustment-list__numeric"
+            class="commission-adjustment-list__numeric app-money"
             [class.commission-adjustment-list__negative]="isNegative(row)"
             [class.commission-adjustment-list__positive]="!isNegative(row)"
-          >
-            {{ row.amount | money: currencyCodeFor(row) }}
+            >{{ row.amount | money: null }}
+            @if ((row.amount | money) !== '—' && currencyCodeFor(row)) {
+              <span class="app-money__currency"> {{ currencyCodeFor(row) }}</span>
+            }
           </bdi>
         </ng-template>
 

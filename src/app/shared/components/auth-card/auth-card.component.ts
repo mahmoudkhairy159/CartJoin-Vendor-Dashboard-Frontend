@@ -82,7 +82,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       color: var(--blackColor);
       font-family: var(--headingFontFamily);
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: 0.01em;
     }
 

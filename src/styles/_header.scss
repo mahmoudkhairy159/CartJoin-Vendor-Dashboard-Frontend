@@ -1,25 +1,21 @@
-/* Tagus common/header: muted circular actions, pill search, avatar and menu
- * chrome. Shared geometry replaces the original per-breakpoint control sizes. */
+/* A bounded search region and non-overlapping action boxes at every width. */
 .header-area {
-  --header-sidebar-offset: 285px;
-  --header-edge: 25px;
+  --header-sidebar-offset: 284px;
+  --header-edge: 24px;
   position: fixed;
   inset-block-start: 0;
   inset-inline-start: var(--header-sidebar-offset);
   inset-inline-end: var(--header-edge);
   z-index: 22;
-  padding: 20px 25px;
-  color: var(--blackColor);
-  transition:
-    inset-inline-start var(--app-motion-duration) var(--app-motion-ease),
-    inset-inline-end var(--app-motion-duration) var(--app-motion-ease);
-
+  padding: var(--appSpace4) var(--appSpace5);
+  color: var(--appHeadingColor);
+  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
   &.rtl-enabled {
     direction: rtl;
   }
   &.active,
   &.hide-sidebar {
-    --header-sidebar-offset: 85px;
+    --header-sidebar-offset: 84px;
   }
   &.right-sidebar {
     inset-inline-start: var(--header-edge);
@@ -28,18 +24,12 @@
   &.hide-sidebar .burger-menu {
     display: none;
   }
-  &.card-borderd-theme {
-    box-shadow: var(--borderBoxShadow) !important;
+  &.dark-header,
+  &.component-dark-theme {
+    background: var(--appSurfaceColor) !important;
   }
   &.card-border-radius {
     border-radius: 0 !important;
-  }
-  &.dark-header,
-  &.component-dark-theme {
-    background-color: var(--appSurfaceColor) !important;
-    &.card-borderd-theme {
-      box-shadow: var(--borderWhiteBoxShadow) !important;
-    }
   }
 
   .header-toolbar,
@@ -48,18 +38,14 @@
     display: flex;
     align-items: center;
     flex-wrap: nowrap;
-    min-width: 0;
-  }
-  .header-toolbar {
-    gap: 20px;
+    min-inline-size: 0;
+    gap: var(--appSpace2);
   }
   .header-left-side {
-    flex: 1;
-    gap: 8px;
+    flex: 1 1 0;
   }
   .header-right-side {
-    flex: none;
-    gap: 8px;
+    flex: 0 0 auto;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -67,38 +53,40 @@
       display: flex;
       align-items: center;
       flex: none;
+      min-inline-size: 0;
     }
     > li:last-child {
-      padding-inline-start: 12px;
-      margin-inline-start: 4px;
-      border-inline-start: 1px solid var(--appBorderColor);
+      padding-inline-start: var(--appSpace2);
+      border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
     }
   }
   app-language-switcher,
   app-notification-bell,
-  app-tenant-scope-picker {
+  app-customizer-trigger {
     display: flex;
+    flex: none;
   }
-
   .burger-menu,
   .menu-btn,
   .header-right-side .btn {
-    --mdc-icon-button-state-layer-size: 44px;
-    --mat-icon-button-touch-target-size: 44px;
+    --mdc-icon-button-state-layer-size: var(--appTouchTarget);
+    --mat-icon-button-touch-target-size: var(--appTouchTarget);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 44px;
-    height: 44px;
+    inline-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget);
     padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: var(--appMutedSurfaceColor);
-    color: var(--blackColor);
+    border-radius: var(--appRadiusControl) !important;
+    background: transparent;
+    color: var(--appTextColor);
     cursor: pointer;
-    font-size: 19px;
+    font-size: var(--appIconSize);
     i {
+      inline-size: var(--appIconSize);
+      font-size: var(--appIconSize);
       line-height: 1;
     }
   }
@@ -108,57 +96,38 @@
     transition:
       background-color var(--app-motion-duration) var(--app-motion-ease),
       color var(--app-motion-duration) var(--app-motion-ease);
-    &:focus-visible {
-      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
-      outline-offset: 2px;
-    }
   }
   button:hover {
-    background-color: var(--appNeutralSoftColor);
+    background-color: var(--appHoverSurfaceColor);
   }
   .burger-menu {
     flex-direction: column;
-    gap: 5px;
-    background: transparent;
+    gap: var(--appSpace1);
     span {
       display: block;
-      height: 1px;
-      width: 25px;
+      block-size: var(--appHairlineWidth);
+      inline-size: var(--appSpace5);
       background: currentColor;
-      transition:
-        transform var(--app-motion-duration) var(--app-motion-ease),
-        opacity var(--app-motion-duration) var(--app-motion-ease);
-    }
-    &.active {
-      .top-bar {
-        transform: translateY(6px) rotate(45deg);
-      }
-      .middle-bar {
-        opacity: 0;
-      }
-      .bottom-bar {
-        transform: translateY(-6px) rotate(-45deg);
-      }
     }
   }
-
   app-nav-search {
-    flex: 1;
-    min-width: 44px;
-    max-width: 300px;
+    flex: 1 1 var(--appHeaderSearchWidth);
+    min-inline-size: 120px;
+    max-inline-size: var(--appHeaderSearchWidth);
   }
   .search-box {
-    width: 100%;
+    position: relative;
+    inline-size: 100%;
     margin: 0;
     .input-search {
-      height: 44px;
-      width: 100%;
-      min-width: 0;
-      padding-inline: 16px 44px;
-      border: 0;
-      border-radius: var(--appRadiusPill);
+      block-size: var(--appTouchTarget);
+      inline-size: 100%;
+      min-inline-size: 0;
+      padding-inline: var(--appSpace3) var(--appTouchTarget);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
       background: var(--appMutedSurfaceColor);
-      color: var(--blackColor);
+      color: var(--appHeadingColor);
       text-overflow: ellipsis;
       &::placeholder {
         color: var(--appMutedTextColor);
@@ -168,240 +137,146 @@
       position: absolute;
       inset-block-start: 0;
       inset-inline-end: 0;
-      width: 44px;
-      height: 44px;
+      inline-size: var(--appTouchTarget);
+      block-size: var(--appTouchTarget);
       border: 0;
-      border-radius: 50%;
+      border-radius: var(--appRadiusControl);
       background: transparent;
-      color: var(--heraBlueColor);
-      font-size: 20px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appIconSize);
       cursor: pointer;
     }
   }
-
-  .tenant-scope {
+  .language-trigger {
+    min-inline-size: 64px;
+    block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace2);
+    border-radius: var(--appRadiusControl);
+    color: var(--appTextColor) !important;
+    font-weight: 500;
+    i {
+      font-size: var(--appIconSize);
+    }
+  }
+  .mdc-button__label {
     display: flex;
-    align-items: stretch;
-    .tenant-scope-btn,
-    .tenant-scope-clear {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 44px;
-      border: 0;
-      background: var(--appMutedSurfaceColor);
-      color: var(--blackColor);
-      cursor: pointer;
-      font-family: inherit;
-      &:hover {
-        background: var(--appNeutralSoftColor);
-      }
+    align-items: center;
+    gap: var(--appSpace2);
+    min-inline-size: 0;
+  }
+  // Header controls must not inherit the ui-kit's full-size action padding.
+  .store-chip,
+  .language-trigger {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    height: var(--appTouchTarget) !important;
+    padding: 0 var(--appSpace2) !important;
+    font-size: var(--appTextSmall) !important;
+  }
+  .store-chip {
+    min-inline-size: 0;
+    inline-size: var(--appHeaderStoreWidth);
+    max-inline-size: var(--appHeaderStoreWidth);
+    block-size: var(--appTouchTarget);
+    .mdc-button__label {
+      inline-size: 100%;
     }
-    .tenant-scope-btn {
-      gap: 8px;
-      max-width: 200px;
-      padding-inline: 16px 12px;
-      border-radius: var(--appRadiusPill);
-      font-size: 14px;
-      text-align: start;
-    }
-    .tenant-scope-icon,
-    .tenant-scope-chevron {
+    i {
+      position: static;
+      margin: 0;
       flex: none;
-      font-size: 18px;
-      line-height: 1;
-    }
-    .tenant-scope-chevron {
-      transition: transform var(--app-motion-duration) var(--app-motion-ease);
-      &.is-open {
-        transform: rotate(180deg);
-      }
-    }
-    .tenant-scope-avatar {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 22px;
-      height: 22px;
-      overflow: hidden;
-      border-radius: 50%;
-      background: var(--appAccentFillColor);
-      color: var(--appOnAccentColor);
-      font-size: 10px;
-      font-weight: 700;
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-    }
-    .tenant-scope-label {
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    .tenant-scope-clear {
-      width: 44px;
-      padding: 0;
-      border-inline-start: 1px solid var(--appBorderColor);
-      border-start-end-radius: var(--appRadiusPill);
-      border-end-end-radius: var(--appRadiusPill);
-      font-size: 16px;
-      &:hover {
-        color: var(--dangerColor);
-      }
-    }
-    &.is-scoped .tenant-scope-btn {
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
     }
   }
-
+  .store-chip__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .profile-btn {
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 44px;
-    max-width: 220px;
-    padding: 0 4px;
-    border-radius: var(--appRadiusPill);
+    gap: var(--appSpace2);
+    block-size: var(--appTouchTarget);
+    max-inline-size: 208px;
+    padding: 0;
+    border-radius: var(--appRadiusControl);
     background: transparent;
-    font-family: inherit;
+    font-family: var(--fontFamily);
     text-align: start;
     cursor: pointer;
     .profile-avatar {
       display: grid;
       place-items: center;
       flex: none;
-      width: 36px;
-      height: 36px;
+      inline-size: var(--appNavRowHeight);
+      block-size: var(--appNavRowHeight);
       overflow: hidden;
-      background: var(--appAccentFillColor);
-      color: var(--appOnAccentColor);
-      font-size: 14px;
-      font-weight: 700;
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appHeadingColor);
+      font-size: var(--appTextSmall);
+      font-weight: 500;
       img {
-        width: 100%;
-        height: 100%;
+        inline-size: 100%;
+        block-size: 100%;
         object-fit: cover;
       }
     }
     .profile-copy {
       display: flex;
       flex-direction: column;
-      min-width: 0;
+      min-inline-size: 0;
     }
     .profile-name,
     .profile-role {
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
+      font-family: var(--fontFamily);
     }
     .profile-name {
-      color: var(--blackColor);
-      font-size: 14px;
-      line-height: 20px;
+      color: var(--appHeadingColor);
+      font-size: var(--appTextSmall);
+      font-weight: 500;
+      line-height: 1.5;
     }
     .profile-role {
-      color: var(--paragraphColor);
-      font-size: 12px;
-      line-height: 16px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+      line-height: 1.5;
     }
     .profile-chevron {
       flex: none;
-      font-size: 18px;
-      color: var(--paragraphColor);
+      font-size: var(--appIconSize);
+      color: var(--appMutedTextColor);
     }
   }
 }
-
 @media (min-width: 1200px) and (max-width: 1399px) {
   .header-area:not(.active):not(.hide-sidebar) {
-    --header-sidebar-offset: 265px;
+    --header-sidebar-offset: 264px;
   }
 }
 @media (min-width: 1600px) {
   .header-area:not(.active):not(.hide-sidebar) {
-    --header-sidebar-offset: 325px;
+    --header-sidebar-offset: 324px;
+  }
+}
+@media (max-width: 1535px) {
+  .header-area {
+    .menu-btn {
+      display: none;
+    }
   }
 }
 @media (max-width: 1399px) {
   .header-area {
-    .profile-btn {
-      max-width: 170px;
-    }
-    .tenant-scope .tenant-scope-btn {
-      max-width: 170px;
-    }
-  }
-}
-@media (max-width: 1199px) {
-  .header-area {
-    &,
-    &.active,
-    &.hide-sidebar {
-      --header-sidebar-offset: var(--header-edge);
-    }
-    &.hide-sidebar .burger-menu {
-      display: inline-flex;
-    }
-    .profile-btn {
-      max-width: 170px;
-    }
-    .tenant-scope .tenant-scope-btn {
-      max-width: 170px;
-    }
-  }
-}
-@media (max-width: 991px) {
-  .header-area {
-    .header-toolbar {
-      gap: 12px;
-    }
-    .profile-btn .profile-copy {
-      display: none;
-    }
-    .profile-btn {
-      gap: 0;
-    }
-    .profile-chevron {
-      display: none;
-    }
-    .header-right-side > li:last-child {
-      padding-inline-start: 8px;
-      margin-inline-start: 0;
-    }
-  }
-}
-@media (max-width: 767px) {
-  .header-area {
-    --header-edge: 15px;
-    padding: 15px 8px 66px;
-
-    .header-right-side > .header-tenant-scope {
-      position: absolute;
-      inset-inline: 8px;
-      inset-block-end: 10px;
-    }
-
-    .header-toolbar {
-      gap: 8px;
-    }
-    .header-left-side,
-    .header-right-side {
-      gap: 4px;
-    }
-    .header-right-side > li:last-child {
-      padding-inline-start: 0;
-      border: 0;
-    }
-    .menu-btn {
-      display: none;
-    }
     app-nav-search {
       flex: none;
-      width: 44px;
+      min-inline-size: var(--appTouchTarget);
+      inline-size: var(--appTouchTarget);
     }
     .search-box:not(:focus-within) {
       .input-search {
@@ -418,58 +293,80 @@
     }
     .search-box:focus-within {
       position: absolute !important;
-      inset-inline: 8px;
-      inset-block-start: 15px;
-      width: auto;
+      inset-inline: var(--appSpace5);
+      inset-block-start: var(--appSpace4);
+      inline-size: auto;
       z-index: 2;
-      border-radius: var(--appRadiusPill);
       background: var(--appSurfaceColor);
     }
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .header-area,
-  .header-area *,
-  .header-area *::before,
-  .header-area *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Vendor addition: the workspace scope picker occupies the admin's
-   tenant-selector slot (`li.header-tenant-scope` on the admin), with the
-   same responsive max-widths so long marketplace names ellipsize the
-   same way. The chip's own pill styling lives in the header component. */
-.header-area {
-  li.header-store-item {
-    flex: 0 1 auto;
-    min-inline-size: 0;
-  }
-
-  .store-chip {
-    min-block-size: 44px;
-    padding-inline: 8px;
-    max-inline-size: 100%;
-  }
-
-  .mdc-button__label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-inline-size: 0;
-  }
-}
-
-@media (max-width: 1399px) {
-  .header-area .header-store-item .store-chip {
-    max-width: 170px;
-  }
-}
-
 @media (max-width: 1199px) {
-  .header-area .header-store-item .store-chip {
-    max-width: 170px;
+  .header-area {
+    &,
+    &.active,
+    &.hide-sidebar {
+      --header-sidebar-offset: var(--header-edge);
+    }
+    &.hide-sidebar .burger-menu {
+      display: inline-flex;
+    }
+  }
+}
+@media (max-width: 991px) {
+  .header-area {
+    position: relative;
+    inset: auto;
+    margin-block-end: var(--appSpace6);
+  }
+  .header-area .profile-btn {
+    min-inline-size: var(--appTouchTarget);
+    justify-content: center;
+  }
+  .header-area .profile-btn .profile-copy,
+  .header-area .profile-btn .profile-chevron {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .header-area {
+    padding: var(--appSpace2) var(--appSpace2) calc(var(--appTouchTarget) + var(--appSpace6));
+    .header-toolbar {
+      gap: var(--appSpace1);
+    }
+    .header-left-side,
+    .header-right-side {
+      gap: 0;
+    }
+    .header-right-side > li:last-child {
+      padding: 0;
+      border: 0;
+    }
+    .language-trigger {
+      min-inline-size: var(--appTouchTarget);
+      padding: 0;
+      i {
+        display: none;
+      }
+    }
+    .header-store-item {
+      position: absolute;
+      inset-inline: var(--appSpace2);
+      inset-block-end: var(--appSpace2);
+    }
+    .store-chip {
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+    .search-box:focus-within {
+      inset-inline: var(--appSpace2);
+      inset-block-start: var(--appSpace2);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-area button,
+  .header-area .input-search {
+    transition: none;
   }
 }

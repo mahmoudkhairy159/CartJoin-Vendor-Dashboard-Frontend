@@ -46,7 +46,7 @@
       >
         <ng-template appDataTableCell="vendor_amount" let-row>
           @if (row.vendor_amount) {
-            <bdi dir="ltr">{{ row.vendor_amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ row.vendor_amount | money }}</bdi>
           } @else {
             <span class="muted-color" [attr.title]="'refunds.list.viewForAmount' | translate">{{
               dash()

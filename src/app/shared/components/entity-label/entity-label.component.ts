@@ -38,7 +38,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
        and dark in styles/_tokens.scss, never hardcoded per screen. */
     .app-entity-label__id {
       color: var(--appEntityIdColor, var(--appMutedTextColor));
-      font-size: 0.86em;
+      font-size: max(var(--appTextMeta), 0.86em);
     }
 
     bdi {

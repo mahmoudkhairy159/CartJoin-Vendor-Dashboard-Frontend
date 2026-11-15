@@ -13,26 +13,16 @@
 <header class="dashboard-header mb-25">
   <div class="dashboard-header__copy">
     <h2 class="mb-0" id="dashboard-title">
-      @if (greetingName(); as name) {
-        {{ 'dashboard.header.greeting' | translate: { name } }}
-      } @else {
-        {{ 'dashboard.header.welcome' | translate }}
-      }
+      {{ 'dashboard.header.welcome' | translate }}
     </h2>
 
     <!-- Cached figures: say when they were computed rather than implying "live". -->
     @if (generatedAt(); as timestamp) {
       <p class="gray-color mb-0" data-testid="dashboard-generated">
-        {{ 'dashboard.header.generatedAt' | translate: { timestamp } }}
-      </p>
-    }
-
-    <!-- A vendor may be approved on several marketplaces; every figure below
-         belongs to exactly one of them. -->
-    @if (workspace.activeWorkspace(); as active) {
-      <p class="dashboard-header__scope mb-0" data-testid="dashboard-workspace-scope">
-        <i class="ri-store-2-line" aria-hidden="true"></i>
-        <span>{{ 'dashboard.header.scopedTo' | translate: { workspace: active.name } }}</span>
+        {{
+          'dashboard.header.generatedAt'
+            | translate: { timestamp, period: 'dashboard.period.' + period() | translate }
+        }}
       </p>
     }
   </div>
@@ -40,6 +30,7 @@
   <div class="dashboard-header__controls" *appHasPermission="permissionKeys.show">
     <mat-button-toggle-group
       class="dashboard-header__period"
+      [hideSingleSelectionIndicator]="true"
       data-testid="dashboard-period"
       [attr.aria-label]="'dashboard.period.label' | translate"
       [value]="period()"
@@ -84,7 +75,7 @@
       [description]="'dashboard.widgets.empty.description' | translate"
     />
   } @else {
-    <div class="row dashboard-kpis dashboard-stagger">
+    <div class="row dashboard-kpis">
       <!-- -------------------------------------------------------- Sales --
            The one period-scoped figure on the page. -->
       <div class="col-xl-3 col-sm-6">
@@ -98,8 +89,7 @@
             class="dashboard-kpi"
             [flat]="true"
             data-testid="dashboard-metric-sales"
-            icon="ri-money-dollar-circle-line"
-            tone="success"
+            [money]="true"
             [label]="'dashboard.widgets.sales.title' | translate"
             [hint]="
               'dashboard.widgets.basis.period'
@@ -109,7 +99,7 @@
           >
             <a
               *appHasPermission="links.sales.permission"
-              class="dashboard-kpi__link main-color"
+              class="dashboard-kpi__link"
               data-testid="dashboard-link-sales"
               [routerLink]="links.sales.route"
             >
@@ -133,15 +123,13 @@
             class="dashboard-kpi"
             [flat]="true"
             data-testid="dashboard-metric-open_orders"
-            icon="ri-time-line"
-            tone="warning"
             [label]="'dashboard.widgets.openOrders.count' | translate"
             [hint]="'dashboard.widgets.basis.current' | translate"
             [value]="counter(openOrdersData()?.open_orders)"
           >
             <a
               *appHasPermission="links.openOrders.permission"
-              class="dashboard-kpi__link main-color"
+              class="dashboard-kpi__link"
               data-testid="dashboard-link-open_orders"
               [routerLink]="links.openOrders.route"
             >
@@ -164,15 +152,13 @@
             class="dashboard-kpi"
             [flat]="true"
             data-testid="dashboard-metric-low_stock"
-            icon="ri-alert-line"
-            [tone]="(lowStockData()?.low_stock ?? 0) > 0 ? 'danger' : 'neutral'"
             [label]="'dashboard.widgets.lowStock.count' | translate"
             [hint]="'dashboard.widgets.basis.current' | translate"
             [value]="counter(lowStockData()?.low_stock)"
           >
             <a
               *appHasPermission="links.lowStock.permission"
-              class="dashboard-kpi__link main-color"
+              class="dashboard-kpi__link"
               data-testid="dashboard-link-low_stock"
               [routerLink]="links.lowStock.route"
               [queryParams]="links.lowStock.queryParams"
@@ -198,14 +184,13 @@
             class="dashboard-kpi"
             [flat]="true"
             data-testid="dashboard-metric-product_review"
-            icon="ri-file-list-3-line"
             [label]="'dashboard.widgets.productReview.count' | translate"
             [hint]="'dashboard.widgets.basis.current' | translate"
             [value]="counter(productReviewData()?.product_review)"
           >
             <a
               *appHasPermission="links.productReview.permission"
-              class="dashboard-kpi__link main-color"
+              class="dashboard-kpi__link"
               data-testid="dashboard-link-product_review"
               [routerLink]="links.productReview.route"
               [queryParams]="links.productReview.queryParams"
@@ -222,7 +207,7 @@
          Both period-scoped, so they sit together directly under the toggle
          that governs them. -->
     <div class="row">
-      <div class="col-xxl-8">
+      <div class="col-lg-8">
         <app-dashboard-tile
           widgetKey="sales_trend"
           [status]="salesTrendStatus()"
@@ -242,7 +227,9 @@
               [height]="320"
               [series]="trendSeries()"
               [categories]="trendCategories()"
+              [tickAmount]="trendTickAmount()"
               [colors]="trendColors"
+              [strokeCurve]="trendCurves"
               [yFormatter]="wholeNumber"
               [tooltipFormatter]="trendTooltip"
               [secondaryYAxis]="revenueAxis"
@@ -258,7 +245,7 @@
         </app-dashboard-tile>
       </div>
 
-      <div class="col-xxl-4">
+      <div class="col-lg-4">
         <app-dashboard-tile
           widgetKey="orders_by_status"
           [status]="ordersByStatusStatus()"
@@ -270,41 +257,23 @@
           "
         >
           @if (orderStatusBuckets().length > 0) {
-            <!-- The canvas legend is replaced by the list below it: ApexCharts
-                 cannot put a count beside a label, and the count is the
-                 reason a vendor reads this chart at all. -->
-            <div class="dashboard-donut">
-              <app-chart
-                data-testid="dashboard-chart-mix"
-                type="donut"
-                [height]="240"
-                [series]="orderStatusSeries()"
-                [labels]="orderStatusLabelsList()"
-                [colors]="orderStatusRoles()"
-                legend="none"
-              />
-              <div class="dashboard-donut__center" aria-hidden="true">
-                <strong><bdi dir="ltr">{{ orderStatusTotal() }}</bdi></strong>
-                <span class="gray-color">{{ 'dashboard.charts.orders' | translate }}</span>
-              </div>
-            </div>
-
-            <ul class="dashboard-legend">
-              <!-- The overlay above is aria-hidden, so the total would
-                   otherwise reach nobody: the legend lists per-status counts
-                   and never their sum. -->
+            <ul class="dashboard-legend" data-testid="dashboard-chart-mix">
               <li class="visually-hidden">
                 {{ 'dashboard.charts.mix.total' | translate: { count: orderStatusTotal() } }}
               </li>
-              @for (bucket of orderStatusBuckets(); track $index; let index = $index) {
+              @for (bucket of orderStatusBuckets(); track bucket.status; let index = $index) {
                 <li class="dashboard-legend__item">
-                  <span
-                    class="dashboard-legend__swatch"
-                    aria-hidden="true"
-                    [style.background]="orderStatusColors()[index]"
-                  ></span>
                   <span class="dashboard-legend__label">{{ orderStatusLabelsList()[index] }}</span>
                   <bdi dir="ltr" class="dashboard-legend__value">{{ bucket.count ?? 0 }}</bdi>
+                  <div class="dashboard-legend__bar" aria-hidden="true">
+                    <span
+                      [style.inline-size.%]="
+                        orderStatusTotal() > 0
+                          ? ((bucket.count ?? 0) / orderStatusTotal()) * 100
+                          : 0
+                      "
+                    ></span>
+                  </div>
                 </li>
               }
             </ul>
@@ -323,7 +292,7 @@
          The feed is current state; the leaderboard is period-scoped. Each
          subtitle says which, because they sit side by side. -->
     <div class="row">
-      <div class="col-xxl-8">
+      <div class="col-lg-8">
         <app-dashboard-tile
           widgetKey="recent_orders"
           [status]="recentOrdersStatus()"
@@ -335,7 +304,7 @@
           <a
             *appHasPermission="ordersPermission"
             tileActions
-            class="dashboard-tile__link main-color"
+            class="dashboard-tile__link"
             data-testid="dashboard-link-recent-orders"
             [routerLink]="ordersLink"
           >
@@ -352,7 +321,9 @@
               [tableLabel]="'dashboard.recentOrders.title' | translate"
             >
               <ng-template appDataTableCell="order_number" let-row>
-                <bdi dir="ltr" class="fw-semibold">{{ row.order_number ?? emptyValue() }}</bdi>
+                <bdi dir="ltr" class="app-order-reference">{{
+                  row.order_number ?? emptyValue()
+                }}</bdi>
               </ng-template>
               <ng-template appDataTableCell="status" let-row>
                 <app-status-chip
@@ -362,7 +333,7 @@
                 />
               </ng-template>
               <ng-template appDataTableCell="total" let-row>
-                <bdi dir="ltr" class="fw-semibold">{{ recentOrderTotal(row) }}</bdi>
+                <bdi dir="ltr" class="app-money">{{ recentOrderTotal(row) }}</bdi>
               </ng-template>
             </app-data-table>
           } @else {
@@ -375,7 +346,7 @@
         </app-dashboard-tile>
       </div>
 
-      <div class="col-xxl-4">
+      <div class="col-lg-4">
         <app-dashboard-tile
           widgetKey="top_products"
           [status]="topProductsStatus()"
@@ -396,7 +367,7 @@
                 <li class="dashboard-ranking__row">
                   <div class="dashboard-ranking__head">
                     <span class="dashboard-ranking__name">{{ productLabel(product) }}</span>
-                    <bdi dir="ltr" class="dashboard-ranking__value fw-semibold">
+                    <bdi dir="ltr" class="dashboard-ranking__value app-money">
                       {{ money(product.revenue) }}
                     </bdi>
                   </div>
@@ -448,7 +419,7 @@
           <a
             *appHasPermission="inventoryPermission"
             tileActions
-            class="dashboard-tile__link main-color"
+            class="dashboard-tile__link"
             data-testid="dashboard-link-low-stock-items"
             [routerLink]="inventoryLink"
             [queryParams]="inventoryQueryParams"
@@ -469,11 +440,15 @@
                   </div>
                   <div class="dashboard-stock__figures">
                     <span class="dashboard-stock__figure">
-                      <span class="gray-color">{{ 'dashboard.lowStockItems.available' | translate }}</span>
+                      <span class="gray-color">{{
+                        'dashboard.lowStockItems.available' | translate
+                      }}</span>
                       <bdi dir="ltr" class="fw-semibold">{{ counter(item.available) }}</bdi>
                     </span>
                     <span class="dashboard-stock__figure">
-                      <span class="gray-color">{{ 'dashboard.lowStockItems.threshold' | translate }}</span>
+                      <span class="gray-color">{{
+                        'dashboard.lowStockItems.threshold' | translate
+                      }}</span>
                       <bdi dir="ltr">{{ counter(item.low_stock_threshold) }}</bdi>
                     </span>
                   </div>

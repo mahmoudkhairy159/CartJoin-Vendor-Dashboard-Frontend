@@ -19,7 +19,7 @@
 .tagus-card-header-actions > .d-flex {
     flex: 1 1 auto;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: flex-start !important;
     justify-content: flex-end;
     gap: 10px;
     min-width: 0;

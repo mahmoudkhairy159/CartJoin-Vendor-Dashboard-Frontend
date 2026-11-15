@@ -64,7 +64,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       }
     </button>
 
-    <mat-menu class="menu-dropdown" #notificationMenu="matMenu" xPosition="before">
+    <mat-menu class="menu-dropdown notification-bell-menu" #notificationMenu="matMenu" xPosition="before">
       <div class="menu-header d-flex align-items-center justify-content-space-between">
         <h5 class="m-0">{{ 'nav.notifications' | translate }}</h5>
         @if (unreadCount() > 0) {
@@ -139,11 +139,11 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
-      border-radius: 999px;
+      border-radius: var(--appRadiusBadge);
       background-color: var(--appNegativeColor);
       color: #fff;
-      font-size: 10px;
-      font-weight: 600;
+      font-size: var(--appTextMinimum);
+      font-weight: 500;
       line-height: 16px;
       text-align: center;
     }
@@ -166,10 +166,6 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       outline: 2px solid var(--heraBlueColor);
       outline-offset: 2px;
       border-radius: 6px;
-    }
-
-    .notification-bell__row.is-unread h6 {
-      font-weight: 700;
     }
 
     .notification-bell__message,

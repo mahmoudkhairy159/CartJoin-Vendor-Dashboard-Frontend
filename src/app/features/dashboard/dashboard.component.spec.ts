@@ -34,6 +34,7 @@ class ChartStubComponent {
   @Input() series: unknown;
   @Input() labels: unknown;
   @Input() categories: unknown;
+  @Input() tickAmount: unknown;
   @Input() height: unknown;
   @Input() colors: unknown;
   @Input() yFormatter: unknown;
@@ -41,6 +42,7 @@ class ChartStubComponent {
   @Input() yAxis: unknown;
   @Input() secondaryYAxis: unknown;
   @Input() legend: unknown;
+  @Input() strokeCurve: unknown;
   @Input() horizontal: unknown;
   @Input() distributed: unknown;
   @Input() donutTotalLabel: unknown;
@@ -69,8 +71,17 @@ describe('DashboardComponent', () => {
     'reports.show',
   ];
 
-  const slice = <T>(data: T | null, status = 'ready', generatedAt: string | null = '2026-09-20T09:00:00+00:00') =>
-    ({ status, data, errorMessage: status === 'error' ? 'errors.generic' : null, generatedAt }) as never;
+  const slice = <T>(
+    data: T | null,
+    status = 'ready',
+    generatedAt: string | null = '2026-09-20T09:00:00+00:00',
+  ) =>
+    ({
+      status,
+      data,
+      errorMessage: status === 'error' ? 'errors.generic' : null,
+      generatedAt,
+    }) as never;
 
   const result = (over: Partial<DashboardOverviewResult> = {}): DashboardOverviewResult =>
     ({
@@ -189,6 +200,10 @@ describe('DashboardComponent', () => {
     api.loadOverview.mockReturnValue(of(result()));
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   // ---------------------------------------------------------------- structure
 
   it('renders each figure exactly once', async () => {
@@ -199,29 +214,56 @@ describe('DashboardComponent', () => {
       fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-metric-"]'),
     ).toHaveLength(4);
     // The duplicate block's tiles are gone, not merely hidden.
-    expect(fixture.nativeElement.querySelector('[data-testid="dashboard-metric-sales-tile"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="dashboard-widget-overview"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-metric-sales-tile"]'),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-widget-overview"]'),
+    ).toBeNull();
   });
 
   it('does not repeat the page-header title in its own heading', async () => {
     const fixture = await build();
 
     expect(text(fixture, '#dashboard-title')).not.toBe('dashboard.title');
-    expect(text(fixture, '#dashboard-title')).toBe('dashboard.header.greeting');
+    expect(text(fixture, '#dashboard-title')).toBe('dashboard.header.welcome');
     expect(fixture.nativeElement.querySelectorAll('h1')).toHaveLength(0);
   });
 
-  it('says when the figures were calculated and which workspace they belong to', async () => {
+  it('says when figures were calculated without repeating the workspace switcher', async () => {
     const fixture = await build();
 
-    expect(text(fixture, '[data-testid="dashboard-generated"]')).toBe('dashboard.header.generatedAt');
-    expect(text(fixture, '[data-testid="dashboard-workspace-scope"]')).toBe(
-      'dashboard.header.scopedTo',
+    expect(text(fixture, '[data-testid="dashboard-generated"]')).toBe(
+      'dashboard.header.generatedAt',
     );
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-workspace-scope"]'),
+    ).toBeNull();
+  });
+
+  it.each([
+    { day: 15, expected: '9:51\u202fPM', description: 'only the time for today' },
+    { day: 14, expected: '11/14/26, 9:51\u202fPM', description: 'date and time for an earlier day' },
+  ])('shows $description in the generated-at value', async ({ day, expected }) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 15, 22));
+    api.loadOverview.mockReturnValue(
+      of(
+        result({
+          overview: slice({ sales: '1250.00' }, 'ready', new Date(2026, 10, day, 21, 51).toISOString()),
+        }),
+      ),
+    );
+
+    const fixture = await build();
+
+    expect(fixture.componentInstance['generatedAt']()).toBe(expected);
   });
 
   it('hides the generated-at line rather than printing a placeholder when the envelope carried none', async () => {
-    api.loadOverview.mockReturnValue(of(result({ overview: slice({ sales: '1250.00' }, 'ready', null) })));
+    api.loadOverview.mockReturnValue(
+      of(result({ overview: slice({ sales: '1250.00' }, 'ready', null) })),
+    );
 
     const fixture = await build();
 
@@ -250,9 +292,9 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
 
     expect(api.loadOverview).toHaveBeenLastCalledWith('30d', {});
-    expect(
-      text(fixture, '[data-testid="dashboard-metric-open_orders"] .app-stat-card__hint'),
-    ).toBe('dashboard.widgets.basis.current');
+    expect(text(fixture, '[data-testid="dashboard-metric-open_orders"] .app-stat-card__hint')).toBe(
+      'dashboard.widgets.basis.current',
+    );
   });
 
   // --------------------------------------------------------- drill-throughs
@@ -275,10 +317,16 @@ describe('DashboardComponent', () => {
   it('withholds a drill-through the vendor does not hold the permission for', async () => {
     const fixture = await build(['dashboard.show', 'orders.show']);
 
-    expect(fixture.nativeElement.querySelector('[data-testid="dashboard-link-open_orders"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-link-open_orders"]'),
+    ).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="dashboard-link-sales"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="dashboard-link-low_stock"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="dashboard-link-product_review"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-link-low_stock"]'),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-link-product_review"]'),
+    ).toBeNull();
   });
 
   // ------------------------------------------------------------------ gating
@@ -288,9 +336,11 @@ describe('DashboardComponent', () => {
 
     expect(fixture.nativeElement.querySelector('[data-testid="dashboard-period"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="dashboard-refresh"]')).toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-metric-"]')).toHaveLength(0);
-    // The greeting still renders: it is the page, not a widget.
-    expect(text(fixture, '#dashboard-title')).toBe('dashboard.header.greeting');
+    expect(
+      fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-metric-"]'),
+    ).toHaveLength(0);
+    // The overview heading still renders: it is the page, not a widget.
+    expect(text(fixture, '#dashboard-title')).toBe('dashboard.header.welcome');
   });
 
   // ------------------------------------------------------- states and retry
@@ -302,7 +352,9 @@ describe('DashboardComponent', () => {
     const errors = fixture.nativeElement.querySelectorAll('[data-testid="dashboard-error"]');
 
     expect(errors).toHaveLength(1);
-    expect(fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-widget-error-"]')).toHaveLength(0);
+    expect(
+      fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-widget-error-"]'),
+    ).toHaveLength(0);
 
     api.loadOverview.mockClear();
     api.loadOverview.mockReturnValue(of(result()));
@@ -320,8 +372,12 @@ describe('DashboardComponent', () => {
 
     const fixture = await build();
 
-    expect(fixture.nativeElement.querySelector('[data-testid="dashboard-no-widgets"]')).not.toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-metric-"]')).toHaveLength(0);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-no-widgets"]'),
+    ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-metric-"]'),
+    ).toHaveLength(0);
   });
 
   it('keeps the other three figures when one widget alone is unavailable', async () => {
@@ -360,12 +416,32 @@ describe('DashboardComponent', () => {
     const series = chart.trendSeries();
     const orders = series[0]!;
     const revenue = series[1]!;
-    expect(orders.type).toBe('column');
+    expect(orders.type).toBe('line');
     expect(orders.data).toEqual([2, 5]);
     // The only place a money string is parsed — a canvas cannot plot a string.
-    expect(revenue.type).toBe('area');
+    expect(revenue.type).toBe('line');
     expect(revenue.data).toEqual([300, 950]);
     expect(chart.trendCategories()).toHaveLength(2);
+  });
+
+  it('shortens hourly labels and limits ticks while retaining every trend point', async () => {
+    const points = Array.from({ length: 24 }, (_, hour) => ({
+      bucket: new Date(2026, 10, 15, hour).toISOString(),
+      orders: 1,
+      revenue: '10.00',
+    }));
+    api.loadOverview.mockReturnValue(
+      of(result({ salesTrend: slice({ granularity: 'hour', points }) })),
+    );
+
+    const fixture = await build();
+    const component = fixture.componentInstance;
+
+    expect(component['trendCategories']()).toHaveLength(24);
+    expect(component['trendCategories']()[2]).toBe('2 AM');
+    expect(component['trendCategories']()[12]).toBe('12 PM');
+    expect(component['trendTickAmount']()).toBe(5);
+    expect(component['trendSeries']()[0]?.data).toHaveLength(24);
   });
 
   it('reads trend tooltip money off the payload, never off the plotted float', async () => {
@@ -414,7 +490,7 @@ describe('DashboardComponent', () => {
     expect(values(fixture)[0]).toBe('99.00');
   });
 
-  it('gives the donut one slice per status, with a legend that carries the counts', async () => {
+  it('ranks status counts with one thin bar per status', async () => {
     const fixture = await build();
     const element = host(fixture);
 
@@ -423,8 +499,8 @@ describe('DashboardComponent', () => {
       (node) => node.textContent?.trim() ?? '',
     );
     expect(legend).toEqual(['4', '3']);
-    // The centre repeats the sum of those counts, not a separate figure.
-    expect(element.querySelector('.dashboard-donut__center strong')?.textContent?.trim()).toBe('7');
+    expect(element.querySelectorAll('.dashboard-legend__bar')).toHaveLength(2);
+    expect(element.querySelector('.dashboard-donut')).toBeNull();
   });
 
   it('renders the recent orders verbatim and labels the money column by what it is', async () => {
@@ -474,7 +550,9 @@ describe('DashboardComponent', () => {
   it('ranks the top products against the best row, never against a target', async () => {
     const fixture = await build();
     const bars = Array.from(
-      host(fixture).querySelectorAll('[data-testid="dashboard-top-products"] .dashboard-ranking__bar'),
+      host(fixture).querySelectorAll(
+        '[data-testid="dashboard-top-products"] .dashboard-ranking__bar',
+      ),
     );
 
     expect(bars).toHaveLength(2);
@@ -484,9 +562,9 @@ describe('DashboardComponent', () => {
     expect(
       host(fixture).querySelector('[data-testid="dashboard-top-products"] [role="progressbar"]'),
     ).toBeNull();
-    expect(host(fixture).querySelector('[data-testid="dashboard-top-products"]')?.textContent).toContain(
-      '900.00',
-    );
+    expect(
+      host(fixture).querySelector('[data-testid="dashboard-top-products"]')?.textContent,
+    ).toContain('900.00');
 
     const component = fixture.componentInstance as unknown as {
       share: (row: { revenue?: string }, rows: { revenue?: string }[]) => number;

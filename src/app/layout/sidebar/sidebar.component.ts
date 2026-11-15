@@ -92,7 +92,7 @@ interface NavSection {
     >
       <div class="logo bg-white">
         <a routerLink="/dashboard" class="logo-link d-flex align-items-center">
-          <img class="logo-mark" src="cartjoin-mark.svg" width="30" height="30" alt="" />
+          <i class="logo-mark ri-shopping-cart-2-line" aria-hidden="true"></i>
           <span class="logo-text">{{ 'nav.brand' | translate }}</span>
         </a>
       </div>
@@ -325,11 +325,11 @@ interface NavSection {
      * drifting apart on the next theme change.
      */
     .sidebar-area {
-      --app-nav-active-branch: #f5f5f9;
+      --app-nav-active-branch: var(--appRaisedSurfaceColor);
     }
 
     .sidebar-area.dark-sidebar {
-      --app-nav-active-branch: #1e2227;
+      --app-nav-active-branch: var(--appRaisedSurfaceColor);
     }
 
     :host mat-expansion-panel.has-active-descendant > .mat-expansion-panel-header {

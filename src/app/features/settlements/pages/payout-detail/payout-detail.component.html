@@ -38,6 +38,7 @@
   @if (payout(); as record) {
     <div class="payout-detail__content">
       <app-stat-card
+          [money]="true"
         [label]="'settlements.payouts.detail.amount' | translate"
         [value]="record.amount | money"
         tone="success"

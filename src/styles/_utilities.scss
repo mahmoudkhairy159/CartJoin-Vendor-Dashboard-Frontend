@@ -107,13 +107,13 @@
   border: none !important;
 }
 .border-top-radius {
-  border-radius: 10px 10px 0 0 !important;
+  border-radius: var(--appRadiusCard) var(--appRadiusCard) 0 0 !important;
 }
 .border-bottom-radius {
-  border-radius: 0 0 10px 10px !important;
+  border-radius: 0 0 var(--appRadiusCard) var(--appRadiusCard) !important;
 }
 .border-radius {
-  border-radius: 10px !important;
+  border-radius: var(--appRadiusCard) !important;
 }
 .rounded-circle {
   border-radius: 50%;
@@ -386,10 +386,10 @@
   margin-right: 30px !important;
 }
 .fw-bold {
-  font-weight: 700 !important;
+  font-weight: 500 !important;
 }
 .fw-semibold {
-  font-weight: 600 !important;
+  font-weight: 500 !important;
 }
 .fw-medium {
   font-weight: 500 !important;
@@ -398,7 +398,7 @@
   font-weight: 400 !important;
 }
 .fw-light {
-  font-weight: 300 !important;
+  font-weight: 400 !important;
 }
 .fst-italic {
   font-style: italic !important;
@@ -575,7 +575,7 @@
 }
 .small,
 small {
-  font-size: 70% !important;
+  font-size: var(--appTextMeta) !important;
 }
 .text-muted {
   color: rgba(33, 37, 41, 0.75) !important;
@@ -603,7 +603,7 @@ small {
 }
 .lead {
   font-size: 1.25rem;
-  font-weight: 300;
+  font-weight: 400;
 }
 .fs-16 {
   font-size: 16px;
@@ -660,10 +660,10 @@ small {
     text-align: left !important;
   }
   .border-top-radius {
-    border-radius: 10px 10px 0 0 !important;
+    border-radius: var(--appRadiusCard) var(--appRadiusCard) 0 0 !important;
   }
   .border-bottom-radius {
-    border-radius: 0 0 10px 10px !important;
+    border-radius: 0 0 var(--appRadiusCard) var(--appRadiusCard) !important;
   }
   .ps-0 {
     padding-right: 0 !important;

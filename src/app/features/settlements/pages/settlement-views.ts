@@ -16,8 +16,8 @@ export function settlementColumns(
   const dash = i18n.instant('settlements.emptyValue');
 
   return [
-
-    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },    {
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    {
       key: 'settlement_number',
       header: i18n.instant('settlements.columns.settlementNumber'),
     },
@@ -43,7 +43,9 @@ export function settlementColumns(
  * `rows` input. `amount` is `align: 'end'` and stays the decimal STRING the
  * API sent.
  */
-export function settlementLineColumns(i18n: I18nService): readonly DataTableColumn<SettlementLine>[] {
+export function settlementLineColumns(
+  i18n: I18nService,
+): readonly DataTableColumn<SettlementLine>[] {
   return [
     { key: 'line_type_label', header: i18n.instant('settlements.lines.type') },
     { key: 'source', header: i18n.instant('settlements.lines.source') },
@@ -104,14 +106,13 @@ export function settlementFilters(i18n: I18nService): readonly FilterDefinition[
 
 export function settlementStatusVariant(status: SettlementStatus): StatusChipVariant {
   return statusTone(status, {
-    positive: [SettlementStatus.PAID],
+    positive: [SettlementStatus.PAID, SettlementStatus.APPROVED],
     pending: [
       SettlementStatus.GENERATING,
-      SettlementStatus.CLOSED,
-      SettlementStatus.APPROVED,
       SettlementStatus.PAYOUT_PENDING,
     ],
     negative: [SettlementStatus.FAILED, SettlementStatus.DISPUTED],
+    neutral: [SettlementStatus.CLOSED],
   });
 }
 

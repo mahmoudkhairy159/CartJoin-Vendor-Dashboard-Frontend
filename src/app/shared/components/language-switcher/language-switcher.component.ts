@@ -28,8 +28,8 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
     @if (variant() === 'menu') {
       <button
         type="button"
-        mat-icon-button
-        class="btn p-0 border-none rounded-circle position-relative"
+        mat-button
+        class="language-trigger"
         [matMenuTriggerFor]="languageMenu"
         [attr.aria-label]="
           'nav.languageWithCurrent' | translate: { language: (label(i18n.language()) | translate) }
@@ -37,6 +37,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
         data-testid="language-trigger"
       >
         <i class="ri-global-line" aria-hidden="true"></i>
+        <bdi dir="ltr">{{ i18n.language() === 'ar' ? 'AR' : 'EN' }}</bdi>
       </button>
 
       <mat-menu #languageMenu="matMenu" class="language-menu-dropdown" xPosition="after">
@@ -118,10 +119,10 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
     }
 
     .language-switcher .is-active {
-      color: var(--heraBlueColor);
-      background-color: var(--whiteColor);
-      font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      color: var(--appHeadingColor);
+      background-color: var(--appRaisedSurfaceColor);
+      font-weight: 500;
+      box-shadow: var(--appCardShadow);
     }
 
     :host-context(body.dark-theme) {
@@ -141,8 +142,8 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       // with white text measured ~1.9:1 — axe colour-contrast flagged the
       // active pill on every auth page in dark appearance.
       .language-switcher .is-active {
-        color: var(--appOnAccentColor);
-        background-color: var(--appAccentFillColor);
+        color: var(--appHeadingColor);
+        background-color: var(--appRaisedSurfaceColor);
       }
     }
 

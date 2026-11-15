@@ -1,6 +1,6 @@
 .sidebar-area {
     transition: var(--transition);
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 var(--appRadiusCard) var(--appRadiusCard) 0;
     overflow: hidden;
     position: fixed;
     height: 100vh;
@@ -25,7 +25,7 @@
             color: var(--blackColor);
             font: {
                 family: var(--headingFontFamily);
-                weight: 700;
+                weight: 500;
                 size: 24px;
             };
         }
@@ -75,7 +75,7 @@
             position: relative;
             padding-left: 20px;
             margin-bottom: 10px;
-            text-transform: uppercase;
+            text-transform: none;
 
             &::before {
                 left: 0;
@@ -116,7 +116,7 @@
                 height: auto;
                 font: {
                     size: 14px;
-                    weight: 600;
+                    weight: 500;
                 };
                 padding: {
                     bottom: 14px;
@@ -158,14 +158,14 @@
                 .mat-expansion-indicator {
                     transform: translateY(-50%) !important;
                     position: absolute;
-                    transition: .2s;
+                    transition: transform var(--app-motion-duration) var(--app-motion-ease);
                     right: 15px;
                     top: 50%;
 
                     svg {
                         width: 23px;
                         height: 23px;
-                        transition: .2s;
+                        transition: transform var(--app-motion-duration) var(--app-motion-ease);
                         transform: rotate(-90deg);
                     }
                 }
@@ -185,7 +185,7 @@
                     background: var(--appNegativeSoftColor);
                     font: {
                         size: 12px;
-                        weight: 600;
+                        weight: 500;
                     };
                     &.two {
                         background: var(--appPositiveSoftColor);
@@ -225,13 +225,13 @@
                     .sidemenu-item {
                         .sidemenu-link {
                             display: block;
-                            transition: .3s;
+                            transition: var(--transition);
                             position: relative;
-                            border-radius: 5px;
+                            border-radius: var(--appRadiusControl);
                             color: var(--blackColor);
                             font: {
                                 size: 14px;
-                                weight: 600;
+                                weight: 500;
                             };
                             padding: {
                                 bottom: 10px;
@@ -244,7 +244,7 @@
                                 width: 6px;
                                 height: 6px;
                                 content: '';
-                                transition: .3s;
+                                transition: var(--transition);
                                 border-radius: 50%;
                                 position: absolute;
                                 transform: translateY(-50%);
@@ -276,7 +276,7 @@
                 .mat-expansion-panel-header {
                     font: {
                         size: 14px;
-                        weight: 600;
+                        weight: 500;
                     };
                     padding: {
                         bottom: 10px;
@@ -290,7 +290,7 @@
                         width: 6px;
                         height: 6px;
                         content: '';
-                        transition: .3s;
+                        transition: var(--transition);
                         border-radius: 50%;
                         position: absolute;
                         transform: translateY(-50%);
@@ -345,7 +345,7 @@
             };
             font: {
                 size: 14px;
-                weight: 600;
+                weight: 500;
             };
             i {
                 transform: translateY(-50%);
@@ -802,7 +802,7 @@
         }
     }
     &.right-sidebar {
-        border-radius: 10px 0 0 10px;
+        border-radius: var(--appRadiusCard) 0 0 var(--appRadiusCard);
         left: auto;
         right: 0;
     }
@@ -2283,4 +2283,103 @@
         }
     }
 
+}
+/* Compact merchant navigation; logical geometry also covers expanded RTL groups. */
+.sidebar-area {
+  .logo a {
+    font-weight: 500;
+    font-size: 20px;
+  }
+  .logo-mark {
+    font-size: var(--appIconSize);
+    inline-size: var(--appSpace6);
+    color: var(--heraBlueColor);
+    text-align: center;
+  }
+  .sidebar-inner {
+    padding-block-start: 80px;
+    padding-inline: var(--appSpace4);
+  }
+  .sidebar-menu .sub-title {
+    padding: 0 !important;
+    margin-block: var(--appSpace6) var(--appSpace2) !important;
+    color: var(--appMutedTextColor) !important;
+    font-size: var(--appTextSmall);
+    font-weight: 400;
+    letter-spacing: 0;
+    &::before {
+      content: none;
+    }
+  }
+  .mat-accordion .sidebar-menu-link,
+  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
+  .mat-accordion .sidemenu-link {
+    display: flex !important;
+    align-items: center;
+    min-block-size: var(--appNavRowHeight);
+    block-size: var(--appNavRowHeight) !important;
+    margin-block: 2px;
+    padding-block: 0 !important;
+    padding-inline: 36px 32px !important;
+    border: var(--appHairlineWidth) solid transparent;
+    border-radius: var(--appRadiusControl);
+    font-weight: 400;
+    color: var(--appTextColor) !important;
+    background: transparent;
+    i {
+      inset-inline-start: var(--appSpace2) !important;
+      inset-inline-end: auto !important;
+      inline-size: var(--appIconSize);
+      font-size: var(--appIconSize);
+      margin: 0;
+      text-align: center;
+      color: inherit;
+    }
+    &:hover {
+      background: var(--appHoverSurfaceColor) !important;
+    }
+    &.active,
+    &.mat-expanded {
+      background: var(--appRaisedSurfaceColor) !important;
+      border-color: var(--appHairlineColor);
+      color: var(--appHeadingColor) !important;
+      font-weight: 500;
+    }
+    .mat-expansion-panel-header-title {
+      color: inherit !important;
+      font-weight: inherit;
+    }
+    .mat-expansion-indicator {
+      inset-inline-end: var(--appSpace2) !important;
+      inset-inline-start: auto !important;
+    }
+  }
+  .mat-accordion .mat-expansion-panel-body {
+    padding-block: var(--appSpace1);
+  }
+  .mat-accordion .sidemenu-link::after {
+    inset-inline-start: var(--appSpace4) !important;
+    inset-inline-end: auto !important;
+  }
+  @media (min-width: 1200px) {
+    &.active:not(:hover),
+    &.hide-sidebar:not(:hover) {
+      .mat-accordion .sidebar-menu-link,
+      .mat-accordion .mat-expansion-panel-header {
+        padding-inline: 0 !important;
+        i {
+          inset-inline: 0 !important;
+          margin-inline: auto;
+        }
+      }
+    }
+  }
+}
+@media (pointer: coarse) {
+  .sidebar-area .mat-accordion .sidebar-menu-link,
+  .sidebar-area .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
+  .sidebar-area .mat-accordion .sidemenu-link {
+    min-block-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget) !important;
+  }
 }

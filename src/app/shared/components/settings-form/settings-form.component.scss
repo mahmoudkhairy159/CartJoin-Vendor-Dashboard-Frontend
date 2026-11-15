@@ -9,7 +9,7 @@
 
 .settings-form__panel-title {
   margin-block-end: 22px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .settings-form__tabs,
@@ -36,7 +36,7 @@
 .settings-form__tabs ::ng-deep .mdc-tab__text-label,
 .settings-form__locale-tabs ::ng-deep .mdc-tab__text-label {
   color: var(--paragraphColor);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,

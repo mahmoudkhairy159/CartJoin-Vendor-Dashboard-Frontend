@@ -53,15 +53,21 @@
 
         <!-- Decimal strings, printed as they arrived — never parsed. -->
         <ng-template appDataTableCell="gross_amount" let-row>
-          <bdi dir="ltr" class="commission-list__numeric">{{
-            row.gross_amount | money: currencyCodeFor(row)
-          }}</bdi>
+          <bdi dir="ltr" class="commission-list__numeric app-money"
+            >{{ row.gross_amount | money: null }}
+            @if ((row.gross_amount | money) !== '—' && currencyCodeFor(row)) {
+              <span class="app-money__currency"> {{ currencyCodeFor(row) }}</span>
+            }
+          </bdi>
         </ng-template>
 
         <ng-template appDataTableCell="commission_amount" let-row>
-          <bdi dir="ltr" class="commission-list__numeric fw-semibold">{{
-            row.commission_amount | money: currencyCodeFor(row)
-          }}</bdi>
+          <bdi dir="ltr" class="commission-list__numeric fw-semibold app-money"
+            >{{ row.commission_amount | money: null }}
+            @if ((row.commission_amount | money) !== '—' && currencyCodeFor(row)) {
+              <span class="app-money__currency"> {{ currencyCodeFor(row) }}</span>
+            }
+          </bdi>
         </ng-template>
 
         <ng-template appDataTableCell="actions" let-row>

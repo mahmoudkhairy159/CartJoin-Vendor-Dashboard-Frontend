@@ -122,7 +122,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .avatar-field__initials {
       color: var(--whiteColor);
       font-size: 1.75rem;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .avatar-field__control {
@@ -135,7 +135,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .avatar-field__label {
       color: var(--paragraphColor);
       font-size: 0.9375rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     /* Tagus input tokens: dashed var(--appControlBorderColor) border, 10px radius, hera blue focus. */
@@ -148,7 +148,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       text-align: center;
       background: transparent;
       border: 1px dashed var(--appControlBorderColor);
-      border-radius: 10px;
+      border-radius: var(--appRadiusControl);
       transition:
         border-color var(--app-motion-duration) var(--app-motion-ease),
         background var(--app-motion-duration) var(--app-motion-ease);
@@ -188,7 +188,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       margin: 0;
       color: var(--blackColor);
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .avatar-field__hint {
@@ -208,7 +208,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .avatar-field__file-name {
       overflow: hidden;
       color: var(--blackColor);
-      font-weight: 600;
+      font-weight: 500;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -224,7 +224,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       background: none;
       border: none;
       font: inherit;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
     }
 

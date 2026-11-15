@@ -113,7 +113,7 @@ describe('FilterBarComponent', () => {
     ]);
   });
 
-  it('keeps optional search help inside the search control without adding visible toolbar text', () => {
+  it('associates the visible search hint with its field and keeps the help icon decorative', () => {
     fixture.componentRef.setInput('searchHint', 'tenants.filters.searchHint');
     fixture.detectChanges();
 

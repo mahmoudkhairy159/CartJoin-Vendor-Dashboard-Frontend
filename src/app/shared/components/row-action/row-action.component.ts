@@ -63,6 +63,13 @@ import { RouterLink } from '@angular/router';
         white-space: nowrap;
       }
     }
+
+    @media (pointer: coarse), (max-width: 575px) {
+      .row-action {
+        min-inline-size: var(--appTouchTarget);
+        min-block-size: var(--appTouchTarget);
+      }
+    }
   `,
 })
 export class RowActionComponent {

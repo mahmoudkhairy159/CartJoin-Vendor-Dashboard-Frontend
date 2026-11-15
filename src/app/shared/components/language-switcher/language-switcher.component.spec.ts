@@ -52,7 +52,10 @@ describe('LanguageSwitcherComponent', () => {
         'menuitemradio',
         'menuitemradio',
       ]);
-      expect(buttons.map((button) => button.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+      expect(buttons.map((button) => button.getAttribute('aria-checked'))).toEqual([
+        'false',
+        'true',
+      ]);
       expect(buttons.every((button) => button.classList.contains('mat-mdc-menu-item'))).toBe(true);
     });
 
@@ -90,7 +93,7 @@ describe('LanguageSwitcherComponent', () => {
 
   function trigger(): HTMLButtonElement {
     return (fixture.nativeElement as HTMLElement).querySelector(
-      'button[mat-icon-button]',
+      'button[data-testid="language-trigger"]',
     ) as HTMLButtonElement;
   }
 

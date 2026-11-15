@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { RouteFocusService } from '@core/a11y/route-focus.service';
 import { ThemeService } from '@core/preferences/theme.service';
+import { CustomizerStateService } from '@layout/customizer/customizer-state.service';
 import { CustomizerComponent } from '@layout/customizer/customizer.component';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
@@ -15,13 +16,14 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  providers: [CustomizerStateService],
   imports: [
     RouterOutlet,
     SidebarComponent,
     HeaderComponent,
     FooterComponent,
-    CustomizerComponent,
     PageHeaderComponent,
+    CustomizerComponent,
     TranslatePipe,
   ],
   template: `
@@ -60,12 +62,12 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     .skip-link {
       position: fixed;
       inset-block-start: -100vh;
-      inset-inline-start: 25px;
+      inset-inline-start: 24px;
       z-index: 9999;
       padding: 10px 20px;
       color: var(--blackColor);
       background: var(--whiteColor);
-      border-radius: 5px;
+      border-radius: var(--appRadiusControl);
       text-decoration: none;
     }
 
@@ -84,33 +86,33 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         transform var(--app-motion-duration) var(--app-motion-ease),
         opacity var(--app-motion-duration) var(--app-motion-ease);
       padding: {
-        block-start: 114px;
-        inline-start: 285px;
-        inline-end: 25px;
+        block-start: 112px;
+        inline-start: 284px;
+        inline-end: 24px;
       }
 
       &.active {
-        padding-inline-start: 85px;
+        padding-inline-start: 84px;
       }
 
       &.right-sidebar {
         padding: {
-          inline-start: 25px;
-          inline-end: 285px;
+          inline-start: 24px;
+          inline-end: 284px;
         }
 
         &.active {
-          padding-inline-end: 85px;
+          padding-inline-end: 84px;
         }
       }
 
       &.hide-sidebar {
-        padding-inline-start: 85px;
+        padding-inline-start: 84px;
 
         &.right-sidebar {
           padding: {
-            inline-start: 25px;
-            inline-end: 85px;
+            inline-start: 24px;
+            inline-end: 84px;
           }
         }
       }
@@ -120,20 +122,20 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     @media only screen and (max-width: 1199px) {
       .main-content {
         padding: {
-          block-start: 114px;
-          inline: 25px;
+          block-start: 112px;
+          inline: 24px;
         }
 
         &.active,
         &.hide-sidebar {
-          padding-inline: 25px;
+          padding-inline: 24px;
         }
 
         &.right-sidebar {
-          padding-inline: 25px;
+          padding-inline: 24px;
 
           &.active {
-            padding-inline: 25px;
+            padding-inline: 24px;
           }
         }
       }
@@ -147,18 +149,18 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
 
     @media only screen and (max-width: 767px) {
       .main-content {
-        padding-inline: 15px;
+        padding-inline: 16px;
 
         &.active,
         &.hide-sidebar {
-          padding-inline: 15px;
+          padding-inline: 16px;
         }
 
         &.right-sidebar {
-          padding-inline: 15px;
+          padding-inline: 16px;
 
           &.active {
-            padding-inline: 15px;
+            padding-inline: 16px;
           }
         }
       }
@@ -166,30 +168,30 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
 
     @media only screen and (min-width: 1200px) and (max-width: 1399px) {
       .main-content {
-        padding-inline-start: 265px;
+        padding-inline-start: 264px;
 
         &.active {
-          padding-inline-start: 85px;
+          padding-inline-start: 84px;
         }
 
         &.right-sidebar {
           padding: {
-            inline-start: 25px;
-            inline-end: 265px;
+            inline-start: 24px;
+            inline-end: 264px;
           }
 
           &.active {
-            padding-inline-end: 85px;
+            padding-inline-end: 84px;
           }
         }
 
         &.hide-sidebar {
-          padding-inline-start: 85px;
+          padding-inline-start: 84px;
 
           &.right-sidebar {
             padding: {
-              inline-start: 25px;
-              inline-end: 85px;
+              inline-start: 24px;
+              inline-end: 84px;
             }
           }
         }
@@ -199,32 +201,32 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     @media only screen and (min-width: 1600px) {
       .main-content {
         padding: {
-          inline-start: 325px;
-          inline-end: 25px;
+          inline-start: 324px;
+          inline-end: 24px;
         }
 
         &.active {
-          padding-inline-start: 85px;
+          padding-inline-start: 84px;
         }
 
         &.right-sidebar {
           padding: {
-            inline-start: 25px;
-            inline-end: 325px;
+            inline-start: 24px;
+            inline-end: 324px;
           }
 
           &.active {
-            padding-inline-end: 85px;
+            padding-inline-end: 84px;
           }
         }
 
         &.hide-sidebar {
-          padding-inline-start: 85px;
+          padding-inline-start: 84px;
 
           &.right-sidebar {
             padding: {
-              inline-start: 25px;
-              inline-end: 85px;
+              inline-start: 24px;
+              inline-end: 84px;
             }
           }
         }

@@ -35,17 +35,17 @@ export interface ChartColors extends Record<ChartColorRole, string> {
 }
 
 const CHART_FALLBACKS: ChartColors = {
-  primary: '#3454d1',
-  positive: '#0f7b4b',
+  primary: '#735724',
+  positive: '#3e6b4a',
   negative: '#9d174d',
   warning: '#92400e',
-  info: '#075985',
-  progress: '#5b21b6',
-  caution: '#b3400a',
-  muted: '#6b6b8a',
-  grid: '#eef0f7',
-  text: '#475569',
-  surface: '#ffffff',
+  info: '#716b65',
+  progress: '#92400e',
+  caution: '#92400e',
+  muted: '#716b65',
+  grid: '#e9e5e0',
+  text: '#5a5652',
+  surface: '#faf8f6',
 };
 
 /** The custom property each entry resolves from. */
@@ -58,7 +58,7 @@ const CHART_TOKENS: Readonly<Record<keyof ChartColors, string>> = {
   progress: '--appProgressColor',
   caution: '--appCautionColor',
   muted: '--appMutedTextColor',
-  grid: '--appBorderColor',
+  grid: '--appHairlineColor',
   text: '--appTextColor',
   surface: '--appElevatedSurfaceColor',
 };

@@ -1,5 +1,8 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { ReturnItemCondition, ReturnItemConditionValues } from '@domain/enums/return-item-condition';
+import {
+  ReturnItemCondition,
+  ReturnItemConditionValues,
+} from '@domain/enums/return-item-condition';
 import { ReturnStatus, ReturnStatusValues } from '@domain/enums/return-status';
 import {
   VendorReturnRecommendation,
@@ -12,12 +15,15 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
-export function returnColumns(i18n: I18nService, locale: string): readonly DataTableColumn<OrderReturn>[] {
+export function returnColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<OrderReturn>[] {
   const dash = i18n.instant('returns.emptyValue');
 
   return [
-
-    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },    {
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    {
       key: 'return_number',
       header: i18n.instant('returns.columns.number'),
       cell: (row) => row.return_number,
@@ -117,8 +123,10 @@ export function returnFilters(i18n: I18nService): readonly FilterDefinition[] {
  */
 export function returnStatusVariant(status: ReturnStatus): StatusChipVariant {
   return statusTone(status, {
-    positive: [ReturnStatus.RESTOCKED, ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
-    pending: [ReturnStatus.PENDING, ReturnStatus.APPROVED, ReturnStatus.RECEIVED],
+    positive: [ReturnStatus.APPROVED, ReturnStatus.RESTOCKED, ReturnStatus.EXCHANGED],
+    pending: [ReturnStatus.PENDING],
+    inactive: [ReturnStatus.REFUNDED],
+    neutral: [ReturnStatus.RECEIVED],
     negative: [ReturnStatus.REJECTED],
   });
 }

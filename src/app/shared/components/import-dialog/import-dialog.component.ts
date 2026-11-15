@@ -127,7 +127,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
   template: `
     <div class="create-dialog-box app-dialog">
       <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ (data.titleKey ?? 'export.import.title') | translate }}</h4>
+        <h4 class="mb-0">{{ data.titleKey ?? 'export.import.title' | translate }}</h4>
         <button
           type="button"
           class="close-btn bg-transparent p-0 border-none"
@@ -233,7 +233,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
               [checked]="override()"
               (change)="onOverrideChange($event)"
             >
-              {{ (data.overrideLabelKey ?? 'export.import.fields.override') | translate }}
+              {{ data.overrideLabelKey ?? 'export.import.fields.override' | translate }}
             </mat-checkbox>
           </div>
 
@@ -370,7 +370,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       padding: 12px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: var(--appRadiusControl);
       color: var(--paragraphColor);
       font-size: 0.875rem;
     }
@@ -390,7 +390,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       background: none;
       border: none;
       font: inherit;
-      font-weight: 600;
+      font-weight: 500;
       text-decoration: underline;
       cursor: pointer;
     }
@@ -409,7 +409,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       padding: 20px 25px;
       text-align: center;
       border: 1px dashed var(--appControlBorderColor);
-      border-radius: 10px;
+      border-radius: var(--appRadiusControl);
       transition:
         border-color var(--app-motion-duration) var(--app-motion-ease),
         background var(--app-motion-duration) var(--app-motion-ease);
@@ -443,7 +443,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       color: var(--blackColor);
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .app-dialog__hint {
@@ -463,7 +463,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-dialog__chosen-name {
       overflow: hidden;
       color: var(--blackColor);
-      font-weight: 600;
+      font-weight: 500;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -479,7 +479,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       background: none;
       border: none;
       font: inherit;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
     }
 
@@ -505,7 +505,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       flex-wrap: wrap;
       padding: 12px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: var(--appRadiusControl);
       color: var(--paragraphColor);
       font-size: 0.875rem;
     }
@@ -519,14 +519,14 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 8px;
       padding: 15px 20px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: var(--appRadiusControl);
     }
 
     .app-dialog__preview h3 {
       margin: 0;
       color: var(--blackColor);
       font-size: 0.9375rem;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .app-dialog__preview-list {
@@ -548,7 +548,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-dialog__preview-row dd {
       margin: 0;
       color: var(--blackColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .app-dialog__dispatched {
@@ -558,7 +558,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       padding: 12px 15px;
       border: 1px solid color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
-      border-radius: 10px;
+      border-radius: var(--appRadiusControl);
       color: var(--heraBlueColor);
       background: var(--appNeutralSoftColor);
       font-size: 0.875rem;

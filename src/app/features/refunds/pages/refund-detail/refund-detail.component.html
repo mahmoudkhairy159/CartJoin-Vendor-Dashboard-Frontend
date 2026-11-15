@@ -27,7 +27,11 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'refunds.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -39,6 +43,7 @@
       <app-entity-card [title]="'refunds.detail.amount' | translate">
         @if (record.vendor_amount) {
           <app-stat-card
+          [money]="true"
             [label]="'refunds.detail.amount' | translate"
             [value]="record.vendor_amount | money"
             [hint]="'refunds.detail.vendorAmountHint' | translate"
@@ -136,7 +141,9 @@
                     </span>
                   }
                   @if (item.sku) {
-                    <small class="muted-color d-block"><bdi dir="ltr">{{ item.sku }}</bdi></small>
+                    <small class="muted-color d-block"
+                      ><bdi dir="ltr">{{ item.sku }}</bdi></small
+                    >
                   }
                 } @else {
                   <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
@@ -147,10 +154,14 @@
               <bdi dir="ltr" class="refund-detail__numeric">{{ item.quantity }}</bdi>
             </ng-template>
             <ng-template appDataTableCell="amount" let-item>
-              <bdi dir="ltr" class="refund-detail__numeric">{{ item.amount | money }}</bdi>
+              <bdi dir="ltr" class="refund-detail__numeric app-money">{{
+                item.amount | money
+              }}</bdi>
             </ng-template>
             <ng-template appDataTableCell="tax_amount" let-item>
-              <bdi dir="ltr" class="refund-detail__numeric">{{ item.tax_amount | money }}</bdi>
+              <bdi dir="ltr" class="refund-detail__numeric app-money">{{
+                item.tax_amount | money
+              }}</bdi>
             </ng-template>
           </app-data-table>
         }

@@ -24,9 +24,27 @@
     line-clamp: 2;
   }
 
-  // An unread row is the one worth opening.
-  .inbox__unread {
-    font-weight: 700;
+  .inbox__title {
+    position: relative;
+    display: inline-block;
+    padding-inline-start: calc(var(--appUnreadDotSize) + var(--appSpace2));
+    color: var(--appTextColor);
+    font-weight: 500;
+
+    &.inbox__unread {
+      color: var(--appHeadingColor);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-start: calc(0.5lh - var(--appUnreadDotSize) / 2);
+        inline-size: var(--appUnreadDotSize);
+        block-size: var(--appUnreadDotSize);
+        border-radius: 50%;
+        background: var(--heraBlueColor);
+      }
+    }
   }
 
   .inbox__grid {

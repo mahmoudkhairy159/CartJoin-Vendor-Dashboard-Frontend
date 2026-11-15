@@ -12,15 +12,16 @@
     "title": "CartJoin Store"
   },
   "auth": {
+    "validationSummary": "Check the highlighted fields and complete the required details",
     "backToLogin": "Back to sign in",
     "logout": "Sign out",
     "signedOut": "You are signed out",
     "signedOutCopy": "You have been signed out. Sign in again to return to the dashboard.",
-    "signingOut": "Signing out…",
+    "signingOut": "Signing out",
     "signingOutCopy": "Signing you out securely. You can return to sign in if this takes too long.",
     "login": {
       "title": "Sign in to your vendor account",
-      "subtitle": "Use the email, username or phone your vendor account was created with.",
+      "subtitle": "Use the email, username or phone your vendor account was created with",
       "identity": "Identity",
       "password": "Password",
       "placeholders": {
@@ -29,12 +30,12 @@
       },
       "forgotPassword": "Forgot password?",
       "submit": "Sign in",
-      "submitting": "Signing in…",
+      "submitting": "Signing in",
       "cooldown": "Try again in {{seconds}}s",
       "resetDone": "Password reset. Sign in with your new password.",
       "attemptWarning": "One more failed attempt can block this account. Contact your vendor owner if you need help.",
       "errors": {
-        "invalid": "The identity or password is incorrect.",
+        "invalid": "The identity or password is incorrect",
         "blocked": "This account is blocked. Contact your vendor owner to restore access.",
         "inactive": "This account is inactive. Contact your vendor owner.",
         "throttled": "Too many attempts. Wait for the countdown before trying again."
@@ -55,17 +56,17 @@
       },
       "verify": {
         "title": "Verify code",
-        "copy": "Enter the code you received.",
-        "codeFormat": "Enter the code exactly as it was sent.",
-        "invalid": "The code is invalid or expired.",
+        "copy": "Enter the code you received",
+        "codeFormat": "Enter the code exactly as it was sent",
+        "invalid": "The code is invalid or expired",
         "resend": "Resend code",
-        "resent": "A new code was sent if the address can receive one.",
+        "resent": "A new code was sent if the address can receive one",
         "submit": "Verify",
-        "submitting": "Verifying…"
+        "submitting": "Verifying"
       },
       "reset": {
         "title": "Set new password",
-        "copy": "Your new password must be different from any you have used before.",
+        "copy": "Your new password must be different from any you have used before",
         "password": "New password",
         "confirmation": "Confirm new password",
         "placeholders": {
@@ -73,9 +74,9 @@
           "confirmation": "Re-enter the new password"
         },
         "submit": "Reset password",
-        "submitting": "Resetting password…",
+        "submitting": "Resetting password",
         "codeRejected": "That code is no longer valid. Request a new one.",
-        "policyRejected": "That password does not meet the policy.",
+        "policyRejected": "That password does not meet the policy",
         "restart": "Start over"
       }
     },
@@ -84,24 +85,24 @@
       "subtitle": "Your account is approved to operate on more than one marketplace. Choose which one to work in.",
       "listTitle": "Approved marketplaces",
       "chooseAria": "Work in {{name}}",
-      "loading": "Loading your marketplaces…",
+      "loading": "Loading your marketplaces",
       "errorTitle": "We could not load your marketplaces",
-      "errorBody": "Something went wrong while reading the marketplaces you are approved on.",
+      "errorBody": "Something went wrong while reading the marketplaces you are approved on",
       "emptyTitle": "No approved marketplaces found",
       "emptyBody": "We could not find a marketplace you are approved on. Try again, or sign out and sign back in.",
       "signOut": "Sign out",
-      "signingOut": "Signing out…"
+      "signingOut": "Signing out"
     },
     "noWorkspace": {
       "title": "No marketplace yet",
       "heading": "You are not approved on any marketplace yet",
       "body": "You are signed in, but no marketplace has approved your vendor account yet. We can only see approved marketplaces — an application that is still being reviewed will not show up here. Check with the marketplace you want to sell on.",
       "checkAgain": "Check again",
-      "checking": "Checking for approved marketplaces…",
-      "stillNone": "Still no approved marketplace on this account.",
+      "checking": "Checking for approved marketplaces",
+      "stillNone": "Still no approved marketplace on this account",
       "checkFailed": "We could not check for approved marketplaces. Try again in a moment.",
       "signOut": "Sign out",
-      "signingOut": "Signing out…"
+      "signingOut": "Signing out"
     }
   },
   "accountSettings": {
@@ -117,17 +118,17 @@
         "confirmation": "Re-enter the new password"
       },
       "submit": "Change password",
-      "submitting": "Updating password…",
-      "changed": "Password changed.",
-      "currentIncorrect": "Current password is incorrect."
+      "submitting": "Updating password",
+      "changed": "Password changed",
+      "currentIncorrect": "Current password is incorrect"
     },
     "dangerZone": {
       "title": "Danger zone",
-      "body": "Deleting your account is permanent and cannot be undone.",
+      "body": "Deleting your account is permanent and cannot be undone",
       "deleteAccount": "Delete account",
       "confirmTitle": "Delete account",
       "confirmPrompt": "This is not reversible. Type your email exactly to continue.",
-      "deleting": "Deleting account…",
+      "deleting": "Deleting account",
       "deleted": "Your account has been deleted. You have been signed out."
     }
   },
@@ -144,10 +145,10 @@
     "useLight": "Use light appearance"
   },
   "contentViewer": {
-    "empty": "This version has no content.",
+    "empty": "This version has no content",
     "notes": {
       "html": "Tenant-authored markup. It renders in a sandboxed frame with scripts disabled; switch to Source to read the raw markup.",
-      "text": "Plain text, shown exactly as stored.",
+      "text": "Plain text, shown exactly as stored",
       "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
     },
     "modes": {
@@ -160,7 +161,7 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "unsavedChanges": {
-      "body": "Your changes to this page have not been saved.",
+      "body": "Your changes to this page have not been saved",
       "discard": "Discard changes",
       "stay": "Keep editing",
       "title": "Discard unsaved changes?"
@@ -172,13 +173,13 @@
   },
   "errors": {
     "forbidden": {
-      "message": "You do not have permission to view this page.",
+      "message": "You do not have permission to view this page",
       "title": "Not permitted",
-      "toast": "You do not have permission to do that."
+      "toast": "You do not have permission to do that"
     },
-    "generic": "Something went wrong.",
+    "generic": "Something went wrong",
     "notFound": {
-      "message": "The page or record could not be found.",
+      "message": "The page or record could not be found",
       "title": "Not found"
     },
     "offline": "Cannot reach the server. Check your connection and try again.",
@@ -197,14 +198,14 @@
     },
     "cooldown": {
       "message": "Too many export requests. Wait a moment and try again.",
-      "remaining": "Try again in {{seconds}}s."
+      "remaining": "Try again in {{seconds}}s"
     },
     "phase": {
       "expired": "This export expired. Run it again for a fresh file.",
-      "failed": "Export failed.",
+      "failed": "Export failed",
       "polling": "Preparing your file",
       "ready": "Your file is ready",
-      "starting": "Starting export…",
+      "starting": "Starting export",
       "timeout": "This export is taking longer than expected. Check its status in a moment."
     },
     "status": {
@@ -224,9 +225,9 @@
         "message": "The import was accepted and continues in the background. It may take a few minutes to finish."
       },
       "errors": {
-        "chunkSize": "Chunk size must be a whole number between 10 and 1000.",
-        "invalidExtension": "The file must be xlsx, xls or csv.",
-        "tooLarge": "The file must be 10 MB or smaller."
+        "chunkSize": "Chunk size must be a whole number between 10 and 1000",
+        "invalidExtension": "The file must be xlsx, xls or csv",
+        "tooLarge": "The file must be 10 MB or smaller"
       },
       "fields": {
         "chunkSize": "Chunk size (10–1000)",
@@ -240,26 +241,26 @@
       },
       "phase": {
         "expired": "This validation expired. Run it again.",
-        "failed": "Validation failed.",
+        "failed": "Validation failed",
         "polling": "Checking the file",
         "ready": "Validation finished",
-        "starting": "Validating file…",
+        "starting": "Validating file",
         "timeout": "This validation is taking longer than expected. Check its status in a moment."
       },
       "preview": {
-        "empty": "The preview returned no details.",
+        "empty": "The preview returned no details",
         "title": "Dry-run preview"
       },
       "template": {
         "action": "Download template",
-        "downloading": "Preparing…",
-        "hint": "New to this import? Start from the spreadsheet template.",
+        "downloading": "Preparing",
+        "hint": "New to this import? Start from the spreadsheet template",
         "missing": "The template file is not available on the server. Ask an operator to publish it."
       },
       "title": "Import staff"
     },
     "empty": {
-      "message": "Nothing matches these filters, so there is no file to download."
+      "message": "Nothing matches these filters, so there is no file to download"
     }
   },
   "filters": {
@@ -269,7 +270,7 @@
     "selectPlaceholder": "Select value",
     "typeValue": "Type a value",
     "title": "Filters",
-    "viewOptions": "View Options",
+    "viewOptions": "View options",
     "active": "Active filters",
     "clearChip": "Clear {{label}}",
     "titleWithCount": "Filters ({{count}} active)",
@@ -286,23 +287,23 @@
     "skeleton": "Loading"
   },
   "locationPicker": {
-    "clickToSelect": "Click on the map to select a location.",
+    "clickToSelect": "Click on the map to select a location",
     "confirm": "Confirm location",
     "empty": "Select location",
-    "keyMissing": "Map preview is off until a Google Maps key is configured — you can still set the coordinates.",
+    "keyMissing": "Map preview is off until a Google Maps key is configured — you can still set the coordinates",
     "keyMissingLong": "No Google Maps key is configured, so the map cannot be shown. Enter the coordinates below, or add googleMapsApiKey to the environment file to enable the map.",
     "latitude": "Latitude",
-    "loading": "Loading map…",
+    "loading": "Loading map",
     "longitude": "Longitude",
-    "noMatches": "No places match that search.",
-    "resolving": "Looking up the address…",
+    "noMatches": "No places match that search",
+    "resolving": "Looking up the address",
     "searchLabel": "Search for a place",
-    "searchPlaceholder": "Search for a place…",
+    "searchPlaceholder": "Search for a place",
     "title": "Select location",
     "unavailable": "The map could not be loaded. Enter the coordinates manually, or check the Google Maps key."
   },
   "morphActor": {
-    "chooseTypeFirst": "Choose a type first."
+    "chooseTypeFirst": "Choose a type first"
   },
   "nav": {
     "account": "Account",
@@ -315,24 +316,24 @@
     "footer": "CartJoin Store",
     "language": "Language",
     "search": "Search",
-    "searchPlaceholder": "Search here..",
-    "jumpTo": "Jump to a page…",
+    "searchPlaceholder": "Search",
+    "jumpTo": "Search",
     "noJumpResults": "No pages match",
-    "apps": "Web Apps",
+    "apps": "Web apps",
     "notifications": "Notifications",
     "notificationsWithCount": "Notifications, {{count}} unread",
     "noNotifications": "No notifications yet",
-    "viewAll": "View All",
+    "viewAll": "View all",
     "searchAllPages": "Find a page",
     "breadcrumb": "Breadcrumb",
     "languageWithCurrent": "Language: {{language}}",
     "primary": "Primary navigation",
     "toggleSidebar": "Toggle sidebar",
     "workspaceSwitcher": {
-      "loading": "Refreshing marketplaces…",
-      "error": "Could not refresh the list.",
-      "empty": "No approved marketplaces.",
-      "switched": "Now working in {{name}}."
+      "loading": "Refreshing marketplaces",
+      "error": "Could not refresh the list",
+      "empty": "No approved marketplaces",
+      "switched": "Now working in {{name}}"
     },
     "sections": {
       "main": "Main",
@@ -459,7 +460,7 @@
     "emptyValue": "—",
     "list": {
       "title": "Platform notifications",
-      "loading": "Loading notifications…",
+      "loading": "Loading notifications",
       "channelNote": "This list covers in-app notifications only. Email, SMS and push deliveries of the same message are not browsable here.",
       "viewNotification": "View notification #{{id}}",
       "rowActions": "More actions for notification #{{id}}",
@@ -468,11 +469,11 @@
       },
       "empty": {
         "title": "No notifications yet",
-        "description": "Notifications appear here once the platform sends or queues one."
+        "description": "Notifications appear here once the platform sends or queues one"
       },
       "filteredEmpty": {
         "title": "No notifications match these filters",
-        "description": "Try widening the date range or clearing a filter.",
+        "description": "Try widening the date range or clearing a filter",
         "action": "Clear all filters"
       }
     },
@@ -510,12 +511,12 @@
     },
     "detail": {
       "title": "Notification",
-      "loading": "Loading the notification…",
+      "loading": "Loading the notification",
       "summary": "Delivery",
       "topic": "Topic",
       "notFound": {
         "title": "Notification not found",
-        "description": "This notification does not exist, or it was addressed to someone else."
+        "description": "This notification does not exist, or it was addressed to someone else"
       },
       "error": {
         "title": "Notification unavailable"
@@ -526,19 +527,19 @@
       },
       "translations": {
         "locale": "Language",
-        "empty": "No translations were stored for this notification."
+        "empty": "No translations were stored for this notification"
       },
       "recipients": {
-        "empty": "No recipient records were returned for this broadcast."
+        "empty": "No recipient records were returned for this broadcast"
       },
       "message": "Message",
       "backToInbox": "Back to my notifications"
     },
     "inbox": {
       "title": "My notifications",
-      "loading": "Loading your notifications…",
+      "loading": "Loading your notifications",
       "markAllAsRead": "Mark all as read",
-      "allMarkedAsRead": "All your notifications are marked as read.",
+      "allMarkedAsRead": "All your notifications are marked as read",
       "payload": "Payload",
       "viewAll": "View all",
       "error": {
@@ -546,31 +547,31 @@
       },
       "empty": {
         "title": "Nothing here yet",
-        "description": "Messages addressed to your account show up here — order alerts, payout notices, platform announcements."
+        "description": "Messages addressed to your account show up here — order alerts, payout notices, platform announcements"
       },
       "markAsRead": "Mark as read",
       "open": "View"
     },
     "preferences": {
       "title": "Notification preferences",
-      "loading": "Loading your preferences…",
+      "loading": "Loading your preferences",
       "error": {
         "title": "Preferences unavailable"
       },
       "description": "Choose which topics you hear about, and how. These settings are yours alone — they do not affect anyone else on the team.",
       "subscribe": "Turn on",
       "unsubscribe": "Turn off",
-      "subscribed": "You will now hear about this topic.",
-      "unsubscribed": "You will no longer hear about this topic.",
-      "channelsSaved": "Channels updated.",
+      "subscribed": "You will now hear about this topic",
+      "unsubscribed": "You will no longer hear about this topic",
+      "channelsSaved": "Channels updated",
       "defaultChannels": "Default channels:",
       "channelNote": "This dashboard can only show in-app messages. Email, SMS and push copies are delivered but cannot be browsed here.",
       "errors": {
-        "noChannels": "Keep at least one channel, or turn the topic off entirely."
+        "noChannels": "Keep at least one channel, or turn the topic off entirely"
       },
       "empty": {
         "title": "No topics available",
-        "description": "The platform has not published any notification topics yet."
+        "description": "The platform has not published any notification topics yet"
       }
     }
   },
@@ -591,13 +592,13 @@
         "pendingReviews": "Reviews awaiting moderation",
         "empty": {
           "title": "Nothing is waiting",
-          "description": "No open orders, no low stock, no pending returns and no open tickets."
+          "description": "No open orders, no low stock, no pending returns and no open tickets"
         }
       },
       "widgets": {
         "refresh": "Refresh",
         "emptyValue": "—",
-        "unavailable": "This widget is not available right now.",
+        "unavailable": "This widget is not available right now",
         "currentState": "Right now",
         "period": {
           "label": "Reporting period",
@@ -630,14 +631,14 @@
         "totalOrders": "Orders",
         "empty": {
           "title": "Nothing sold in this period",
-          "description": "Once an order is paid it appears here, day by day."
+          "description": "Once an order is paid it appears here, day by day"
         }
       },
       "pipeline": {
         "title": "Order pipeline",
         "empty": {
           "title": "No orders in this period",
-          "description": "Orders placed in the selected period are grouped here by status."
+          "description": "Orders placed in the selected period are grouped here by status"
         }
       },
       "topProducts": {
@@ -647,7 +648,7 @@
         "revenue": "Revenue",
         "empty": {
           "title": "No sales yet",
-          "description": "Products appear here once they sell, ranked by units."
+          "description": "Products appear here once they sell, ranked by units"
         }
       },
       "recentOrders": {
@@ -658,7 +659,7 @@
         "total": "Total",
         "empty": {
           "title": "No orders yet",
-          "description": "New orders appear here as customers place them."
+          "description": "New orders appear here as customers place them"
         }
       },
       "lowStock": {
@@ -666,7 +667,7 @@
         "threshold": "of {{count}}",
         "empty": {
           "title": "Stock is healthy",
-          "description": "Nothing is at or below its low-stock threshold."
+          "description": "Nothing is at or below its low-stock threshold"
         }
       }
     }
@@ -713,10 +714,10 @@
     "variant": {
       "product": "Product",
       "variant": "Variant",
-      "loading": "Loading variants…",
-      "none": "This product has no variants.",
-      "pickProduct": "Pick a product to choose one of its variants.",
-      "unresolved": "Currently variant #{{id}}. Pick a product to change it."
+      "loading": "Loading variants",
+      "none": "This product has no variants",
+      "pickProduct": "Pick a product to choose one of its variants",
+      "unresolved": "Currently variant #{{id}}. Pick a product to change it"
     }
   },
   "profile": {
@@ -725,20 +726,20 @@
       "save": "Save profile"
     },
     "avatar": {
-      "copy": "This will be displayed on your profile.",
+      "copy": "This will be displayed on your profile",
       "hint": "JPG, PNG or SVG, up to 5 MB",
-      "invalidType": "Avatar must be jpeg, png, jpg or svg.",
+      "invalidType": "Avatar must be jpeg, png, jpg or svg",
       "prompt": "Drop an image here, or click to browse",
       "remove": "Remove",
       "title": "Your photo",
-      "tooLarge": "Avatar must be 5 MB or smaller.",
+      "tooLarge": "Avatar must be 5 MB or smaller",
       "upload": "Upload image"
     },
     "changePassword": {
-      "changed": "Password changed.",
+      "changed": "Password changed",
       "confirmation": "Confirm new password",
       "current": "Current password",
-      "currentIncorrect": "Current password is incorrect.",
+      "currentIncorrect": "Current password is incorrect",
       "next": "New password",
       "placeholders": {
         "confirmation": "Re-enter the new password",
@@ -747,25 +748,25 @@
       },
       "submit": "Change password",
       "title": "Change password",
-      "submitting": "Updating password…"
+      "submitting": "Updating password"
     },
     "closure": {
       "prompt": "This is not self-reversible. Type your username exactly to continue.",
       "title": "Close account"
     },
-    "copy": "Update your own details and avatar.",
+    "copy": "Update your own details and avatar",
     "devices": {
       "count": "{{count}} registered browsers",
-      "currentMissing": "This browser is not registered.",
-      "currentRegistered": "This browser is registered.",
-      "emptyDescription": "Register this browser to receive notifications.",
+      "currentMissing": "This browser is not registered",
+      "currentRegistered": "This browser is registered",
+      "emptyDescription": "Register this browser to receive notifications",
       "emptyTitle": "No devices registered",
-      "loadFailed": "Unable to load registered devices.",
+      "loadFailed": "Unable to load registered devices",
       "register": "Register browser",
-      "registerFailed": "Unable to register this browser.",
-      "registered": "This browser is now registered.",
+      "registerFailed": "Unable to register this browser",
+      "registered": "This browser is now registered",
       "title": "Notification devices",
-      "loading": "Loading devices…",
+      "loading": "Loading devices",
       "tokenLabel": "Device token",
       "currentBadge": "This browser"
     },
@@ -785,14 +786,14 @@
       "phone": "Enter phone with country code",
       "username": "Enter your username"
     },
-    "saved": "Profile updated.",
+    "saved": "Profile updated",
     "settings": "Settings",
     "title": "Profile"
   },
   "relationships": {
     "overview": "Overview",
     "children": "Child categories",
-    "loading": "Loading related records…",
+    "loading": "Loading related records",
     "empty": "No related records",
     "variant": "Variant ID",
     "salePrice": "Sale price",
@@ -803,7 +804,7 @@
     "actions": {
       "reset": "Reset changes",
       "save": "Save changes",
-      "saving": "Saving..."
+      "saving": "Saving"
     },
     "boolean": {
       "disabled": "Disabled",
@@ -811,15 +812,15 @@
     },
     "file": {
       "empty": "No file set",
-      "readOnly": "File settings are read-only until the API exposes an upload flow."
+      "readOnly": "File settings are read-only until the API exposes an upload flow"
     },
     "locales": {
       "en": "English",
       "ar": "Arabic"
     },
     "editor": {
-      "placeholder": "Write and format terms, policy, or rich content…",
-      "placeholderAr": "اكتب ونسّق المحتوى العربي…"
+      "placeholder": "Write and format terms, policy, or rich content",
+      "placeholderAr": "اكتب ونسّق المحتوى العربي"
     }
   },
   "status": {
@@ -827,7 +828,7 @@
     "inactive": "Inactive"
   },
   "table": {
-    "empty": "No data.",
+    "empty": "No data",
     "columns": {
       "id": "ID",
       "actions": "Actions",
@@ -836,14 +837,14 @@
   },
   "uploads": {
     "errors": {
-      "model": "This record type does not support direct file uploads.",
-      "empty": "Choose at least one file to upload.",
-      "batchSize": "You can upload at most 10 files at a time.",
-      "fileName": "The file name must be 255 characters or fewer.",
-      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded.",
-      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB.",
+      "model": "This record type does not support direct file uploads",
+      "empty": "Choose at least one file to upload",
+      "batchSize": "You can upload at most 10 files at a time",
+      "fileName": "The file name must be 255 characters or fewer",
+      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded",
+      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB",
       "expired": "The upload link expired before the file finished. Retry to get a new one.",
-      "cancelled": "Upload cancelled.",
+      "cancelled": "Upload cancelled",
       "storage": "The file could not be sent to storage. Please try again."
     },
     "phases": {
@@ -864,24 +865,24 @@
   },
   "validation": {
     "moneyFormat": "Amount with up to two decimal places, e.g. 25.00.",
-    "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00.",
-    "moneyZero": "Enter a non-zero amount.",
-    "beforeToday": "Enter a date before today.",
-    "e164": "Use + followed by 10 to 15 digits.",
-    "email": "Enter a valid email.",
-    "invalid": "Invalid value.",
-    "maxLength": "Use no more than the allowed number of characters.",
-    "minLength": "Use at least 6 characters.",
-    "passwordPolicy": "Use a password that meets every rule.",
-    "pattern": "Use the required format.",
-    "required": "Required.",
-    "min": "Value is below the allowed minimum.",
-    "max": "Value is above the allowed maximum.",
-    "latLngRange": "Coordinates are outside the valid range.",
-    "timezone": "Enter a valid IANA timezone.",
+    "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00",
+    "moneyZero": "Enter a non-zero amount",
+    "beforeToday": "Enter a date before today",
+    "e164": "Use + followed by 10 to 15 digits",
+    "email": "Enter a valid email",
+    "invalid": "Invalid value",
+    "maxLength": "Use no more than the allowed number of characters",
+    "minLength": "Use at least 6 characters",
+    "passwordPolicy": "Use a password that meets every rule",
+    "pattern": "Use the required format",
+    "required": "Required",
+    "min": "Value is below the allowed minimum",
+    "max": "Value is above the allowed maximum",
+    "latLngRange": "Coordinates are outside the valid range",
+    "timezone": "Enter a valid IANA timezone",
     "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab.",
-    "dateRange": "End date must be on or after the start date.",
-    "decimal": "Enter a number, using a dot for decimals."
+    "dateRange": "End date must be on or after the start date",
+    "decimal": "Enter a number, using a dot for decimals"
   },
   "workingHoursEditor": {
     "open": "Open",
@@ -890,8 +891,8 @@
     "removeSlot": "Remove range",
     "start": "Opens",
     "end": "Closes",
-    "slotRequired": "An open day needs at least one time range.",
-    "rangeInvalid": "Opening time must be before closing time.",
+    "slotRequired": "An open day needs at least one time range",
+    "rangeInvalid": "Opening time must be before closing time",
     "days": {
       "1": "Sunday",
       "2": "Monday",
@@ -901,7 +902,7 @@
       "6": "Friday",
       "7": "Saturday"
     },
-    "rangeOverlap": "Time ranges on the same day cannot overlap.",
+    "rangeOverlap": "Time ranges on the same day cannot overlap",
     "applyToOtherDays": "Apply these hours to other open days",
     "removeSlotFor": "Remove slot {{index}} for {{day}}",
     "startFor": "{{day}}, range {{index}}: opens at",
@@ -913,9 +914,9 @@
     "refresh": "Refresh",
     "retryAll": "Reload the dashboard",
     "header": {
-      "welcome": "Welcome back",
-      "greeting": "Welcome back, {{name}}",
-      "generatedAt": "Figures calculated at {{timestamp}}",
+      "welcome": "Overview",
+      "greeting": "Overview",
+      "generatedAt": "{{period}} · updated {{timestamp}}",
       "scopedTo": "Workspace: {{workspace}}"
     },
     "links": {
@@ -932,9 +933,9 @@
     },
     "widgets": {
       "retry": "Retry",
-      "unavailable": "This widget is not available right now.",
+      "unavailable": "This widget is not available right now",
       "basis": {
-        "current": "Live data — not period-scoped",
+        "current": "Current snapshot",
         "period": "Paid orders, {{period}}",
         "allOrders": "All orders, {{period}}"
       },
@@ -943,7 +944,7 @@
       },
       "empty": {
         "title": "No figures to show",
-        "description": "None of the dashboard figures are available on this workspace right now."
+        "description": "None of the dashboard figures are available on this workspace right now"
       },
       "sales": {
         "title": "Sales"
@@ -989,7 +990,7 @@
       "available": "Available",
       "threshold": "Reorder at",
       "empty": "Everything is in stock",
-      "emptyDescription": "No product is at or below its reorder point right now."
+      "emptyDescription": "No product is at or below its reorder point right now"
     }
   },
   "orders": {
@@ -1023,17 +1024,17 @@
     },
     "list": {
       "title": "Orders",
-      "loading": "Loading orders…",
+      "loading": "Loading orders",
       "error": {
         "title": "Orders could not be loaded"
       },
       "empty": {
         "title": "No orders yet",
-        "description": "Orders containing your products appear here once customers place them."
+        "description": "Orders containing your products appear here once customers place them"
       },
       "filteredEmpty": {
         "title": "No orders match these filters",
-        "description": "Try a different status, or clear the filters to see everything."
+        "description": "Try a different status, or clear the filters to see everything"
       },
       "viewOrder": "View order {{number}}"
     },
@@ -1055,27 +1056,27 @@
     },
     "filters": {
       "status": "Status",
-      "searchHint": "Searches order numbers and buyer names."
+      "searchHint": "Searches order numbers and buyer names"
     },
     "detail": {
       "title": "Order",
-      "loading": "Loading order…",
+      "loading": "Loading order",
       "error": {
         "title": "Order could not be loaded"
       },
       "notFound": {
         "title": "Order not found",
-        "description": "It may have been removed, or none of its items belong to your store."
+        "description": "It may have been removed, or none of its items belong to your store"
       },
       "backToList": "Back to orders",
       "summary": "Order summary",
       "items": "Items",
-      "noItems": "This order has no items of yours.",
+      "noItems": "This order has no items of yours",
       "shippingAddress": "Shipping address",
-      "noShippingAddress": "No shipping address on file for this order.",
+      "noShippingAddress": "No shipping address on file for this order",
       "lifecycle": "Status",
       "history": "History",
-      "noHistory": "No status changes recorded yet.",
+      "noHistory": "No status changes recorded yet",
       "fields": {
         "buyer": "Buyer",
         "placedAt": "Placed",
@@ -1084,14 +1085,14 @@
         "units": "Units"
       },
       "createShipment": {
-        "action": "Create Shipment",
-        "title": "Create Shipment",
-        "submit": "Create Shipment",
-        "success": "Shipment created.",
+        "action": "Create shipment",
+        "title": "Create shipment",
+        "submit": "Create shipment",
+        "success": "Shipment created",
         "fields": {
-          "shippingMethodId": "Shipping Method ID",
+          "shippingMethodId": "Shipping method ID",
           "carrier": "Carrier",
-          "trackingNumber": "Tracking Number",
+          "trackingNumber": "Tracking number",
           "trackingUrl": "Tracking URL"
         }
       },
@@ -1109,7 +1110,7 @@
       "units": "Units",
       "totals": "Amounts",
       "tender": "Payment tender",
-      "tenderHint": "How the customer settled the invoice — gift card and wallet credit first, the balance paid externally.",
+      "tenderHint": "How the customer settled the invoice — gift card and wallet credit first, the balance paid externally",
       "amounts": {
         "payableTotal": "Payable total",
         "giftCardTotal": "Gift card",
@@ -1118,10 +1119,10 @@
       },
       "addresses": {
         "shipping": "Shipping address",
-        "empty": "No address on file for this order."
+        "empty": "No address on file for this order"
       },
       "timeline": {
-        "empty": "No status changes recorded yet.",
+        "empty": "No status changes recorded yet",
         "systemActor": "System"
       }
     },
@@ -1157,11 +1158,11 @@
       "selectLabel": "New status",
       "selectPlaceholder": "Choose a status",
       "commentLabel": "Comment (optional)",
-      "commentPlaceholder": "Add a note about this change…",
-      "success": "Order status updated.",
-      "illegal": "That change is no longer possible from the order's current status.",
-      "none": "There is nothing to change from this status with your permissions.",
-      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again.",
+      "commentPlaceholder": "Add a note about this change",
+      "success": "Order status updated",
+      "illegal": "That change is no longer possible from the order's current status",
+      "none": "There is nothing to change from this status with your permissions",
+      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again",
       "action": "Change status",
       "dialogIntro": "Move order {{number}} to a new status. Only the moves allowed from its current status are listed.",
       "cancel": "Keep current status"
@@ -1198,17 +1199,17 @@
     },
     "list": {
       "title": "Products",
-      "loading": "Loading products...",
+      "loading": "Loading products",
       "error": {
         "title": "Products could not load"
       },
       "empty": {
         "title": "No products yet",
-        "description": "Create your first product to start building your catalog."
+        "description": "Create your first product to start building your catalog"
       },
       "filteredEmpty": {
         "title": "No products match these filters",
-        "description": "Try clearing the filters to see every product."
+        "description": "Try clearing the filters to see every product"
       },
       "actionsFor": "Actions for {{name}}"
     },
@@ -1239,22 +1240,22 @@
     },
     "submit": {
       "title": "Submit for review",
-      "prompt": "Send \"{{name}}\" to your marketplace for review? You will not be able to edit it while it is under review.",
-      "success": "Product submitted for review."
+      "prompt": "Send \"{{name}}\" to your marketplace for review? You will not be able to edit it while it is under review",
+      "success": "Product submitted for review"
     },
     "delete": {
       "title": "Delete product",
-      "prompt": "Delete \"{{name}}\"? This cannot be undone.",
-      "success": "Product deleted.",
-      "notFound": "This product was already deleted."
+      "prompt": "Delete \"{{name}}\"? This cannot be undone",
+      "success": "Product deleted",
+      "notFound": "This product was already deleted"
     },
     "form": {
       "createTitle": "Add product",
       "editTitle": "Edit product",
-      "loading": "Loading product...",
+      "loading": "Loading product",
       "save": "Save",
-      "created": "Product created.",
-      "updated": "Product updated.",
+      "created": "Product created",
+      "updated": "Product updated",
       "noStatusHint": "This form only saves a draft. Use \"Submit for review\" on the product page to send it to your marketplace.",
       "error": {
         "title": "The product could not load"
@@ -1271,7 +1272,7 @@
         "type": "Type",
         "brand": "Brand",
         "categories": "Categories",
-        "image": "Upload Image",
+        "image": "Upload image",
         "weight": "Weight",
         "weightUnit": "Weight unit",
         "width": "Width",
@@ -1282,7 +1283,7 @@
         "isFeatured": "Featured product"
       },
       "hints": {
-        "categories": "The first category you add becomes the primary category.",
+        "categories": "The first category you add becomes the primary category",
         "image": "JPG, PNG, or WEBP up to 5 MB. Replaces the current image on save.",
         "gallery": "Up to 10 images per save. JPG, PNG, WEBP up to 5 MB each."
       },
@@ -1303,15 +1304,15 @@
         "remove": "Remove image"
       },
       "errors": {
-        "imageInvalid": "That file is not a supported image or exceeds 5 MB.",
-        "tooManyImages": "You can attach up to 10 images per save."
+        "imageInvalid": "That file is not a supported image or exceeds 5 MB",
+        "tooManyImages": "You can attach up to 10 images per save"
       }
     },
     "detail": {
-      "loading": "Loading product...",
+      "loading": "Loading product",
       "notFound": {
         "title": "Product not found",
-        "description": "This product does not exist or you do not have access to it."
+        "description": "This product does not exist or you do not have access to it"
       },
       "error": {
         "title": "The product could not load"
@@ -1320,7 +1321,7 @@
       "dimensions": "Dimensions",
       "timestamps": "History",
       "variants": "Variants",
-      "variantsHint": "Variants are managed by your marketplace and shown here for reference only.",
+      "variantsHint": "Variants are managed by your marketplace and shown here for reference only",
       "featured": "Featured",
       "createdAt": "Created",
       "updatedAt": "Updated",
@@ -1349,18 +1350,18 @@
       "noVariantsHint": "Variants are created by the store team. Pricing becomes available once this product has at least one.",
       "media": {
         "title": "Gallery",
-        "hint": "Gallery images are managed by the store team and are shown here for reference only.",
+        "hint": "Gallery images are managed by the store team and are shown here for reference only",
         "primary": "Primary",
         "altMissing": "No alternative text",
         "empty": "No gallery images",
-        "emptyHint": "Only the main image has been uploaded for this product so far."
+        "emptyHint": "Only the main image has been uploaded for this product so far"
       }
     },
     "pricing": {
       "title": "Prices",
       "variantLabel": "Variant",
-      "noVariants": "This product has no variants yet, so prices cannot be added.",
-      "loading": "Loading prices…",
+      "noVariants": "This product has no variants yet, so prices cannot be added",
+      "loading": "Loading prices",
       "active": "Active",
       "inactive": "Inactive",
       "noStart": "No start date",
@@ -1370,7 +1371,7 @@
       },
       "empty": {
         "title": "No prices yet",
-        "description": "Add a price tier for this variant so it can be sold at more than the default price."
+        "description": "Add a price tier for this variant so it can be sold at more than the default price"
       },
       "type": {
         "regular": "Regular",
@@ -1392,7 +1393,7 @@
       "delete": {
         "title": "Delete price",
         "body": "The {{price}} price will be removed. This cannot be undone.",
-        "success": "Price deleted."
+        "success": "Price deleted"
       },
       "form": {
         "createTitle": "Add price",
@@ -1412,7 +1413,7 @@
     }
   },
   "vendorProfile": {
-    "title": "My Store",
+    "title": "My store",
     "tabs": {
       "profile": "Profile",
       "addresses": "Addresses",
@@ -1420,7 +1421,7 @@
       "payoutAccounts": "Payout accounts"
     },
     "form": {
-      "loading": "Loading your profile…",
+      "loading": "Loading your profile",
       "error": {
         "title": "Your profile could not be loaded"
       },
@@ -1435,21 +1436,21 @@
         "website": "Website",
         "logo": "Logo"
       },
-      "logoHint": "JPG, PNG, SVG or WebP, up to 15 MB.",
+      "logoHint": "JPG, PNG, SVG or WebP, up to 15 MB",
       "actions": {
         "save": "Save changes"
       },
-      "updated": "Profile updated."
+      "updated": "Profile updated"
     },
     "addresses": {
       "title": "Addresses",
-      "loading": "Loading addresses…",
+      "loading": "Loading addresses",
       "error": {
         "title": "Addresses could not be loaded"
       },
       "empty": {
         "title": "No addresses yet",
-        "description": "Add a legal, warehouse, office or returns address for your store."
+        "description": "Add a legal, warehouse, office or returns address for your store"
       },
       "columns": {
         "type": "Type",
@@ -1471,7 +1472,7 @@
       "delete": {
         "title": "Delete address",
         "body": "This address will be removed from your store. This cannot be undone.",
-        "success": "Address deleted."
+        "success": "Address deleted"
       },
       "form": {
         "createTitle": "Add address",
@@ -1490,13 +1491,13 @@
     },
     "documents": {
       "title": "Documents",
-      "loading": "Loading documents…",
+      "loading": "Loading documents",
       "error": {
         "title": "Documents could not be loaded"
       },
       "empty": {
         "title": "No documents yet",
-        "description": "Upload a trade license, tax certificate or other verification document."
+        "description": "Upload a trade license, tax certificate or other verification document"
       },
       "columns": {
         "type": "Type",
@@ -1526,7 +1527,7 @@
           "type": "Document type",
           "file": "File"
         },
-        "fileHint": "{{formats}} up to {{maxSize}}.",
+        "fileHint": "{{formats}} up to {{maxSize}}",
         "dropPrompt": "Drop the document here, or click to browse"
       },
       "previewUnavailable": "File unavailable",
@@ -1534,13 +1535,13 @@
     },
     "payoutAccounts": {
       "title": "Payout accounts",
-      "loading": "Loading payout accounts…",
+      "loading": "Loading payout accounts",
       "error": {
         "title": "Payout accounts could not be loaded"
       },
       "empty": {
         "title": "No payout accounts yet",
-        "description": "Add a payout account so this marketplace can pay out your earnings."
+        "description": "Add a payout account so this marketplace can pay out your earnings"
       },
       "columns": {
         "provider": "Provider",
@@ -1557,7 +1558,7 @@
       "delete": {
         "title": "Delete payout account",
         "body": "The {{provider}} payout account will be removed. This cannot be undone.",
-        "success": "Payout account deleted."
+        "success": "Payout account deleted"
       },
       "form": {
         "createTitle": "Add payout account",
@@ -1567,14 +1568,14 @@
           "externalAccountReference": "Account reference",
           "verified": "Verification status"
         },
-        "verifiedHint": "Verification is reviewed and set by the marketplace — it cannot be changed here.",
+        "verifiedHint": "Verification is reviewed and set by the marketplace — it cannot be changed here",
         "actions": {
           "save": "Save payout account"
         }
       }
     },
     "shell": {
-      "loading": "Loading your store…",
+      "loading": "Loading your store",
       "active": "Active",
       "inactive": "Inactive",
       "error": {
@@ -1602,18 +1603,18 @@
     "title": "Inventory",
     "list": {
       "title": "Stock balances",
-      "loading": "Loading stock balances…",
+      "loading": "Loading stock balances",
       "newAdjustment": "New adjustment",
       "error": {
         "title": "Couldn't load stock balances"
       },
       "empty": {
         "title": "No stock balances yet",
-        "description": "Stock balances appear here once your products have variants with recorded quantities."
+        "description": "Stock balances appear here once your products have variants with recorded quantities"
       },
       "filteredEmpty": {
         "title": "No matching balances",
-        "description": "Try clearing filters or searching for something else."
+        "description": "Try clearing filters or searching for something else"
       },
       "columns": {
         "variant": "Variant",
@@ -1641,7 +1642,7 @@
       "addRow": "Add row",
       "removeRow": "Remove row {{index}}",
       "save": "Post adjustment",
-      "success": "Adjustment posted.",
+      "success": "Adjustment posted",
       "fields": {
         "reason": "Reason",
         "notes": "Notes",
@@ -1652,7 +1653,7 @@
         "quantityChange": "Positive to add stock, negative to remove it. Cannot be zero."
       },
       "validation": {
-        "quantityNonZero": "Quantity change cannot be zero."
+        "quantityNonZero": "Quantity change cannot be zero"
       }
     }
   },
@@ -1661,17 +1662,17 @@
     "emptyValue": "—",
     "list": {
       "title": "Returns",
-      "loading": "Loading returns…",
+      "loading": "Loading returns",
       "error": {
         "title": "Couldn't load returns"
       },
       "empty": {
         "title": "No returns yet",
-        "description": "Returns opened by customers on your orders will show up here."
+        "description": "Returns opened by customers on your orders will show up here"
       },
       "filteredEmpty": {
         "title": "No returns match your filters",
-        "description": "Try clearing filters to see every return."
+        "description": "Try clearing filters to see every return"
       },
       "columns": {
         "number": "Return #",
@@ -1687,7 +1688,7 @@
     },
     "filters": {
       "status": "Status",
-      "searchHint": "Matches the return number only."
+      "searchHint": "Matches the return number only"
     },
     "statuses": {
       "1": "Pending",
@@ -1703,18 +1704,18 @@
     },
     "detail": {
       "title": "Return",
-      "loading": "Loading return…",
+      "loading": "Loading return",
       "error": {
         "title": "Couldn't load this return"
       },
       "notFound": {
         "title": "Return not found",
-        "description": "This return doesn't exist or isn't one of yours."
+        "description": "This return doesn't exist or isn't one of yours"
       },
       "backToList": "Back to returns",
       "summary": "Summary",
       "items": "Lines",
-      "noItems": "This return has no lines on your account.",
+      "noItems": "This return has no lines on your account",
       "itemLabel": "Order item #{{orderItemId}}",
       "orderSubtitle": "Order #{{orderId}}",
       "fields": {
@@ -1748,7 +1749,7 @@
       "confirmTitle": "Submit inspection?",
       "confirmBody": "This records your condition, restock and recommendation notes for the tenant admin. It will not change this return's status.",
       "confirm": "Submit inspection",
-      "success": "Inspection submitted.",
+      "success": "Inspection submitted",
       "fields": {
         "condition": "Condition",
         "restock": "Restockable?",
@@ -1767,17 +1768,17 @@
     "emptyValue": "—",
     "list": {
       "title": "Refunds",
-      "loading": "Loading refunds…",
+      "loading": "Loading refunds",
       "error": {
         "title": "Couldn't load refunds"
       },
       "empty": {
         "title": "No refunds yet",
-        "description": "Refunds that include your items will show up here."
+        "description": "Refunds that include your items will show up here"
       },
       "filteredEmpty": {
         "title": "No refunds match your filters",
-        "description": "Try clearing filters to see every refund."
+        "description": "Try clearing filters to see every refund"
       },
       "viewForAmount": "Open this refund to see your amount"
     },
@@ -1790,11 +1791,11 @@
     },
     "filters": {
       "status": "Status",
-      "searchHint": "Matches the order number only."
+      "searchHint": "Matches the order number only"
     },
     "statuses": {
       "1": "Pending",
-      "2": "Manual Pending",
+      "2": "Manual pending",
       "3": "Succeeded",
       "4": "Failed"
     },
@@ -1804,22 +1805,22 @@
     "detail": {
       "title": "Refund",
       "titleWithId": "Refund #{{id}}",
-      "loading": "Loading refund…",
+      "loading": "Loading refund",
       "error": {
         "title": "Couldn't load this refund"
       },
       "notFound": {
         "title": "Refund not found",
-        "description": "This refund doesn't exist or doesn't include any of your items."
+        "description": "This refund doesn't exist or doesn't include any of your items"
       },
       "backToList": "Back to refunds",
       "amount": "Amount",
-      "vendorAmountHint": "Your amount — the part of this refund that covers your items.",
-      "vendorAmountUnavailable": "Your amount isn't available.",
+      "vendorAmountHint": "Your amount — the part of this refund that covers your items",
+      "vendorAmountUnavailable": "Your amount isn't available",
       "orderTotal": "Order total (all vendors): {{amount}}",
       "summary": "Summary",
       "items": "Lines",
-      "noItems": "This refund has no lines on your account.",
+      "noItems": "This refund has no lines on your account",
       "orderSubtitle": "Order #{{orderId}}",
       "fields": {
         "paymentId": "Payment #",
@@ -1840,17 +1841,17 @@
     "emptyValue": "—",
     "list": {
       "title": "Shipments",
-      "loading": "Loading shipments…",
+      "loading": "Loading shipments",
       "error": {
         "title": "Couldn't load shipments"
       },
       "filteredEmpty": {
         "title": "No shipments match your filters",
-        "description": "Try clearing filters to see all shipments."
+        "description": "Try clearing filters to see all shipments"
       },
       "empty": {
         "title": "No shipments yet",
-        "description": "Shipments you create from an order will appear here."
+        "description": "Shipments you create from an order will appear here"
       }
     },
     "filters": {
@@ -1862,16 +1863,16 @@
       "2": "Picked",
       "3": "Packed",
       "4": "Dispatched",
-      "5": "In Transit",
+      "5": "In transit",
       "6": "Delivered",
       "7": "Returned"
     },
     "columns": {
       "order": "Order",
       "carrier": "Carrier",
-      "trackingNumber": "Tracking Number",
+      "trackingNumber": "Tracking number",
       "status": "Status",
-      "shippedAt": "Shipped At"
+      "shippedAt": "Shipped at"
     },
     "actions": {
       "view": "View"
@@ -1879,86 +1880,86 @@
     "detail": {
       "title": "Shipment",
       "titleWithId": "Shipment #{{id}}",
-      "loading": "Loading shipment…",
+      "loading": "Loading shipment",
       "notFound": {
         "title": "Shipment not found",
-        "description": "This shipment doesn't exist or you don't have access to it."
+        "description": "This shipment doesn't exist or you don't have access to it"
       },
-      "backToList": "Back to Shipments",
+      "backToList": "Back to shipments",
       "error": {
         "title": "Couldn't load this shipment"
       },
-      "summary": "Shipment Details",
+      "summary": "Shipment details",
       "fields": {
         "carrier": "Carrier",
-        "trackingNumber": "Tracking Number",
+        "trackingNumber": "Tracking number",
         "trackingUrl": "Tracking URL",
-        "method": "Shipping Method",
-        "shippedAt": "Shipped At",
-        "deliveredAt": "Delivered At"
+        "method": "Shipping method",
+        "shippedAt": "Shipped at",
+        "deliveredAt": "Delivered at"
       },
       "tracking": {
-        "title": "Update Tracking",
+        "title": "Update tracking",
         "hint": "Update the carrier and tracking details for this shipment. This does not add a timeline event.",
         "fields": {
           "carrier": "Carrier",
-          "trackingNumber": "Tracking Number",
+          "trackingNumber": "Tracking number",
           "trackingUrl": "Tracking URL"
         },
-        "submit": "Save Tracking",
-        "success": "Tracking info updated."
+        "submit": "Save tracking",
+        "success": "Tracking info updated"
       },
       "events": {
-        "title": "Add Timeline Event",
+        "title": "Add timeline event",
         "hint": "Add an event to this shipment's timeline. Choosing a status here will also update the shipment's current status.",
         "fields": {
           "status": "Status",
           "location": "Location",
-          "occurredAt": "Occurred At",
+          "occurredAt": "Occurred at",
           "description": "Description"
         },
-        "submit": "Add Event",
-        "success": "Event added."
+        "submit": "Add event",
+        "success": "Event added"
       },
       "timeline": "Timeline",
-      "noEvents": "No events recorded yet."
+      "noEvents": "No events recorded yet"
     }
   },
   "shippingLabels": {
-    "title": "Shipping Labels",
-    "loading": "Loading labels…",
+    "title": "Shipping labels",
+    "loading": "Loading labels",
     "emptyValue": "—",
     "error": {
       "title": "Couldn't load labels"
     },
     "empty": {
       "title": "No labels yet",
-      "description": "Upload or purchase a label for this shipment."
+      "description": "Upload or purchase a label for this shipment"
     },
     "columns": {
       "provider": "Provider",
-      "trackingNumber": "Tracking Number",
+      "trackingNumber": "Tracking number",
       "label": "Label"
     },
     "actions": {
-      "upload": "Upload / Purchase Label",
+      "upload": "Upload / purchase label",
       "download": "Download"
     },
     "form": {
-      "title": "Upload / Purchase Label",
+      "title": "Upload / purchase label",
       "fields": {
         "providerId": "Provider ID",
-        "trackingNumber": "Tracking Number",
-        "file": "Label File"
+        "trackingNumber": "Tracking number",
+        "file": "Label file"
       },
-      "providerIdHint": "Enter the numeric ID of the shipping provider.",
+      "providerIdHint": "Enter the numeric ID of the shipping provider",
       "actions": {
         "upload": "Upload"
       },
-      "purchaseDisabled": "Label purchase is disabled for this provider by the marketplace.",
+      "purchaseDisabled": "Label purchase is disabled for this provider by the marketplace",
       "errors": {
-        "invalidType": "Only PDF, ZPL, PNG or JPG files are allowed.",
-        "tooLarge": "The file must be 10 MB or smaller."
+        "invalidType": "Only PDF, ZPL, PNG or JPG files are allowed",
+        "tooLarge": "The file must be 10 MB or smaller"
       },
       "dropPrompt": "Drop the label file here, or click to browse"
     }
@@ -1983,17 +1984,17 @@
     },
     "list": {
       "title": "Staff",
-      "loading": "Loading staff…",
+      "loading": "Loading staff",
       "error": {
         "title": "Couldn't load staff"
       },
       "filteredEmpty": {
         "title": "No staff match your filters",
-        "description": "Try adjusting or clearing the filters."
+        "description": "Try adjusting or clearing the filters"
       },
       "empty": {
         "title": "No staff yet",
-        "description": "Create the first staff member or send an invite."
+        "description": "Create the first staff member or send an invite"
       },
       "actionsFor": "Actions for {{name}}"
     },
@@ -2010,13 +2011,13 @@
     "form": {
       "createTitle": "Add staff member",
       "editTitle": "Edit staff member",
-      "loading": "Loading…",
+      "loading": "Loading",
       "error": {
         "title": "Couldn't load this staff member"
       },
       "save": "Save",
-      "created": "Staff member created.",
-      "updated": "Staff member updated.",
+      "created": "Staff member created",
+      "updated": "Staff member updated",
       "sections": {
         "account": "Account",
         "profile": "Profile",
@@ -2055,13 +2056,13 @@
       }
     },
     "detail": {
-      "loading": "Loading…",
+      "loading": "Loading",
       "overview": "Overview",
       "createdAt": "Created",
       "owner": "Owner",
       "notFound": {
         "title": "Staff member not found",
-        "description": "It may have been removed."
+        "description": "It may have been removed"
       },
       "error": {
         "title": "Couldn't load this staff member"
@@ -2072,23 +2073,23 @@
       "account": "Account",
       "updatedAt": "Updated",
       "rolePermissions": "Role permissions",
-      "roleAllAccess": "This role has full access to the store."
+      "roleAllAccess": "This role has full access to the store"
     },
     "activate": {
       "title": "Activate staff member",
       "prompt": "Activate {{name}}?",
-      "success": "Staff member activated."
+      "success": "Staff member activated"
     },
     "deactivate": {
       "title": "Deactivate staff member",
       "prompt": "Deactivate {{name}}?",
-      "success": "Staff member deactivated."
+      "success": "Staff member deactivated"
     },
     "delete": {
       "title": "Delete staff member",
-      "prompt": "Delete {{name}}? This cannot be undone.",
-      "success": "Staff member deleted.",
-      "notFound": "That staff member was already removed."
+      "prompt": "Delete {{name}}? This cannot be undone",
+      "success": "Staff member deleted",
+      "notFound": "That staff member was already removed"
     },
     "import": {
       "title": "Import staff"
@@ -2098,17 +2099,17 @@
       "backToStaff": "Back to staff",
       "list": {
         "title": "Staff invites",
-        "loading": "Loading invites…",
+        "loading": "Loading invites",
         "error": {
           "title": "Couldn't load invites"
         },
         "empty": {
           "title": "No invites yet",
-          "description": "Send your first staff invite."
+          "description": "Send your first staff invite"
         },
         "filteredEmpty": {
           "title": "No invites match your filters",
-          "description": "Try adjusting or clearing the filters."
+          "description": "Try adjusting or clearing the filters"
         }
       },
       "form": {
@@ -2116,7 +2117,7 @@
         "email": "Email",
         "role": "Role",
         "submit": "Send invite",
-        "success": "Invite sent."
+        "success": "Invite sent"
       },
       "filters": {
         "status": "Status"
@@ -2139,28 +2140,28 @@
       "resend": {
         "title": "Resend invite",
         "prompt": "Resend the invite to {{email}}?",
-        "success": "Invite resent."
+        "success": "Invite resent"
       },
       "revoke": {
         "title": "Revoke invite",
         "prompt": "Revoke the invite to {{email}}?",
-        "success": "Invite revoked."
+        "success": "Invite revoked"
       }
     },
     "acceptInvite": {
       "title": "Accept your invite",
-      "subtitle": "Set your name and password to join the team.",
+      "subtitle": "Set your name and password to join the team",
       "fields": {
         "name": "Name",
         "password": "Password",
         "passwordConfirmation": "Confirm password"
       },
       "submit": "Create account",
-      "submitting": "Creating account…",
-      "success": "Your account is ready — sign in to continue.",
+      "submitting": "Creating account",
+      "success": "Your account is ready — sign in to continue",
       "errors": {
-        "missingToken": "This invite link is missing its token.",
-        "invalidToken": "This invite link is invalid or has already been used."
+        "missingToken": "This invite link is missing its token",
+        "invalidToken": "This invite link is invalid or has already been used"
       }
     },
     "title": "Staff"
@@ -2174,18 +2175,18 @@
     },
     "list": {
       "title": "Roles",
-      "loading": "Loading roles…",
+      "loading": "Loading roles",
       "error": {
         "title": "Couldn't load roles"
       },
       "empty": {
         "title": "No roles yet",
-        "description": "Create your first role."
+        "description": "Create your first role"
       },
       "actionsFor": "Actions for {{name}}",
       "filteredEmpty": {
         "title": "No roles match your search",
-        "description": "Try a different search term or clear it."
+        "description": "Try a different search term or clear it"
       }
     },
     "actions": {
@@ -2198,13 +2199,13 @@
     "form": {
       "createTitle": "Add role",
       "editTitle": "Edit role",
-      "loading": "Loading…",
+      "loading": "Loading",
       "error": {
         "title": "Couldn't load this role"
       },
       "save": "Save",
-      "created": "Role created.",
-      "updated": "Role updated.",
+      "created": "Role created",
+      "updated": "Role updated",
       "locales": {
         "en": "English",
         "ar": "Arabic"
@@ -2224,12 +2225,12 @@
       "custom": "Custom"
     },
     "detail": {
-      "loading": "Loading…",
+      "loading": "Loading",
       "overview": "Overview",
       "permissions": "Granted permissions",
       "notFound": {
         "title": "Role not found",
-        "description": "It may have been removed."
+        "description": "It may have been removed"
       },
       "error": {
         "title": "Couldn't load this role"
@@ -2238,11 +2239,11 @@
     },
     "delete": {
       "title": "Delete role",
-      "prompt": "Delete {{name}}? This cannot be undone.",
-      "success": "Role deleted.",
-      "notFound": "That role was already removed.",
+      "prompt": "Delete {{name}}? This cannot be undone",
+      "success": "Role deleted",
+      "notFound": "That role was already removed",
       "errors": {
-        "hasAssignedStaff": "This role can't be deleted while staff are still assigned to it."
+        "hasAssignedStaff": "This role can't be deleted while staff are still assigned to it"
       }
     },
     "title": "Roles"
@@ -2252,11 +2253,11 @@
     "emptyValue": "—",
     "columns": {
       "order": "Order",
-      "gross": "Gross Amount",
+      "gross": "Gross amount",
       "commission": "Commission",
       "percentage": "Rate",
       "status": "Status",
-      "capturedAt": "Captured At",
+      "capturedAt": "Captured at",
       "product": "Product"
     },
     "filters": {
@@ -2269,13 +2270,13 @@
       "4": "Reversed"
     },
     "resolutionSources": {
-      "product_rule": "Product Rule",
-      "category_rule": "Category Rule",
-      "vendor_rule": "Vendor Rule",
-      "tenant_rule": "Tenant Rule",
-      "vendor_contract": "Vendor Contract",
-      "platform_default": "Platform Default",
-      "config_default": "Config Default"
+      "product_rule": "Product rule",
+      "category_rule": "Category rule",
+      "vendor_rule": "Vendor rule",
+      "tenant_rule": "Tenant rule",
+      "vendor_contract": "Vendor contract",
+      "platform_default": "Platform default",
+      "config_default": "Config default"
     },
     "adjustmentTypes": {
       "1": "Refund",
@@ -2289,23 +2290,23 @@
     },
     "list": {
       "title": "Commissions",
-      "loading": "Loading commissions…",
+      "loading": "Loading commissions",
       "error": {
         "title": "Couldn't load commissions"
       },
       "empty": {
         "title": "No commissions yet",
-        "description": "Commissions captured on your order lines will appear here."
+        "description": "Commissions captured on your order lines will appear here"
       },
       "filteredEmpty": {
         "title": "No commissions match your filters",
-        "description": "Try clearing your filters to see every commission."
+        "description": "Try clearing your filters to see every commission"
       }
     },
     "detail": {
       "title": "Commission",
       "titleWithId": "Commission #{{id}}",
-      "loading": "Loading commission…",
+      "loading": "Loading commission",
       "orderSubtitle": "Order #{{orderId}}",
       "backToList": "Back to commissions",
       "amount": "Amount",
@@ -2315,13 +2316,13 @@
       "summary": "Summary",
       "adjustmentsHeading": "Adjustments",
       "fields": {
-        "orderItemId": "Order Item",
-        "resolutionSource": "Resolution Source",
-        "settledAt": "Settled At"
+        "orderItemId": "Order item",
+        "resolutionSource": "Resolution source",
+        "settledAt": "Settled at"
       },
       "notFound": {
         "title": "Commission not found",
-        "description": "This commission doesn't exist or isn't one of yours."
+        "description": "This commission doesn't exist or isn't one of yours"
       },
       "error": {
         "title": "Couldn't load this commission"
@@ -2329,14 +2330,14 @@
       "orderSubtitleNamed": "Order {{orderNumber}}"
     },
     "adjustments": {
-      "title": "Commission Adjustments",
-      "loading": "Loading adjustments…",
+      "title": "Commission adjustments",
+      "loading": "Loading adjustments",
       "columns": {
         "type": "Type",
         "amount": "Amount",
         "reason": "Reason",
-        "orderItem": "Order Item",
-        "recordedAt": "Recorded At",
+        "orderItem": "Order item",
+        "recordedAt": "Recorded at",
         "order": "Order",
         "refund": "Refund"
       },
@@ -2348,11 +2349,11 @@
       },
       "empty": {
         "title": "No adjustments",
-        "description": "No manual or system adjustments have been recorded against this commission."
+        "description": "No manual or system adjustments have been recorded against this commission"
       },
       "filteredEmpty": {
         "title": "No adjustments match your filters",
-        "description": "Try clearing your filters to see every adjustment."
+        "description": "Try clearing your filters to see every adjustment"
       }
     }
   },
@@ -2361,17 +2362,17 @@
     "emptyValue": "—",
     "list": {
       "title": "Settlements",
-      "loading": "Loading settlements…",
+      "loading": "Loading settlements",
       "error": {
         "title": "Couldn't load settlements"
       },
       "empty": {
         "title": "No settlements yet",
-        "description": "Settlement statements will appear here once one is generated for you."
+        "description": "Settlement statements will appear here once one is generated for you"
       },
       "filteredEmpty": {
         "title": "No settlements match your filters",
-        "description": "Try clearing a filter or searching for something else."
+        "description": "Try clearing a filter or searching for something else"
       }
     },
     "columns": {
@@ -2400,23 +2401,23 @@
     "export": {
       "action": "Export statement",
       "title": "Export statement",
-      "description": "Generate a downloadable statement for a currency and date range.",
+      "description": "Generate a downloadable statement for a currency and date range",
       "fields": {
         "currency": "Currency",
         "currencyPlaceholder": "Select a currency",
         "from": "From",
         "to": "To"
       },
-      "notifyHint": "You'll be notified once your statement is ready.",
+      "notifyHint": "You'll be notified once your statement is ready",
       "submit": "Export",
-      "success": "Your export has been queued."
+      "success": "Your export has been queued"
     },
     "detail": {
       "title": "Settlement",
-      "loading": "Loading settlement…",
+      "loading": "Loading settlement",
       "notFound": {
         "title": "Settlement not found",
-        "description": "This settlement doesn't exist or you don't have access to it."
+        "description": "This settlement doesn't exist or you don't have access to it"
       },
       "error": {
         "title": "Couldn't load this settlement"
@@ -2437,12 +2438,12 @@
       "lines": "Line items",
       "noLines": {
         "title": "No line items",
-        "description": "This statement has no recorded lines yet."
+        "description": "This statement has no recorded lines yet"
       },
       "payouts": "Payouts",
       "noPayouts": {
         "title": "No payouts yet",
-        "description": "No payout has been issued for this settlement yet."
+        "description": "No payout has been issued for this settlement yet"
       }
     },
     "lines": {
@@ -2461,17 +2462,17 @@
       "title": "Payouts",
       "list": {
         "title": "Payouts",
-        "loading": "Loading payouts…",
+        "loading": "Loading payouts",
         "error": {
           "title": "Couldn't load payouts"
         },
         "empty": {
           "title": "No payouts yet",
-          "description": "Payouts will appear here once one is issued to you."
+          "description": "Payouts will appear here once one is issued to you"
         },
         "filteredEmpty": {
           "title": "No payouts match your filters",
-          "description": "Try clearing a filter or searching for something else."
+          "description": "Try clearing a filter or searching for something else"
         },
         "searchHint": "Search by payout number"
       },
@@ -2500,10 +2501,10 @@
       },
       "detail": {
         "title": "Payout",
-        "loading": "Loading payout…",
+        "loading": "Loading payout",
         "notFound": {
           "title": "Payout not found",
-          "description": "This payout doesn't exist or you don't have access to it."
+          "description": "This payout doesn't exist or you don't have access to it"
         },
         "error": {
           "title": "Couldn't load this payout"
@@ -2521,8 +2522,8 @@
           "transferReference": "Transfer reference"
         },
         "destination": "Destination",
-        "destinationHint": "Destination details are masked for security.",
-        "destinationUnavailable": "No destination details available."
+        "destinationHint": "Destination details are masked for security",
+        "destinationUnavailable": "No destination details available"
       }
     }
   },
@@ -2531,17 +2532,17 @@
     "emptyValue": "—",
     "list": {
       "title": "Invoices",
-      "loading": "Loading invoices…",
+      "loading": "Loading invoices",
       "error": {
         "title": "Couldn't load invoices"
       },
       "empty": {
         "title": "No invoices yet",
-        "description": "Invoices covering your products will appear here once issued."
+        "description": "Invoices covering your products will appear here once issued"
       },
       "filteredEmpty": {
         "title": "No invoices match your filters",
-        "description": "Try adjusting or clearing your filters."
+        "description": "Try adjusting or clearing your filters"
       },
       "columns": {
         "invoiceNumber": "Invoice #",
@@ -2574,7 +2575,7 @@
       "backToList": "Back to invoices",
       "buyerSection": "Buyer",
       "itemsSection": "Items",
-      "noItems": "No line items.",
+      "noItems": "No line items",
       "columns": {
         "sku": "SKU",
         "name": "Item",
@@ -2588,7 +2589,7 @@
       "dueAt": "Due",
       "paidAt": "Paid",
       "viewOrder": "View order",
-      "readOnly": "Invoices are system-generated and read-only.",
+      "readOnly": "Invoices are system-generated and read-only",
       "details": "References & dates",
       "summaryCard": "Invoice summary",
       "customer": "Customer",
@@ -2608,7 +2609,7 @@
       },
       "orders": {
         "title": "Orders in this purchase",
-        "hint": "This invoice covers this order from your store.",
+        "hint": "This invoice covers this order from your store",
         "orderNumber": "Order",
         "status": "Status",
         "shippingStatus": "Shipping",
@@ -2616,7 +2617,7 @@
         "tax": "Tax",
         "shipping": "Shipping",
         "grandTotal": "Order total",
-        "empty": "No order is attached to this invoice."
+        "empty": "No order is attached to this invoice"
       },
       "totals": {
         "title": "Invoice totals",
@@ -2624,13 +2625,13 @@
         "yourDiscount": "Your line discounts",
         "yourTax": "Your tax",
         "dueAmount": "Due amount",
-        "dueNote": "For the whole invoice, all vendors."
+        "dueNote": "For the whole invoice, all vendors"
       },
       "snapshots": {
         "billing": "Bill to (buyer)",
         "issuer": "Bill from (issuer)",
-        "hint": "Values frozen when the invoice was issued.",
-        "empty": "Nothing recorded."
+        "hint": "Values frozen when the invoice was issued",
+        "empty": "Nothing recorded"
       },
       "tabs": {
         "snapshots": "Snapshots"
@@ -2659,8 +2660,8 @@
     "pdf": {
       "ready": "PDF ready",
       "pending": "PDF pending",
-      "hint": "Generated by the platform when issued.",
-      "printToPdf": "Choose “Save as PDF” in the print dialog to download this invoice."
+      "hint": "Generated by the platform when issued",
+      "printToPdf": "Choose “Save as PDF” in the print dialog to download this invoice"
     }
   },
   "reviews": {
@@ -2699,7 +2700,7 @@
       "verified": "Purchase",
       "verifiedOnly": "Verified purchases",
       "unverifiedOnly": "Unverified",
-      "searchHint": "Searches the title and body.",
+      "searchHint": "Searches the title and body",
       "replied": "Reply",
       "repliedOnly": "Replied",
       "awaitingReplyOnly": "Awaiting reply"
@@ -2710,22 +2711,22 @@
     },
     "list": {
       "title": "Reviews",
-      "loading": "Loading reviews…",
+      "loading": "Loading reviews",
       "error": {
         "title": "Reviews unavailable"
       },
       "empty": {
         "title": "No reviews yet",
-        "description": "Reviews shoppers leave on your products appear here."
+        "description": "Reviews shoppers leave on your products appear here"
       },
       "filteredEmpty": {
         "title": "No matching reviews",
-        "description": "No review matches the current filters."
+        "description": "No review matches the current filters"
       }
     },
     "detail": {
       "title": "Review",
-      "loading": "Loading the review…",
+      "loading": "Loading the review",
       "error": {
         "title": "Review unavailable"
       },
@@ -2739,12 +2740,12 @@
     },
     "notFound": {
       "title": "Review not found",
-      "description": "This review does not exist, or it belongs to another vendor."
+      "description": "This review does not exist, or it belongs to another vendor"
     },
     "respond": {
       "description": "Post one public reply to this review. Once posted, it cannot be edited or removed — there is no edit/delete route for a reply.",
       "confirm": "Post reply",
-      "success": "Reply posted."
+      "success": "Reply posted"
     },
     "questions": {
       "title": "Product questions",
@@ -2754,24 +2755,24 @@
         "answered": "Answer"
       },
       "filters": {
-        "searchHint": "Searches the question text.",
+        "searchHint": "Searches the question text",
         "answered": "Answer",
         "answeredOnly": "Answered",
         "awaitingAnswerOnly": "Awaiting answer"
       },
       "list": {
         "title": "Product questions",
-        "loading": "Loading questions…",
+        "loading": "Loading questions",
         "error": {
           "title": "Questions unavailable"
         },
         "empty": {
           "title": "No questions yet",
-          "description": "Questions shoppers ask on your products appear here."
+          "description": "Questions shoppers ask on your products appear here"
         },
         "filteredEmpty": {
           "title": "No matching questions",
-          "description": "No question matches the current filters."
+          "description": "No question matches the current filters"
         }
       },
       "actions": {
@@ -2782,7 +2783,7 @@
       },
       "detail": {
         "title": "Question",
-        "loading": "Loading the question…",
+        "loading": "Loading the question",
         "error": {
           "title": "Question unavailable"
         },
@@ -2790,13 +2791,13 @@
       },
       "notFound": {
         "title": "Question not found",
-        "description": "This question does not exist, or it belongs to another vendor."
+        "description": "This question does not exist, or it belongs to another vendor"
       },
       "answer": {
         "title": "Your answer",
-        "description": "Post your answer to this question.",
+        "description": "Post your answer to this question",
         "confirm": "Post answer",
-        "success": "Answer posted."
+        "success": "Answer posted"
       },
       "answered": "Answered",
       "awaitingAnswer": "Awaiting answer"
@@ -2806,11 +2807,11 @@
   },
   "reports": {
     "title": "Reports",
-    "loading": "Loading report…",
-    "periodHint": "The period must match a generated snapshot exactly.",
+    "loading": "Loading report",
+    "periodHint": "The period must match a generated snapshot exactly",
     "emptyValue": "—",
     "coverage": "Coverage:",
-    "emptySection": "No rows in this section.",
+    "emptySection": "No rows in this section",
     "otherData": "Other data",
     "fields": {
       "type": "Report type",
@@ -2843,20 +2844,20 @@
       "title": "Couldn't load this report"
     },
     "errors": {
-      "range": "Enter a valid date range: both dates must be in YYYY-MM-DD format and the start date must not be after the end date."
+      "range": "Enter a valid date range: both dates must be in YYYY-MM-DD format and the start date must not be after the end date"
     },
     "export": {
       "action": "Export",
       "timeout": "The export is taking longer than expected. Try again in a few minutes.",
-      "ready": "Your export is ready to download.",
+      "ready": "Your export is ready to download",
       "failed": "The export failed. Please try again.",
-      "expired": "This export link has expired.",
+      "expired": "This export link has expired",
       "download": "Download file",
       "status": {
-        "queued": "Export queued…",
-        "processing": "Export processing…",
-        "ready": "Export ready.",
-        "failed": "Export failed."
+        "queued": "Export queued",
+        "processing": "Export processing",
+        "ready": "Export ready",
+        "failed": "Export failed"
       }
     },
     "metrics": {
@@ -2929,18 +2930,18 @@
     },
     "list": {
       "title": "Tax rates",
-      "loading": "Loading tax rates…",
+      "loading": "Loading tax rates",
       "error": {
         "title": "Tax rates unavailable"
       },
       "empty": {
         "title": "No tax rates yet",
-        "description": "Tax rates configured for your tenant appear here."
+        "description": "Tax rates configured for your tenant appear here"
       }
     },
     "detail": {
       "title": "Tax rate",
-      "loading": "Loading the tax rate…",
+      "loading": "Loading the tax rate",
       "summary": "Summary",
       "error": {
         "title": "Tax rate unavailable"
@@ -2948,37 +2949,37 @@
     },
     "notFound": {
       "title": "Tax rate not found",
-      "description": "This tax rate does not exist, or it belongs to another tenant."
+      "description": "This tax rate does not exist, or it belongs to another tenant"
     }
   },
   "faqs": {
     "title": "Help / FAQs",
     "uncategorized": "Uncategorized",
     "list": {
-      "loading": "Loading FAQs…",
-      "categoriesUnavailable": "Category names could not be loaded, so some questions are grouped under \"Uncategorized\".",
+      "loading": "Loading FAQs",
+      "categoriesUnavailable": "Category names could not be loaded, so some questions are grouped under \"Uncategorized\"",
       "capped": "Showing the first {{shown}} of {{total}} questions. Narrow your search with your marketplace administrator to see the rest.",
       "error": {
         "title": "FAQs unavailable"
       },
       "empty": {
         "title": "No FAQs yet",
-        "description": "Frequently asked questions for your store appear here."
+        "description": "Frequently asked questions for your store appear here"
       }
     }
   },
   "coreConfig": {
     "title": "Store configuration",
-    "loading": "Loading store configuration…",
+    "loading": "Loading store configuration",
     "sectionErrorDescription": "This section could not be loaded. It may need a permission you don't have, or the request failed.",
-    "capped": "Showing the first {{shown}} of {{total}} entries.",
+    "capped": "Showing the first {{shown}} of {{total}} entries",
     "error": {
       "title": "Store configuration unavailable"
     },
     "configs": {
       "title": "Storefront settings",
-      "empty": "No storefront settings are configured yet.",
-      "sectionError": "You don't have permission to view storefront settings.",
+      "empty": "No storefront settings are configured yet",
+      "sectionError": "You don't have permission to view storefront settings",
       "columns": {
         "key": "Key",
         "value": "Value",
@@ -3003,8 +3004,8 @@
     },
     "colors": {
       "title": "Colors",
-      "empty": "No colors are available yet.",
-      "sectionError": "You don't have permission to view colors.",
+      "empty": "No colors are available yet",
+      "sectionError": "You don't have permission to view colors",
       "columns": {
         "code": "Code",
         "title": "Title"
@@ -3012,8 +3013,8 @@
     },
     "tags": {
       "title": "Tags",
-      "empty": "No tags are available yet.",
-      "sectionError": "You don't have permission to view tags.",
+      "empty": "No tags are available yet",
+      "sectionError": "You don't have permission to view tags",
       "active": "Yes",
       "inactive": "No",
       "columns": {
@@ -3024,7 +3025,7 @@
   },
   "workspaceTerms": {
     "title": "Workspace terms",
-    "loading": "Loading workspace terms…",
+    "loading": "Loading workspace terms",
     "emptyValue": "—",
     "yes": "Yes",
     "no": "No",
@@ -3035,7 +3036,7 @@
     },
     "notFound": {
       "title": "Workspace terms not found",
-      "description": "No commercial terms were found for your active workspace."
+      "description": "No commercial terms were found for your active workspace"
     },
     "fields": {
       "status": "Relationship status",
@@ -3055,7 +3056,7 @@
     },
     "payoutAccounts": {
       "title": "Payout accounts",
-      "empty": "No payout accounts are on file for this workspace.",
+      "empty": "No payout accounts are on file for this workspace",
       "columns": {
         "provider": "Provider",
         "reference": "Reference",
@@ -3088,10 +3089,10 @@
     },
     "list": {
       "title": "Brands",
-      "loading": "Loading brands…",
+      "loading": "Loading brands",
       "empty": {
         "title": "No brands",
-        "description": "No brands are available in this tenant yet."
+        "description": "No brands are available in this tenant yet"
       },
       "error": {
         "title": "Could not load brands"
@@ -3099,7 +3100,7 @@
     },
     "detail": {
       "title": "Brand",
-      "loading": "Loading brand…",
+      "loading": "Loading brand",
       "summary": "Brand details",
       "tabs": {
         "overview": "Overview",
@@ -3111,7 +3112,7 @@
     },
     "notFound": {
       "title": "Brand not found",
-      "description": "This brand does not exist or is outside your workspace."
+      "description": "This brand does not exist or is outside your workspace"
     },
     "actions": {
       "view": "View",
@@ -3130,10 +3131,10 @@
     },
     "list": {
       "title": "Categories",
-      "loading": "Loading categories…",
+      "loading": "Loading categories",
       "empty": {
         "title": "No categories",
-        "description": "No categories are available in this tenant yet."
+        "description": "No categories are available in this tenant yet"
       },
       "error": {
         "title": "Could not load categories"
@@ -3141,7 +3142,7 @@
     },
     "detail": {
       "title": "Category",
-      "loading": "Loading category…",
+      "loading": "Loading category",
       "summary": "Category details",
       "tabs": {
         "overview": "Overview",
@@ -3153,7 +3154,7 @@
     },
     "notFound": {
       "title": "Category not found",
-      "description": "This category does not exist or is outside your workspace."
+      "description": "This category does not exist or is outside your workspace"
     },
     "actions": {
       "view": "View",
@@ -3171,7 +3172,7 @@
     "emptyValue": "—",
     "list": {
       "empty": {
-        "title": "No payments recorded for this order."
+        "title": "No payments recorded for this order"
       }
     },
     "columns": {

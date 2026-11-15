@@ -8,7 +8,7 @@
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .workspace-picker__list {
@@ -65,7 +65,7 @@
   background-color: var(--appMutedSurfaceColor);
   color: var(--appMutedTextColor);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
 }
 
@@ -87,7 +87,7 @@
 .workspace-option__name {
   overflow: hidden;
   color: var(--appHeadingColor);
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

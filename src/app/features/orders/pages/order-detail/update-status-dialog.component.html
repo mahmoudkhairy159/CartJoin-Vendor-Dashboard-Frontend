@@ -13,7 +13,7 @@
 
   <div mat-dialog-content>
     <p class="muted-color">
-      {{ 'orders.transitions.dialogIntro' | translate: { number: data.orderNumber } }}
+      <app-bidi-translate key="orders.transitions.dialogIntro" [params]="{ number: data.orderNumber }" />
     </p>
 
     <form [formGroup]="form" (ngSubmit)="submit()">

@@ -1,12 +1,4 @@
-/*
- * The vendor dashboard: a greeting header plus one four-up KPI row. Every
- * colour, radius and duration here is a semantic token from
- * `styles/_tokens.scss` / `styles/_motion.scss` (CODING-STANDARDS.md). The
- * remaining px literals — gaps, font sizes, the 1px hairline and the 44px
- * touch floor — have no token in the system to resolve to; there is no
- * spacing or type scale in `_tokens.scss` today, and a media query cannot
- * read a custom property, so `--app-bp-md` cannot be substituted into one.
- */
+/* Merchant overview. Spacing, typography and surfaces use the shared tokens. */
 
 /* ---- Page header --------------------------------------------------- */
 .dashboard-header {
@@ -14,41 +6,33 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 15px;
+  gap: var(--appSpace4);
 }
 
 .dashboard-header h2 {
-  font-size: 26px;
-}
-
-.dashboard-header__scope {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--appMutedTextColor);
-  font-size: 13px;
+  font-size: var(--appTextTitle);
 }
 
 .dashboard-header__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--appSpace3);
 }
 
 .dashboard-header__refresh {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--appSpace2);
   /* WCAG 2.1 AA touch target floor (CODING-STANDARDS.md: >= 44x44). */
-  min-height: 44px;
-  padding: 0 15px;
-  border: 1px solid var(--appControlBorderColor);
+  min-height: var(--appTouchTarget);
+  padding: 0 var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
   border-radius: var(--appRadiusButton);
   color: var(--appHeadingColor);
   background: var(--appControlSurfaceColor);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
@@ -73,117 +57,85 @@
    its `[flushContent]` input, and the stat card's frame through `[flat]` —
    the components own their chrome, this page only says so. */
 
-/* The drill-through inside each KPI card. Sized to the 44px touch floor —
+/* The drill-through inside each KPI card. Sized to the var(--appTouchTarget) touch floor —
    it is the one interactive element in the tile. */
 .dashboard-kpi__link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 600;
+  gap: var(--appSpace2);
+  min-height: var(--appTouchTarget);
+  font-size: var(--appTextSmall);
+  font-weight: 500;
+  color: var(--appTextColor);
   overflow-wrap: anywhere;
 }
 
 .dashboard-kpi__link:hover,
 .dashboard-kpi__link:focus-visible {
   text-decoration: underline;
+  color: var(--heraBlueColor);
 }
 
 /* ---- Tile header link -------------------------------------------------
-   The "view all" beside a tile's title. Same 44px touch floor as the KPI
+   The "view all" beside a tile's title. Same var(--appTouchTarget) touch floor as the KPI
    drill-throughs, and the same affordance, so the two read as one control
    type in two positions rather than two different things. */
 .dashboard-tile__link {
+  color: var(--appTextColor);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 600;
+  gap: var(--appSpace2);
+  min-height: var(--appTouchTarget);
+  font-size: var(--appTextSmall);
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .dashboard-tile__link:hover,
 .dashboard-tile__link:focus-visible {
   text-decoration: underline;
+  color: var(--heraBlueColor);
 }
 
-/* The arrow points along the reading direction, so it mirrors in Arabic. */
-:host-context(body.rtl-enabled) .dashboard-tile__link i,
-:host-context(body.rtl-enabled) .dashboard-kpi__link i {
-  transform: scaleX(-1);
-}
+/* Directional arrow glyphs are mirrored once by styles/_rtl.scss. */
 
-/* ---- Order mix donut --------------------------------------------------
-   ApexCharts' own donut centre label cannot be styled to match the app's
-   type scale, and its legend cannot carry a count — which is the reason a
-   vendor opens this chart. So the total is overlaid as ordinary markup and
-   the legend is rendered as a list below. The overlay is `aria-hidden`: the
-   same numbers are in the list beneath it, and announcing both would read
-   every figure twice. */
-.dashboard-donut {
-  position: relative;
-}
-
-.dashboard-donut__center {
-  position: absolute;
-  inset: 0;
+/* Ranked status mix: the counts are the facts, bars only show proportions. */
+.dashboard-legend {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  pointer-events: none;
-  text-align: center;
-}
-
-.dashboard-donut__center strong {
-  font-size: 24px;
-  line-height: 1.1;
-  color: var(--appHeadingColor);
-  font-variant-numeric: tabular-nums;
-}
-
-.dashboard-donut__center span {
-  font-size: 12.5px;
-}
-
-.dashboard-legend {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 15px;
-  margin: 15px 0 0;
+  gap: var(--appSpace5);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-
 .dashboard-legend__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 13px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--appSpace2);
+  font-size: var(--appTextSmall);
+  color: var(--appTextColor);
 }
-
-.dashboard-legend__swatch {
-  flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.dashboard-legend__label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .dashboard-legend__value {
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  color: var(--appHeadingColor);
+}
+.dashboard-legend__bar {
+  grid-column: 1 / -1;
+  block-size: var(--appSpace1);
+  border-radius: var(--appRadiusBadge);
+  background: var(--appHairlineColor);
+  overflow: hidden;
+  span {
+    display: block;
+    block-size: 100%;
+    background: var(--appMutedTextColor);
+  }
+}
+.dashboard-kpis > div {
+  display: flex;
+}
+.dashboard-kpis app-dashboard-tile {
+  flex: 1;
 }
 
 /* ---- Top products ranking ---------------------------------------------
@@ -194,7 +146,7 @@
 .dashboard-ranking {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--appSpace4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -203,7 +155,7 @@
 .dashboard-ranking__row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--appSpace1);
   min-width: 0;
 }
 
@@ -211,7 +163,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--appSpace3);
   min-width: 0;
 }
 
@@ -221,8 +173,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 600;
-  font-size: 13.5px;
+  font-weight: 500;
+  font-size: var(--appTextBody);
 }
 
 .dashboard-ranking__value {
@@ -231,14 +183,14 @@
 }
 
 .dashboard-ranking__meta {
-  font-size: 12.5px;
+  font-size: var(--appTextSmall);
 }
 
 /* Logical `inline-size` on the fill, so the bar grows from the reading edge
    in Arabic as well as English. */
 .dashboard-ranking__bar {
-  block-size: 6px;
-  border-radius: 999px;
+  block-size: var(--appSpace1);
+  border-radius: var(--appRadiusBadge);
   background: var(--appBorderColor);
   overflow: hidden;
 }
@@ -247,7 +199,7 @@
   display: block;
   block-size: 100%;
   border-radius: inherit;
-  background: var(--heraBlueColor);
+  background: var(--appMutedTextColor);
 }
 
 /* ---- Low stock rows ---------------------------------------------------
@@ -268,9 +220,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 20px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--appBorderColor);
+  gap: var(--appSpace3) var(--appSpace5);
+  padding: var(--appSpace3) 0;
+  border-bottom: var(--appHairlineWidth) solid var(--appBorderColor);
 }
 
 .dashboard-stock__row:last-child {
@@ -281,7 +233,7 @@
 .dashboard-stock__identity {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--appSpace1);
   min-width: 0;
   flex: 1 1 240px;
 }
@@ -290,63 +242,41 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 600;
-  font-size: 13.5px;
+  font-weight: 500;
+  font-size: var(--appTextBody);
 }
 
 .dashboard-stock__sku {
-  font-size: 12.5px;
+  font-size: var(--appTextSmall);
 }
 
 .dashboard-stock__figures {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: var(--appSpace5);
   flex: 0 0 auto;
 }
 
 .dashboard-stock__figure {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
+  gap: var(--appSpace1);
+  font-size: var(--appTextSmall);
   font-variant-numeric: tabular-nums;
 }
 
 .dashboard-stock__figure > span:first-child {
-  font-size: 12px;
+  font-size: var(--appSpace3);
 }
 
 .dashboard-stock__row.is-out .dashboard-stock__figure:first-child bdi {
   color: var(--appNegativeColor);
 }
 
-/* ---- Staggered reveal on load -----------------------------------------
-   Reuses the route-level `app-fade-rise` keyframe from `styles/_motion.scss`
-   (kept there, not redefined here, so there's one source of truth for the
-   animation curve) and staggers its direct children by `nth-child` instead
-   of a per-item binding, since this grid is a fixed, static template rather
-   than an `@for` loop. The step is the system's own
-   `--app-motion-stagger-step`, so a 4-tile row settles in about a tenth of a
-   second past the last card — orchestrated, not sluggish. The global
-   `prefers-reduced-motion` guard in `_motion.scss` already zeroes
-   `animation-delay`/`animation-duration` on every element via a `*`
-   selector, so it covers this without a local override. */
-.dashboard-stagger > * {
-  animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) backwards;
-}
-
-.dashboard-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.dashboard-stagger > *:nth-child(2) { animation-delay: var(--app-motion-stagger-step); }
-.dashboard-stagger > *:nth-child(3) { animation-delay: calc(var(--app-motion-stagger-step) * 2); }
-.dashboard-stagger > *:nth-child(4) { animation-delay: calc(var(--app-motion-stagger-step) * 3); }
-.dashboard-stagger > *:nth-child(5) { animation-delay: calc(var(--app-motion-stagger-step) * 4); }
-.dashboard-stagger > *:nth-child(n + 6) { animation-delay: calc(var(--app-motion-stagger-step) * 5); }
-
 /* ---- Responsive, motion ------------------------------------------- */
 @media (max-width: 767px) {
   .dashboard-header h2 {
-    font-size: 22px;
+    font-size: var(--appTextTitle);
   }
 
   .dashboard-header__controls,
