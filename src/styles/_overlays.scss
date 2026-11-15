@@ -7,6 +7,166 @@
 // Keep every rule prefixed with the panel's own `panelClass`, so it can only
 // reach the overlay it was written for.
 
+.app-dialog-panel {
+  --mat-dialog-container-shape: var(--appRadiusCard);
+  --mat-dialog-container-color: var(--appSurfaceColor);
+
+  .mat-mdc-dialog-surface {
+    border-radius: var(--appRadiusCard);
+    overflow-x: hidden;
+  }
+  .create-dialog-box.app-dialog {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--appHeadingColor);
+    background: var(--appSurfaceColor);
+
+    .title {
+      margin: 0;
+      padding: var(--appSpace4) var(--appSpace6);
+      gap: var(--appSpace3);
+      background: var(--appSurfaceColor);
+      border-block-end: 1px solid var(--appBorderColor);
+      &::before {
+        display: none;
+      }
+      h4 {
+        color: var(--appHeadingColor);
+        font-family: var(--headingFontFamily);
+        font-weight: 500;
+      }
+      .close-btn {
+        color: var(--appMutedTextColor);
+        inline-size: 40px;
+        block-size: 40px;
+        flex: none;
+      }
+    }
+    [mat-dialog-content] {
+      padding: var(--appSpace6);
+      margin: 0;
+      overflow-x: hidden;
+    }
+    form {
+      padding: 0;
+      min-inline-size: 0;
+    }
+    .row {
+      margin-inline: 0;
+      row-gap: var(--appSpace4);
+    }
+    .row > [class*="col-"] {
+      min-inline-size: 0;
+      padding-inline: 0;
+    }
+    .row:not(.geo-cascade) {
+      column-gap: var(--appSpace4);
+      > [class*="col-"] {
+        flex: 1 1 200px;
+      }
+    }
+    .geo-cascade {
+      gap: var(--appSpace4);
+      margin-block-end: var(--appSpace5);
+    }
+    .geo-cascade__hint {
+      margin-block: var(--appSpace2) 0;
+      color: var(--appMutedTextColor);
+    }
+    .tagus-form-group {
+      min-inline-size: 0;
+      margin-block-end: var(--appSpace5);
+    }
+    .tagus-form-group > label {
+      margin-block-end: var(--appSpace2) !important;
+      font-weight: 500;
+      color: var(--appTextColor);
+    }
+    .tagus-form-group:has(> label) mat-label {
+      display: none;
+    }
+    .tagus-form-group .mat-mdc-text-field-wrapper {
+      min-block-size: var(--appTouchTarget);
+      padding-inline: var(--appSpace3) !important;
+      border-radius: var(--appRadiusControl);
+      border-color: var(--appControlBorderColor);
+      background: var(--appControlSurfaceColor);
+      color: var(--appHeadingColor);
+    }
+    .tagus-form-group:has(> label) .mat-mdc-form-field-infix {
+      min-block-size: calc(var(--appTouchTarget) - 2px);
+      min-inline-size: 0;
+      inline-size: auto;
+      padding-block: var(--appSpace2);
+      align-items: center;
+    }
+    .mat-mdc-form-field {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+    .mat-mdc-select-arrow-wrapper {
+      transform: none;
+      --mat-select-arrow-transform: none;
+    }
+    .mat-mdc-select-value {
+      text-align: start;
+    }
+    .mat-mdc-dialog-actions {
+      padding: var(--appSpace4) var(--appSpace6);
+      gap: var(--appSpace2);
+      justify-content: flex-end;
+      border-block-start: 1px solid var(--appBorderColor);
+      .mat-mdc-button-base {
+        min-block-size: 40px;
+        block-size: 40px !important;
+        margin: 0;
+        padding-block: 0 !important;
+        padding-inline: var(--appSpace4) !important;
+        border-radius: var(--appRadiusControl);
+      }
+    }
+  }
+}
+
+.app-form-options.mat-mdc-select-panel {
+  .mat-mdc-option {
+    min-block-size: 40px;
+    padding-inline: var(--appSpace3);
+    gap: var(--appSpace2);
+    font-size: var(--appTextBody);
+    font-weight: 400;
+    &.mdc-list-item--selected {
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appHeadingColor);
+    }
+    &:hover {
+      background: var(--appHoverSurfaceColor);
+    }
+    .mat-pseudo-checkbox {
+      margin-inline: var(--appSpace2) 0;
+      color: var(--appHeadingColor);
+      flex: none;
+    }
+  }
+}
+
+.app-entity-options.mat-mdc-autocomplete-panel {
+  .mat-mdc-option {
+    min-block-size: 40px;
+    padding-block: var(--appSpace2);
+  }
+  .inventory-variant-option {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--appHeadingColor);
+  }
+  .inventory-variant-option__sku {
+    font-family: var(--appFontMono);
+    font-size: var(--appTextMeta);
+    color: var(--appMutedTextColor);
+  }
+}
+
 .notification-bell-menu.mat-mdc-menu-panel.mat-mdc-menu-panel .menu-body .notification-bell__row {
   .title h6 {
     position: relative;
@@ -600,7 +760,7 @@ body.dark-theme {
   // value up via inheritance, not a locally-scoped variable. The 220px
   // fallback only applies before that first measurement (never visible in
   // practice).
-  width: var(--workspace-menu-width, 220px);
+  width: max(var(--workspace-menu-width, 220px), 260px);
   min-width: unset;
   max-width: unset;
   min-height: auto;
@@ -613,7 +773,7 @@ body.dark-theme {
   }
 
   ul {
-    padding-left: 0;
+    padding-inline: 0;
     list-style-type: none;
 
     li {
@@ -621,13 +781,12 @@ body.dark-theme {
         width: 100%;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--appSpace2);
         cursor: pointer;
         text-align: start;
-        // 44px touch-target floor (WCAG 2.1 AA). The old `9px 14px` around a
-        // 15px line box measured ~40px.
-        min-height: 44px;
-        padding: 9px 14px;
+        min-height: 40px;
+        padding: var(--appSpace2) var(--appSpace3);
+        border-radius: var(--appRadiusControl);
         color: var(--paragraphColor);
         transition:
           background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -635,13 +794,23 @@ body.dark-theme {
         background-color: transparent;
         border: none;
         font: {
-          size: 15px;
-          weight: 500;
-          family: var(--headingFontFamily);
+          size: var(--appTextBody);
+          weight: 400;
+          family: var(--fontFamily);
+        }
+
+        .mat-mdc-menu-item-text {
+          display: flex;
+          align-items: center;
+          gap: var(--appSpace2);
+          inline-size: 100%;
+          min-inline-size: 0;
         }
 
         i:first-child {
-          font-size: 17px;
+          font-size: var(--appIconSize);
+          inline-size: var(--appIconSize);
+          color: var(--appMutedTextColor);
           flex-shrink: 0;
         }
         span {
@@ -650,8 +819,9 @@ body.dark-theme {
           text-overflow: ellipsis;
         }
         .workspace-menu-item__check {
-          color: var(--appAccentFillColor);
-          font-size: 16px;
+          color: var(--appHeadingColor);
+          font-size: var(--appIconSize);
+          inline-size: var(--appIconSize);
           flex-shrink: 0;
           margin-inline-start: auto;
         }
@@ -662,13 +832,15 @@ body.dark-theme {
         }
         &.active {
           color: var(--appHeadingColor);
+          background: var(--appRaisedSurfaceColor);
+          font-weight: 500;
         }
       }
     }
   }
 
   .mat-mdc-menu-content {
-    padding: 10px 0;
+    padding: var(--appSpace1);
   }
 }
 

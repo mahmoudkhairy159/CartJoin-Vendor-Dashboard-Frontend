@@ -175,17 +175,26 @@
     font-size: var(--appTextSmall) !important;
   }
   .store-chip {
+    color: var(--appHeadingColor) !important;
+    border-radius: var(--appRadiusControl);
+    font-weight: 400;
     min-inline-size: 0;
     inline-size: var(--appHeaderStoreWidth);
     max-inline-size: var(--appHeaderStoreWidth);
     block-size: var(--appTouchTarget);
     .mdc-button__label {
       inline-size: 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--appSpace2);
     }
     i {
       position: static;
       margin: 0;
       flex: none;
+      inline-size: var(--appIconSize);
+      font-size: var(--appIconSize);
+      color: var(--appMutedTextColor);
     }
   }
   .store-chip__label {

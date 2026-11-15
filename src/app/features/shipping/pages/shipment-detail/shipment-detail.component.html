@@ -27,7 +27,11 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'shipping.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -72,9 +76,13 @@
                 {{ 'shipping.detail.fields.trackingUrl' | translate }}
               </dt>
               <dd>
-                <a [href]="record.tracking_url" target="_blank" rel="noopener noreferrer" dir="ltr">{{
-                  record.tracking_url
-                }}</a>
+                <a
+                  [href]="record.tracking_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  >{{ record.tracking_url }}</a
+                >
               </dd>
             </div>
           }
@@ -199,21 +207,24 @@
                 {{ message | translate }}
               </app-alert>
             }
-            <form class="shipment-detail__form" [formGroup]="eventForm" (ngSubmit)="submitEvent()">
-              <div class="row">
-                <div class="col-lg-4">
+            <form
+              class="shipment-detail__form app-aligned-form"
+              [formGroup]="eventForm"
+              (ngSubmit)="submitEvent()"
+            >
+              <div class="shipment-detail__event-fields">
+                <div class="shipment-detail__event-field">
                   <div class="tagus-form-group">
-                    <!--
-                      `<label for>` cannot name a `mat-select` — the id lands on
-                      a `role="combobox"` div, which is not a labelable element,
-                      so the control had no accessible name. `mat-label` is the
-                      association Material wires up itself.
-                    -->
-                    <mat-form-field appearance="fill">
-                      <mat-label>{{
-                        'shipping.detail.events.fields.status' | translate
-                      }}</mat-label>
-                      <mat-select id="event-status" formControlName="status">
+                    <label id="event-status-label" class="d-block mb-12 fw-semibold gray-color">{{
+                      'shipping.detail.events.fields.status' | translate
+                    }}</label>
+                    <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <mat-select
+                        id="event-status"
+                        aria-labelledby="event-status-label"
+                        panelClass="app-form-options"
+                        formControlName="status"
+                      >
                         @for (option of statusOptions(); track option) {
                           <mat-option [value]="option">{{ statusText(option) }}</mat-option>
                         }
@@ -224,12 +235,12 @@
                     </mat-form-field>
                   </div>
                 </div>
-                <div class="col-lg-4">
+                <div class="shipment-detail__event-field">
                   <div class="tagus-form-group">
                     <label class="d-block mb-12 fw-semibold gray-color" for="event-location">
                       {{ 'shipping.detail.events.fields.location' | translate }}
                     </label>
-                    <mat-form-field appearance="fill">
+                    <mat-form-field appearance="fill" subscriptSizing="dynamic">
                       <input id="event-location" matInput dir="auto" formControlName="location" />
                       @if (eventFieldError('location'); as message) {
                         <mat-error>{{ message | translate }}</mat-error>
@@ -237,8 +248,9 @@
                     </mat-form-field>
                   </div>
                 </div>
-                <div class="col-lg-4">
+                <div class="shipment-detail__event-field">
                   <app-date-field
+                    [externalLabel]="true"
                     [label]="'shipping.detail.events.fields.occurredAt' | translate"
                     formControlName="occurred_at"
                   />
@@ -332,8 +344,10 @@
         </mat-card-content>
       </mat-card>
 
-      <app-shipment-label-list *appHasPermission="labelPermissionsMap.show" [shipmentId]="record.id" />
-
+      <app-shipment-label-list
+        *appHasPermission="labelPermissionsMap.show"
+        [shipmentId]="record.id"
+      />
     </div>
   }
 </app-detail-page>

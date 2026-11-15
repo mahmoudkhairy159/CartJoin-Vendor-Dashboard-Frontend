@@ -85,25 +85,24 @@ describe('ReturnDetailComponent', () => {
     api.show.mockReturnValue(of(orderReturn()));
   });
 
-  // A6: both hand-rolled tables are gone. The 6-column inspection grid in
-  // particular used to overflow on mobile with no scroll container at all.
-  it('renders the inspection grid through app-data-table, with no raw table left', async () => {
+  it('groups the inspection controls under each line rather than a wide editable table', async () => {
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.querySelector('app-data-table')).not.toBeNull();
-    expect(host.querySelector('table.return-detail__table')).toBeNull();
+    expect(host.querySelector('form app-data-table')).toBeNull();
+    expect(host.querySelector('fieldset legend')?.textContent).toContain('Cedar Desk');
+    expect(host.querySelectorAll('fieldset mat-select')).toHaveLength(3);
     expect(host.querySelector('[data-testid="return-item-21-condition"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="return-item-21-notes"]')).not.toBeNull();
   });
 
   // The controls bind their row's own FormGroup directly: a `formGroupName`
   // would resolve to the outer form, not to the per-line group.
-  it('binds each grid row to its own line s form group', async () => {
+  it('binds each inspection group to its own line form group', async () => {
     const fixture = await build();
     const notes = fixture.nativeElement.querySelector(
       '[data-testid="return-item-21-notes"]',
-    ) as HTMLInputElement;
+    ) as HTMLTextAreaElement;
 
     notes.value = 'Scuffed corner';
     notes.dispatchEvent(new Event('input'));

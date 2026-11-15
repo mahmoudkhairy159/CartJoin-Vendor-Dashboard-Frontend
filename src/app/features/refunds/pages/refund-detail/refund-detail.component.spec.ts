@@ -18,6 +18,8 @@ describe('RefundDetailComponent', () => {
     tenant_id: 1,
     order_id: 3,
     payment_id: 4,
+    order_number: 'SHOWCASE-001-001',
+    payment_reference: 'TXN-REF-4',
     amount: '500.00',
     currency_id: 1,
     status: RefundStatus.SUCCEEDED,
@@ -71,6 +73,28 @@ describe('RefundDetailComponent', () => {
   beforeEach(() => {
     api.show.mockReset();
     api.show.mockReturnValue(of(refund()));
+  });
+
+  it('renders the supplied references in mono and links the order number to its detail route', async () => {
+    const fixture = await build();
+    const host: HTMLElement = fixture.nativeElement;
+    const order = host.querySelector('.entity-detail__facts app-entity-link a');
+    expect(order?.getAttribute('href')).toBe('/orders/3');
+    expect(order?.querySelector('.app-order-reference')?.textContent).toContain('SHOWCASE-001-001');
+    expect(host.querySelector('.entity-detail__facts')?.textContent).toContain('TXN-REF-4');
+    const headerOrder = host.querySelector('app-detail-header a[href="/orders/3"]');
+    expect(headerOrder?.querySelector('.app-order-reference')?.textContent).toContain('SHOWCASE-001-001');
+    expect(host.querySelector('a[href^="/payments"]')).toBeNull();
+  });
+
+  it('uses translated ID labels when a reference is null', async () => {
+    api.show.mockReturnValue(of(refund({ order_number: null, payment_reference: null })));
+    const fixture = await build();
+    const host: HTMLElement = fixture.nativeElement;
+    const order = host.querySelector('.entity-detail__facts app-entity-link a');
+    expect(order?.getAttribute('href')).toBe('/orders/3');
+    expect(order?.textContent).toContain('refunds.detail.orderSubtitle');
+    expect(host.querySelector('.entity-detail__facts')?.textContent).toContain('refunds.detail.paymentReference');
   });
 
   it('renders the refund lines through app-data-table, with no raw table left', async () => {

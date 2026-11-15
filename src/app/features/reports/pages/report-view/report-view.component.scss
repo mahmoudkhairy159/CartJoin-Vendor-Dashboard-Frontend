@@ -1,3 +1,30 @@
+.reports__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: var(--appSpace4);
+  align-items: start;
+}
+.reports__filter {
+  min-inline-size: 0;
+}
+.reports__hint {
+  margin-block: var(--appSpace3) var(--appSpace4);
+  color: var(--appMutedTextColor);
+}
+mat-card-header {
+  justify-content: space-between;
+}
+@media (max-width: 991px) {
+  .reports__filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575px) {
+  .reports__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .reports__metrics {
   display: grid;
   gap: 15px;

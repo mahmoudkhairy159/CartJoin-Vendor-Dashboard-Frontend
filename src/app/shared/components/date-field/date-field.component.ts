@@ -68,10 +68,13 @@ let nextDateFieldErrorId = 0;
         @if (icon()) {
           <i [class]="icon()" class="date-field__suffix-icon" aria-hidden="true"></i>
         }
-        <mat-label>{{ placeholder() || label() }}</mat-label>
+        @if (!externalLabel()) {
+          <mat-label>{{ placeholder() || label() }}</mat-label>
+        }
         <input
           matInput
           [id]="inputId()"
+          [attr.placeholder]="externalLabel() ? (placeholder() || null) : null"
           [attr.data-testid]="testId() || null"
           [matDatepicker]="picker"
           [value]="pickerValue()"
@@ -153,6 +156,7 @@ export class DateFieldComponent implements ControlValueAccessor, ErrorStateMatch
   private readonly i18n = inject(I18nService);
 
   readonly label = input.required<string>();
+  readonly externalLabel = input(false);
   readonly placeholder = input('');
   readonly hint = input('');
   readonly error = input<string | null>(null);

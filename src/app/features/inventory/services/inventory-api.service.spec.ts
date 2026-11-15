@@ -32,6 +32,30 @@ describe('InventoryApiService', () => {
   const flush = (request: TestRequest): void =>
     request.flush({ data: [], pagination: { total: 0, per_page: 15, current_page: 1 } });
 
+  it('searches the vendor variant catalogue and unwraps variants without balance records', () => {
+    const result = vi.fn();
+    api.listVariants({ search: 'navy' }).subscribe(result);
+
+    const request = http.expectOne((r) => r.url === apiUrl('inventory/variants'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.keys().sort()).toEqual(['page', 'per_page', 'search']);
+    expect(request.request.params.get('search')).toBe('navy');
+    expect(request.request.params.get('page')).toBe('1');
+    expect(request.request.params.get('per_page')).toBe('20');
+    const variant = {
+      variant_id: 42,
+      product_id: 17,
+      product_name: 'Linen shirt',
+      variant_name: 'Large navy',
+      sku: 'SHIRT-NAVY-L',
+    };
+    const pagination = {
+      total: 1, per_page: 20, current_page: 1, last_page: 1, from: 1, to: 1,
+    };
+    request.flush({ success: true, data: { data: [variant], pagination } });
+    expect(result).toHaveBeenCalledWith({ items: [variant], pagination });
+  });
+
   it('sends per_page, not the old camelCase spelling', () => {
     api.listBalances({ per_page: 25 }).subscribe();
 

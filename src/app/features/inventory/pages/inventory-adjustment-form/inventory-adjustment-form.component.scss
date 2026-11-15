@@ -15,21 +15,14 @@
 }
 
 .inventory-adjustment-form__field {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: 1 / span 4;
   min-inline-size: 0;
-
-  .tagus-form-group {
-    display: contents;
-  }
 }
 
 .inventory-adjustment-form__remove {
   grid-column: 3;
-  grid-row: 2;
+  grid-row: 1;
   align-self: start;
-  padding-block-start: var(--appSpace1);
+  padding-block-start: calc(1.5 * var(--appTextBody) + var(--appSpace2));
 
   button {
     inline-size: var(--appTouchTarget);
@@ -45,4 +38,17 @@
 
 .inventory-adjustment-form__row:last-of-type {
   border-block-end: none;
+}
+
+@media (max-width: 575px) {
+  .inventory-adjustment-form__row {
+    grid-template-columns: minmax(0, 1fr) var(--appTouchTarget);
+    row-gap: var(--appSpace3);
+  }
+  .inventory-adjustment-form__field {
+    grid-column: 1;
+  }
+  .inventory-adjustment-form__remove {
+    grid-column: 2;
+  }
 }

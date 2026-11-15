@@ -1,3 +1,45 @@
+.vendor-staff-detail__facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--appSpace6);
+  margin-block-end: var(--appSpace6);
+}
+.vendor-staff-detail__facts {
+  display: grid;
+  gap: var(--appSpace4);
+  margin: 0;
+  > div {
+    min-inline-size: 0;
+  }
+  dt {
+    margin-block-end: var(--appSpace1);
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+    font-weight: 400;
+  }
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+}
+.vendor-staff-detail__roles {
+  list-style: none;
+  margin: 0 0 var(--appSpace6);
+  padding: 0;
+}
+.vendor-staff-detail__roles li {
+  padding-block: var(--appSpace3);
+  border-block-end: 1px solid var(--appBorderColor);
+}
+.vendor-staff-detail__roles bdi {
+  color: var(--appHeadingColor);
+}
+.vendor-staff-detail__roles app-entity-link:hover bdi {
+  color: var(--heraBlueColor);
+}
+
 /* The one-line "full access" note above the permission matrix (or in place of
    it for ALL-permission roles). */
 .vendor-staff-detail__note {

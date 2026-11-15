@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -11,6 +12,7 @@ import { ProductType } from '@domain/enums/product-type';
 import { BrandsReferenceApiService } from '../../services/brands-reference-api.service';
 import { CategoriesReferenceApiService } from '../../services/categories-reference-api.service';
 import { ProductFormComponent } from './product-form.component';
+import { EntityMultiPickerComponent } from '@shared/components/entity-multi-picker/entity-multi-picker.component';
 import { apiUrl } from '../../../../../testing/api-url';
 import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -178,5 +180,28 @@ describe('ProductFormComponent', () => {
       .request.body as Record<string, unknown>;
 
     expect(body['categories']).toEqual([3, 7]);
+  });
+
+  it('hydrates category names and keeps the first selected chip primary when editing', () => {
+    setUp({ id: '5' });
+    render();
+    http.expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'GET').flush({
+      success: true, statusCode: 200, data: product(),
+    });
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('.entity-multi-picker__chip')?.textContent).toContain('Widgets');
+    expect(host.querySelector('.entity-multi-picker__chip')?.textContent).not.toContain('#3');
+    expect(host.querySelector('.entity-multi-picker__primary')?.textContent).toContain('products.form.primaryCategory');
+
+    const picker: EntityMultiPickerComponent = fixture.debugElement.query(By.directive(EntityMultiPickerComponent)).componentInstance;
+    picker.onSelected({ id: 7, name: 'Stationery' });
+    picker.remove(3);
+    fixture.detectChanges();
+    expect(host.querySelector('.entity-multi-picker__chip')?.textContent).toContain('Stationery');
+    expect(host.querySelectorAll('.entity-multi-picker__primary')).toHaveLength(1);
+    fixture.componentInstance.submit();
+    const update = http.expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'PUT');
+    expect(update.request.body.categories).toEqual([7]);
   });
 });

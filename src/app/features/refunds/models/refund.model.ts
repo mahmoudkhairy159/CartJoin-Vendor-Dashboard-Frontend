@@ -37,6 +37,9 @@ export interface Refund {
   tenant_id: number;
   order_id: number;
   payment_id: number;
+  /** Readable references included on both the vendor list and show payloads. */
+  order_number: string | null;
+  payment_reference: string | null;
   /** The whole order's refund amount — spans all vendors, never just this one. */
   amount: string;
   currency_id: number | null;

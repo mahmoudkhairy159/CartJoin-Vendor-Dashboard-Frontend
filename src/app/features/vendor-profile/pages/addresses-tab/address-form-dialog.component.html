@@ -1,7 +1,12 @@
 <div class="create-dialog-box app-dialog">
   <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
     <h4 class="mb-0">
-      {{ (isEdit ? 'vendorProfile.addresses.form.editTitle' : 'vendorProfile.addresses.form.createTitle') | translate }}
+      {{
+        (isEdit
+          ? 'vendorProfile.addresses.form.editTitle'
+          : 'vendorProfile.addresses.form.createTitle'
+        ) | translate
+      }}
     </h4>
     <button
       type="button"
@@ -9,7 +14,7 @@
       [attr.aria-label]="'dialog.close' | translate"
       (click)="close()"
     >
-      <i class="ri-close-fill" aria-hidden="true"></i>
+      <i class="ri-close-line" aria-hidden="true"></i>
     </button>
   </div>
 
@@ -25,9 +30,13 @@
         <label class="d-block mb-12 fw-semibold gray-color" for="address-type">
           {{ 'vendorProfile.addresses.form.fields.type' | translate }}
         </label>
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'vendorProfile.addresses.form.fields.type' | translate }}</mat-label>
-          <mat-select id="address-type" formControlName="type">
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+          <mat-select
+            [aria-label]="'vendorProfile.addresses.form.fields.type' | translate"
+            panelClass="app-form-options"
+            id="address-type"
+            formControlName="type"
+          >
             @for (option of addressTypes; track option.value) {
               <mat-option [value]="option.value">{{ option.labelKey | translate }}</mat-option>
             }
@@ -36,6 +45,7 @@
       </div>
 
       <app-geo-cascade
+        [showPlaceholders]="false"
         [countryControl]="form.controls.country_id"
         [stateControl]="form.controls.state_id"
         [cityControl]="form.controls.city_id"
@@ -45,8 +55,7 @@
         <label class="d-block mb-12 fw-semibold gray-color" for="address-line1">
           {{ 'vendorProfile.addresses.form.fields.line1' | translate }}
         </label>
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'vendorProfile.addresses.form.fields.line1' | translate }}</mat-label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
           <input id="address-line1" matInput dir="auto" formControlName="line1" />
           @if (error('line1'); as message) {
             <mat-error>{{ message | translate }}</mat-error>
@@ -58,8 +67,7 @@
         <label class="d-block mb-12 fw-semibold gray-color" for="address-line2">
           {{ 'vendorProfile.addresses.form.fields.line2' | translate }}
         </label>
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'vendorProfile.addresses.form.fields.line2' | translate }}</mat-label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
           <input id="address-line2" matInput dir="auto" formControlName="line2" />
           @if (error('line2'); as message) {
             <mat-error>{{ message | translate }}</mat-error>
@@ -73,8 +81,7 @@
             <label class="d-block mb-12 fw-semibold gray-color" for="address-postal-code">
               {{ 'vendorProfile.addresses.form.fields.postalCode' | translate }}
             </label>
-            <mat-form-field appearance="fill">
-              <mat-label>{{ 'vendorProfile.addresses.form.fields.postalCode' | translate }}</mat-label>
+            <mat-form-field appearance="fill" subscriptSizing="dynamic">
               <input id="address-postal-code" matInput formControlName="postal_code" />
               @if (error('postal_code'); as message) {
                 <mat-error>{{ message | translate }}</mat-error>
@@ -87,8 +94,7 @@
             <label class="d-block mb-12 fw-semibold gray-color" for="address-phone">
               {{ 'vendorProfile.addresses.form.fields.phone' | translate }}
             </label>
-            <mat-form-field appearance="fill">
-              <mat-label>{{ 'vendorProfile.addresses.form.fields.phone' | translate }}</mat-label>
+            <mat-form-field appearance="fill" subscriptSizing="dynamic">
               <input id="address-phone" matInput dir="ltr" formControlName="phone" />
               @if (error('phone'); as message) {
                 <mat-error>{{ message | translate }}</mat-error>

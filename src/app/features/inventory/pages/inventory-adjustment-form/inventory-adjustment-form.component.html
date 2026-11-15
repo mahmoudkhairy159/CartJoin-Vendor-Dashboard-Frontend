@@ -3,7 +3,7 @@
     <h5 class="mb-0">{{ 'inventory.adjustmentForm.title' | translate }}</h5>
   </mat-card-header>
   <mat-card-content>
-    <form [formGroup]="form" (ngSubmit)="submit()">
+    <form class="app-aligned-form" [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
         <app-alert tone="danger" data-testid="inventory-adjustment-form__summary">
           {{ summary | translate }}
@@ -49,35 +49,18 @@
         @for (row of itemRows(); track row; let index = $index) {
           <div class="row inventory-adjustment-form__row" [formGroup]="row">
             <div class="inventory-adjustment-form__field">
-              <div class="tagus-form-group">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  [attr.for]="'adjustment-variant-' + index"
-                >
-                  {{ 'inventory.adjustmentForm.fields.variantId' | translate }}
-                </label>
-                <input
-                  [id]="'adjustment-variant-' + index"
-                  class="input-control"
-                  type="number"
-                  min="1"
-                  step="1"
-                  dir="ltr"
-                  formControlName="variant_id"
-                  [attr.data-testid]="'adjustment-variant-' + index"
-                  [attr.aria-invalid]="variantIdError(row) ? 'true' : null"
-                  [attr.aria-describedby]="variantIdError(row) ? 'adjustment-variant-' + index + '-error' : null"
-                />
-                @if (variantIdError(row); as message) {
-                  <p
-                    class="app-field-error"
-                    [id]="'adjustment-variant-' + index + '-error'"
-                    role="alert"
-                  >
-                    {{ message | translate }}
-                  </p>
-                }
-              </div>
+              <app-entity-select
+                formControlName="variant_id"
+                [label]="'inventory.adjustmentForm.fields.variantId' | translate"
+                [source]="variantSource"
+                [optionTemplate]="variantOption"
+                [required]="true"
+                [describedBy]="'adjustment-variant-hint-' + index"
+                [attr.data-testid]="'adjustment-variant-' + index"
+              />
+              <p class="muted-color mt-8 mb-0" [id]="'adjustment-variant-hint-' + index">
+                {{ 'inventory.adjustmentForm.hints.variantLookup' | translate }}
+              </p>
             </div>
 
             <div class="inventory-adjustment-form__field">
@@ -97,7 +80,9 @@
                   formControlName="quantity_change"
                   [attr.data-testid]="'adjustment-quantity-' + index"
                   [attr.aria-invalid]="quantityChangeError(row) ? 'true' : null"
-                  [attr.aria-describedby]="quantityChangeError(row) ? 'adjustment-quantity-' + index + '-error' : null"
+                  [attr.aria-describedby]="
+                    quantityChangeError(row) ? 'adjustment-quantity-' + index + '-error' : null
+                  "
                 />
                 <p class="muted-color mt-8 mb-0">
                   {{ 'inventory.adjustmentForm.hints.quantityChange' | translate }}
@@ -120,7 +105,9 @@
                 type="button"
                 [disabled]="!canRemoveRow()"
                 [attr.data-testid]="'adjustment-remove-row-' + index"
-                [attr.aria-label]="'inventory.adjustmentForm.removeRow' | translate: { index: index + 1 }"
+                [attr.aria-label]="
+                  'inventory.adjustmentForm.removeRow' | translate: { index: index + 1 }
+                "
                 (click)="removeRow(index)"
               >
                 <i class="ri-delete-bin-line" aria-hidden="true"></i>
@@ -163,3 +150,20 @@
     </form>
   </mat-card-content>
 </mat-card>
+
+<ng-template #variantOption let-option>
+  @if (variantDetails(option.id); as variant) {
+    <span class="inventory-variant-option">
+      <bdi>{{ variant.product_name }}</bdi>
+      @if (variant.variant_name) {
+        <span aria-hidden="true"> · </span><bdi>{{ variant.variant_name }}</bdi>
+      }
+      @if (variant.sku) {
+        <span aria-hidden="true"> · </span
+        ><bdi class="inventory-variant-option__sku" dir="ltr">{{ variant.sku }}</bdi>
+      }
+    </span>
+  } @else {
+    <bdi>{{ option.name }}</bdi>
+  }
+</ng-template>

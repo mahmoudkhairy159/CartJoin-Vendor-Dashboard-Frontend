@@ -15,7 +15,8 @@
       detailPageHeader
       [title]="'refunds.detail.titleWithId' | translate: { id: record.id }"
       [subtitleReference]="orderReference()"
-      [subtitle]="'refunds.detail.orderSubtitle' | translate: { orderId: record.order_id }"
+      [subtitle]="record.order_number ?? ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })"
+      [monoSubtitle]="true"
       icon="ri-refund-2-line"
     >
       <ng-container detailHeaderChips>
@@ -43,7 +44,7 @@
       <app-entity-card [title]="'refunds.detail.amount' | translate">
         @if (record.vendor_amount) {
           <app-stat-card
-          [money]="true"
+            [money]="true"
             [label]="'refunds.detail.amount' | translate"
             [value]="record.vendor_amount | money"
             [hint]="'refunds.detail.vendorAmountHint' | translate"
@@ -79,7 +80,9 @@
             </dt>
             <dd>
               <app-entity-link type="order" [id]="record.order_id">
-                <bdi dir="ltr">#{{ record.order_id }}</bdi>
+                <bdi class="app-order-reference">{{
+                  record.order_number ?? ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })
+                }}</bdi>
               </app-entity-link>
             </dd>
           </div>
@@ -89,7 +92,9 @@
               {{ 'refunds.detail.fields.paymentId' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr">{{ record.payment_id }}</bdi>
+              <bdi class="app-order-reference">{{
+                record.payment_reference ?? ('refunds.detail.paymentReference' | translate: { id: record.payment_id })
+              }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">

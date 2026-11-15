@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -5,6 +6,7 @@ import {
   DestroyRef,
   ElementRef,
   OnInit,
+  TemplateRef,
   effect,
   inject,
   input,
@@ -61,6 +63,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
@@ -123,6 +126,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
         <mat-autocomplete
           #autocomplete="matAutocomplete"
+          class="app-entity-options"
           [displayWith]="displayOption"
           (opened)="onAutocompleteOpened()"
           (closed)="onAutocompleteClosed()"
@@ -135,12 +139,16 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           }
           @for (option of options(); track option.id) {
             <mat-option [value]="option">
+              @if (optionTemplate(); as template) {
+                <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: option }" />
+              } @else {
               <span class="entity-select__option">
                 @if (option.image_url; as imageUrl) {
                   <img [src]="imageUrl" alt="" />
                 }
                 <span>{{ option.name }}</span>
               </span>
+              }
             </mat-option>
           }
         </mat-autocomplete>
@@ -224,6 +232,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
+  readonly optionTemplate = input<TemplateRef<{ $implicit: DropdownOption }> | null>(null);
   readonly required = input(false);
   /**
    * Filter-bar / toolbar mode: hide the outer label and mat-label, and use an

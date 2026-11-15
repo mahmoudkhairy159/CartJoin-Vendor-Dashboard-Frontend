@@ -10,6 +10,45 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCheckboxModule, MatExpansionModule],
   template: `
+    @if (readOnly()) {
+      <div class="permission-matrix__read-only">
+        @for (group of groups(); track group.slug) {
+          <section class="permission-matrix__module">
+            <h3 class="permission-matrix__module-heading">
+              <span>{{ displayLabel(group.label) }}</span>
+              <span>{{ selectedCount(group) }} / {{ group.permissions.length }}</span>
+            </h3>
+            <ul class="permission-matrix__grants">
+              @for (permission of group.permissions; track permission.key) {
+                <li>
+                  <span>{{ displayLabel(permission.label) }}</span>
+                  <span class="permission-matrix__state" [class.is-granted]="isSelected(permission.key)">
+                    <input class="visually-hidden" type="checkbox" disabled [checked]="isSelected(permission.key)" [attr.aria-label]="displayLabel(permission.label)" />
+                    <i [class]="isSelected(permission.key) ? 'ri-check-line' : 'ri-subtract-line'" aria-hidden="true"></i>
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        @if (unknownSelectedKeys().length) {
+          <section class="permission-matrix__module">
+            <h3 class="permission-matrix__module-heading">{{ unknownGroupLabel() }}</h3>
+            <ul class="permission-matrix__grants">
+              @for (key of unknownSelectedKeys(); track key) {
+                <li>
+                  <bdi>{{ key }}</bdi>
+                  <span class="permission-matrix__state is-granted">
+                    <input class="visually-hidden" type="checkbox" disabled checked [attr.aria-label]="key" />
+                    <i class="ri-check-line" aria-hidden="true"></i>
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    } @else {
     <mat-accordion class="permission-matrix" multi>
       @for (group of groups(); track group.slug) {
         <mat-expansion-panel [expanded]="$first">
@@ -70,8 +109,58 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
         </mat-expansion-panel>
       }
     </mat-accordion>
+    }
   `,
   styles: `
+    .permission-matrix__read-only { display: grid; gap: var(--appSpace6); }
+    .permission-matrix__module { min-inline-size: 0; }
+    .permission-matrix__module-heading {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: var(--appSpace3);
+      padding-block: var(--appSpace3);
+      margin: 0;
+      background: var(--appSurfaceColor);
+      border-block-end: 1px solid var(--appBorderColor);
+      font-family: var(--fontFamily);
+      font-size: var(--appTextBody);
+      font-weight: 500;
+      > span:last-child { color: var(--appMutedTextColor); font-weight: 400; font-variant-numeric: tabular-nums; }
+    }
+    .permission-matrix__grants {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 var(--appSpace6);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--appSpace3);
+        min-block-size: 40px;
+        padding-block: var(--appSpace2);
+        color: var(--appTextColor);
+        border-block-end: 1px solid var(--appBorderColor);
+        font-size: var(--appTextBody);
+        overflow-wrap: anywhere;
+      }
+    }
+    .permission-matrix__state {
+      display: grid;
+      place-items: center;
+      inline-size: var(--appIconSize);
+      flex: none;
+      color: var(--appMutedTextColor);
+      font-size: var(--appIconSize);
+      &.is-granted { color: var(--appHeadingColor); }
+    }
+    @media (max-width: 767px) { .permission-matrix__grants { grid-template-columns: minmax(0, 1fr); } }
+
     /* No Tagus equivalent (plan §8.5): composed from Tagus card tokens and the
        globally styled mat-checkbox / mat-expansion-panel primitives. */
     .permission-matrix {
@@ -114,6 +203,9 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
   `,
 })
 export class PermissionMatrixComponent {
+  readonly displayLabel = (label: string): string => label.split(' ').map((word, index) =>
+    index && /^[A-Z][a-z]+$/.test(word) ? word.toLowerCase() : word,
+  ).join(' ');
   readonly groups = input<readonly PermissionGroupView[]>([]);
   readonly selectedKeys = input<readonly string[]>([]);
   readonly selectAllLabel = input.required<string>();

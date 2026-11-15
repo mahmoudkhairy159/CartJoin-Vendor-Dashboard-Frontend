@@ -14,15 +14,17 @@
     </app-action-button>
   </mat-card-header>
 
-  <mat-card-content>
-    <div class="row">
-      <div class="col-lg-4">
+  <mat-card-content class="app-aligned-form">
+    <div class="reports__filters">
+      <div class="reports__filter">
         <div class="tagus-form-group">
           <label class="d-block mb-12 fw-semibold gray-color" for="report-type">
             {{ 'reports.fields.type' | translate }}
           </label>
           <mat-select
             id="report-type"
+            [aria-label]="'reports.fields.type' | translate"
+            panelClass="app-form-options"
             class="input-control"
             [value]="type()"
             data-testid="report-type"
@@ -35,13 +37,15 @@
         </div>
       </div>
 
-      <div class="col-lg-2">
+      <div class="reports__filter">
         <div class="tagus-form-group">
           <label class="d-block mb-12 fw-semibold gray-color" for="report-period">
             {{ 'reports.fields.period' | translate }}
           </label>
           <mat-select
             id="report-period"
+            [aria-label]="'reports.fields.period' | translate"
+            panelClass="app-form-options"
             class="input-control"
             [value]="period()"
             data-testid="report-period"
@@ -54,8 +58,9 @@
         </div>
       </div>
 
-      <div class="col-lg-3">
+      <div class="reports__filter">
         <app-date-field
+          [externalLabel]="true"
           [ngModel]="from()"
           (ngModelChange)="setFrom($event)"
           inputId="report-from"
@@ -64,8 +69,9 @@
         />
       </div>
 
-      <div class="col-lg-3">
+      <div class="reports__filter">
         <app-date-field
+          [externalLabel]="true"
           [ngModel]="to()"
           (ngModelChange)="setTo($event)"
           inputId="report-to"
@@ -76,7 +82,7 @@
     </div>
 
     <!-- The period must match a generated snapshot exactly. -->
-    <p class="muted-color mb-15">{{ 'reports.periodHint' | translate }}</p>
+    <p class="reports__hint">{{ 'reports.periodHint' | translate }}</p>
 
     @if (rangeError(); as error) {
       <app-alert tone="danger" data-testid="report-range-error">

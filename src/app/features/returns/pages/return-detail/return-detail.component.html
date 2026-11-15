@@ -28,7 +28,11 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'returns.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -126,7 +130,9 @@
                   </app-entity-link>
                 </span>
                 @if (itemSku(item); as sku) {
-                  <small class="muted-color d-block" [attr.data-testid]="'return-item-sku-' + item.id"
+                  <small
+                    class="muted-color d-block"
+                    [attr.data-testid]="'return-item-sku-' + item.id"
                     ><bdi dir="ltr">{{ sku }}</bdi></small
                   >
                 }
@@ -142,126 +148,122 @@
               </ng-template>
             </app-data-table>
           } @else {
-            <form [formGroup]="inspectForm" (ngSubmit)="submitInspection()">
+            <form
+              class="app-aligned-form"
+              [formGroup]="inspectForm"
+              (ngSubmit)="submitInspection()"
+            >
               @if (inspectError(); as summary) {
                 <app-alert tone="danger" data-testid="return-inspect-form__summary">
                   {{ summary | translate }}
                 </app-alert>
               }
 
-              <app-data-table
-                [rows]="items()"
-                [columns]="inspectColumns()"
-                [compact]="true"
-                [tableLabel]="'returns.inspect.title' | translate"
-              >
-                <!--
-                  The line names the PRODUCT, from the `order_items` snapshot
-                  the resource now carries. `product` is a registered entity
-                  destination on this guard, so the link degrades to plain text
-                  for a vendor without `vendor.products.show` and when the
-                  snapshot has no product_id.
-                -->
-                <ng-template appDataTableCell="line" let-item>
-                  <span [attr.data-testid]="'return-item-' + item.id">
-                    <app-entity-link type="product" [id]="item.product_id">
-                      <bdi dir="auto">{{ itemLabel(item) }}</bdi>
-                    </app-entity-link>
-                  </span>
-                  @if (itemSku(item); as sku) {
-                    <small class="muted-color d-block" [attr.data-testid]="'return-item-sku-' + item.id"
-                      ><bdi dir="ltr">{{ sku }}</bdi></small
+              @for (item of items(); track item.id) {
+                <fieldset class="return-detail__inspection" [formGroup]="groupFor(item)">
+                  <legend [attr.data-testid]="'return-item-' + item.id">
+                    <app-entity-link type="product" [id]="item.product_id"
+                      ><bdi>{{ itemLabel(item) }}</bdi></app-entity-link
                     >
+                  </legend>
+                  @if (itemSku(item); as sku) {
+                    <p class="return-detail__sku" [attr.data-testid]="'return-item-sku-' + item.id">
+                      <bdi dir="ltr">{{ sku }}</bdi>
+                    </p>
                   }
-                </ng-template>
-
-                <!--
-                  Each control binds its row's own `FormGroup` directly. A
-                  `formGroupName` would resolve to the outer form's container
-                  (template content is declared here but rendered inside
-                  `app-data-table`), which is not this row's group.
-                -->
-                <ng-template appDataTableCell="condition" let-item>
-                  <div [formGroup]="groupFor(item)">
-                    <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                      <mat-select
-                        formControlName="condition"
-                        [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.condition')"
-                        [attr.data-testid]="'return-item-' + item.id + '-condition'"
-                        [placeholder]="'returns.inspect.fields.unset' | translate"
+                  <dl class="return-detail__quantity">
+                    <dt>{{ 'returns.items.requested' | translate }}</dt>
+                    <dd>{{ item.quantity_requested }}</dd>
+                  </dl>
+                  <div class="return-detail__inspection-fields">
+                    <div class="tagus-form-group">
+                      <label class="d-block" [id]="'return-' + item.id + '-condition-label'">{{
+                        'returns.inspect.fields.condition' | translate
+                      }}</label>
+                      <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                        <mat-select
+                          formControlName="condition"
+                          panelClass="app-form-options"
+                          [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.condition')"
+                          [aria-labelledby]="'return-' + item.id + '-condition-label'"
+                          [attr.data-testid]="'return-item-' + item.id + '-condition'"
+                        >
+                          <mat-option value="">{{
+                            'returns.inspect.fields.unset' | translate
+                          }}</mat-option>
+                          @for (option of conditionOptions(); track option.value) {
+                            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                    <div class="tagus-form-group">
+                      <label class="d-block" [id]="'return-' + item.id + '-restock-label'">{{
+                        'returns.inspect.fields.restock' | translate
+                      }}</label>
+                      <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                        <mat-select
+                          formControlName="restock"
+                          panelClass="app-form-options"
+                          [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.restock')"
+                          [aria-labelledby]="'return-' + item.id + '-restock-label'"
+                          [attr.data-testid]="'return-item-' + item.id + '-restock'"
+                        >
+                          <mat-option value="">{{
+                            'returns.inspect.fields.unset' | translate
+                          }}</mat-option>
+                          <mat-option value="true">{{
+                            'returns.inspect.fields.restockYes' | translate
+                          }}</mat-option
+                          ><mat-option value="false">{{
+                            'returns.inspect.fields.restockNo' | translate
+                          }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block"
+                        [id]="'return-' + item.id + '-vendor_recommendation-label'"
+                        >{{ 'returns.inspect.fields.recommendation' | translate }}</label
                       >
-                        <mat-option value="">{{
-                          'returns.inspect.fields.unset' | translate
-                        }}</mat-option>
-                        @for (option of conditionOptions(); track option.value) {
-                          <mat-option [value]="option.value">{{ option.label }}</mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                  </div>
-                </ng-template>
-
-                <ng-template appDataTableCell="restock" let-item>
-                  <div [formGroup]="groupFor(item)">
-                    <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                      <mat-select
-                        formControlName="restock"
-                        [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.restock')"
-                        [attr.data-testid]="'return-item-' + item.id + '-restock'"
-                      >
-                        <mat-option value="">{{
-                          'returns.inspect.fields.unset' | translate
-                        }}</mat-option>
-                        <mat-option value="true">{{
-                          'returns.inspect.fields.restockYes' | translate
-                        }}</mat-option>
-                        <mat-option value="false">{{
-                          'returns.inspect.fields.restockNo' | translate
-                        }}</mat-option>
-                      </mat-select>
-                    </mat-form-field>
-                  </div>
-                </ng-template>
-
-                <ng-template appDataTableCell="vendor_recommendation" let-item>
-                  <div [formGroup]="groupFor(item)">
-                    <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                      <mat-select
-                        formControlName="vendor_recommendation"
-                        [aria-label]="
-                          itemFieldLabel(item, 'returns.inspect.fields.recommendation')
-                        "
-                        [attr.data-testid]="'return-item-' + item.id + '-recommendation'"
-                      >
-                        <mat-option value="">{{
-                          'returns.inspect.fields.unset' | translate
-                        }}</mat-option>
-                        @for (option of recommendationOptions(); track option.value) {
-                          <mat-option [value]="option.value">{{ option.label }}</mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                  </div>
-                </ng-template>
-
-                <ng-template appDataTableCell="inspection_notes" let-item>
-                  <div [formGroup]="groupFor(item)">
-                    <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                      <input
-                        matInput
-                        type="text"
+                      <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                        <mat-select
+                          formControlName="vendor_recommendation"
+                          panelClass="app-form-options"
+                          [aria-label]="
+                            itemFieldLabel(item, 'returns.inspect.fields.recommendation')
+                          "
+                          [aria-labelledby]="'return-' + item.id + '-vendor_recommendation-label'"
+                          [attr.data-testid]="'return-item-' + item.id + '-recommendation'"
+                        >
+                          <mat-option value="">{{
+                            'returns.inspect.fields.unset' | translate
+                          }}</mat-option>
+                          @for (option of recommendationOptions(); track option.value) {
+                            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                    <div class="tagus-form-group return-detail__inspection-notes">
+                      <label class="d-block" [attr.for]="'return-' + item.id + '-notes'">{{
+                        'returns.inspect.fields.notes' | translate
+                      }}</label>
+                      <textarea
+                        class="input-control"
+                        rows="3"
                         dir="auto"
                         maxlength="2000"
                         formControlName="inspection_notes"
-                        class="return-detail__notes"
+                        [id]="'return-' + item.id + '-notes'"
                         [attr.aria-label]="itemFieldLabel(item, 'returns.inspect.fields.notes')"
                         [attr.data-testid]="'return-item-' + item.id + '-notes'"
-                        [placeholder]="'returns.inspect.fields.notesPlaceholder' | translate"
-                      />
-                    </mat-form-field>
+                      ></textarea>
+                    </div>
                   </div>
-                </ng-template>
-              </app-data-table>
+                </fieldset>
+              }
 
               <div class="return-detail__actions">
                 <app-action-button

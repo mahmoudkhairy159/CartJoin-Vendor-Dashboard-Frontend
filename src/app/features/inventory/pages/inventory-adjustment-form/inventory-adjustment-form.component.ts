@@ -24,10 +24,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
+import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { InventoryAdjustmentPayload } from '@domain/models/inventory.model';
+import { InventoryAdjustmentPayload, InventoryVariant } from '@domain/models/inventory.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -47,21 +49,7 @@ function nonZeroValidator(control: AbstractControl): ValidationErrors | null {
   return control.value === 0 ? { nonZero: true } : null;
 }
 
-/**
- * Posts one stock correction. Create-only — there is no adjustment
- * list/detail/edit route on this guard (`Modules/Inventory/routes/vendor-api.php`
- * registers only `POST inventory/adjustments`), so a successful submit has
- * nowhere to navigate to but back to the balance list, which reloads to show
- * the new figures.
- *
- * **Known UX gap:** `variant_id` is a plain numeric input, not an
- * `entity-select`. This guard exposes no variant-lookup endpoint at all — no
- * `list-dropdown` on `product/products`, no variant sub-route, nothing under
- * `Modules/Inventory/routes/vendor-api.php` either — so there is nothing to
- * back a picker with. The operator must know the variant id already (e.g.
- * from the product detail page). Revisit once/if a vendor-scoped variant
- * lookup ships.
- */
+/** Posts a stock correction; the variant picker searches the vendor's catalogue. */
 @Component({
   selector: 'app-inventory-adjustment-form',
   standalone: true,
@@ -75,6 +63,7 @@ function nonZeroValidator(control: AbstractControl): ValidationErrors | null {
     MatInputModule,
     ActionButtonComponent,
     AlertComponent,
+    EntitySelectComponent,
   ],
   templateUrl: './inventory-adjustment-form.component.html',
   styleUrl: './inventory-adjustment-form.component.scss',
@@ -87,6 +76,30 @@ export class InventoryAdjustmentFormComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
+
+  // Keep identities from earlier searches: another row's results must not
+  // discard the details of a variant already chosen on this form.
+  private readonly knownVariants = signal<ReadonlyMap<number, InventoryVariant>>(new Map());
+  readonly variantDetails = (id: number) => this.knownVariants().get(id);
+  // EntitySelect owns the 300ms debounce and cancellation of superseded searches.
+  readonly variantSource: EntitySelectSource = (query) =>
+    this.api.listVariants({ search: query.search, page: 1, per_page: 20 }).pipe(
+      map((page) => {
+        if (!page) return undefined;
+        this.knownVariants.update((known) => new Map([
+          ...known,
+          ...page.items.map((variant) => [variant.variant_id, variant] as const),
+        ]));
+        return {
+          ...page,
+          items: page.items.map((variant) => ({
+            id: variant.variant_id,
+            name: [variant.product_name, variant.variant_name, variant.sku]
+              .filter(Boolean).join(' · ') || '#' + variant.variant_id,
+          })),
+        };
+      }),
+    );
 
   readonly permissionsMap = INVENTORY_PERMISSIONS;
   readonly busy = this.submitState.busy;

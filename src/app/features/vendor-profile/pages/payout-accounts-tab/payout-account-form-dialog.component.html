@@ -1,7 +1,12 @@
 <div class="create-dialog-box app-dialog">
   <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
     <h4 class="mb-0">
-      {{ (isEdit ? 'vendorProfile.payoutAccounts.form.editTitle' : 'vendorProfile.payoutAccounts.form.createTitle') | translate }}
+      {{
+        (isEdit
+          ? 'vendorProfile.payoutAccounts.form.editTitle'
+          : 'vendorProfile.payoutAccounts.form.createTitle'
+        ) | translate
+      }}
     </h4>
     <button
       type="button"
@@ -9,7 +14,7 @@
       [attr.aria-label]="'dialog.close' | translate"
       (click)="close()"
     >
-      <i class="ri-close-fill" aria-hidden="true"></i>
+      <i class="ri-close-line" aria-hidden="true"></i>
     </button>
   </div>
 
@@ -41,8 +46,7 @@
         <label class="d-block mb-12 fw-semibold gray-color" for="payout-provider">
           {{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}
         </label>
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'vendorProfile.payoutAccounts.form.fields.provider' | translate }}</mat-label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
           <input id="payout-provider" matInput formControlName="provider" />
           @if (error('provider'); as message) {
             <mat-error>{{ message | translate }}</mat-error>
@@ -54,11 +58,13 @@
         <label class="d-block mb-12 fw-semibold gray-color" for="payout-reference">
           {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}
         </label>
-        <mat-form-field appearance="fill">
-          <mat-label>
-            {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}
-          </mat-label>
-          <input id="payout-reference" matInput dir="ltr" formControlName="external_account_reference" />
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+          <input
+            id="payout-reference"
+            matInput
+            dir="ltr"
+            formControlName="external_account_reference"
+          />
           @if (error('external_account_reference'); as message) {
             <mat-error>{{ message | translate }}</mat-error>
           }

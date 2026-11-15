@@ -7,6 +7,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -63,9 +64,12 @@ let nextEntityMultiPickerId = 0;
 
       @if (entries().length > 0) {
         <div class="entity-multi-picker__chips" role="list" [attr.aria-label]="label()">
-          @for (entry of entries(); track entry.id) {
+          @for (entry of displayEntries(); track entry.id; let first = $first) {
             <span class="entity-multi-picker__chip" role="listitem">
               <bdi dir="auto">{{ entry.name }}</bdi>
+              @if (first && primaryLabel()) {
+                <span class="entity-multi-picker__primary">{{ primaryLabel() }}</span>
+              }
               <button
                 type="button"
                 class="entity-multi-picker__remove"
@@ -84,7 +88,7 @@ let nextEntityMultiPickerId = 0;
   styles: `
     .entity-multi-picker {
       display: grid;
-      gap: 10px;
+      gap: var(--appSpace2);
     }
 
     .entity-multi-picker__hint {
@@ -111,9 +115,10 @@ let nextEntityMultiPickerId = 0;
       align-items: center;
       gap: 6px;
       max-width: 100%;
-      padding: 4px 6px 4px 12px;
+      padding-block: var(--appSpace1);
+      padding-inline: var(--appSpace3) var(--appSpace1);
       border: 1px solid var(--appBorderColor);
-      border-radius: 20px;
+      border-radius: var(--appRadiusBadge);
       background-color: var(--appMutedSurfaceColor);
       /* Explicit ink: the chip has none of its own, and an ancestor context
          (a validation error on the host form) used to bleed its colour in —
@@ -153,6 +158,11 @@ let nextEntityMultiPickerId = 0;
       }
     }
 
+    .entity-multi-picker__primary {
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextMeta);
+    }
+
     .entity-multi-picker.is-disabled {
       opacity: 0.6;
       pointer-events: none;
@@ -175,8 +185,15 @@ export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit 
   readonly placeholder = input('');
   /** Optional helper text under the search input; empty renders nothing. */
   readonly hint = input('');
+  readonly labels = input<Readonly<Record<number, string>>>({});
+  readonly primaryLabel = input('');
+  readonly selectedOptionChange = output<readonly number[]>();
 
   readonly entries = signal<readonly { id: number; name: string }[]>([]);
+  readonly displayEntries = computed(() => this.entries().map((entry) => ({
+    ...entry,
+    name: this.labels()[entry.id] ?? entry.name,
+  })));
   readonly disabled = signal(false);
 
   private readonly instanceId = nextEntityMultiPickerId++;
@@ -259,5 +276,6 @@ export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit 
   private emit(): void {
     this.onTouched();
     this.onChange(this.entries().map((entry) => entry.id));
+    this.selectedOptionChange.emit(this.entries().map((entry) => entry.id));
   }
 }

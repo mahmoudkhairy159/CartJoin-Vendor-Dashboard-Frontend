@@ -1250,6 +1250,7 @@
       "notFound": "تم حذف هذا المنتج بالفعل"
     },
     "form": {
+      "primaryCategory": "الرئيسية",
       "createTitle": "إضافة منتج",
       "editTitle": "تعديل المنتج",
       "loading": "جارٍ تحميل المنتج",
@@ -1646,11 +1647,12 @@
       "fields": {
         "reason": "السبب",
         "notes": "ملاحظات",
-        "variantId": "معرّف المتغير",
+        "variantId": "المتغير",
         "quantityChange": "التغيير في الكمية"
       },
       "hints": {
-        "quantityChange": "قيمة موجبة لإضافة المخزون، وسالبة لخصمه. لا يمكن أن تكون صفرًا."
+        "quantityChange": "قيمة موجبة لإضافة المخزون، وسالبة لخصمه. لا يمكن أن تكون صفرًا.",
+        "variantLookup": "ابحث باسم المنتج أو المتغير أو رمز SKU"
       },
       "validation": {
         "quantityNonZero": "لا يمكن أن يكون التغيير في الكمية صفرًا"
@@ -1803,6 +1805,7 @@
       "view": "عرض"
     },
     "detail": {
+      "paymentReference": "الدفعة #{{id}}",
       "title": "الاسترداد",
       "titleWithId": "استرداد رقم {{id}}",
       "loading": "جارٍ تحميل الاسترداد",
@@ -1823,7 +1826,7 @@
       "noItems": "لا يحتوي هذا الاسترداد على بنود ضمن حسابك",
       "orderSubtitle": "الطلب رقم {{orderId}}",
       "fields": {
-        "paymentId": "رقم الدفعة",
+        "paymentId": "الدفعة",
         "createdAt": "تاريخ الإنشاء",
         "settledAt": "تمت التسوية"
       }
@@ -2056,6 +2059,7 @@
       }
     },
     "detail": {
+      "roles": "الأدوار",
       "loading": "جارٍ التحميل",
       "overview": "نظرة عامة",
       "createdAt": "تاريخ الإنشاء",

@@ -214,7 +214,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   readonly brandSource: EntitySelectSource = (query) => this.brandsApi.list(query);
-  readonly categorySource: EntitySelectSource = (query) => this.categoriesApi.list(query);
+  readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
+  readonly categorySource: EntitySelectSource = (query) => this.categoriesApi.list(query).pipe(
+    tap((page) => this.categoryLabels.update((labels) => ({
+      ...labels,
+      ...Object.fromEntries((page?.items ?? []).map((category) => [category.id, category.name])),
+    }))),
+  );
 
   readonly form = this.fb.group({
     en: this.fb.group({
@@ -446,6 +452,9 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(product: Product): void {
+    this.categoryLabels.set(Object.fromEntries(
+      (product.categories ?? []).filter((category) => category.name).map((category) => [category.id, category.name!]),
+    ));
     this.form.patchValue({
       en: {
         name: translationField(product.translations, 'en', 'name'),

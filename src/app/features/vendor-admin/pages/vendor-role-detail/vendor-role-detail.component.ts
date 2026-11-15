@@ -47,6 +47,13 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
     PermissionMatrixComponent,
     StatusChipComponent,
   ],
+  styles: `
+    .vendor-role-detail__facts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--appSpace6); margin: 0; }
+    .vendor-role-detail__fact { min-inline-size: 0; dt { color: var(--appMutedTextColor); font-size: var(--appTextSmall); font-weight: 400; margin-block-end: var(--appSpace2); } dd { margin: 0; color: var(--appHeadingColor); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; } }
+    .vendor-role-detail__permissions-heading { font-family: var(--fontFamily); font-weight: 500; margin-block: var(--appSpace6) var(--appSpace4); }
+    .vendor-role-detail__note { margin-block: var(--appSpace5) 0; color: var(--appTextColor); }
+    @media (max-width: 575px) { .vendor-role-detail__facts { grid-template-columns: minmax(0, 1fr); } }
+  `,
   template: `
     <app-detail-page
       [status]="status()"
@@ -61,8 +68,9 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
       (notFoundAction)="backToList()"
     >
       @if (record(); as current) {
-        <app-detail-header detailPageHeader [title]="current.name" [recordId]="current.id" icon="ri-shield-user-line">
+        <app-detail-header detailPageHeader [title]="current.name" icon="ri-shield-user-line">
           <ng-container detailHeaderChips>
+            <bdi class="app-order-reference" dir="ltr">#{{ current.id }}</bdi>
             <app-status-chip
               [value]="current.permission_type"
               [labelMap]="permissionLabels()"
@@ -100,19 +108,22 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
         >
           <ng-template appDetailTabContent="overview">
             <app-entity-card [title]="'vendorRoles.detail.overview' | translate">
-          <dl class="entity-detail__facts">
-            <div class="entity-detail__fact">
-              <dt><i class="ri-file-text-line" aria-hidden="true"></i>{{ 'vendorRoles.form.fields.description' | translate }}</dt>
+          <dl class="vendor-role-detail__facts">
+            <div class="vendor-role-detail__fact">
+              <dt>{{ 'vendorRoles.form.fields.description' | translate }}</dt>
               <dd><bdi dir="auto">{{ current.description ?? ('vendorRoles.emptyValue' | translate) }}</bdi></dd>
             </div>
-            <div class="entity-detail__fact">
-              <dt><i class="ri-team-line" aria-hidden="true"></i>{{ 'vendorRoles.columns.staffCount' | translate }}</dt>
+            <div class="vendor-role-detail__fact">
+              <dt>{{ 'vendorRoles.columns.staffCount' | translate }}</dt>
               <dd>{{ current.admins_count ?? 0 }}</dd>
             </div>
           </dl>
 
+          @if (current.permission_type !== customPermissionType) {
+            <p class="vendor-role-detail__note">{{ 'vendorStaff.detail.roleAllAccess' | translate }}</p>
+          }
           @if (current.permission_type === customPermissionType && current.permissions?.length) {
-            <h6 class="mt-25 mb-15">{{ 'vendorRoles.detail.permissions' | translate }}</h6>
+            <h6 class="vendor-role-detail__permissions-heading">{{ 'vendorRoles.detail.permissions' | translate }}</h6>
             <!--
               The same matrix the role form renders, locked read-only: the raw
               backend keys are untranslated and unreadable on their own, and

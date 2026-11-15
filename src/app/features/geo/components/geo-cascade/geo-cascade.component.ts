@@ -59,7 +59,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
         <app-entity-select
           [formControl]="countryControl()"
           [label]="labels().country"
-          [placeholder]="labels().countryPlaceholder"
+          [placeholder]="showPlaceholders() ? labels().countryPlaceholder : ''"
           [source]="countrySource"
           [required]="required()"
         />
@@ -70,7 +70,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
           <app-entity-select
             [formControl]="state"
             [label]="labels().state"
-            [placeholder]="labels().statePlaceholder"
+            [placeholder]="showPlaceholders() ? labels().statePlaceholder : ''"
             [source]="stateSource"
             [reloadToken]="countryId()"
             [required]="required()"
@@ -86,7 +86,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
           <app-entity-select
             [formControl]="city"
             [label]="labels().city"
-            [placeholder]="labels().cityPlaceholder"
+            [placeholder]="showPlaceholders() ? labels().cityPlaceholder : ''"
             [source]="citySource"
             [reloadToken]="cityReloadToken()"
             [required]="required()"
@@ -124,6 +124,7 @@ export class GeoCascadeComponent implements OnInit {
   readonly stateControl = input<FormControl<number | null> | null>(null);
   readonly cityControl = input<FormControl<number | null> | null>(null);
   readonly required = input(false);
+  readonly showPlaceholders = input(true);
 
   readonly labels = translatedComputed(() => ({
     country: this.i18n.instant('geo.cascade.country'),

@@ -1250,6 +1250,7 @@
       "notFound": "This product was already deleted"
     },
     "form": {
+      "primaryCategory": "Primary",
       "createTitle": "Add product",
       "editTitle": "Edit product",
       "loading": "Loading product",
@@ -1646,11 +1647,12 @@
       "fields": {
         "reason": "Reason",
         "notes": "Notes",
-        "variantId": "Variant ID",
+        "variantId": "Variant",
         "quantityChange": "Quantity change"
       },
       "hints": {
-        "quantityChange": "Positive to add stock, negative to remove it. Cannot be zero."
+        "quantityChange": "Positive to add stock, negative to remove it. Cannot be zero.",
+        "variantLookup": "Search by product, variant or SKU"
       },
       "validation": {
         "quantityNonZero": "Quantity change cannot be zero"
@@ -1803,6 +1805,7 @@
       "view": "View"
     },
     "detail": {
+      "paymentReference": "Payment #{{id}}",
       "title": "Refund",
       "titleWithId": "Refund #{{id}}",
       "loading": "Loading refund",
@@ -1823,7 +1826,7 @@
       "noItems": "This refund has no lines on your account",
       "orderSubtitle": "Order #{{orderId}}",
       "fields": {
-        "paymentId": "Payment #",
+        "paymentId": "Payment",
         "createdAt": "Created",
         "settledAt": "Settled"
       }
@@ -2056,6 +2059,7 @@
       }
     },
     "detail": {
+      "roles": "Roles",
       "loading": "Loading",
       "overview": "Overview",
       "createdAt": "Created",

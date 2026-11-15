@@ -44,6 +44,12 @@
         [tableLabel]="'refunds.list.title' | translate"
         (pageChange)="applyPage($event)"
       >
+        <ng-template appDataTableCell="order_id" let-row>
+          <bdi class="app-order-reference">{{
+            row.order_number ?? ('refunds.detail.orderSubtitle' | translate: { orderId: row.order_id })
+          }}</bdi>
+        </ng-template>
+
         <ng-template appDataTableCell="vendor_amount" let-row>
           @if (row.vendor_amount) {
             <bdi dir="ltr" class="app-money">{{ row.vendor_amount | money }}</bdi>

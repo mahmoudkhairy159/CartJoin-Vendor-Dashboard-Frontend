@@ -68,6 +68,18 @@ const PHONE_PATTERN = /^\+\d{10,15}$/;
     TranslatableInputComponent,
   ],
   templateUrl: './profile-tab.component.html',
+  styles: `
+    :host, .vendor-profile-form { display: block; min-inline-size: 0; max-inline-size: 100%; }
+    .vendor-profile-form__contacts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--appSpace4);
+      margin-block-start: var(--appSpace5);
+    }
+    .vendor-profile-form__contacts > div { inline-size: 100%; min-inline-size: 0; padding: 0; }
+    .vendor-profile-form__actions { display: flex; gap: var(--appSpace2); padding-block: var(--appSpace5); }
+    @media (max-width: 575px) { .vendor-profile-form__contacts { grid-template-columns: minmax(0, 1fr); } }
+  `,
 })
 export class ProfileTabComponent {
   private readonly fb = inject(NonNullableFormBuilder);

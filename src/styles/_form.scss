@@ -1131,3 +1131,70 @@ body.dark-theme {
     height: 380px;
   }
 }
+
+// External-label controls used by the report and operational forms.
+app-vendor-profile-tab {
+  .translatable-input__panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mat-mdc-form-field-infix {
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+  .mat-mdc-form-field,
+  app-translatable-input {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+.app-aligned-form {
+  min-inline-size: 0;
+
+  .tagus-form-group {
+    margin-block-end: 0;
+    min-inline-size: 0;
+  }
+  .tagus-form-group > label {
+    margin-block-end: var(--appSpace2) !important;
+    color: var(--appTextColor);
+    font-size: var(--appTextBody);
+    font-weight: 500;
+  }
+  .tagus-form-group .mat-mdc-text-field-wrapper,
+  .tagus-form-group .input-control {
+    min-block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3) !important;
+    border-radius: var(--appRadiusControl);
+    background: var(--appControlSurfaceColor);
+    color: var(--appHeadingColor);
+    border-color: var(--appControlBorderColor);
+  }
+  .tagus-form-group .mat-mdc-form-field-infix {
+    min-block-size: calc(var(--appTouchTarget) - 2px);
+    min-inline-size: 0;
+    inline-size: auto;
+    padding-block: var(--appSpace2);
+    align-items: center;
+  }
+  .tagus-form-group .input-control:not(textarea) {
+    block-size: var(--appTouchTarget);
+  }
+  .mat-mdc-form-field {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .mat-mdc-select-arrow-wrapper {
+    transform: none;
+    --mat-select-arrow-transform: none;
+  }
+  .mat-mdc-select-value {
+    text-align: start;
+  }
+  .tagus-form-group .date-input .mat-mdc-icon-button.mat-mdc-button-base {
+    margin: 0;
+    padding: var(--appSpace2);
+    inline-size: 40px;
+    block-size: 40px;
+  }
+}

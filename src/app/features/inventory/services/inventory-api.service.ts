@@ -9,11 +9,13 @@ import {
   InventoryAdjustment,
   InventoryAdjustmentPayload,
   InventoryBalance,
+  InventoryVariant,
 } from '@domain/models/inventory.model';
 import { rangeQueryParams, sortQueryParams } from '@shared/utils/list-query';
 import {
   InventoryAdjustmentListQuery,
   InventoryBalanceListQuery,
+  InventoryVariantListQuery,
 } from '../models/inventory-filters.model';
 
 export interface InventoryWriteOptions {
@@ -41,6 +43,19 @@ const INVENTORY_BALANCE_SORTABLE_COLUMNS: readonly string[] = [];
 @Injectable({ providedIn: 'root' })
 export class InventoryApiService {
   private readonly api = inject(ApiClient);
+
+  /** Catalogue lookup; unlike balances, this includes variants awaiting first stock. */
+  listVariants(
+    query: InventoryVariantListQuery = {},
+  ): Observable<Paginated<InventoryVariant> | undefined> {
+    return this.api.get<Paginated<InventoryVariant>>('inventory/variants', {
+      params: toQueryParams({
+        search: query.search,
+        page: query.page ?? 1,
+        per_page: query.per_page ?? 20,
+      }),
+    });
+  }
 
   /**
    * `per_page` now, like every other list on this dashboard.

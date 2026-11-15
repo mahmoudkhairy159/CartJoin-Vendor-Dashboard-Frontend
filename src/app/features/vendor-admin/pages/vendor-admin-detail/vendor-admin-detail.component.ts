@@ -29,12 +29,9 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
-import { personInitials } from '@shared/utils/person-initials';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
@@ -42,11 +39,8 @@ import { VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
 import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
 
 /**
- * One staff member, laid out like the admin dashboard's vendor-admin detail:
- * hero header with the active/owner chips and the write actions, a summary
- * strip, then the Overview tab — profile + address cards in the main column,
- * the account card in the aside, and the role's permission grant as a
- * read-only matrix.
+ * One staff member: a quiet header, profile/address/account facts, and the
+ * assigned role with its read-only permission grant.
  *
  * **Write actions preserved** (unlike the admin, the vendor owns these
  * records): toggle active, edit (route) and delete, each behind its own
@@ -69,11 +63,9 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
     DetailSectionComponent,
     EntityLinkComponent,
     HasPermissionDirective,
-    InfoCardComponent,
     PermissionMatrixComponent,
     RelativeDateComponent,
     StatusChipComponent,
-    SummaryStripComponent,
   ],
   templateUrl: './vendor-admin-detail.component.html',
   styleUrl: './vendor-admin-detail.component.scss',
@@ -124,8 +116,6 @@ export class VendorAdminDetailComponent {
         error: () => this.permissionGroups.set([]),
       });
   }
-
-  readonly initials = computed(() => personInitials(this.record()?.name ?? ''));
 
   readonly tabs = computed<readonly { id: string; labelKey: string; icon: string }[]>(() => [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },

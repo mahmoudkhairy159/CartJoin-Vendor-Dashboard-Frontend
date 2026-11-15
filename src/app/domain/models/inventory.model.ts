@@ -70,6 +70,19 @@ export interface InventoryLocationPayload {
 }
 
 // ---------------------------------------------------------------------------
+// Variant lookup
+// ---------------------------------------------------------------------------
+
+/** Vendor-scoped catalogue identity, including variants with no balance yet. */
+export interface InventoryVariant {
+  variant_id: number;
+  product_id: number;
+  product_name: string | null;
+  variant_name: string | null;
+  sku: string | null;
+}
+
+// ---------------------------------------------------------------------------
 // Balances
 // ---------------------------------------------------------------------------
 
