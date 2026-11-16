@@ -138,10 +138,9 @@ function inviteStatusVariant(status: VendorAdminInvite['status']): StatusChipVar
             (pageChange)="applyPage($event)"
           >
             <ng-template appDataTableCell="status" let-row>
-              <app-status-chip
+              <app-status-chip enumName="InviteStatus"
                 [value]="row.status"
                 [labelMap]="statusLabels()"
-                [variant]="statusVariant(row.status)"
               />
             </ng-template>
 

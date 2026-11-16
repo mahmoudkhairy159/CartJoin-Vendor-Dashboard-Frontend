@@ -1,8 +1,11 @@
 .reports__filters {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(var(--appSummaryCompactColumn), 1.5fr) repeat(
+      3,
+      minmax(var(--appSummaryCompactColumn), 1fr)
+    ) auto;
   gap: var(--appSpace4);
-  align-items: start;
+  align-items: end;
 }
 .reports__filter {
   min-inline-size: 0;
@@ -27,7 +30,7 @@ mat-card-header {
 
 .reports__metrics {
   display: grid;
-  gap: 15px;
+  gap: var(--appSpace4);
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   margin: 0;
 
@@ -38,7 +41,7 @@ mat-card-header {
 }
 
 .reports__metric {
-  padding: 15px;
+  padding: var(--appSpace4);
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusCard);
   min-width: 0;
@@ -48,3 +51,12 @@ mat-card-header {
 // contained horizontal scroll at every width and the mobile card stack — the
 // bespoke `.reports__table-wrap` / `.reports__table` rules that used to live
 // here are gone with the raw <table> they styled.
+
+.reports__export {
+  justify-self: end;
+}
+@media (max-width: 991px) {
+  .reports__export {
+    grid-column: 1 / -1;
+  }
+}

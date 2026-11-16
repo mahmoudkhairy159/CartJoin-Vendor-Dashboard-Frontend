@@ -1,131 +1,119 @@
 .file-drop-zone {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-
+  gap: var(--appSpace3);
+  min-inline-size: 0;
   &__input {
-    /* The visible dropzone label opens this input; keep it out of layout. */
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inline-size: var(--appHairlineWidth);
+    block-size: var(--appHairlineWidth);
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
   }
-
   &__drop {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 96px;
-    padding: 18px;
+    gap: var(--appSpace2);
+    min-block-size: var(--appImagePreviewSize);
+    padding: var(--appSpace5);
     cursor: pointer;
-    color: var(--textMutedColor, #9aa0a8);
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px dashed var(--appControlBorderColor, #3a3f47);
+    color: var(--appTextColor);
+    background: var(--appRaisedSurfaceColor);
+    border: var(--appHairlineWidth) dashed var(--appControlBorderColor);
     border-radius: var(--appRadiusControl);
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-
+    text-align: center;
     i {
-      font-size: 22px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appSpace5);
     }
   }
-
   &:hover &__drop,
-  &__drop:focus-visible {
-    border-color: var(--goldColor, #d8b45a);
-    color: var(--textColor, #e8eaed);
-  }
-
   &--dragging &__drop {
-    background: rgba(216, 180, 90, 0.08);
-    border-color: var(--goldColor, #d8b45a);
-    color: var(--goldColor, #d8b45a);
+    border-color: var(--appHeadingColor);
+    background: var(--appHoverSurfaceColor);
   }
-
+  &:has(&__input:focus-visible) &__drop,
+  &__remove:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: var(--appFocusRingWidth);
+  }
   &--disabled &__drop {
     cursor: not-allowed;
     opacity: 0.5;
   }
-
   &__prompt {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--appTextBody);
+    font-weight: 500;
   }
-
   &__hint {
     margin: 0;
-    font-size: 12.5px;
-    color: var(--textMutedColor, #9aa0a8);
+    font-size: var(--appTextSmall);
+    color: var(--appTextColor);
   }
-
   &__previews {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-
+    gap: var(--appSpace3);
     &--grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(var(--appImagePreviewSize), 1fr));
     }
   }
-
   &__preview {
     position: relative;
     margin: 0;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--appControlBorderColor, #3a3f47);
-    border-radius: 8px;
-
+    background: var(--appRaisedSurfaceColor);
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusControl);
     img {
       display: block;
-      width: 88px;
-      height: 88px;
+      inline-size: var(--appImagePreviewSize);
+      block-size: var(--appImagePreviewSize);
       object-fit: cover;
     }
-
-    i {
+    > i {
       display: block;
-      padding: 16px 8px 0;
-      font-size: 20px;
+      padding: var(--appSpace4);
+      font-size: var(--appSpace5);
       text-align: center;
     }
   }
-
   &__preview-name {
     display: block;
-    max-width: 120px;
-    padding: 4px 8px 8px;
+    max-inline-size: var(--appSummaryCompactColumn);
+    padding: var(--appSpace2);
     overflow: hidden;
-    font-size: 11px;
-    color: var(--textMutedColor, #9aa0a8);
+    color: var(--appTextColor);
+    font-size: var(--appTextSmall);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
   &__remove {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    inset-block-start: var(--appSpace1);
+    inset-inline-end: var(--appSpace1);
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    inline-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget);
+    padding: 0;
     cursor: pointer;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.65);
-    border: none;
-    border-radius: 50%;
-
+    color: var(--appTextColor);
+    background: var(--appSurfaceColor);
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusControl);
     i {
-      font-size: 14px;
+      padding: 0;
+      font-size: var(--appIconSmall);
       line-height: 1;
     }
-
     &:hover {
-      background: rgba(220, 60, 60, 0.85);
+      color: var(--appNegativeColor);
+      background: var(--appHoverSurfaceColor);
     }
   }
 }

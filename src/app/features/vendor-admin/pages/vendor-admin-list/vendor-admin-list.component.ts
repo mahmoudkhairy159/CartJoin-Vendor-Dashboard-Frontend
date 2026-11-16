@@ -170,10 +170,9 @@ import {
               </ng-template>
 
               <ng-template appDataTableCell="is_active" let-row>
-                <app-status-chip
+                <app-status-chip enumName="Boolean"
                   [value]="row.is_active ? 1 : 0"
                   [labelMap]="statusLabels()"
-                  [variant]="statusVariant(row.is_active)"
                 />
               </ng-template>
 

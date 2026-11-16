@@ -45,10 +45,9 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip
+          <app-status-chip enumName="ReviewStatus"
             [value]="row.status"
             [labelMap]="statusLabels()"
-            [variant]="statusVariant(row.status)"
           />
         </ng-template>
 
@@ -58,15 +57,14 @@
           whole result set, not just the rows on this page.
         -->
         <ng-template appDataTableCell="has_vendor_response" let-row>
-          <app-status-chip
+          <app-status-chip enumName="Response"
             [value]="replied(row) ? 1 : 0"
             [labelMap]="repliedLabels()"
-            [variant]="replied(row) ? 'success' : 'warning'"
           />
         </ng-template>
 
         <ng-template appDataTableCell="is_verified_purchase" let-row>
-          <app-status-chip
+          <app-status-chip enumName="Verification"
             [value]="row.is_verified_purchase ? 1 : 0"
             [labelMap]="{
               '1': ('reviews.verified' | translate),

@@ -20,9 +20,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
  * transient feedback; this component is for messages the operator needs to
  * keep reading.
  *
- * Rendered as Tagus's `.alert` with the leading-edge rule the auth screens
- * already use, so a message annotates the surface it sits on instead of
- * outweighing it. Tone picks the icon, the status tokens and the live-region
+ * Rendered on a raised neutral surface with a semantic icon. Tone picks the icon, the status tokens and the live-region
  * role: `alert` (assertive) for danger, `status` (polite) otherwise. A danger
  * alert takes focus when it appears, because it substitutes for the field the
  * operator just submitted from.
@@ -70,95 +68,71 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
     :host {
       display: block;
     }
-
     .app-alert {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      margin-block-end: 20px;
-      padding: 12px 15px;
-      border-radius: var(--appRadiusControl);
-      border-inline-start: 3px solid transparent;
-      font-size: 13.5px;
-      line-height: 1.55;
+      gap: var(--appSpace3);
+      margin-block-end: var(--appSpace5);
+      padding: var(--appSpace3) var(--appSpace4);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusCard);
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appTextColor);
+      font-size: var(--appTextBody);
+      line-height: 1.6;
     }
-
-    .app-alert:focus-visible {
-      outline: 2px solid var(--heraBlueColor);
-      outline-offset: 2px;
+    .app-alert:focus-visible,
+    .app-alert__close:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: var(--appFocusRingWidth);
     }
-
     .app-alert__icon {
-      flex-shrink: 0;
-      font-size: 17px;
-      line-height: 1.35;
+      flex: none;
+      inline-size: var(--appIconSmall);
+      font-size: var(--appIconSmall);
+      line-height: 1.4;
     }
-
     .app-alert__body {
       flex: 1 1 auto;
-      min-width: 0;
+      min-inline-size: 0;
       overflow-wrap: anywhere;
     }
-
     .app-alert__title {
       display: block;
-      margin-block-end: 2px;
+      margin-block-end: var(--appSpace1);
       font-weight: 500;
     }
-
     .app-alert__message :is(p, ul, ol):last-child {
       margin-block-end: 0;
     }
-
     .app-alert__close {
       display: inline-grid;
       place-items: center;
-      flex-shrink: 0;
-      width: 26px;
-      height: 26px;
-      margin-block: -3px;
+      flex: none;
+      inline-size: var(--appTouchTarget);
+      block-size: var(--appTouchTarget);
       padding: 0;
       border: 0;
-      border-radius: 50%;
+      border-radius: var(--appRadiusControl);
       background: transparent;
-      color: inherit;
-      font-size: 16px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appIconSmall);
       cursor: pointer;
-      transition: background-color var(--app-motion-duration) var(--app-motion-ease);
     }
-
-    .app-alert__close:hover,
-    .app-alert__close:focus-visible {
-      background-color: rgba(0, 0, 0, 0.06);
+    .app-alert__close:hover {
+      background: var(--appHoverSurfaceColor);
     }
-
-    .app-alert--danger {
-      border-inline-start-color: var(--appNegativeColor);
-      background-color: var(--appNegativeSoftColor);
+    .app-alert--danger .app-alert__icon {
       color: var(--appNegativeColor);
     }
-
-    .app-alert--success {
-      border-inline-start-color: var(--appPositiveColor);
-      background-color: var(--appPositiveSoftColor);
+    .app-alert--success .app-alert__icon {
       color: var(--appPositiveColor);
     }
-
-    .app-alert--warning {
-      border-inline-start-color: var(--appWarningColor);
-      background-color: var(--appWarningSoftColor);
+    .app-alert--warning .app-alert__icon {
       color: var(--appWarningColor);
     }
-
-    .app-alert--info {
-      border-inline-start-color: var(--heraBlueColor);
-      background-color: var(--appNeutralSoftColor);
-      color: var(--appTextColor);
-    }
-
-    .app-alert--info .app-alert__icon,
-    .app-alert--info .app-alert__title {
-      color: var(--heraBlueColor);
+    .app-alert--info .app-alert__icon {
+      color: var(--appEnumBlue);
     }
   `,
 })
@@ -171,6 +145,8 @@ export class AlertComponent {
   readonly dismissible = input(false);
   /** Move focus to the banner when it renders; defaults to danger only. */
   readonly autofocus = input<boolean | null>(null);
+  /** Re-focus an existing danger banner when its message changes. */
+  readonly focusTrigger = input<unknown>(null);
   readonly dismissed = output<void>();
 
   private readonly banner = viewChild<ElementRef<HTMLElement>>('banner');
@@ -196,6 +172,7 @@ export class AlertComponent {
 
   constructor() {
     effect(() => {
+      this.focusTrigger();
       if (!this.focusOnShow()) {
         return;
       }

@@ -37,6 +37,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     /* The muted reference tone every name+ID pair shares — themed for light
        and dark in styles/_tokens.scss, never hardcoded per screen. */
     .app-entity-label__id {
+      font-family: var(--appFontMono);
       color: var(--appEntityIdColor, var(--appMutedTextColor));
       font-size: max(var(--appTextMeta), 0.86em);
     }

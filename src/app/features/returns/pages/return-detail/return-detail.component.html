@@ -20,10 +20,9 @@
       icon="ri-arrow-go-back-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip
+        <app-status-chip enumName="ReturnStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 

@@ -5,6 +5,7 @@ import {
   StatusChipComponent,
   StatusChipVariant,
 } from '@shared/components/status-chip/status-chip.component';
+import { EnumName } from '@shared/components/status-chip/enum-colors';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 /**
@@ -16,6 +17,8 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 export interface StatusTimelineEntry {
   /** Translated status label — usually an enum's `label()`/lang-key value. */
   label: string;
+  value?: string | number;
+  enumName?: EnumName;
   /** Backend UTC instant; rendered through the shared local-date-time pipe. */
   at?: string | null;
   actor?: { id: number; name?: string | null; type?: string | null } | null;
@@ -50,7 +53,8 @@ export interface StatusTimelineEntry {
           >
             <span class="app-status-timeline__node" aria-hidden="true"></span>
             <div class="app-status-timeline__body">
-              <app-status-chip [value]="entry.label" [variant]="entry.variant ?? null" />
+              <app-status-chip [value]="entry.value ?? entry.label" [displayLabel]="entry.label"
+                [enumName]="entry.enumName ?? null" [variant]="entry.variant ?? null" />
               @if (entry.at) {
                 <time class="app-status-timeline__at">{{ entry.at | localDateTime }}</time>
               }

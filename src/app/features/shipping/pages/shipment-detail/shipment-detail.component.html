@@ -19,10 +19,9 @@
       icon="ri-truck-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip
+        <app-status-chip enumName="ShipmentStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 
@@ -317,10 +316,9 @@
                       `status_label` is the backend's resolved text; the chip
                       shows the locale's own label and falls back to it.
                     -->
-                    <app-status-chip
+                    <app-status-chip enumName="ShipmentStatus"
                       [value]="entry.status"
                       [labelMap]="statusLabels()"
-                      [variant]="statusVariant(entry.status)"
                     />
                     <bdi dir="ltr" class="shipment-detail__timeline-time">{{
                       formatDate(entry.occurred_at ?? entry.created_at)

@@ -32,18 +32,18 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card {
-        --toast-accent: var(--appMutedTextColor);
+        --toast-accent: var(--appEnumBlue);
 
         position: relative;
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
-        gap: 12px;
+        gap: var(--appSpace3);
         align-items: center;
         min-width: min(360px, calc(100vw - 32px));
         max-width: min(520px, calc(100vw - 32px));
         padding: var(--appSpace3) var(--appSpace4);
-        color: var(--appHeadingColor);
-        background: var(--appSurfaceColor);
+        color: var(--appTextColor);
+        background: var(--appRaisedSurfaceColor);
         border: var(--appHairlineWidth) solid var(--appBorderColor);
         border-radius: var(--appRadiusCard);
         box-shadow: var(--appCardShadow);
@@ -58,39 +58,39 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card--info {
-        --toast-accent: var(--appMutedTextColor);
+        --toast-accent: var(--appEnumBlue);
       }
 
       .app-toast-card__icon {
         display: inline-grid;
         place-items: center;
-        width: 32px;
-        height: 32px;
+        inline-size: var(--appIconSmall);
+        block-size: var(--appIconSmall);
         color: var(--toast-accent);
         background: transparent;
         border-radius: var(--appRadiusControl);
-        font-size: 18px;
+        font-size: var(--appIconSmall);
         line-height: 1;
       }
 
       .app-toast-card__message {
         min-width: 0;
-        color: var(--appHeadingColor);
-        font-size: 14px;
+        color: var(--appTextColor);
+        font-size: var(--appTextBody);
         font-weight: 400;
         line-height: 1.45;
         overflow-wrap: anywhere;
       }
 
       :host-context(body.dark-theme) .app-toast-card {
-        color: var(--appHeadingColor);
-        background: var(--appSurfaceColor);
+        color: var(--appTextColor);
+        background: var(--appRaisedSurfaceColor);
         border-color: var(--appBorderColor);
         box-shadow: none;
       }
 
       :host-context(body.dark-theme) .app-toast-card__message {
-        color: var(--whiteColor, #ffffff);
+        color: var(--appTextColor);
       }
 
       @media (prefers-reduced-motion: reduce) {

@@ -55,13 +55,13 @@
       margin-inline: 0;
       row-gap: var(--appSpace4);
     }
-    .row > [class*="col-"] {
+    .row > [class*='col-'] {
       min-inline-size: 0;
       padding-inline: 0;
     }
     .row:not(.geo-cascade) {
       column-gap: var(--appSpace4);
-      > [class*="col-"] {
+      > [class*='col-'] {
         flex: 1 1 200px;
       }
     }
@@ -760,11 +760,15 @@ body.dark-theme {
   // value up via inheritance, not a locally-scoped variable. The 220px
   // fallback only applies before that first measurement (never visible in
   // practice).
-  width: max(var(--workspace-menu-width, 220px), 260px);
+  inline-size: min(
+    max(var(--workspace-menu-width, var(--appMenuMinWidth)), var(--appMenuMinWidth)),
+    calc(100vw - var(--appSpace8))
+  );
+  max-block-size: min(60vh, var(--appMenuMaxHeight));
   min-width: unset;
   max-width: unset;
   min-height: auto;
-  border: none;
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
   border-radius: var(--appRadiusCard);
   box-shadow: var(--appOverlayShadow);
   overflow: {
@@ -784,7 +788,8 @@ body.dark-theme {
         gap: var(--appSpace2);
         cursor: pointer;
         text-align: start;
-        min-height: 40px;
+        min-block-size: var(--appMenuRowHeight);
+        block-size: var(--appMenuRowHeight);
         padding: var(--appSpace2) var(--appSpace3);
         border-radius: var(--appRadiusControl);
         color: var(--paragraphColor);
@@ -809,7 +814,8 @@ body.dark-theme {
 
         i:first-child {
           font-size: var(--appIconSize);
-          inline-size: var(--appIconSize);
+          inline-size: var(--appSpace6);
+          text-align: center;
           color: var(--appMutedTextColor);
           flex-shrink: 0;
         }
@@ -898,5 +904,99 @@ body.dark-theme .workspace-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel {
     margin-inline-start: auto;
     padding-inline-start: 12px;
     color: var(--appMutedTextColor);
+  }
+}
+
+// Quiet launcher and switcher chrome stays in the overlay stylesheet.
+.apps-launcher.mat-mdc-menu-panel {
+  min-inline-size: 0;
+  max-inline-size: none;
+  inline-size: min(var(--appLauncherWidth), calc(100vw - var(--appSpace8)));
+  max-block-size: min(70vh, var(--appMenuMaxHeight));
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+  box-shadow: var(--appOverlayShadow);
+  .mat-mdc-menu-content {
+    padding: var(--appSpace2);
+  }
+  .apps-launcher__search {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    padding-block-end: var(--appSpace2);
+    background: var(--appSurfaceColor);
+    input {
+      inline-size: 100%;
+      block-size: var(--appTouchTarget);
+      padding-inline: var(--appSpace3);
+      border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+      border-radius: var(--appRadiusControl);
+      background: var(--appControlSurfaceColor);
+      color: var(--appHeadingColor);
+      font: inherit;
+    }
+  }
+  .apps-launcher__heading,
+  .apps-launcher__empty {
+    margin: 0;
+    padding: var(--appSpace3);
+    color: var(--appMutedTextColor);
+    font: 400 var(--appTextMeta)/1.5 var(--fontFamily);
+  }
+  .apps-launcher__item {
+    min-block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3);
+    border-radius: var(--appRadiusControl);
+    color: var(--appTextColor);
+    .mat-mdc-menu-item-text {
+      display: flex;
+      align-items: center;
+      gap: var(--appSpace2);
+      font: 400 var(--appTextBody)/1.5 var(--fontFamily);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    i {
+      flex: none;
+      inline-size: var(--appSpace5);
+      font-size: var(--appSpace5);
+      color: var(--appMutedTextColor);
+    }
+    &:hover,
+    &:focus-visible {
+      background: var(--appHoverSurfaceColor);
+      i {
+        color: var(--appAccentFillColor);
+      }
+    }
+  }
+}
+.apps-launcher input:focus-visible,
+.apps-launcher__item:focus-visible,
+.workspace-menu-item:focus-visible {
+  outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  outline-offset: calc(-1 * var(--appFocusRingWidth));
+}
+.workspace-menu-state {
+  margin: 0;
+  padding: var(--appSpace3);
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  line-height: 1.5;
+  &--error {
+    display: flex;
+    align-items: center;
+    gap: var(--appSpace2);
+  }
+  &__retry {
+    min-block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3);
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusControl);
+    background: transparent;
+    color: var(--appHeadingColor);
+    font: inherit;
+    cursor: pointer;
   }
 }

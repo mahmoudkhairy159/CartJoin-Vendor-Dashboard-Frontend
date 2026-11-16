@@ -31,10 +31,9 @@
     <dt>{{ 'invoices.columns.status' | translate }}</dt>
     <dd>
       @if (current.status !== null && current.status !== undefined) {
-        <app-status-chip
+        <app-status-chip enumName="InvoiceStatus"
           [value]="current.status"
           [labelMap]="statusLabels()"
-          [variant]="statusTone()"
         />
       } @else {
         <bdi dir="ltr">{{ emptyValue() }}</bdi>

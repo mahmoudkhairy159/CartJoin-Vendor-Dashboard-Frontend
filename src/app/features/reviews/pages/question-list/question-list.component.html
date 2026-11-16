@@ -45,10 +45,9 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip
+          <app-status-chip enumName="ProductQuestionStatus"
             [value]="row.status"
             [labelMap]="statusLabels()"
-            [variant]="statusVariant(row.status)"
           />
         </ng-template>
 
@@ -57,10 +56,9 @@
           so it is correct across the whole result set, not just this page.
         -->
         <ng-template appDataTableCell="has_answer" let-row>
-          <app-status-chip
+          <app-status-chip enumName="Response"
             [value]="answered(row) ? 1 : 0"
             [labelMap]="answeredLabels()"
-            [variant]="answered(row) ? 'success' : 'warning'"
           />
         </ng-template>
 

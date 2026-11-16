@@ -114,30 +114,27 @@ describe('WorkspaceTermsComponent', () => {
     expect(host.querySelector('app-data-table')).toBeNull();
   });
 
-  it('maps the relationship status text onto the chip variant', async () => {
+  it('maps raw relationship values independently of translated display labels', async () => {
     api.tenantContext.mockReturnValue(of(terms()));
 
     const fixture = await build();
     const component = fixture.componentInstance;
 
     // Approved → success is already on screen from the build payload.
-    expect(component.statusVariant()).toBe('success');
-    expect(fixture.nativeElement.querySelector('.app-status-chip--success')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-status-chip--green')).not.toBeNull();
 
     component.terms.set(terms({ status: 'suspended', status_label: 'Suspended' }));
     fixture.detectChanges();
-    expect(component.statusVariant()).toBe('danger');
-    expect(fixture.nativeElement.querySelector('.app-status-chip--danger')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-status-chip--blue')).not.toBeNull();
 
     component.terms.set(terms({ status: 'pending', status_label: 'Pending review' }));
     fixture.detectChanges();
-    expect(component.statusVariant()).toBe('warning');
-    expect(fixture.nativeElement.querySelector('.app-status-chip--warning')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-status-chip--amber')).not.toBeNull();
 
     // An unrecognized status must not crash the chip colour — neutral.
     component.terms.set(terms({ status: 'whatever', status_label: 'Whatever' }));
     fixture.detectChanges();
-    expect(component.statusVariant()).toBe('neutral');
+    expect(fixture.nativeElement.querySelector('.app-status-chip--grey')).not.toBeNull();
   });
 
   it('shows the not-found state for an empty payload or a 404', async () => {

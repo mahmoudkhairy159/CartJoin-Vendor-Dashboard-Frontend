@@ -40,6 +40,14 @@
             fill under white text, they improve further. The dark theme keeps
             brighter values below, where the tint sits on a near-black card
             and the requirement runs the other way. */
+  --appEnumGrey: #625f5b;
+  --appEnumGreen: #3e6b4a;
+  --appEnumRose: #9d3556;
+  --appEnumAmber: #865a24;
+  --appEnumBlue: #42658b;
+  --appEnumTeal: #32696b;
+  --appEnumViolet: #71568d;
+  --appEnumClay: #91503b;
   --appPositiveColor: #3e6b4a;
   --appNegativeColor: #9d174d;
   --appNeutralColor: var(--appMutedTextColor);
@@ -142,6 +150,12 @@
   --appSpace5: 20px;
   --appSpace6: 24px;
   --appSpace8: 32px;
+  --appMenuMinWidth: 260px;
+  --appLauncherWidth: 360px;
+  --appMenuMaxHeight: 480px;
+  --appMenuRowHeight: 40px;
+  --appIconSmall: 16px;
+  --appImagePreviewSize: 96px;
   --appHairlineWidth: 1px;
   --appIconSize: 18px;
   --appUnreadDotSize: 6px;
@@ -216,6 +230,14 @@ body.dark-theme {
   --appCanvasColor: #0b0b0c;
   --blackColor: #f2efe9;
   --appMaterialOnPrimaryColor: #0b0b0c;
+  --appEnumGrey: #b9b4aa;
+  --appEnumGreen: #8fb89a;
+  --appEnumRose: #d993a8;
+  --appEnumAmber: #d3b078;
+  --appEnumBlue: #92b4d4;
+  --appEnumTeal: #83bdb8;
+  --appEnumViolet: #b3a0ce;
+  --appEnumClay: #d3a08b;
   --appPositiveColor: #8fb89a;
   /* Rose reads better lightened against the near-black card and its own
             tint (6.67:1 verified) than the light-theme rose would (which

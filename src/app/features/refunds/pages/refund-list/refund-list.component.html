@@ -61,10 +61,9 @@
         </ng-template>
 
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip
+          <app-status-chip enumName="RefundStatus"
             [value]="row.status"
             [labelMap]="statusLabels()"
-            [variant]="statusVariant(row.status)"
           />
         </ng-template>
 

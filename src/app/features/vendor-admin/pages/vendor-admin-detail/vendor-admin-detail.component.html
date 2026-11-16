@@ -19,10 +19,9 @@
     >
       <ng-container detailHeaderChips>
         <bdi class="app-order-reference" dir="ltr">#{{ current.id }}</bdi>
-        <app-status-chip
+        <app-status-chip enumName="Boolean"
           [value]="current.is_active ? 1 : 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(current.is_active)"
         />
         @if (current.is_owner) {
           <app-status-chip
@@ -143,10 +142,9 @@
               <div>
                 <dt>{{ 'vendorStaff.columns.status' | translate }}</dt>
                 <dd>
-                  <app-status-chip
+                  <app-status-chip enumName="Boolean"
                     [value]="current.is_active ? 1 : 0"
                     [labelMap]="statusLabels()"
-                    [variant]="statusVariant(current.is_active)"
                   />
                 </dd>
               </div>

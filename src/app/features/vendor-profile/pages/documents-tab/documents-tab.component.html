@@ -52,19 +52,17 @@
       (pageChange)="applyPage($event)"
     >
       <ng-template appDataTableCell="type" let-row>
-        <app-status-chip
+        <app-status-chip enumName="VendorDocumentType"
           [value]="row.type"
           [labelMap]="typeLabels()"
-          variant="muted"
-          [outline]="true"
+
         />
       </ng-template>
 
       <ng-template appDataTableCell="status" let-row>
-        <app-status-chip
+        <app-status-chip enumName="VendorDocumentStatus"
           [value]="row.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariants[row.status] ?? 'neutral'"
         />
       </ng-template>
 

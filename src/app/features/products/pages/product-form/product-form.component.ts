@@ -132,6 +132,11 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   readonly currentImageUrl = signal<string | null>(null);
   readonly selectedImagePreview = signal<string | null>(null);
   private selectedImageFile: File | null = null;
+  private coverRemoved = false;
+  readonly coverPreviews = computed(() => {
+    const url = this.selectedImagePreview() ?? this.currentImageUrl();
+    return url ? [{ url, name: '' }] : [];
+  });
 
   /** Gallery additions queued for this save: `file -> preview URL`. */
   readonly galleryPreviews = signal<{ file: File; url: string }[]>([]);
@@ -173,7 +178,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         this.toast.error('products.form.errors.imageInvalid');
         continue;
       }
-      this.galleryPreviews.update((entries) => [...entries, { file, url: URL.createObjectURL(file) }]);
+      this.galleryPreviews.update((entries) => [
+        ...entries,
+        { file, url: URL.createObjectURL(file) },
+      ]);
     }
   }
 
@@ -213,14 +221,20 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
+  readonly brandLabels = signal<Readonly<Record<number, string>>>({});
   readonly brandSource: EntitySelectSource = (query) => this.brandsApi.list(query);
   readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
-  readonly categorySource: EntitySelectSource = (query) => this.categoriesApi.list(query).pipe(
-    tap((page) => this.categoryLabels.update((labels) => ({
-      ...labels,
-      ...Object.fromEntries((page?.items ?? []).map((category) => [category.id, category.name])),
-    }))),
-  );
+  readonly categorySource: EntitySelectSource = (query) =>
+    this.categoriesApi.list(query).pipe(
+      tap((page) =>
+        this.categoryLabels.update((labels) => ({
+          ...labels,
+          ...Object.fromEntries(
+            (page?.items ?? []).map((category) => [category.id, category.name]),
+          ),
+        })),
+      ),
+    );
 
   readonly form = this.fb.group({
     en: this.fb.group({
@@ -266,8 +280,12 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty || this.categoriesTouched() || this.selectedImageFile !== null ||
-      this.galleryPreviews().length > 0;
+    return (
+      this.form.dirty ||
+      this.categoriesTouched() ||
+      this.selectedImageFile !== null ||
+      this.galleryPreviews().length > 0
+    );
   }
 
   onCategoriesChanged(): void {
@@ -309,6 +327,17 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   /** Drag-and-drop entry point for the single image drop zone. */
   onImageDropped(files: File[]): void {
     this.setSingleImage(files[0] ?? null);
+  }
+
+  removeCoverImage(): void {
+    if (this.selectedImagePreview()) {
+      this.clearSelectedImage();
+      return;
+    }
+    this.currentImageUrl.set(null);
+    this.coverRemoved = true;
+    this.imageClearToken.update((token) => token + 1);
+    this.form.markAsDirty();
   }
 
   clearSelectedImage(): void {
@@ -387,7 +416,11 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       sort_order: raw.sort_order,
       is_featured: raw.is_featured ? 1 : 0,
       ...(includeCategories ? { categories: raw.categories } : {}),
-      ...(this.selectedImageFile ? { image: this.selectedImageFile } : {}),
+      ...(this.selectedImageFile
+        ? { image: this.selectedImageFile }
+        : this.coverRemoved
+          ? { image: null }
+          : {}),
       ...(this.galleryPreviews().length > 0
         ? { images: this.galleryPreviews().map((entry) => entry.file) }
         : {}),
@@ -452,9 +485,17 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(product: Product): void {
-    this.categoryLabels.set(Object.fromEntries(
-      (product.categories ?? []).filter((category) => category.name).map((category) => [category.id, category.name!]),
-    ));
+    this.coverRemoved = false;
+    this.brandLabels.set(
+      product.brand_id && product.brand?.name ? { [product.brand_id]: product.brand.name } : {},
+    );
+    this.categoryLabels.set(
+      Object.fromEntries(
+        (product.categories ?? [])
+          .filter((category) => category.name)
+          .map((category) => [category.id, category.name!]),
+      ),
+    );
     this.form.patchValue({
       en: {
         name: translationField(product.translations, 'en', 'name'),

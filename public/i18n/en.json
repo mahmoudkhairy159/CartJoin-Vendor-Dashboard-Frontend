@@ -1294,7 +1294,8 @@
       "image": {
         "title": "Image",
         "remove": "Remove selected image",
-        "drop": "Drop image here, or click to browse"
+        "drop": "Drop image here, or click to browse",
+        "replace": "Replace image"
       },
       "dimensions": {
         "title": "Dimensions"

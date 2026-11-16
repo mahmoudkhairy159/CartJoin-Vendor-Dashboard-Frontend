@@ -326,10 +326,9 @@
                 }}</bdi>
               </ng-template>
               <ng-template appDataTableCell="status" let-row>
-                <app-status-chip
+                <app-status-chip enumName="OrderStatus"
                   [value]="row.status ?? ''"
                   [labelMap]="orderStatusLabelMap()"
-                  [variant]="orderStatusVariant(row.status)"
                 />
               </ng-template>
               <ng-template appDataTableCell="total" let-row>

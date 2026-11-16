@@ -78,6 +78,10 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
     options: ProductWriteOptions = {},
   ): Observable<Product | undefined> {
     const body = toRequestBody(payload);
+    // The shared serializer omits upload keys from JSON. An explicit cover
+    // removal is a validated nullable attribute on the existing update route;
+    // keep it here without changing the multipart upload path.
+    if (!isFormData(body) && payload.image === null) body.image = null;
     return isFormData(body)
       ? this.updateMultipart(id, body, options)
       : this.api.put<Product>(`${this.resourcePath}/${id}`, body, options);

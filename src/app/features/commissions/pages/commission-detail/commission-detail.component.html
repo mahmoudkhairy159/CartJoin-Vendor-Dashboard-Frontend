@@ -19,10 +19,9 @@
       icon="ri-percent-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip
+        <app-status-chip enumName="CommissionStatus"
           [value]="record.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 

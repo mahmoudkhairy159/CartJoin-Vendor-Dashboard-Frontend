@@ -195,16 +195,17 @@ body.dark-theme {
     --mdc-filled-button-label-text-color: var(--appHeadingColor);
     --mat-button-filled-container-color: var(--appMutedFillColor);
     --mat-button-filled-label-text-color: var(--appHeadingColor);
-    min-height: 38px !important;
-    padding-inline: 14px !important;
+    min-block-size: var(--appTouchTarget) !important;
+    block-size: var(--appTouchTarget) !important;
+    padding-inline: var(--appSpace4) !important;
     border-radius: var(--appRadiusButton) !important;
     font-weight: 500 !important;
     border: 1px solid var(--appControlBorderColor);
 
     i {
-      font-size: 16px;
+      font-size: var(--appIconSmall);
       line-height: 1;
-      margin-inline-end: 6px;
+      margin-inline-end: var(--appSpace2);
       vertical-align: -2px;
     }
 
@@ -223,8 +224,9 @@ body.dark-theme {
     --mat-button-filled-label-text-color: var(--whiteColor);
     display: inline-flex !important;
     align-items: center;
-    min-height: 38px !important;
-    padding-inline: 14px !important;
+    min-block-size: var(--appTouchTarget) !important;
+    block-size: var(--appTouchTarget) !important;
+    padding-inline: var(--appSpace4) !important;
     border-radius: var(--appRadiusButton) !important;
     font-weight: 500 !important;
 
@@ -232,8 +234,8 @@ body.dark-theme {
       position: static;
       transform: none;
       margin-top: 0;
-      margin-inline-end: 6px;
-      font-size: 16px;
+      margin-inline-end: var(--appSpace2);
+      font-size: var(--appIconSmall);
       line-height: 1;
       vertical-align: -2px;
     }
@@ -251,8 +253,9 @@ body.dark-theme {
     --mat-button-filled-label-text-color: var(--appNegativeColor);
     display: inline-flex !important;
     align-items: center;
-    min-height: 38px !important;
-    padding-inline: 14px !important;
+    min-block-size: var(--appTouchTarget) !important;
+    block-size: var(--appTouchTarget) !important;
+    padding-inline: var(--appSpace4) !important;
     border-radius: var(--appRadiusButton) !important;
     font-weight: 500 !important;
     border: 1px solid var(--appNegativeColor);
@@ -262,8 +265,8 @@ body.dark-theme {
       position: static;
       transform: none;
       margin-top: 0;
-      margin-inline-end: 6px;
-      font-size: 16px;
+      margin-inline-end: var(--appSpace2);
+      font-size: var(--appIconSmall);
       line-height: 1;
       vertical-align: -2px;
       color: var(--appNegativeColor);
@@ -343,7 +346,7 @@ body.dark-theme {
   .app-detail-header__person {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: var(--appSpace4);
     min-width: 0;
     flex: 1 1 300px;
   }
@@ -389,7 +392,9 @@ body.dark-theme {
 
     h4 {
       color: var(--appHeadingColor);
-      font-size: 18px;
+      font-family: var(--headingFontFamily);
+      font-size: var(--appTextTitle);
+      font-weight: 500;
       overflow-wrap: anywhere;
     }
   }

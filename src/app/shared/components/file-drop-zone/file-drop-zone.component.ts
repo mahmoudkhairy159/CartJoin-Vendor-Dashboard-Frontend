@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /**
@@ -28,6 +38,7 @@ export class FileDropZoneComponent {
   readonly accept = input<string>('image/jpeg,image/png,image/jpg,image/webp');
   readonly multiple = input<boolean>(false);
   readonly disabled = input<boolean>(false);
+  readonly removeTestId = input<string | null>(null);
 
   /** i18n keys. */
   readonly promptKey = input<string>('products.form.gallery.add');
@@ -52,7 +63,7 @@ export class FileDropZoneComponent {
 
   readonly dragging = signal(false);
 
-  private readonly nativeInput = viewChild.required<HTMLInputElement>('input');
+  private readonly nativeInput = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
   readonly isImageAccept = computed(() => this.accept().includes('image/'));
 
@@ -61,7 +72,7 @@ export class FileDropZoneComponent {
     // re-selecting the same file after remove-all still fires `change`.
     effect(() => {
       if (this.clearToken() > 0) {
-        this.nativeInput().value = '';
+        this.nativeInput().nativeElement.value = '';
       }
     });
   }
@@ -97,6 +108,6 @@ export class FileDropZoneComponent {
     if (files.length === 0) return;
     this.filesSelected.emit(this.multiple() ? files : files.slice(0, 1));
     // Allow re-selecting the same file from the dialog on the next pass.
-    this.nativeInput().value = '';
+    this.nativeInput().nativeElement.value = '';
   }
 }

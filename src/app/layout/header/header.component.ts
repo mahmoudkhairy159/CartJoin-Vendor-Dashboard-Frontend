@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -87,30 +88,52 @@ import { personInitials } from '@shared/utils/person-initials';
             mat-icon-button
             class="menu-btn rounded-circle p-0 border-none position-relative"
             [matMenuTriggerFor]="appsMenu"
+            (menuOpened)="onLauncherOpened()"
             [attr.aria-label]="'nav.apps' | translate"
           >
             <i class="ri-apps-2-line" aria-hidden="true"></i>
           </button>
-          <mat-menu class="menu-dropdown" #appsMenu="matMenu" xPosition="after">
-            <div class="menu-header d-flex align-items-center justify-content-space-between">
-              <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
-            </div>
-            <div class="menu-body">
-              <div class="d-flex flex-wrap align-items-center">
-                @for (item of appShortcuts(); track item.route) {
-                  <a class="dropdown-item" [routerLink]="item.route">
+          <mat-menu class="apps-launcher" #appsMenu="matMenu" xPosition="after">
+            @if (appShortcuts().length > 20) {
+              <div
+                class="apps-launcher__search"
+                (click)="$event.stopPropagation()"
+                (keydown)="onLauncherSearchKey($event)"
+              >
+                <input
+                  #launcherSearch
+                  type="search"
+                  [value]="launcherQuery()"
+                  [attr.aria-label]="'nav.searchAllPages' | translate"
+                  [placeholder]="'nav.searchAllPages' | translate"
+                  (input)="launcherQuery.set($any($event.target).value)"
+                />
+              </div>
+            }
+            @for (group of launcherGroups(); track group.section) {
+              <div
+                class="apps-launcher__group"
+                role="group"
+                [attr.aria-label]="group.section | translate"
+              >
+                <p class="apps-launcher__heading">{{ group.section | translate }}</p>
+                @for (item of group.items; track item.route) {
+                  <a
+                    mat-menu-item
+                    class="apps-launcher__item"
+                    [routerLink]="item.route"
+                    [title]="item.label | translate"
+                  >
                     <i [class]="item.icon" aria-hidden="true"></i>
-                    <span class="d-block mb-0 fw-medium">{{ item.label | translate }}</span>
+                    <span>{{ item.label | translate }}</span>
                   </a>
                 }
               </div>
-            </div>
-            <div class="menu-footer">
-              <a routerLink="/dashboard" class="fw-medium position-relative">
-                {{ 'nav.viewAll' | translate }}
-                <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
-              </a>
-            </div>
+            } @empty {
+              <p class="apps-launcher__empty" role="status">
+                {{ 'nav.noJumpResults' | translate }}
+              </p>
+            }
           </mat-menu>
 
           <!-- Tagus's search box, wired as a jump-to-page control (no global
@@ -157,7 +180,7 @@ import { personInitials } from '@shared/utils/person-initials';
               <button
                 type="button"
                 mat-button
-                class="store-chip border-none bg-transparent"
+                class="store-chip"
                 data-testid="header-store-name"
                 [attr.title]="workspace.name"
                 [matMenuTriggerFor]="workspaceMenu"
@@ -316,42 +339,6 @@ import { personInitials } from '@shared/utils/person-initials';
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    /* The switcher panel's own chrome lives in styles/_overlays.scss (it is
-       portaled into the CDK overlay container). These three rows are new
-       states that file does not know about yet; they are styled here — the
-       same way notification-bell styles its own menu rows — because mat-menu
-       content is still compiled with this component's encapsulation
-       attributes, and nothing here restyles the ported .workspace-menu-item rows. */
-    .workspace-menu-state {
-      margin: 0;
-      padding: 10px 14px;
-      color: var(--appMutedTextColor);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .workspace-menu-state--error {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      justify-content: space-between;
-      color: var(--appNegativeColor);
-    }
-
-    .workspace-menu-state__retry {
-      flex-shrink: 0;
-      /* 44px touch-target floor (WCAG 2.1 AA), like the rows above it. */
-      min-height: 44px;
-      padding: 0 12px;
-      border: 1px solid var(--appBorderColor);
-      border-radius: var(--appRadiusButton);
-      background-color: transparent;
-      color: var(--appHeadingColor);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-    }
   `,
 })
 export class HeaderComponent {
@@ -506,6 +493,37 @@ export class HeaderComponent {
       this.permissions.hasAny(role, item.permission),
     );
   });
+
+  private readonly launcherSearch = viewChild<ElementRef<HTMLInputElement>>('launcherSearch');
+  readonly launcherQuery = signal('');
+  readonly launcherGroups = computed(() => {
+    this.i18n.language();
+    const query = this.launcherQuery().trim().toLocaleLowerCase();
+    const groups = new Map<string, ReturnType<typeof flattenNavLinks>[number][]>();
+    for (const item of this.appShortcuts()) {
+      const text = `${this.i18n.instant(item.label)} ${this.i18n.instant(item.section)}`;
+      if (query && !text.toLocaleLowerCase().includes(query)) continue;
+      const items = groups.get(item.section) ?? [];
+      items.push(item);
+      groups.set(item.section, items);
+    }
+    return Array.from(groups, ([section, items]) => ({ section, items }));
+  });
+
+  onLauncherOpened(): void {
+    this.launcherQuery.set('');
+    // Focus search before Material's after-render first-item fallback. Arrow
+    // keys then enter the menu and Escape returns focus to the trigger.
+    queueMicrotask(() => this.launcherSearch()?.nativeElement.focus());
+  }
+
+  onLauncherSearchKey(event: KeyboardEvent): void {
+    // Keep editing keys out of MatMenu's typeahead; Escape and arrows still
+    // belong to the menu so dismissal and keyboard navigation remain native.
+    if (!['Escape', 'Tab', 'ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.stopPropagation();
+    }
+  }
 
   readonly initials = computed(() => personInitials(this.displayName()));
 }

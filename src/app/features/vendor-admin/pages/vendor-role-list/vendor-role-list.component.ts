@@ -104,10 +104,9 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
             </ng-template>
 
             <ng-template appDataTableCell="permission_type" let-row>
-              <app-status-chip
+              <app-status-chip enumName="VendorRolePermissionType"
                 [value]="row.permission_type"
                 [labelMap]="permissionLabels()"
-                [variant]="permissionVariant(row.permission_type)"
               />
             </ng-template>
 

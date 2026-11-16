@@ -20,10 +20,9 @@
     >
       <ng-container detailHeaderChips>
         @if (current.status !== null && current.status !== undefined) {
-          <app-status-chip
+          <app-status-chip enumName="InvoiceStatus"
             [value]="current.status"
             [labelMap]="statusLabels()"
-            [variant]="statusVariant(current.status)"
           />
         }
       </ng-container>
@@ -226,10 +225,9 @@
         >
           <ng-template appDataTableCell="status" let-row>
             @if (row.status !== null && row.status !== undefined) {
-              <app-status-chip
+              <app-status-chip enumName="OrderStatus"
                 [value]="row.status"
                 [labelMap]="orderStatusLabels()"
-                [variant]="orderRowVariant(row.status)"
               />
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -499,10 +497,9 @@
                   <dt>{{ 'invoices.columns.status' | translate }}</dt>
                   <dd>
                     @if (current.status !== null && current.status !== undefined) {
-                      <app-status-chip
+                      <app-status-chip enumName="InvoiceStatus"
                         [value]="current.status"
                         [labelMap]="statusLabels()"
-                        [variant]="statusVariant(current.status)"
                       />
                     } @else {
                       <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -514,16 +511,11 @@
                 <div>
                   <dt>{{ 'invoices.details.pdf' | translate }}</dt>
                   <dd>
-                    <span
-                      class="badge invoice-detail__pdf-badge"
-                      [class.delivered]="current.pdf_ready"
+                    <app-status-chip enumName="Readiness"
+                      [value]="current.pdf_ready ? 1 : 0"
+                      [displayLabel]="(current.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending') | translate"
                       data-testid="invoice-pdf-badge"
-                    >
-                      {{
-                        (current.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending')
-                          | translate
-                      }}
-                    </span>
+                    />
                     <span class="invoice-detail__hint invoice-detail__hint--inline">
                       {{ 'invoices.pdf.hint' | translate }}
                     </span>
@@ -629,10 +621,9 @@
               </ng-template>
               <ng-template appDataTableCell="status" let-payment>
                 @if (payment.status) {
-                  <app-status-chip
+                  <app-status-chip enumName="PaymentPaymentStatus"
                     [value]="payment.status"
                     [labelMap]="paymentRowLabels()"
-                    [variant]="paymentRowVariant(payment.status)"
                   />
                 } @else {
                   <bdi dir="ltr">{{ emptyValue() }}</bdi>

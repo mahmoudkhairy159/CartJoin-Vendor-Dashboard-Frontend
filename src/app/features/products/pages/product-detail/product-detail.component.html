@@ -16,16 +16,14 @@
       detailPageHeader
       [recordId]="current.id"
       [title]="current.name ?? ('products.emptyValue' | translate)"
-      [subtitle]="current.sku"
       [imageUrl]="current.image_url"
       icon="ri-shopping-bag-3-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="current.type" [labelMap]="typeLabels()" variant="neutral" />
-        <app-status-chip
+        <app-status-chip enumName="ProductType" [value]="current.type" [labelMap]="typeLabels()" />
+        <app-status-chip enumName="ProductStatus"
           [value]="current.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(current.status)"
         />
         @if (current.is_featured) {
           <app-status-chip
@@ -99,19 +97,10 @@
                 <dl class="entity-detail__facts">
                   <div class="entity-detail__fact">
                     <dt>
-                      <i class="ri-hashtag" aria-hidden="true"></i>
-                      {{ 'table.columns.id' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
                       <i class="ri-shape-line" aria-hidden="true"></i>
                       {{ 'products.form.fields.type' | translate }}
                     </dt>
-                    <dd>{{ typeLabels()[current.type] ?? dash() }}</dd>
+                    <dd><app-status-chip enumName="ProductType" [value]="current.type" [labelMap]="typeLabels()" /></dd>
                   </div>
                   <div class="entity-detail__fact">
                     <dt>
@@ -119,7 +108,7 @@
                       {{ 'products.form.fields.sku' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.sku ?? dash() }}</bdi>
+                      <bdi dir="ltr" class="entity-detail__reference" [title]="current.sku ?? dash()">{{ current.sku ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -128,7 +117,7 @@
                       {{ 'products.form.fields.slug' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.slug ?? dash() }}</bdi>
+                      <bdi dir="ltr" class="entity-detail__reference" [title]="current.slug ?? dash()">{{ current.slug ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -149,8 +138,8 @@
                     </dt>
                     <dd>
                       @for (category of current.categories ?? []; track category.id) {
-                        <app-entity-link type="category" [id]="category.id" class="me-2 d-inline-block">
-                          <bdi dir="auto">{{ category.name ?? ('#' + category.id) }}</bdi>
+                        <app-entity-link type="category" [id]="category.id" class="entity-detail__category">
+                          <app-status-chip [value]="category.id" [displayLabel]="category.name ?? ('#' + category.id)" variant="neutral" />
                         </app-entity-link>
                       } @empty {
                         {{ dash() }}
@@ -178,10 +167,9 @@
                       @if (current.is_publishable === undefined) {
                         <bdi dir="auto">{{ dash() }}</bdi>
                       } @else {
-                        <app-status-chip
+                        <app-status-chip enumName="Boolean"
                           [value]="current.is_publishable ? 1 : 0"
                           [labelMap]="publishableLabels()"
-                          [variant]="current.is_publishable ? 'success' : 'muted'"
                         />
                       }
                     </dd>
@@ -257,7 +245,7 @@
                     <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
                     <div>
                       <h6>{{ 'products.form.locales.en' | translate }}</h6>
-                      <p dir="auto">{{ translation(current, 'en', 'slug') }}</p>
+                      <p dir="auto" class="entity-detail__reference" [title]="translation(current, 'en', 'slug')">{{ translation(current, 'en', 'slug') }}</p>
                     </div>
                   </header>
                   <dl class="entity-detail__locale-fields">
@@ -277,7 +265,7 @@
                     <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
                     <div>
                       <h6>{{ 'products.form.locales.ar' | translate }}</h6>
-                      <p dir="auto">{{ translation(current, 'ar', 'slug') }}</p>
+                      <p dir="auto" class="entity-detail__reference" [title]="translation(current, 'ar', 'slug')">{{ translation(current, 'ar', 'slug') }}</p>
                     </div>
                   </header>
                   <dl class="entity-detail__locale-fields">
@@ -317,10 +305,8 @@
                       />
                       <figcaption class="product-media__caption">
                         @if (image.is_primary) {
-                          <span class="product-media__badge">
-                            <i class="ri-star-fill" aria-hidden="true"></i>
-                            {{ 'products.detail.media.primary' | translate }}
-                          </span>
+                          <app-status-chip value="primary" variant="neutral"
+                            [displayLabel]="'products.detail.media.primary' | translate" />
                         }
                         <bdi dir="auto" class="product-media__alt">{{
                           image.alt_text ?? ('products.detail.media.altMissing' | translate)
@@ -373,7 +359,7 @@
                   }}</bdi>
                 </ng-template>
                 <ng-template appDataTableCell="is_active" let-variant>
-                  <app-status-chip
+                  <app-status-chip enumName="Boolean"
                     [value]="variant.is_active ? 1 : 0"
                     [labelMap]="variantStatusLabels()"
                   />

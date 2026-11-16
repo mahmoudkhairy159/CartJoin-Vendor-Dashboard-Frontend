@@ -71,10 +71,9 @@ import { permissionTypeLabels, permissionTypeVariant } from '../vendor-role-view
         <app-detail-header detailPageHeader [title]="current.name" icon="ri-shield-user-line">
           <ng-container detailHeaderChips>
             <bdi class="app-order-reference" dir="ltr">#{{ current.id }}</bdi>
-            <app-status-chip
+            <app-status-chip enumName="VendorRolePermissionType"
               [value]="current.permission_type"
               [labelMap]="permissionLabels()"
-              [variant]="permissionVariant(current.permission_type)"
             />
           </ng-container>
 

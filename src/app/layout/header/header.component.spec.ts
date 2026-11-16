@@ -91,7 +91,7 @@ describe('HeaderComponent', () => {
       ]);
     });
 
-    it('hands off to the dashboard from the footer, like the admin header', async () => {
+    it('groups permitted routes and filters the launcher without removing keyboard menu items', async () => {
       signInAsOwner();
       render();
 
@@ -104,13 +104,19 @@ describe('HeaderComponent', () => {
       await fixture.whenStable();
       fixture.detectChanges();
 
-      const footer = document.querySelector('.menu-footer a') as HTMLAnchorElement;
-      expect(footer).not.toBeNull();
-      expect(footer.getAttribute('href')).toBe('/dashboard');
-      // There is no date chip in this header (removed with the admin-parity
-      // restructure) and no search-focus footer button.
+      const links = document.querySelectorAll('.apps-launcher__item');
+      expect(links.length).toBe(fixture.componentInstance.appShortcuts().length);
+      expect(links[0]?.getAttribute('href')).toBe('/dashboard');
+      expect(document.querySelector('.apps-launcher__heading')).not.toBeNull();
+      const search = document.querySelector('.apps-launcher__search input') as HTMLInputElement;
+      expect(search).not.toBeNull();
+      expect(document.activeElement).toBe(search);
+      search.value = 'dashboard';
+      search.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(document.querySelectorAll('.apps-launcher__item').length).toBe(1);
+      expect(document.querySelector('.apps-launcher__item')?.getAttribute('role')).toBe('menuitem');
       expect(host().querySelector('[data-testid="header-date"]')).toBeNull();
-      expect(document.querySelector('[data-testid="apps-menu-search"]')).toBeNull();
     });
   });
 
@@ -178,7 +184,9 @@ describe('HeaderComponent', () => {
       await fixture.componentInstance.selectWorkspace(WORKSPACES[1]!);
 
       expect(TestBed.inject(WorkspaceStore).activeTenantId()).toBe(2);
-      expect(navigate).toHaveBeenNthCalledWith(1, '/auth/select-workspace', { skipLocationChange: true });
+      expect(navigate).toHaveBeenNthCalledWith(1, '/auth/select-workspace', {
+        skipLocationChange: true,
+      });
       expect(navigate).toHaveBeenNthCalledWith(2, '/', { replaceUrl: true });
       expect(toast.success).toHaveBeenCalledWith('nav.workspaceSwitcher.switched');
     });

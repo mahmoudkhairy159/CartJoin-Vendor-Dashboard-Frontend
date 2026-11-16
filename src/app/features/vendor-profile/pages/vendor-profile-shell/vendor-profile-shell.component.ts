@@ -118,11 +118,10 @@ const TABS: readonly DetailTabDescriptor[] = [
           icon="ri-store-2-line"
         >
           <ng-container detailHeaderChips>
-            <app-status-chip
+            <app-status-chip enumName="Boolean"
               data-testid="vendor-profile-active-chip"
               [value]="store.is_active ? 1 : 0"
               [labelMap]="activeLabels()"
-              [variant]="activeVariant(store.is_active)"
             />
             <app-status-chip
               data-testid="vendor-profile-slug-chip"

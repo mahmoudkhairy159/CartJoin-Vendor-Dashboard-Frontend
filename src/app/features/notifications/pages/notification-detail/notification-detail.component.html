@@ -19,10 +19,9 @@
       icon="ri-notification-3-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip
+        <app-status-chip enumName="NotificationStatus"
           [value]="notification.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(notification.status)"
         />
       </ng-container>
 

@@ -20,10 +20,9 @@
       icon="ri-questionnaire-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip
+        <app-status-chip enumName="ProductQuestionStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 

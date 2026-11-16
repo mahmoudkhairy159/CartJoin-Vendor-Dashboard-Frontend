@@ -430,7 +430,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       flex: 1 1 240px;
       max-width: 480px;
       min-width: 0;
-      column-gap: 10px;
+      column-gap: var(--appSpace2);
       row-gap: 8px;
       align-items: flex-start;
     }
@@ -446,9 +446,9 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__pill {
       display: inline-flex;
       align-items: center;
-      column-gap: 6px;
+      column-gap: var(--appSpace2);
       height: var(--appTouchTarget);
-      padding-inline: 14px;
+      padding-inline: var(--appSpace3);
       background-color: var(--appControlSurfaceColor);
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
@@ -522,7 +522,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     }
 
     .filter-bar__search.has-hint .filter-bar__search-input {
-      padding-inline-end: 38px;
+      padding-inline-end: var(--appMenuRowHeight);
     }
 
     .filter-bar__search-hint {
@@ -537,7 +537,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__search-input {
       width: 100%;
       height: var(--appTouchTarget);
-      padding-inline: 38px 14px;
+      padding-inline: var(--appMenuRowHeight) var(--appSpace3);
       background-color: var(--appControlSurfaceColor);
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
@@ -569,7 +569,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__search-icon {
       position: absolute;
       inset-block-start: calc(var(--appTouchTarget) / 2);
-      inset-inline-start: 13px;
+      inset-inline-start: var(--appSpace3);
       transform: translateY(-50%);
       display: inline-flex;
       padding: 0;
@@ -593,7 +593,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__search-hint-icon {
       position: absolute;
       inset-block-start: calc(var(--appTouchTarget) / 2);
-      inset-inline-end: 13px;
+      inset-inline-end: var(--appSpace3);
       transform: translateY(-50%);
       display: inline-flex;
       align-items: center;

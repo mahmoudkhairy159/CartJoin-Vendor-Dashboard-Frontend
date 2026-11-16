@@ -14,12 +14,15 @@
     [accept]="accept()"
     [multiple]="multiple()"
     [disabled]="disabled()"
-    [attr.aria-describedby]="inputDescribedBy()"
+    [attr.aria-describedby]="inputDescribedBy() || (hintKey() ? inputId() + '-hint' : null)"
     (change)="onPickerChange($event)"
   />
 
   @if (previews().length > 0) {
-    <div class="file-drop-zone__previews" [class.file-drop-zone__previews--grid]="isImageAccept() && multiple()">
+    <div
+      class="file-drop-zone__previews"
+      [class.file-drop-zone__previews--grid]="isImageAccept() && multiple()"
+    >
       @for (entry of previews(); track entry.url; let i = $index) {
         <figure class="file-drop-zone__preview">
           @if (isImageAccept()) {
@@ -31,6 +34,8 @@
           <button
             type="button"
             class="file-drop-zone__remove"
+            [attr.data-testid]="removeTestId()"
+            [disabled]="disabled()"
             [attr.aria-label]="'common.remove' | translate"
             (click)="removePreview(i)"
           >
@@ -47,6 +52,6 @@
   </label>
 
   @if (hintKey()) {
-    <p class="file-drop-zone__hint">{{ hintKey() | translate }}</p>
+    <p class="file-drop-zone__hint" [id]="inputId() + '-hint'">{{ hintKey() | translate }}</p>
   }
 </div>

@@ -11,6 +11,16 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
   selector: 'app-entity-link',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, NgTemplateOutlet, EntityLabelComponent],
+  styles: `
+    :host { min-inline-size: 0; }
+    a.main-color {
+      color: var(--appHeadingColor) !important;
+      font-family: var(--fontFamily);
+      font-weight: 400;
+      text-decoration: none;
+    }
+    a.main-color:hover, a.main-color:focus-visible { text-decoration: underline; }
+  `,
   template: `
     <ng-template #content><ng-content /></ng-template>
     <!-- The name+ID pattern: when a name is bound, the projected label is

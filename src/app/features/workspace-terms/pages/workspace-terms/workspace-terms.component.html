@@ -1,7 +1,7 @@
 <app-entity-card [title]="'workspaceTerms.title' | translate">
   <ng-container entityCardActions>
     @if (terms(); as record) {
-      <app-status-chip [value]="record.status_label || record.status || dash()" [variant]="statusVariant()" />
+      <app-status-chip enumName="TenantVendorStatus" [value]="record.status ?? ''" [displayLabel]="record.status_label || record.status || dash()" />
     }
   </ng-container>
 
@@ -67,10 +67,9 @@
             {{ 'workspaceTerms.tenantTerms.fields.marketplaceEnabled' | translate }}
           </dt>
           <dd>
-            <app-status-chip
+            <app-status-chip enumName="Boolean"
               [value]="record.tenant_terms.vendor_marketplace_enabled ? 1 : 0"
               [labelMap]="booleanLabels()"
-              [variant]="record.tenant_terms.vendor_marketplace_enabled ? 'success' : 'muted'"
             />
           </dd>
         </div>
@@ -80,10 +79,9 @@
             {{ 'workspaceTerms.tenantTerms.fields.autoPublish' | translate }}
           </dt>
           <dd>
-            <app-status-chip
+            <app-status-chip enumName="Boolean"
               [value]="record.tenant_terms.vendor_product_auto_publish ? 1 : 0"
               [labelMap]="booleanLabels()"
-              [variant]="record.tenant_terms.vendor_product_auto_publish ? 'success' : 'muted'"
             />
           </dd>
         </div>
@@ -108,10 +106,9 @@
           [tableLabel]="'workspaceTerms.payoutAccounts.title' | translate"
         >
           <ng-template appDataTableCell="is_verified" let-row>
-            <app-status-chip
+            <app-status-chip enumName="Verification"
               [value]="row.is_verified ? 1 : 0"
               [labelMap]="verifiedLabels()"
-              [variant]="row.is_verified ? 'success' : 'muted'"
             />
           </ng-template>
         </app-data-table>

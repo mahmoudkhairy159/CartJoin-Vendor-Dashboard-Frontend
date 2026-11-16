@@ -76,18 +76,16 @@
         <!-- The delivery's state, not the message's: an in-app row the
              reader can see may still be pending for its email twin. -->
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip
+          <app-status-chip enumName="NotificationStatus"
             [value]="row.status"
             [labelMap]="statusLabels()"
-            [variant]="statusVariant(row.status)"
           />
         </ng-template>
 
         <ng-template appDataTableCell="is_read" let-row>
-          <app-status-chip
+          <app-status-chip enumName="ReadState"
             [value]="row.is_read ? 1 : 0"
             [labelMap]="readLabels()"
-            [variant]="row.is_read ? 'muted' : 'neutral'"
           />
         </ng-template>
 

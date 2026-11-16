@@ -32,7 +32,7 @@
       <h5 class="mb-0">{{ titleKey() | translate }}</h5>
     </mat-card-header>
     <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form class="app-aligned-form product-form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
           <!--
             `[autofocus]="false"`: a danger alert takes focus when it appears,
@@ -84,7 +84,11 @@
 
           <div class="col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" id="product-type-label" for="product-type">
+              <label
+                class="d-block mb-12 fw-semibold gray-color"
+                id="product-type-label"
+                for="product-type"
+              >
                 {{ 'products.form.fields.type' | translate }}
               </label>
               <mat-select
@@ -117,6 +121,7 @@
                 [label]="'products.form.fields.brand' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="brandSource"
+                [labels]="brandLabels()"
               />
             </div>
 
@@ -137,35 +142,20 @@
 
         <section class="mt-25">
           <h6 class="mb-15">{{ 'products.form.image.title' | translate }}</h6>
-          <div class="d-flex align-items-start flex-wrap gap-3">
-            @if (selectedImagePreview(); as preview) {
-              <img [src]="preview" alt="" class="product-form__image-preview" />
-            } @else if (currentImageUrl(); as url) {
-              <img [src]="url" alt="" class="product-form__image-preview" />
-            }
-            <div class="product-form__image-control flex-grow-1" style="min-width: 260px;">
-              <app-file-drop-zone
-                inputId="product-image"
-                data-testid="product-image"
-                [multiple]="false"
-                [previews]="[]"
-                [clearToken]="imageClearToken()"
-                promptKey="products.form.image.drop"
-                hintKey="products.form.hints.image"
-                (filesSelected)="onImageDropped($event)"
-              />
-              @if (selectedImagePreview()) {
-                <button
-                  type="button"
-                  class="product-form__link-button mt-8"
-                  data-testid="product-image-clear"
-                  (click)="clearSelectedImage()"
-                >
-                  {{ 'products.form.image.remove' | translate }}
-                </button>
-              }
-            </div>
-          </div>
+          <app-file-drop-zone
+            inputId="product-image"
+            data-testid="product-image"
+            removeTestId="product-image-clear"
+            [multiple]="false"
+            [previews]="coverPreviews()"
+            [clearToken]="imageClearToken()"
+            [promptKey]="
+              coverPreviews().length ? 'products.form.image.replace' : 'products.form.image.drop'
+            "
+            hintKey="products.form.hints.image"
+            (filesSelected)="onImageDropped($event)"
+            (previewRemoved)="removeCoverImage()"
+          />
         </section>
 
         <section class="mt-25" data-testid="product-gallery">
@@ -183,7 +173,6 @@
             (previewRemoved)="removeGalleryImage($event)"
           />
         </section>
-
 
         <section class="mt-25">
           <h6 class="mb-15">{{ 'products.form.dimensions.title' | translate }}</h6>
@@ -213,7 +202,11 @@
             </div>
             <div class="col-lg-3 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" id="product-weight-unit-label" for="product-weight-unit">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  id="product-weight-unit-label"
+                  for="product-weight-unit"
+                >
                   {{ 'products.form.fields.weightUnit' | translate }}
                 </label>
                 <mat-select
@@ -222,7 +215,9 @@
                   formControlName="weight_unit"
                   data-testid="product-weight-unit"
                   aria-labelledby="product-weight-unit-label"
-                  [attr.aria-describedby]="error('weight_unit') ? 'product-weight-unit-error' : null"
+                  [attr.aria-describedby]="
+                    error('weight_unit') ? 'product-weight-unit-error' : null
+                  "
                 >
                   @for (option of weightUnitOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -260,7 +255,7 @@
               </div>
             </div>
             <div class="col-lg-3 col-md-6">
-              <div class="tagus-form-group d-flex align-items-end">
+              <div class="tagus-form-group product-form__checkbox">
                 <mat-checkbox formControlName="is_featured" data-testid="product-is-featured">
                   {{ 'products.form.fields.isFeatured' | translate }}
                 </mat-checkbox>
@@ -352,7 +347,9 @@
                   formControlName="dimension_unit"
                   data-testid="product-dimension-unit"
                   [attr.aria-invalid]="error('dimension_unit') ? 'true' : null"
-                  [attr.aria-describedby]="error('dimension_unit') ? 'product-dimension-unit-error' : null"
+                  [attr.aria-describedby]="
+                    error('dimension_unit') ? 'product-dimension-unit-error' : null
+                  "
                 />
                 @if (error('dimension_unit'); as message) {
                   <p class="app-field-error" id="product-dimension-unit-error" role="alert">
@@ -364,7 +361,7 @@
           </div>
         </section>
 
-        <div class="d-flex flex-wrap gap-2 mt-25">
+        <div class="product-form__actions">
           <app-action-button
             type="submit"
             variant="primary"

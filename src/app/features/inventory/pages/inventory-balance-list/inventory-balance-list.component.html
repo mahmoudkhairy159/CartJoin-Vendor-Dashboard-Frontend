@@ -69,10 +69,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="lowStock" let-row>
-            <app-status-chip
+            <app-status-chip enumName="LowStock"
               [value]="lowStockValue(row)"
               [labelMap]="lowStockLabels()"
-              [variant]="lowStockVariant(lowStockValue(row))"
             />
           </ng-template>
         </app-data-table>

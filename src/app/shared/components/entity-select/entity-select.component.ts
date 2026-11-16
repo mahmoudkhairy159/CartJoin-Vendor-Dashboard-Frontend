@@ -232,6 +232,8 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
+  /** Names already included in the owning record, usable before a lookup finishes. */
+  readonly labels = input<Readonly<Record<number, string>>>({});
   readonly optionTemplate = input<TemplateRef<{ $implicit: DropdownOption }> | null>(null);
   readonly required = input(false);
   /**
@@ -290,6 +292,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     }
 
     effect(() => {
+      const id = this.selectedId();
+      const labels = this.labels();
+      if (id !== null && labels[id]) {
+        this.searchText.set(labels[id]);
+      }
+    });
+
+    effect(() => {
       const token = this.reloadToken();
       untracked(() => {
         // ngOnInit owns the first load. This effect also runs once on mount,
@@ -343,6 +353,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     }
 
     this.pendingResolveId = value;
+    this.searchText.set(this.labels()[value] ?? `#${value}`);
     this.resolveSelectedLabel(value);
   }
 
@@ -539,14 +550,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
           this.options.set(items);
           this.applyPendingSelection(items);
           if (this.pendingResolveId === id && !items.some((item) => item.id === id)) {
-            this.searchText.set(`#${id}`);
+            this.searchText.set(this.labels()[id] ?? `#${id}`);
           }
         },
         // Same policy as loadOptions(): a failed label resolution degrades to
         // the bare id instead of an unhandled global error toast.
         error: () => {
           if (this.pendingResolveId === id) {
-            this.searchText.set(`#${id}`);
+            this.searchText.set(this.labels()[id] ?? `#${id}`);
           }
         },
       });

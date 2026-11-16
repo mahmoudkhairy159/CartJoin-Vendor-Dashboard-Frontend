@@ -34,7 +34,7 @@ import { TranslatePipe } from '@ngx-translate/core';
             }
 
             <div class="app-detail-header__headline">
-              <h4 class="fw-semibold mb-0"><bdi dir="auto">{{ title() }}</bdi></h4>
+              <h4 class="fw-medium mb-0"><bdi dir="auto">{{ title() }}</bdi></h4>
               @if (subtitle(); as supportingText) {
                 <p class="muted-color app-detail-header__subtitle mb-0">
                   @if (subtitleReference(); as reference) {

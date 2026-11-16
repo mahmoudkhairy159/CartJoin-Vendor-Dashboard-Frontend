@@ -223,6 +223,8 @@ export class OrderDetailComponent {
   readonly timelineEntries = computed<readonly StatusTimelineEntry[]>(() =>
     this.history().map((entry) => ({
       label: this.timelineLabel(entry),
+      value: entry.to_status ?? '',
+      enumName: 'OrderStatus',
       at: entry.created_at,
       actor: this.timelineActor(entry),
       variant: this.statusVariant((entry.to_status ?? null) as never),

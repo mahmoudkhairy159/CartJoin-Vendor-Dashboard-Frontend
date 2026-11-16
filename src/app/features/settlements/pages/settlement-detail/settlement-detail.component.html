@@ -19,10 +19,9 @@
       icon="ri-bill-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip
+        <app-status-chip enumName="SettlementStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 
@@ -189,10 +188,9 @@
               </span>
             </ng-template>
             <ng-template appDataTableCell="status" let-payout>
-              <app-status-chip
+              <app-status-chip enumName="PayoutStatus"
                 [value]="payout.status"
                 [labelMap]="payoutStatusLabels()"
-                [variant]="payoutStatusVariant(payout.status)"
               />
             </ng-template>
             <ng-template appDataTableCell="amount" let-payout>

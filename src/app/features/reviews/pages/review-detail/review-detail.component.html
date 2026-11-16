@@ -20,12 +20,11 @@
       icon="ri-star-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip
+        <app-status-chip enumName="ReviewStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
-        <app-status-chip
+        <app-status-chip enumName="Verification"
           [value]="record.is_verified_purchase ? 1 : 0"
           [labelMap]="{ '1': ('reviews.verified' | translate), '0': ('reviews.unverified' | translate) }"
         />

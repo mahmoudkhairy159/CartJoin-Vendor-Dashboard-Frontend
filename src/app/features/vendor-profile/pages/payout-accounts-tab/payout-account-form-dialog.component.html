@@ -31,9 +31,8 @@
           <label class="d-block mb-12 fw-semibold gray-color">
             {{ 'vendorProfile.payoutAccounts.form.fields.verified' | translate }}
           </label>
-          <app-status-chip
+          <app-status-chip enumName="Verification"
             [value]="data.account!.is_verified ? 1 : 0"
-            [variant]="verifiedVariant"
             [labelMap]="verifiedLabelMap"
           />
           <p class="muted-color mt-8 mb-0">

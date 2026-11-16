@@ -229,19 +229,6 @@
   margin: 6px 0 0;
 }
 
-.invoice-detail__pdf-badge {
-  display: inline-block;
-  font-size: 14px;
-  border-radius: 4px;
-  padding: 4px 13px 5px;
-  color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
-
-  &.delivered {
-    background: var(--appPositiveSoftColor);
-    color: var(--appPositiveColor);
-  }
-}
 
 .invoice-detail__empty {
   color: var(--paragraphColor);

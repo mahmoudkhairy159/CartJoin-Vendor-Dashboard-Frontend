@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { StatusChipComponent, StatusChipVariant } from './status-chip.component';
+import { ENUM_COLORS, ENUM_DEFINITIONS, ENUM_PALETTE, enumColor } from './enum-colors';
 
 describe('StatusChipComponent', () => {
   let fixture: ComponentFixture<StatusChipComponent>;
@@ -20,6 +21,40 @@ describe('StatusChipComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('assigns a different palette ink to every value within each registered enum', () => {
+    for (const [name, definition] of Object.entries(ENUM_DEFINITIONS)) {
+      const colors = Object.values(ENUM_COLORS[name as keyof typeof ENUM_COLORS]);
+      expect(colors).toHaveLength(Object.keys(definition).length);
+      expect(new Set(colors).size, name).toBe(colors.length);
+      expect(colors.every((color) => ENUM_PALETTE.includes(color))).toBe(true);
+    }
+  });
+
+  it('preserves primary semantic meanings and keeps product types distinct', () => {
+    expect(enumColor('ProductStatus', 2)).toBe('green');
+    expect(enumColor('ProductStatus', 1)).toBe('grey');
+    expect(enumColor('OrderStatus', 'pending')).toBe('amber');
+    expect(enumColor('OrderStatus', 'cancelled')).toBe('rose');
+    expect(enumColor('Boolean', 0)).toBe('grey');
+    expect(enumColor('ProductType', 1)).not.toBe(enumColor('ProductType', 2));
+    expect(enumColor('TenantVendorStatus', 'approved')).toBe(enumColor('TenantVendorStatus', 2));
+  });
+
+  it('keeps enum color unchanged across translated labels and legacy variant overrides', () => {
+    const host = render({
+      enumName: 'ProductStatus',
+      value: 2,
+      labelMap: { 2: 'Active' },
+      variant: 'danger',
+    });
+    const ink = host.style.getPropertyValue('--chip-ink');
+    fixture.componentRef.setInput('labelMap', { 2: '\u0646\u0634\u0637' });
+    fixture.detectChanges();
+    expect(host.style.getPropertyValue('--chip-ink')).toBe(ink);
+    expect(host.classList).toContain('app-status-chip--green');
+    expect(host.textContent).toContain('\u0646\u0634\u0637');
+  });
 
   it('derives success/danger/neutral from a boolean-ish value', () => {
     expect(render({ value: 1 }).classList).toContain('app-status-chip--success');
@@ -42,16 +77,20 @@ describe('StatusChipComponent', () => {
 
       expect(host.classList).toContain(`app-status-chip--${variant}`);
       // They are their own hues, not aliases of the boolean pair.
-      expect(host.querySelector('.badge')!.classList).not.toContain('delivered');
-      expect(host.querySelector('.badge')!.classList).not.toContain('outOfStock');
+      expect(host.querySelector('.app-status-chip__badge')!.classList).not.toContain('delivered');
+      expect(host.querySelector('.app-status-chip__badge')!.classList).not.toContain('outOfStock');
     },
   );
 
   it('keeps the Tagus badge class names for the success/danger pair', () => {
-    expect(render({ value: 1 }).querySelector('.badge')!.classList).toContain('delivered');
+    expect(render({ value: 1 }).querySelector('.app-status-chip__badge')!.classList).toContain(
+      'delivered',
+    );
 
     fixture = TestBed.createComponent(StatusChipComponent);
-    expect(render({ value: 0 }).querySelector('.badge')!.classList).toContain('outOfStock');
+    expect(render({ value: 0 }).querySelector('.app-status-chip__badge')!.classList).toContain(
+      'outOfStock',
+    );
   });
 
   it('labels the chip from the map and falls back to the raw value', () => {

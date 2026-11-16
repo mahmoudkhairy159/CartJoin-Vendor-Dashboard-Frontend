@@ -1,117 +1,32 @@
-.product-form__image-preview {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  background-color: var(--appMutedSurfaceColor);
-}
-
-.product-form__image-input {
-  display: block;
-  max-inline-size: 100%;
-  margin-bottom: 8px;
-}
-
-.product-form__image-control {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-// Renamed from `.app-link-button`, which LOOKED like a global `app-`
-// utility but was scoped to this component by view encapsulation — so
-// `vendor-admin-invite-list`, which also writes `class="app-link-button"`,
-// got no styling at all from it. This is the product form's own control;
-// a genuinely shared link-button belongs in `src/styles/_ui-kit.scss`.
-.product-form__link-button {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--appPrimaryColor, var(--blackColor));
-  font-weight: 500;
-  text-decoration: underline;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--dangerColor);
-  }
-}
-
-/* --- Gallery additions (multipart `images[]` riding on the write) --- */
-
-.product-form__gallery {
+.product-form {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 10px;
-  margin-block-end: 10px;
-}
-
-.product-form__gallery-item {
-  position: relative;
-  margin: 0;
-
-  img {
-    display: block;
-    inline-size: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border: 1px solid var(--appBorderColor);
-    border-radius: 8px;
-    background-color: var(--appMutedSurfaceColor);
+  gap: var(--appSpace6);
+  > .mt-25 {
+    margin-block-start: 0 !important;
   }
-}
-
-.product-form__gallery-remove {
-  position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
-    outline-offset: 2px;
+  .row {
+    row-gap: var(--appSpace4);
   }
-}
-
-.product-form__gallery-dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 22px 14px;
-  border: 1px dashed var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  background-color: color-mix(in srgb, var(--heraBlueColor) 4%, transparent);
-  color: var(--paragraphColor);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--heraBlueColor) 45%, var(--appBorderColor));
+  section > .row + .row {
+    margin-block-start: var(--appSpace4);
   }
-
-  i {
-    font-size: 20px;
-    color: var(--heraBlueColor);
+  h6 {
+    margin-block-end: var(--appSpace4);
+    font-family: var(--fontFamily);
+    font-size: var(--appTextBody);
+    font-weight: 500;
   }
-
-  &--full {
-    opacity: 0.5;
-    pointer-events: none;
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--appSpace2);
+    padding-block-start: var(--appSpace4);
+    border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+  }
+  &__checkbox {
+    display: flex;
+    align-items: flex-end;
+    block-size: 100%;
+    min-block-size: var(--appTouchTarget);
   }
 }

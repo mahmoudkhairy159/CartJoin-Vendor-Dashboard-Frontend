@@ -109,6 +109,46 @@ describe('ProductFormComponent', () => {
     http.verify();
   });
 
+  it('shows the existing cover inside the shared drop zone and removes it through the existing update', () => {
+    setUp({ id: '5' });
+    render();
+    http.expectOne(apiUrl('product/products/5')).flush({
+      success: true,
+      statusCode: 200,
+      data: product({ image_url: '/cover.webp' }),
+    });
+    fixture.detectChanges();
+    const zone = fixture.nativeElement.querySelector('[data-testid="product-image"]');
+    expect(zone.querySelector('img')?.getAttribute('src')).toBe('/cover.webp');
+    zone.querySelector('[data-testid="product-image-clear"]').click();
+    fixture.detectChanges();
+    expect(zone.querySelector('img')).toBeNull();
+    fixture.componentInstance.submit();
+    const write = http.expectOne(
+      (request) => request.url === apiUrl('product/products/5') && request.method === 'PUT',
+    );
+    expect(write.request.body.image).toBeNull();
+  });
+
+  it('uses a payload brand name even when the lookup page does not include it', async () => {
+    setUp({ id: '5' });
+    render();
+    http.expectOne(apiUrl('product/products/5')).flush({
+      success: true,
+      statusCode: 200,
+      data: product({ brand_id: 999, brand: { id: 999, name: 'Northstar' } }),
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const values = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        'app-entity-select input',
+      ) as NodeListOf<HTMLInputElement>,
+    ).map((input) => input.value);
+    expect(values).toContain('Northstar');
+    expect(values).not.toContain('#999');
+  });
+
   it('never includes a status field on create — StoreProductRequest marks it `prohibited`', () => {
     setUp();
     render();
@@ -141,11 +181,13 @@ describe('ProductFormComponent', () => {
   it('omits categories and status on an untouched edit', () => {
     setUp({ id: '5' });
     render();
-    http.expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'GET').flush({
-      success: true,
-      statusCode: 200,
-      data: product(),
-    });
+    http
+      .expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'GET')
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: product(),
+      });
     fixture.detectChanges();
 
     fixture.componentInstance.submit();
@@ -165,11 +207,13 @@ describe('ProductFormComponent', () => {
   it('includes categories once the picker is touched on edit', () => {
     setUp({ id: '5' });
     render();
-    http.expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'GET').flush({
-      success: true,
-      statusCode: 200,
-      data: product(),
-    });
+    http
+      .expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'GET')
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: product(),
+      });
     fixture.detectChanges();
 
     fixture.componentInstance.form.patchValue({ categories: [3, 7] });
@@ -185,23 +229,33 @@ describe('ProductFormComponent', () => {
   it('hydrates category names and keeps the first selected chip primary when editing', () => {
     setUp({ id: '5' });
     render();
-    http.expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'GET').flush({
-      success: true, statusCode: 200, data: product(),
-    });
+    http
+      .expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'GET')
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: product(),
+      });
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('.entity-multi-picker__chip')?.textContent).toContain('Widgets');
     expect(host.querySelector('.entity-multi-picker__chip')?.textContent).not.toContain('#3');
-    expect(host.querySelector('.entity-multi-picker__primary')?.textContent).toContain('products.form.primaryCategory');
+    expect(host.querySelector('.entity-multi-picker__primary')?.textContent).toContain(
+      'products.form.primaryCategory',
+    );
 
-    const picker: EntityMultiPickerComponent = fixture.debugElement.query(By.directive(EntityMultiPickerComponent)).componentInstance;
+    const picker: EntityMultiPickerComponent = fixture.debugElement.query(
+      By.directive(EntityMultiPickerComponent),
+    ).componentInstance;
     picker.onSelected({ id: 7, name: 'Stationery' });
     picker.remove(3);
     fixture.detectChanges();
     expect(host.querySelector('.entity-multi-picker__chip')?.textContent).toContain('Stationery');
     expect(host.querySelectorAll('.entity-multi-picker__primary')).toHaveLength(1);
     fixture.componentInstance.submit();
-    const update = http.expectOne((r) => r.url === apiUrl('product/products/5') && r.method === 'PUT');
+    const update = http.expectOne(
+      (r) => r.url === apiUrl('product/products/5') && r.method === 'PUT',
+    );
     expect(update.request.body.categories).toEqual([7]);
   });
 });

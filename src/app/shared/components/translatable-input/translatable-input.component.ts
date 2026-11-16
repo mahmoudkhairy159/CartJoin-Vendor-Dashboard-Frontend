@@ -40,7 +40,7 @@ export interface TranslatableInputField {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatFormFieldModule, MatInputModule, MatTabsModule, ReactiveFormsModule, TranslatePipe],
   template: `
-    <div class="translatable-input" [formGroup]="form()">
+    <div class="translatable-input app-aligned-form" [formGroup]="form()">
       <mat-tab-group
         class="translatable-input__tabs"
         mat-stretch-tabs="false"
@@ -72,8 +72,8 @@ export interface TranslatableInputField {
               [attr.data-form-group]="locale.code">
               @for (field of fields(); track field.controlName) {
                 <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" floatLabel="always" subscriptSizing="dynamic">
-                    <mat-label>{{ field.label }}</mat-label>
+                  <label class="d-block" [attr.for]="fieldId(locale.code, field.controlName)">{{ field.label }}</label>
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
 
                     @if (field.multiline) {
                       <textarea
@@ -131,7 +131,7 @@ export interface TranslatableInputField {
 
     .translatable-input__tabs ::ng-deep .mat-mdc-tab {
       min-width: auto;
-      padding: 0 18px;
+      padding-inline: var(--appSpace4);
     }
 
     .translatable-input__tabs ::ng-deep .mdc-tab__text-label {
@@ -151,7 +151,7 @@ export interface TranslatableInputField {
     .translatable-input__tab-label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--appSpace2);
     }
 
     .translatable-input__tab-flag {
@@ -164,12 +164,12 @@ export interface TranslatableInputField {
        float loose among the plain form rows beside it. */
     .translatable-input__panel {
       display: grid;
-      gap: 20px;
-      padding: 20px;
-      border: 1px solid var(--appBorderColor);
+      gap: var(--appSpace5);
+      padding: var(--appSpace5);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
       border-block-start: 0;
-      border-end-start-radius: 8px;
-      border-end-end-radius: 8px;
+      border-end-start-radius: var(--appRadiusControl);
+      border-end-end-radius: var(--appRadiusControl);
       background-color: var(--appMutedSurfaceColor);
     }
 

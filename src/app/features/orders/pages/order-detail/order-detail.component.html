@@ -20,24 +20,21 @@
     >
       <ng-container detailHeaderChips>
         @if (current.status) {
-          <app-status-chip
+          <app-status-chip enumName="OrderStatus"
             [value]="current.status"
             [labelMap]="statusLabels()"
-            [variant]="statusVariant(current.status)"
           />
         }
         @if (current.payment_status) {
-          <app-status-chip
+          <app-status-chip enumName="OrderPaymentStatus"
             [value]="current.payment_status"
             [labelMap]="paymentLabels()"
-            [variant]="paymentVariant(current.payment_status)"
           />
         }
         @if (current.shipping_status) {
-          <app-status-chip
+          <app-status-chip enumName="ShippingStatus"
             [value]="current.shipping_status"
             [labelMap]="shippingLabels()"
-            [variant]="shippingVariant(current.shipping_status)"
           />
         }
       </ng-container>
@@ -401,10 +398,9 @@
               </ng-template>
               <ng-template appDataTableCell="status" let-payment>
                 @if (payment.status) {
-                  <app-status-chip
+                  <app-status-chip enumName="PaymentPaymentStatus"
                     [value]="payment.status"
                     [labelMap]="paymentRowLabels()"
-                    [variant]="paymentRowVariant(payment.status)"
                   />
                 } @else {
                   <bdi dir="ltr">{{ emptyValue() }}</bdi>

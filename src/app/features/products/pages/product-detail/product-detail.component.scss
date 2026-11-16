@@ -2,7 +2,7 @@
 
 .product-detail__content {
   display: grid;
-  gap: 25px;
+  gap: var(--appSpace6);
 }
 
 .product-detail__numeric {
@@ -62,18 +62,6 @@
   font-size: 13px;
 }
 
-.product-media__badge {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: var(--appRadiusPill);
-  background: var(--appWarningSoftColor);
-  color: var(--appWarningColor);
-  font-size: 12px;
-  font-weight: 500;
-}
 
 .product-media__alt {
   color: var(--appMutedColor);
