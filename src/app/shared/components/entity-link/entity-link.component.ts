@@ -23,8 +23,8 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
   `,
   template: `
     <ng-template #content><ng-content /></ng-template>
-    <!-- The name+ID pattern: when a name is bound, the projected label is
-         the shared app-entity-label treatment (readable name + muted #id,
+    <!-- The readable-label pattern: when a name is bound, the projected label is
+         the shared app-entity-label treatment (readable name alone,
          muted-#id-only fallback). Bind "?? null" so a missing name still
          renders the fallback rather than falling through to ng-content. -->
     <ng-template #labelOrContent>
@@ -49,7 +49,7 @@ export class EntityLinkComponent {
   readonly type = input.required<EntityType>();
   readonly id = input<number | null | undefined>(null);
   /**
-   * Readable display name for the shared name+ID treatment. `undefined`
+   * Readable display name for the shared entity label. `undefined`
    * (unbound) keeps the projected content — the behavior every existing
    * caller relies on; `null` (bound but unknown) renders the muted `#id`
    * fallback — callers pass `?? null`.

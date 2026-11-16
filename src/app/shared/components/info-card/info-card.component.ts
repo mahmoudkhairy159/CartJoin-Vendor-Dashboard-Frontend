@@ -5,6 +5,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 export interface InfoCardRow {
   label: string;
   value: string | number;
+  reference?: boolean;
 }
 
 /**
@@ -21,8 +22,14 @@ export interface InfoCardRow {
       <dl class="tagus-dl app-info-card__rows">
         @for (row of rows(); track $index) {
           <div>
-            <dt class="fw-semibold">{{ row.label }}</dt>
-            <dd class="gray-color">{{ row.value }}</dd>
+            <dt>{{ row.label }}</dt>
+            <dd>
+              @if (row.reference) {
+                <bdi dir="ltr" class="app-info-card__reference" [attr.title]="row.value">{{ row.value }}</bdi>
+              } @else {
+                {{ row.value }}
+              }
+            </dd>
           </div>
         }
         <ng-content select="[infoCardRow]" />

@@ -61,23 +61,6 @@
         </bdi>
       </dd>
     </div>
-    <!--
-      This vendor's own share (Σ line_total over the vendor-scoped items),
-      placed between the build-up and the order total so the two scopes read
-      side by side. Absent when `items` was not loaded — the row then renders
-      the dash, never a zero.
-    -->
-    <div>
-      <dt>{{ 'orders.totals.vendorTotal' | translate }}</dt>
-      <dd>
-        <bdi dir="ltr" class="app-money"
-          >{{ current.vendor_total | money: null }}
-          @if ((current.vendor_total | money) !== '—' && currencyCode()) {
-            <span class="app-money__currency"> {{ currencyCode() }}</span>
-          }
-        </bdi>
-      </dd>
-    </div>
     <div class="order-detail__totals-row--strong">
       <dt>{{ 'orders.totals.grandTotal' | translate }}</dt>
       <dd>

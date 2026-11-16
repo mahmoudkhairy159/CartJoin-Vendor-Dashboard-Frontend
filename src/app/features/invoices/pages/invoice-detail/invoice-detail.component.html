@@ -65,7 +65,7 @@
     slot when it is the sole root node of its control-flow block (NG8011).
   -->
   @if (record(); as current) {
-    <ng-template #itemsContent>
+    <ng-template #itemsContent let-showHeadlineTotals="showHeadlineTotals">
       @if (items().length > 0) {
         <app-data-table
           class="invoice-detail__items"
@@ -164,7 +164,7 @@
               </bdi>
             </dd>
           </div>
-          <div class="invoice-summary__row invoice-summary__row--total">
+          <div class="invoice-summary__row invoice-summary__row--total" [class.invoice-summary__row--repeated]="!showHeadlineTotals">
             <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
@@ -175,7 +175,7 @@
               </bdi>
             </dd>
           </div>
-          <div class="invoice-summary__row">
+          <div class="invoice-summary__row" [class.invoice-summary__row--repeated]="!showHeadlineTotals">
             <dt>{{ 'invoices.details.invoiceTotal' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
@@ -484,26 +484,13 @@
                 <div>
                   <dt>{{ 'invoices.details.masthead.invoiceNumber' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                    <bdi dir="ltr" class="app-info-card__reference" [attr.title]="current.invoice_number">{{ current.invoice_number }}</bdi>
                   </dd>
                 </div>
                 <div>
                   <dt>{{ 'invoices.details.series' | translate }}</dt>
                   <dd>
                     <bdi dir="auto">{{ seriesLabel(current) }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'invoices.columns.status' | translate }}</dt>
-                  <dd>
-                    @if (current.status !== null && current.status !== undefined) {
-                      <app-status-chip enumName="InvoiceStatus"
-                        [value]="current.status"
-                        [labelMap]="statusLabels()"
-                      />
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
                   </dd>
                 </div>
                 <!-- Informational only: the vendor guard has no /pdf route, so
@@ -529,7 +516,7 @@
 
       <ng-template appDetailTabContent="items">
         <div class="app-detail-tabs__panel">
-          <ng-container [ngTemplateOutlet]="itemsContent" />
+          <ng-container [ngTemplateOutlet]="itemsContent" [ngTemplateOutletContext]="{ showHeadlineTotals: true }" />
         </div>
       </ng-template>
 

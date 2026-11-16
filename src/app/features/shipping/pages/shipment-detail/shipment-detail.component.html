@@ -40,16 +40,7 @@
   @if (shipment(); as record) {
     <div class="shipment-detail__content">
       <app-entity-card [title]="'shipping.detail.summary' | translate">
-        <dl class="entity-detail__facts shipment-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-hashtag" aria-hidden="true"></i>
-              {{ 'table.columns.id' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ record.id }}</bdi>
-            </dd>
-          </div>
+        <dl class="entity-detail__facts">
           <div class="entity-detail__fact">
             <dt>
               <i class="ri-truck-line" aria-hidden="true"></i>
@@ -65,7 +56,7 @@
               {{ 'shipping.detail.fields.trackingNumber' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr">{{ record.tracking_number ?? dash() }}</bdi>
+              <bdi dir="ltr" class="app-info-card__reference" [attr.title]="record.tracking_number ?? dash()">{{ record.tracking_number ?? dash() }}</bdi>
             </dd>
           </div>
           @if (record.tracking_url) {

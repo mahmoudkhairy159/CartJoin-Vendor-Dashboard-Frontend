@@ -78,7 +78,7 @@
       <ng-template appDetailTabContent="overview">
         <div class="vendor-staff-detail__facts-grid">
           <app-detail-section [title]="'vendorStaff.detail.profile' | translate"
-            ><dl class="vendor-staff-detail__facts">
+            ><dl class="tagus-dl">
               <div>
                 <dt>{{ 'vendorStaff.form.fields.bio' | translate }}</dt>
                 <dd dir="auto">{{ current.profile?.bio ?? dash() }}</dd>
@@ -100,7 +100,7 @@
               <div>
                 <dt>{{ 'vendorStaff.form.fields.nationalId' | translate }}</dt>
                 <dd>
-                  <bdi dir="ltr" class="app-order-reference">{{
+                  <bdi dir="ltr" class="app-order-reference app-info-card__reference" [attr.title]="current.profile?.national_id ?? dash()">{{
                     current.profile?.national_id ?? dash()
                   }}</bdi>
                 </dd>
@@ -108,7 +108,7 @@
             </dl></app-detail-section
           >
           <app-detail-section [title]="'vendorStaff.detail.address' | translate"
-            ><dl class="vendor-staff-detail__facts">
+            ><dl class="tagus-dl">
               <div>
                 <dt>{{ 'vendorStaff.form.fields.addressLabel' | translate }}</dt>
                 <dd>{{ current.address?.label ?? dash() }}</dd>
@@ -126,13 +126,13 @@
               <div>
                 <dt>{{ 'vendorStaff.form.fields.postalCode' | translate }}</dt>
                 <dd>
-                  <bdi dir="ltr">{{ current.address?.postal_code ?? dash() }}</bdi>
+                  <bdi dir="ltr" class="app-info-card__reference" [attr.title]="current.address?.postal_code ?? dash()">{{ current.address?.postal_code ?? dash() }}</bdi>
                 </dd>
               </div>
             </dl></app-detail-section
           >
           <app-detail-section [title]="'vendorStaff.detail.account' | translate"
-            ><dl class="vendor-staff-detail__facts">
+            ><dl class="tagus-dl">
               <div>
                 <dt>{{ 'vendorStaff.form.fields.email' | translate }}</dt>
                 <dd>

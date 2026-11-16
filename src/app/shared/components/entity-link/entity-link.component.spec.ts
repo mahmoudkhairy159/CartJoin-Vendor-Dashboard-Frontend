@@ -8,11 +8,12 @@ import { EntityType, entityCommands, auditEntityType } from '@shared/utils/entit
 
 @Component({
   imports: [EntityLinkComponent],
-  template: `<app-entity-link [type]="type" [id]="id"><bdi>Acme</bdi></app-entity-link>`,
+  template: `<app-entity-link [type]="type" [id]="id" [name]="name"><bdi>Acme</bdi></app-entity-link>`,
 })
 class Host {
   type: EntityType = 'product';
   id: number | null = 42;
+  name: string | null | undefined;
 }
 
 describe('EntityLinkComponent', () => {
@@ -40,6 +41,24 @@ describe('EntityLinkComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Acme');
+  });
+  for (const name of ['Acme', 'متجر', 'INV-2026-0042']) {
+    it(`shows the readable label without internal ID metadata: ${name}`, () => {
+      const fixture = TestBed.createComponent(Host);
+      fixture.componentInstance.name = name;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent.trim()).toBe(name);
+      expect(fixture.nativeElement.querySelector('.app-entity-label__id')).toBeNull();
+      expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/products/42');
+    });
+  }
+  it('retains an isolated ID fallback when the readable name is missing', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.name = null;
+    fixture.detectChanges();
+    const fallback = fixture.nativeElement.querySelector('.app-entity-label__id');
+    expect(fallback.textContent).toBe('#42');
+    expect(fallback.getAttribute('dir')).toBe('ltr');
   });
   it('never creates broken links for absent or invalid identifiers', () => {
     for (const id of [null, undefined, 0, -1, NaN, 1.5, Infinity])

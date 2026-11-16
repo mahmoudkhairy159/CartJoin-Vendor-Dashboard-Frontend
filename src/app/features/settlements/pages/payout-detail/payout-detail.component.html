@@ -48,21 +48,12 @@
         <dl class="entity-detail__facts">
           <div class="entity-detail__fact">
             <dt>
-              <i class="ri-hashtag" aria-hidden="true"></i>
-              {{ 'table.columns.id' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ record.id }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
               <i class="ri-bill-line" aria-hidden="true"></i>
               {{ 'settlements.payouts.detail.fields.settlement' | translate }}
             </dt>
             <dd>
               <app-entity-link type="settlement" [id]="record.settlement_id">
-                <bdi dir="ltr">{{ settlementLabel() }}</bdi>
+                <bdi dir="ltr" class="app-info-card__reference" [attr.title]="settlementLabel()">{{ settlementLabel() }}</bdi>
               </app-entity-link>
             </dd>
           </div>
@@ -85,7 +76,7 @@
             </dt>
             <dd data-testid="payout-transfer-reference">
               @if (record.transfer_reference) {
-                <bdi dir="ltr" class="payout-detail__reference">{{
+                <bdi dir="ltr" class="app-info-card__reference" [attr.title]="record.transfer_reference">{{
                   record.transfer_reference
                 }}</bdi>
               } @else {

@@ -133,7 +133,7 @@ describe('CategoryListComponent', () => {
 
     expect(host.querySelector('app-entity-link')).not.toBeNull();
     expect(host.textContent).toContain('Root Dept');
-    expect(host.textContent).toContain('#7');
+    expect(host.textContent).not.toContain('#7');
     // The cell is a real link to the parent category.
     const link = host.querySelector<HTMLAnchorElement>('app-entity-link a');
     expect(link?.getAttribute('href')).toContain('/categories/7');

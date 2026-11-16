@@ -8,6 +8,8 @@ import {
 } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 
 interface Crumb {
   readonly label: string;
@@ -33,7 +35,7 @@ interface Crumb {
  * the two won depend on that inheritance. The eight routes with a title and no
  * breadcrumb — auth, the style guide, forbidden, not-found — render no trail.
  *
- * Consecutive crumbs that resolve to the **same key** are collapsed. A feature
+ * Consecutive crumbs that resolve to the same translated label are collapsed. A feature
  * is a parent route naming the feature (`orders.title`) wrapping a child list
  * route naming its screen (`orders.list.title`), and both read "Orders" — so
  * every list screen in the application showed "Dashboard / Orders / Orders"
@@ -46,7 +48,7 @@ interface Crumb {
   standalone: true,
   imports: [RouterLink, TranslatePipe],
   template: `
-    <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-space-between">
+    <div class="breadcrumb-card mb-25 page-header">
       <!-- The page's one h1, kept at Tagus's h5 size through the .h5 scale class. -->
       <h1 class="h5 mb-0 page-header__title">{{ title() | translate }}</h1>
       @if (hasCrumbs()) {
@@ -55,7 +57,7 @@ interface Crumb {
             <li class="breadcrumb-item">
               <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
             </li>
-            @for (crumb of crumbs(); track crumb.path) {
+            @for (crumb of crumbs(); track crumb.path + '|' + crumb.label) {
               <li
                 class="breadcrumb-item"
                 [class.active]="crumb.active"
@@ -73,18 +75,56 @@ interface Crumb {
       }
     </div>
   `,
+  styles: `
+    .page-header {
+      display: grid;
+      gap: var(--appSpace2);
+      min-inline-size: 0;
+    }
+    .breadcrumb-card .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--appSpace1) var(--appSpace6);
+      padding: 0;
+      margin: 0;
+    }
+    .breadcrumb-card .breadcrumb .breadcrumb-item {
+      margin: 0;
+      padding: 0;
+      font-family: var(--fontFamily);
+    }
+    .breadcrumb-card .breadcrumb .breadcrumb-item::before {
+      inset-inline-start: calc(var(--appSpace4) * -1);
+      inset-inline-end: auto;
+      inline-size: var(--appSpace1);
+      block-size: var(--appSpace1);
+      background: var(--appMutedTextColor);
+    }
+  `,
 })
 export class PageHeaderComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   private readonly crumbsSignal = signal<readonly Crumb[]>([]);
   private readonly titleSignal = signal<string>('page.dashboard.title');
 
-  readonly crumbs = this.crumbsSignal.asReadonly();
+  readonly crumbs = translatedComputed(() => {
+    const result: Crumb[] = [];
+    for (const crumb of this.crumbsSignal()) {
+      const previous = result.at(-1);
+      if (previous && this.i18n.instant(previous.label).trim() === this.i18n.instant(crumb.label).trim()) {
+        result[result.length - 1] = crumb;
+      } else {
+        result.push(crumb);
+      }
+    }
+    return result;
+  });
   readonly title = this.titleSignal.asReadonly();
 
-  readonly hasCrumbs = computed(() => this.crumbsSignal().length > 0);
+  readonly hasCrumbs = computed(() => this.crumbs().length > 0);
 
   constructor() {
     this.collect();

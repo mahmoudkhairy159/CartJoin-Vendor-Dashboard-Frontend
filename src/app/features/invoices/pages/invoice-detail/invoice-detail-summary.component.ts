@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   StatusChipComponent,
@@ -20,7 +19,7 @@ import { Invoice } from '../../models/invoice.model';
   selector: 'app-invoice-detail-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RelativeDateComponent, SummaryStripComponent, TranslatePipe, StatusChipComponent, MoneyPipe],
+  imports: [SummaryStripComponent, TranslatePipe, StatusChipComponent, MoneyPipe],
   templateUrl: './invoice-detail-summary.component.html',
 })
 export class InvoiceDetailSummaryComponent {

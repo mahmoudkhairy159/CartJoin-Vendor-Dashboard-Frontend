@@ -32,7 +32,7 @@
   font-family: var(--appFontMono);
   font-size: var(--appTextMeta);
   color: var(--appMutedTextColor);
-  overflow-wrap: anywhere;
+  min-inline-size: 0;
 }
 .return-detail__quantity {
   display: flex;

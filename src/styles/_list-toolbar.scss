@@ -14,6 +14,20 @@
   flex: 1 1 auto;
   min-width: 0;
   justify-content: flex-end;
+  align-items: flex-start !important;
+}
+
+// Direct and projected toolbar hosts share the same top control line. The
+// search hint occupies space below that line without centering sibling buttons.
+:is(div, section, header):has(> app-filter-bar) {
+  align-items: flex-start !important;
+  flex-wrap: wrap;
+  gap: var(--appSpace3);
+}
+
+.mat-mdc-card.tagus-card .mat-mdc-card-header .filter-bar {
+  align-items: flex-start !important;
+  gap: var(--appSpace2);
 }
 
 .tagus-card-header-actions > .d-flex {

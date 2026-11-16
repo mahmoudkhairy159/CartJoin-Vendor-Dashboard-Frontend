@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { PageHeaderComponent } from './page-header.component';
 import { provideTranslateStub } from '../../../testing/translate.stub';
+import { I18nService } from '@core/i18n/i18n.service';
 
 @Component({ standalone: true, template: '' })
 class BlankComponent {}
@@ -15,11 +16,27 @@ class BlankComponent {}
  * until the app was opened in a browser in Phase 10.
  */
 describe('PageHeaderComponent breadcrumbs', () => {
-  async function renderAt(path: string): Promise<ComponentFixture<PageHeaderComponent>> {
+  const catalogueVersion = signal(0);
+  async function renderAt(
+    path: string,
+    translations: Record<string, string> = {},
+  ): Promise<ComponentFixture<PageHeaderComponent>> {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateStub(),
+        { provide: I18nService, useValue: {
+          catalogueVersion,
+          instant: (key: string) => translations[key] ?? key,
+        } },
         provideRouter([
+          {
+            path: 'settlements',
+            data: { breadcrumb: 'settlements.title' },
+            children: [{
+              path: '', component: BlankComponent,
+              data: { breadcrumb: 'settlements.list.title' },
+            }],
+          },
           {
             path: 'orders',
             data: { title: 'orders.title', breadcrumb: 'orders.title' },
@@ -63,6 +80,30 @@ describe('PageHeaderComponent breadcrumbs', () => {
   function labels(fixture: ComponentFixture<PageHeaderComponent>): readonly string[] {
     return fixture.componentInstance.crumbs().map((crumb) => crumb.label);
   }
+
+  for (const label of ['Settlements', 'التسويات']) {
+    it(`collapses different keys displaying the same label: ${label}`, async () => {
+      const fixture = await renderAt('/settlements', {
+        'settlements.title': label,
+        'settlements.list.title': label,
+      });
+      expect(labels(fixture)).toEqual(['settlements.list.title']);
+      expect(fixture.componentInstance.crumbs()[0]).toEqual({
+        label: 'settlements.list.title', path: '/settlements', active: true,
+      });
+    });
+  }
+
+  it('collapses after a translation catalogue finishes loading', async () => {
+    const translations: Record<string, string> = {};
+    const fixture = await renderAt('/settlements', translations);
+    expect(labels(fixture)).toHaveLength(2);
+    translations['settlements.title'] = 'Settlements';
+    translations['settlements.list.title'] = 'Settlements';
+    catalogueVersion.update((version) => version + 1);
+    fixture.detectChanges();
+    expect(labels(fixture)).toEqual(['settlements.list.title']);
+  });
 
   /**
    * The defect this spec was written for: a feature's parent route names the

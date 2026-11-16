@@ -17,7 +17,10 @@ import { InfoCardComponent, InfoCardRow } from './info-card.component';
   `,
 })
 class InfoCardHostComponent {
-  readonly rows: readonly InfoCardRow[] = [{ label: 'Email', value: 'ops@example.com' }];
+  readonly rows: readonly InfoCardRow[] = [
+    { label: 'Email', value: 'ops@example.com' },
+    { label: 'Reference', value: 'INV-2026-LONG-REFERENCE', reference: true },
+  ];
 }
 
 describe('InfoCardComponent', () => {
@@ -36,6 +39,13 @@ describe('InfoCardComponent', () => {
     expect(text()).toContain('ops@example.com');
     expect(query('[data-testid="custom-row"] bdi')?.getAttribute('dir')).toBe('ltr');
     expect(query('[data-testid="extra-content"]')).not.toBeNull();
+  });
+
+  it('exposes full reference text and isolates it without treating prose as a reference', () => {
+    const reference = query('.app-info-card__reference');
+    expect(reference?.getAttribute('title')).toBe('INV-2026-LONG-REFERENCE');
+    expect(reference?.getAttribute('dir')).toBe('ltr');
+    expect(query('dd')?.querySelector('.app-info-card__reference')).toBeNull();
   });
 
   function query(selector: string): HTMLElement | null {

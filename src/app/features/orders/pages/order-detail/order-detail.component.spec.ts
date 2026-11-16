@@ -223,6 +223,16 @@ describe('OrderDetailComponent', () => {
     expect(host.textContent).toContain('250.00');
   });
 
+  it('shows headline facts and lifecycle dates once in the overview', async () => {
+    const fixture = await build();
+    const labels = Array.from(fixture.nativeElement.querySelectorAll('dt') as NodeListOf<HTMLElement>)
+      .map((element) => element.textContent?.trim());
+    for (const key of ['orders.totals.vendorTotal', 'orders.detail.units',
+      'orders.detail.refundedTotal', 'orders.columns.createdAt', 'orders.columns.updatedAt']) {
+      expect(labels.filter((label) => label === key)).toHaveLength(1);
+    }
+  });
+
   // The lifecycle action acts on the whole record and must stay reachable from
   // the header — parking it in a lazily stamped tab hides it behind a click.
   it('offers the status change from the header, not from a tab body', async () => {

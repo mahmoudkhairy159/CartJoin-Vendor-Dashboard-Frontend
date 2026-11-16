@@ -57,7 +57,7 @@
                 <dd>
                   @if (record.website_url; as url) {
                     <a [href]="url" target="_blank" rel="noopener noreferrer" class="main-color">
-                      <bdi dir="ltr">{{ url }}</bdi>
+                      <bdi dir="ltr" class="app-info-card__reference" [attr.title]="url">{{ url }}</bdi>
                     </a>
                   } @else {
                     {{ dash }}

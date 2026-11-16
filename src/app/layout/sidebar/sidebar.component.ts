@@ -150,6 +150,7 @@ interface NavSection {
                   #leafActive="routerLinkActive"
                   [attr.aria-current]="leafActive.isActive ? 'page' : null"
                   [attr.aria-label]="item.label | translate"
+                  [attr.title]="item.label | translate"
                   [matTooltip]="item.label | translate"
                   [matTooltipDisabled]="!collapse.collapsed()"
                   matTooltipPosition="after"
@@ -167,8 +168,9 @@ interface NavSection {
                     #childActive="routerLinkActive"
                     [attr.aria-current]="childActive.isActive ? 'page' : null"
                     [attr.aria-label]="item.label | translate"
+                    [attr.title]="item.label | translate"
                   >
-                    {{ item.label | translate }}
+                    <span class="title">{{ item.label | translate }}</span>
                   </a>
                 </li>
               }
@@ -191,6 +193,7 @@ interface NavSection {
             >
               <mat-expansion-panel-header
                 [attr.aria-label]="item.label | translate"
+                [attr.title]="item.label | translate"
                 [matTooltip]="item.label | translate"
                 [matTooltipDisabled]="!collapse.collapsed()"
                 matTooltipPosition="after"
@@ -219,7 +222,10 @@ interface NavSection {
                   (opened)="setOpen(item, true)"
                   (closed)="setOpen(item, false)"
                 >
-                  <mat-expansion-panel-header [attr.aria-label]="item.label | translate">
+                  <mat-expansion-panel-header
+                    [attr.aria-label]="item.label | translate"
+                    [attr.title]="item.label | translate"
+                  >
                     <mat-panel-title>
                       <span class="title">{{ item.label | translate }}</span>
                     </mat-panel-title>
@@ -309,31 +315,6 @@ interface NavSection {
       display: block;
       margin: 0;
       background: transparent;
-    }
-
-    /*
-     * Tagus tints a parent whose DIRECT child is active via a :has() rule.
-     * At three levels the grandparent needs the same cue, and :has() cannot
-     * be written generically for "any depth" without re-listing every nesting
-     * shape — so the component computes it and sets a class instead.
-     */
-    /*
-     * Both literals are the ones _sidebar.scss already uses for the
-     * equivalent direct-child-active state, light and dark. They are repeated
-     * rather than tokenised because the file they come from hardcodes them
-     * too — introducing a token here alone would leave the two states
-     * drifting apart on the next theme change.
-     */
-    .sidebar-area {
-      --app-nav-active-branch: var(--appRaisedSurfaceColor);
-    }
-
-    .sidebar-area.dark-sidebar {
-      --app-nav-active-branch: var(--appRaisedSurfaceColor);
-    }
-
-    :host mat-expansion-panel.has-active-descendant > .mat-expansion-panel-header {
-      background-color: var(--app-nav-active-branch);
     }
 
     /*

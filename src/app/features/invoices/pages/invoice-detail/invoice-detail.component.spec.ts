@@ -149,6 +149,18 @@ describe('InvoiceDetailComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('invoices.details.noItems');
   });
 
+  it('keeps the due date and lifecycle dates in one details card', async () => {
+    const fixture = await build([]);
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('app-summary-strip app-relative-date')).toBeNull();
+    const labels = Array.from(host.querySelectorAll('app-info-card dt'))
+      .map((element) => element.textContent?.trim());
+    for (const key of ['invoices.details.dueAt', 'invoices.details.createdAt', 'invoices.details.updatedAt']) {
+      expect(labels.filter((label) => label === key)).toHaveLength(1);
+    }
+    expect(labels).not.toContain('invoices.columns.status');
+  });
+
   // The paper-invoice totals block shows the vendor build-up first, then the
   // whole-umbrella figure under an explicit all-vendors label — the two never
   // read as one number.

@@ -432,7 +432,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       min-width: 0;
       column-gap: var(--appSpace2);
       row-gap: 8px;
-      align-items: flex-start;
+      align-items: flex-start !important;
     }
 
     .filter-bar__group {

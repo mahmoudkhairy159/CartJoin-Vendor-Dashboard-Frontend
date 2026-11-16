@@ -192,7 +192,7 @@
                     <div>
                       <dt>{{ 'orders.columns.number' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr" class="app-order-reference">{{ current.order_number }}</bdi>
+                        <bdi dir="ltr" class="app-order-reference app-info-card__reference" [attr.title]="current.order_number">{{ current.order_number }}</bdi>
                       </dd>
                     </div>
                     <!--
@@ -206,7 +206,7 @@
                       <dt>{{ 'orders.columns.invoice' | translate }}</dt>
                       <dd>
                         <app-entity-link type="invoice" [id]="current.invoice_id">
-                          <bdi dir="ltr">{{ invoiceLabel(current) }}</bdi>
+                          <bdi dir="ltr" class="app-info-card__reference" [attr.title]="invoiceLabel(current)">{{ invoiceLabel(current) }}</bdi>
                         </app-entity-link>
                       </dd>
                     </div>
@@ -230,24 +230,6 @@
                       <dt>{{ 'orders.columns.currency' | translate }}</dt>
                       <dd>
                         <bdi dir="ltr">{{ currencyName(current) }}</bdi>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'orders.detail.units' | translate }}</dt>
-                      <dd>
-                        <bdi dir="ltr">{{ unitCount() ?? emptyValue() }}</bdi>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
-                      <dd>
-                        <!-- DECIMAL string, rendered verbatim — never parsed. -->
-                        <bdi dir="ltr" class="app-money"
-                          >{{ current.refunded_total | money: null }}
-                          @if ((current.refunded_total | money) !== '—' && currencyCode()) {
-                            <span class="app-money__currency"> {{ currencyCode() }}</span>
-                          }
-                        </bdi>
                       </dd>
                     </div>
                   </ng-container>

@@ -1,28 +1,8 @@
 .vendor-staff-detail__facts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: var(--appSpace6);
   margin-block-end: var(--appSpace6);
-}
-.vendor-staff-detail__facts {
-  display: grid;
-  gap: var(--appSpace4);
-  margin: 0;
-  > div {
-    min-inline-size: 0;
-  }
-  dt {
-    margin-block-end: var(--appSpace1);
-    color: var(--appMutedTextColor);
-    font-size: var(--appTextSmall);
-    font-weight: 400;
-  }
-  dd {
-    margin: 0;
-    color: var(--appHeadingColor);
-    font-weight: 400;
-    overflow-wrap: anywhere;
-  }
 }
 .vendor-staff-detail__roles {
   list-style: none;

@@ -104,7 +104,7 @@ describe('CategoryDetailComponent', () => {
     expect(link).not.toBeNull();
     expect(link?.getAttribute('href')).toContain('/categories/7');
     expect(link?.textContent).toContain('Root Dept');
-    expect(link?.textContent).toContain('#7');
+    expect(link?.textContent).not.toContain('#7');
   });
 
   // Payloads without the `parent` object degrade to the parent-names index

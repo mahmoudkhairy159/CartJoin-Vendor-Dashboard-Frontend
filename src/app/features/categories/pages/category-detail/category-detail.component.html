@@ -61,7 +61,7 @@
                       [id]="parentId"
                       [name]="record.parent?.name ?? parentNames().get(parentId) ?? null"
                     >
-                      <bdi dir="ltr">#{{ parentId }}</bdi>
+                      <bdi dir="ltr" class="app-info-card__reference" [attr.title]="'#' + (parentId)">#{{ parentId }}</bdi>
                     </app-entity-link>
                   } @else {
                     {{ dash }}

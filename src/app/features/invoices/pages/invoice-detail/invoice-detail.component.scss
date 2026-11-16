@@ -303,3 +303,11 @@
     animation: none !important;
   }
 }
+
+// These facts already appear in the overview; the printed invoice still needs them.
+@media screen {
+  .invoice-parties__masthead,
+  .invoice-summary__row--repeated {
+    display: none;
+  }
+}

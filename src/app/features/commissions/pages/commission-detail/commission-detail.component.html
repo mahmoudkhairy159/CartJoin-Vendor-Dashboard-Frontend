@@ -62,21 +62,12 @@
         <dl class="entity-detail__facts">
           <div class="entity-detail__fact">
             <dt>
-              <i class="ri-hashtag" aria-hidden="true"></i>
-              {{ 'table.columns.id' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ record.id }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
               <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
               {{ 'commissions.columns.order' | translate }}
             </dt>
             <dd>
               <app-entity-link type="order" [id]="record.order_id">
-                <bdi dir="ltr">{{ orderLabel() }}</bdi>
+                <bdi dir="ltr" class="app-info-card__reference" [attr.title]="orderLabel()">{{ orderLabel() }}</bdi>
               </app-entity-link>
             </dd>
           </div>
@@ -96,7 +87,7 @@
               </app-entity-link>
               @if (sku(); as skuValue) {
                 <small class="muted-color d-block" data-testid="commission-sku"
-                  ><bdi dir="ltr">{{ skuValue }}</bdi></small
+                  ><bdi dir="ltr" class="app-info-card__reference" [attr.title]="skuValue">{{ skuValue }}</bdi></small
                 >
               }
             </dd>
@@ -116,7 +107,7 @@
               </app-entity-link>
               @if (record.product_name) {
                 <small class="muted-color d-block" data-testid="commission-order-item-id"
-                  ><bdi dir="ltr">#{{ record.order_item_id }}</bdi></small
+                  ><bdi dir="ltr" class="app-info-card__reference" [attr.title]="'#' + (record.order_item_id)">#{{ record.order_item_id }}</bdi></small
                 >
               }
             </dd>

@@ -21,7 +21,7 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
             {{ recordIdLabel() | translate }}
           </dt>
           <dd class="app-summary-strip__id">
-            <bdi dir="ltr">{{ recordId() }}</bdi>
+            <bdi dir="ltr" [attr.title]="recordId()">{{ recordId() }}</bdi>
             <app-copy-button [value]="recordId()" />
           </dd>
         </div>
@@ -45,10 +45,17 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
       display: flex;
       align-items: center;
       gap: var(--appSpace1);
-      font-family: var(--fontFamily);
+      font-family: var(--appFontMono);
       font-variant-numeric: tabular-nums;
     }
+    .app-summary-strip__id bdi {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .app-summary-strip__id app-copy-button {
+      flex: 0 0 auto;
       margin-block: calc(var(--appSpace3) * -1);
     }
     @media (max-width: 575px) {
