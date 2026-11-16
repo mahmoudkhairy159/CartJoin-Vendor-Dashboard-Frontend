@@ -6,6 +6,7 @@ import { BehaviorSubject, of, throwError } from 'rxjs';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { InvoiceDetail, InvoiceDetailItem } from '../../models/invoice.model';
 import { InvoicesApiService } from '../../services/invoices-api.service';
@@ -99,6 +100,7 @@ describe('InvoiceDetailComponent', () => {
           { provide: PermissionService, useValue: { has: () => true } },
           { provide: SessionStore, useValue: { vendorAdmin: () => ({ role: null }) } },
           { provide: InvoicesApiService, useValue: { show } },
+          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map()) } },
           {
             provide: ActivatedRoute,
             useValue: {

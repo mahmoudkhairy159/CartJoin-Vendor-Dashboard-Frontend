@@ -7,6 +7,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatBackendUtcDateRange } from '@shared/utils/date-range';
 import { statusTone } from '@shared/utils/status-tone';
 
 export function settlementColumns(
@@ -26,7 +27,7 @@ export function settlementColumns(
       key: 'period',
       header: i18n.instant('settlements.columns.period'),
       cell: (row) =>
-        `${formatBackendUtcDateTime(row.period_start, locale, 'short', dash)} – ${formatBackendUtcDateTime(row.period_end, locale, 'short', dash)}`,
+        formatBackendUtcDateRange(row.period_start, row.period_end, locale, dash, dash),
     },
     { key: 'net_amount', header: i18n.instant('settlements.columns.netAmount'), align: 'end' },
     {

@@ -55,6 +55,12 @@
           <bdi dir="ltr" class="app-money">{{ row.net_amount | money }}</bdi>
         </ng-template>
 
+        <ng-template appDataTableCell="period" let-row>
+          <app-date-range [start]="row.period_start" [end]="row.period_end"
+            [emptyStart]="'settlements.emptyValue' | translate"
+            [emptyEnd]="'settlements.emptyValue' | translate" />
+        </ng-template>
+
         <ng-template appDataTableCell="status" let-row>
           <app-status-chip enumName="SettlementStatus"
             [value]="row.status"

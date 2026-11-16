@@ -7,6 +7,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { OrderStatus } from '@domain/enums/order-status';
 import { Order } from '@domain/models/order.model';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { OrdersApiService } from '../../services/orders-api.service';
@@ -82,6 +83,7 @@ describe('OrderDetailComponent', () => {
           provideNoopAnimations(),
           provideTranslateStub(),
           { provide: OrdersApiService, useValue: api },
+          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map()) } },
           {
             provide: ActivatedRoute,
             useValue: {

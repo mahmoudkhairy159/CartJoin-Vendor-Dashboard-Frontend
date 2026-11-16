@@ -20,6 +20,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -30,6 +31,7 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { formatBackendUtcDateRange } from '@shared/utils/date-range';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { Settlement, SettlementLine } from '../../models/settlement.model';
 import { SettlementsApiService } from '../../services/settlements-api.service';
@@ -65,6 +67,7 @@ import {
     DataTableCellDirective,
     DataTableComponent,
     DetailHeaderComponent,
+    DateRangeComponent,
     DetailPageComponent,
     EmptyStateComponent,
     EntityCardComponent,
@@ -110,8 +113,12 @@ export class SettlementDetailComponent {
     if (!record) {
       return this.dash();
     }
-    return `${formatBackendUtcDateTime(record.period_start, this.locale, 'medium', this.dash())} – ${formatBackendUtcDateTime(record.period_end, this.locale, 'medium', this.dash())}`;
+    return formatBackendUtcDateRange(record.period_start, record.period_end, this.locale, this.dash(), this.dash());
   });
+
+  readonly periodTitle = computed(() =>
+    `${formatBackendUtcDateTime(this.settlement()?.period_start, this.locale, 'long', this.dash())} – ${formatBackendUtcDateTime(this.settlement()?.period_end, this.locale, 'long', this.dash())}`,
+  );
 
   readonly closedAt = computed(() =>
     formatBackendUtcDateTime(this.settlement()?.closed_at ?? null, this.locale, 'long', this.dash()),

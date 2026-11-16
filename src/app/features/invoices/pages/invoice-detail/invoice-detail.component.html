@@ -311,11 +311,11 @@
                         <!-- ISO code leads; the display name rides along as a
                              muted qualifier when it differs. -->
                         <bdi dir="ltr">
-                          {{ current.currency?.code ?? emptyValue() }}
-                          @if (current.currency?.code; as code) {
-                            @if (currencyName(current) !== code) {
+                          {{ currencyCode() ?? emptyValue() }}
+                          @if (current.currency?.name?.trim(); as name) {
+                            @if (currencyCode() && name !== currencyCode()) {
                               <span class="invoice-detail__value-meta">
-                                — {{ currencyName(current) }}
+                                — {{ name }}
                               </span>
                             }
                           }

@@ -16,6 +16,7 @@
       [recordId]="record.id"
       [title]="record.settlement_number"
       [subtitle]="'settlements.detail.periodSubtitle' | translate: { period: periodLabel() }"
+      [subtitleTitle]="periodTitle()"
       icon="ri-bill-line"
     >
       <ng-container detailHeaderChips>
@@ -53,7 +54,10 @@
               <i class="ri-calendar-2-line" aria-hidden="true"></i>
               {{ 'settlements.detail.fields.period' | translate }}
             </dt>
-            <dd>{{ periodLabel() }}</dd>
+            <dd>
+              <app-date-range [start]="record.period_start" [end]="record.period_end"
+                [emptyStart]="dash()" [emptyEnd]="dash()" />
+            </dd>
           </div>
           <div class="entity-detail__fact">
             <dt>

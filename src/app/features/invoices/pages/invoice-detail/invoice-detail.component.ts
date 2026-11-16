@@ -42,6 +42,7 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
+import { currencyCodeForRecord } from '@shared/utils/currency-code';
 import {
   invoiceSeriesLabels,
   invoiceStatusLabels,
@@ -167,12 +168,7 @@ export class InvoiceDetailComponent {
   readonly orders = computed<readonly InvoiceVendorOrder[]>(() => this.record()?.orders ?? []);
   readonly payments = computed<readonly VendorPayment[]>(() => this.record()?.payments ?? []);
 
-  /**
-   * The order's currency code for display, or `null` when the relation was
-   * not eager-loaded — `money` then formats the figure without a code rather
-   * than guessing one.
-   */
-  readonly currencyCode = computed(() => this.record()?.currency?.code ?? null);
+  readonly currencyCode = currencyCodeForRecord(this.record);
 
   readonly title = computed(() => {
     const current = this.record();
@@ -298,13 +294,6 @@ export class InvoiceDetailComponent {
   /** Provider display name for the embedded payments tab. */
   providerLabel(provider: string | null): string {
     return provider ? (this.providerLabels()[provider] ?? provider) : this.emptyValue();
-  }
-
-  currencyName(current: InvoiceDetail): string {
-    return (
-      current.currency?.name?.trim() ||
-      (current.currency_id ? `#${current.currency_id}` : this.emptyValue())
-    );
   }
 
   seriesLabel(current: InvoiceDetail): string {

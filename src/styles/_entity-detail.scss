@@ -49,7 +49,24 @@
     font-size: 20px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  dd:has(.app-money),
+  .app-money {
+    font-family: var(--appFontMono);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app-money {
+    white-space: nowrap;
+  }
+
+  .app-money__currency {
+    font-family: inherit;
+    color: var(--appMutedTextColor);
   }
 
   dd:has(app-relative-date) {

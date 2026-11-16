@@ -43,6 +43,7 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
     }
     .app-summary-strip__id {
       display: flex;
+      min-inline-size: 0;
       align-items: center;
       gap: var(--appSpace1);
       font-family: var(--appFontMono);
@@ -53,6 +54,8 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
     }
     .app-summary-strip__id app-copy-button {
       flex: 0 0 auto;

@@ -36,6 +36,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
+import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
@@ -99,6 +100,7 @@ const POLL_TIMEOUT_MS = 120000;
     AlertComponent,
     DataTableComponent,
     DateFieldComponent,
+    DateRangeComponent,
     EmptyStateComponent,
     ErrorStateComponent,
     HasPermissionDirective,

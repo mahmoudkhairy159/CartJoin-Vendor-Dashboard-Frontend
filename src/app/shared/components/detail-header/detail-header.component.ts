@@ -36,7 +36,9 @@ import { TranslatePipe } from '@ngx-translate/core';
             <div class="app-detail-header__headline">
               <h4 class="fw-medium mb-0"><bdi dir="auto">{{ title() }}</bdi></h4>
               @if (subtitle(); as supportingText) {
-                <p class="muted-color app-detail-header__subtitle mb-0">
+                <p class="muted-color app-detail-header__subtitle mb-0"
+                  [class.app-detail-header__subtitle--compact]="subtitleTitle()"
+                  [attr.title]="subtitleTitle()">
                   @if (subtitleReference(); as reference) {
                     <app-entity-link [type]="reference.type" [id]="reference.id"
                       ><bdi dir="auto" [class.app-order-reference]="monoSubtitle()">{{ supportingText }}</bdi></app-entity-link
@@ -64,12 +66,20 @@ import { TranslatePipe } from '@ngx-translate/core';
       </mat-card-content>
     </mat-card>
   `,
+  styles: `
+    .app-detail-header__subtitle--compact {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  `,
 })
 export class DetailHeaderComponent {
   readonly title = input.required<string>();
   readonly recordId = input<number | null>(null);
   readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);
+  readonly subtitleTitle = input<string | null>(null);
   readonly monoSubtitle = input(false);
   readonly imageUrl = input<string | null>(null);
   readonly initials = input<string | null>(null);

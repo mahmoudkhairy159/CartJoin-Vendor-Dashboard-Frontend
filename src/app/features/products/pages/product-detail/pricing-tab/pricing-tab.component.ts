@@ -29,7 +29,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { ListStatus } from '@shared/utils/list-page';
 import { ProductPrice } from '../../../models/product-price.model';
 import { PRODUCT_PRICE_PERMISSIONS } from '../../../products.permissions';
@@ -59,7 +59,7 @@ import { PriceFormDialogComponent, PriceFormDialogData } from './price-form-dial
     DataTableCellDirective,
     ListPageComponent,
     StatusChipComponent,
-    LocalDateTimePipe,
+    DateRangeComponent,
   ],
   templateUrl: './pricing-tab.component.html',
 })

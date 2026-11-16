@@ -229,7 +229,7 @@
                     <div>
                       <dt>{{ 'orders.columns.currency' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr">{{ currencyName(current) }}</bdi>
+                        <bdi dir="ltr">{{ currencyCode() ?? emptyValue() }}</bdi>
                       </dd>
                     </div>
                   </ng-container>

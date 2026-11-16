@@ -59,6 +59,7 @@ import { ActorReferenceComponent } from '@shared/components/actor-reference/acto
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
+import { currencyCodeForRecord } from '@shared/utils/currency-code';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { OrdersApiService } from '../../services/orders-api.service';
 import {
@@ -264,12 +265,7 @@ export class OrderDetailComponent {
     return current ? orderUnitCount(current) : null;
   });
 
-  /**
-   * The order's currency code for display, or `null` when the relation was
-   * not eager-loaded — `money` then formats the figure without a code rather
-   * than guessing one.
-   */
-  readonly currencyCode = computed(() => this.record()?.currency?.code ?? null);
+  readonly currencyCode = currencyCodeForRecord(this.record);
 
   readonly isTerminal = computed(() => {
     const current = this.record();
@@ -441,13 +437,6 @@ export class OrderDetailComponent {
     return (
       current.invoice_number?.trim() ||
       (current.invoice_id ? `#${current.invoice_id}` : this.emptyValue())
-    );
-  }
-
-  currencyName(current: Order): string {
-    return (
-      current.currency?.name?.trim() ||
-      (current.currency_id ? `#${current.currency_id}` : this.emptyValue())
     );
   }
 

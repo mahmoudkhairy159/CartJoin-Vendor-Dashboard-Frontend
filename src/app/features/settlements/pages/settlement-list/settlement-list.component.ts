@@ -22,6 +22,7 @@ import { RowActionComponent } from '@shared/components/row-action/row-action.com
 import { Settlement } from '../../models/settlement.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import {
   FilterBarComponent,
@@ -57,6 +58,7 @@ import {
     MoneyPipe,
     DataTableCellDirective,
     DataTableComponent,
+    DateRangeComponent,
     EntityCardComponent,
     FilterBarComponent,
     ListPageComponent,
