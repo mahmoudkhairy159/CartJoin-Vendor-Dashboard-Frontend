@@ -204,7 +204,7 @@ export class SettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   deleteAccount(): void {
-    const email = this.session.vendorAdmin()?.email;
+    const email = this.session.vendorAdmin()?.phone || this.session.vendorAdmin()?.email;
     if (!email) {
       return;
     }

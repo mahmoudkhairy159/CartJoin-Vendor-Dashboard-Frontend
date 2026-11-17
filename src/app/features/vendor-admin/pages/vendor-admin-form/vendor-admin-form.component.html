@@ -67,8 +67,15 @@
 
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="staff-phone">{{ 'guest.phone' | translate }} *</label>
+                <input id="staff-phone" class="input-control" type="tel" dir="ltr" formControlName="phone" autocomplete="tel" placeholder="+201012345678" />
+                @if (error('phone'); as message) { <p class="app-field-error" role="alert">{{ message | translate }}</p> }
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-semibold gray-color" for="staff-email">
-                  {{ 'vendorStaff.form.fields.email' | translate }} *
+                  {{ 'vendorStaff.form.fields.email' | translate }}
                 </label>
                 <input
                   id="staff-email"

@@ -80,6 +80,7 @@ export interface OrderStatusHistoryEntry {
 }
 
 export interface Order {
+  is_guest_checkout?: boolean;
   id: number;
   tenant_id: number;
   vendor_id: number;

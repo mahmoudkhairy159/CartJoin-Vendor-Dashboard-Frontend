@@ -49,6 +49,7 @@ import { VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
 /** Every control path `error()` can be asked about, dotted like the 422 keys. */
 export type VendorAdminFormField =
   | 'name'
+  | 'phone'
   | 'email'
   | 'password'
   | 'password_confirmation'
@@ -121,7 +122,8 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(255)]],
-    email: ['', [Validators.required, Validators.email]],
+    phone: ['', [Validators.required, Validators.pattern(/^\+?\d{10,14}$/)]],
+    email: ['', [Validators.email]],
     password: [''],
     password_confirmation: [''],
     role_id: this.fb.control<number | null>(null),
@@ -202,6 +204,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
       role_id: raw.role_id,
       name: raw.name.trim(),
       email: raw.email.trim(),
+      phone: raw.phone.trim(),
       is_active: raw.is_active ? 1 : 0,
       is_owner: raw.is_owner ? 1 : 0,
       profile: {
@@ -289,7 +292,8 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private patch(staff: VendorAdminStaff): void {
     this.form.patchValue({
       name: staff.name,
-      email: staff.email,
+      email: staff.email ?? '',
+      phone: staff.phone ?? '',
       role_id: staff.role_id,
       is_active: staff.is_active,
       is_owner: staff.is_owner,

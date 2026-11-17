@@ -22,6 +22,7 @@ export interface VendorAdmin {
   role_id: number;
   name: string;
   email: string;
+  phone?: string | null;
   is_active: boolean;
   is_owner: boolean;
   /** Avatar, consumed by the header's account menu and app-shortcuts trigger. */

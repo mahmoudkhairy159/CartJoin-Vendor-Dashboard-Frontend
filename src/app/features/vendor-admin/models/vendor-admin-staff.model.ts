@@ -63,6 +63,7 @@ export interface VendorAdminStaffCreatePayload {
   role_id: number | null;
   name: string;
   email: string;
+  phone?: string | null;
   password: string;
   password_confirmation: string;
   is_active?: 0 | 1 | null;
