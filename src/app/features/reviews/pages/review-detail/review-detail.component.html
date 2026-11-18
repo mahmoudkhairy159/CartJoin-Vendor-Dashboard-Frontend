@@ -96,18 +96,13 @@
           <h5 class="mb-0">{{ 'reviews.detail.replies' | translate }}</h5>
         </mat-card-header>
         <mat-card-content>
-          @if (hasResponse()) {
-            <!--
-              One-shot on the backend: a vendor reply already exists, so the
-              form is never shown again — there is no edit/delete route for a
-              response, ever.
-            -->
-            @for (response of responses(); track response.id) {
-              <div class="review-detail__response" [attr.data-testid]="'review-response-' + response.id">
-                <p class="mb-0">{{ response.body }}</p>
-              </div>
-            }
-          } @else {
+          @for (response of responses(); track response.id) {
+            <div class="review-detail__response" [attr.data-testid]="'review-response-' + response.id">
+              <p class="mb-0">{{ response.body }}</p>
+            </div>
+          }
+
+          @if (!hasResponse() && replyAccess().state === 'available') {
             <p class="muted-color mb-15">{{ 'reviews.respond.description' | translate }}</p>
 
             @if (respondError(); as summary) {
@@ -116,11 +111,7 @@
               </app-alert>
             }
 
-            <form
-              *appHasPermission="permissionsMap.respond"
-              [formGroup]="respondForm"
-              (ngSubmit)="submitResponse()"
-            >
+            <form [formGroup]="respondForm" (ngSubmit)="submitResponse()">
               <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-semibold gray-color" for="review-response-body">
                   {{ 'reviews.fields.reply' | translate }}<span>*</span>
@@ -151,6 +142,20 @@
                 </app-action-button>
               </div>
             </form>
+          } @else if (!hasResponse()) {
+            @let access = replyAccess();
+            <div data-testid="review-reply-access" [attr.data-state]="access.state">
+              <p class="muted-color" role="status">{{ access.message | translate }}</p>
+              @if (access.state !== 'loading' && hasReplyPermission()) {
+                <app-action-button
+                  variant="secondary"
+                  (clicked)="refreshReplyAccess()"
+                  testId="review-reply-refresh-access"
+                >
+                  {{ 'reviews.respond.access.refresh' | translate }}
+                </app-action-button>
+              }
+            </div>
           }
         </mat-card-content>
       </mat-card>

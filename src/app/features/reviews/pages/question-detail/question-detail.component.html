@@ -20,14 +20,19 @@
       icon="ri-questionnaire-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip enumName="ProductQuestionStatus"
+        <app-status-chip
+          enumName="ProductQuestionStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'reviews.questions.actions.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -70,12 +75,17 @@
         <mat-card-content>
           @if (hasAnswer()) {
             @for (answer of answers(); track answer.id) {
-              <div class="question-detail__answer" [attr.data-testid]="'question-answer-' + answer.id">
+              <div
+                class="question-detail__answer"
+                [attr.data-testid]="'question-answer-' + answer.id"
+              >
                 <p class="mb-0">{{ answer.answer }}</p>
               </div>
             }
           } @else {
-            <p class="muted-color mb-15">{{ 'reviews.questions.answer.description' | translate }}</p>
+            <p class="muted-color mb-15">
+              {{ 'reviews.questions.answer.description' | translate }}
+            </p>
 
             @if (answerError(); as summary) {
               <app-alert tone="danger" data-testid="question-answer-error">
@@ -83,41 +93,50 @@
               </app-alert>
             }
 
-            <form
-              *appHasPermission="permissionsMap.respond"
-              [formGroup]="answerForm"
-              (ngSubmit)="submitAnswer()"
-            >
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="question-answer-body">
-                  {{ 'reviews.questions.fields.answer' | translate }}<span>*</span>
-                </label>
-                <textarea
-                  id="question-answer-body"
-                  class="input-control"
-                  rows="4"
-                  dir="auto"
-                  [maxlength]="answerMaxLength"
-                  formControlName="answer"
-                  data-testid="question-answer-body"
-                ></textarea>
-                @if (answerFieldError(); as error) {
-                  <span class="form-text text-danger">{{ error | translate }}</span>
+            @if (answerAccess() === 'allowed') {
+              <form [formGroup]="answerForm" (ngSubmit)="submitAnswer()">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="question-answer-body">
+                    {{ 'reviews.questions.fields.answer' | translate }}<span>*</span>
+                  </label>
+                  <textarea
+                    id="question-answer-body"
+                    class="input-control"
+                    rows="4"
+                    dir="auto"
+                    [maxlength]="answerMaxLength"
+                    formControlName="answer"
+                    data-testid="question-answer-body"
+                  ></textarea>
+                  @if (answerFieldError(); as error) {
+                    <span class="form-text text-danger">{{ error | translate }}</span>
+                  }
+                </div>
+
+                <div class="question-detail__actions">
+                  <app-action-button
+                    type="submit"
+                    variant="primary"
+                    icon="ri-reply-line"
+                    testId="question-answer-submit"
+                    [disabled]="answerBusy()"
+                  >
+                    {{ 'reviews.questions.answer.confirm' | translate }}
+                  </app-action-button>
+                </div>
+              </form>
+            } @else {
+              <div data-testid="question-answer-access" [attr.data-state]="answerAccess()">
+                <p role="status" class="muted-color">
+                  {{ 'questionAnswerAccess.' + answerAccess() | translate }}
+                </p>
+                @if (answerAccess() === 'error') {
+                  <app-action-button variant="secondary" (clicked)="refreshAccess()">
+                    {{ 'actions.retry' | translate }}
+                  </app-action-button>
                 }
               </div>
-
-              <div class="question-detail__actions">
-                <app-action-button
-                  type="submit"
-                  variant="primary"
-                  icon="ri-reply-line"
-                  testId="question-answer-submit"
-                  [disabled]="answerBusy()"
-                >
-                  {{ 'reviews.questions.answer.confirm' | translate }}
-                </app-action-button>
-              </div>
-            </form>
+            }
           }
         </mat-card-content>
       </mat-card>

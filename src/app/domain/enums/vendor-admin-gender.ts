@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9e667185. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 8d4e0834. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/VendorAdmin/App/Enums/Gender.php  (backed by int)

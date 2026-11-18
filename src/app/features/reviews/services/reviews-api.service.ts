@@ -13,6 +13,11 @@ export interface ReviewWriteOptions {
   context?: HttpContext;
 }
 
+export interface WorkspaceFeatureAccess {
+  tenant_id: number;
+  features: Array<{ key: string; available: boolean; reason: string }>;
+}
+
 export interface ReviewListQuery extends Partial<ReviewFilters> {
   page?: number;
   per_page?: number;
@@ -60,6 +65,10 @@ export class ReviewsApiService {
   /** The only route that loads `images` and `responses`. */
   show(id: number): Observable<Review | undefined> {
     return this.api.get<Review>(`${this.resourcePath}/${id}`);
+  }
+
+  replyAccess(options: ReviewWriteOptions): Observable<WorkspaceFeatureAccess | undefined> {
+    return this.api.get<WorkspaceFeatureAccess>('feature-access', options);
   }
 
   /**

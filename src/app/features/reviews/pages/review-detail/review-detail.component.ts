@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,19 +6,25 @@ import {
   ElementRef,
   LOCALE_ID,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { Subscription, catchError, of, tap } from 'rxjs';
 
-import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
+import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { EntityReference } from '@shared/utils/entity-destinations';
@@ -39,6 +46,31 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { REVIEW_RESPONSE_MAX_LENGTH, Review, hasVendorResponse, reviewProductLabel } from '../../models/review.model';
 import { ReviewsApiService } from '../../services/reviews-api.service';
 import { reviewStatusLabels, reviewStatusVariant } from '../review-views';
+
+const REPLY_FEATURE = 'vendor.reviews.respond';
+const ACCESS_REASONS = [
+  'not_included',
+  'service_restricted',
+  'marketplace_required',
+  'master_disabled',
+  'override_disabled',
+  'default_disabled',
+  'subject_unavailable',
+  'permission_required',
+] as const;
+
+interface ReviewScope {
+  tenantId: number;
+  reviewId: number;
+}
+
+interface ReplyAccess {
+  state: 'available' | 'loading' | 'denied' | 'error';
+  message: string;
+}
+
+const ACCESS_LOADING: ReplyAccess = { state: 'loading', message: 'reviews.respond.access.loading' };
+const ACCESS_ERROR: ReplyAccess = { state: 'error', message: 'reviews.respond.access.unverified' };
 
 /**
  * One review, from this vendor's point of view.
@@ -66,7 +98,6 @@ import { reviewStatusLabels, reviewStatusVariant } from '../review-views';
     DetailPageComponent,
     EntityCardComponent,
     EntityLinkComponent,
-    HasPermissionDirective,
     StatusChipComponent,
   ],
   templateUrl: './review-detail.component.html',
@@ -82,9 +113,32 @@ export class ReviewDetailComponent {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly session = inject(SessionStore);
+  private readonly workspace = inject(WorkspaceStore);
+  private readonly permissions = inject(PermissionService);
   private readonly respondSubmit = createAsyncFormSubmit();
+  private reviewRequest?: Subscription;
+  private replyRequest?: Subscription;
+  private readonly accessRevision = signal(0);
+  private readonly accessState = signal<{ scope: ReviewScope; access: ReplyAccess } | null>(null);
+  private readonly sessionIdentity = computed(() => {
+    const credential = this.session.credential();
+    return credential ? (credential.sessionId ?? credential.token) : null;
+  });
+  private readonly actorId = computed(() => this.session.vendorAdmin()?.id ?? null);
+  private readonly approvedTenantId = computed(() => this.workspace.activeWorkspace()?.tenantId ?? null);
+  private readonly scope = computed<ReviewScope | null>(() => {
+    const tenantId = this.approvedTenantId();
+    const reviewId = this.reviewId();
+    if (this.sessionIdentity() === null || this.actorId() === null || tenantId === null || reviewId === null) {
+      return null;
+    }
+    return { tenantId, reviewId };
+  });
+  readonly hasReplyPermission = computed(() =>
+    this.permissions.has(this.session.vendorAdmin()?.role, REVIEW_PERMISSIONS.respond),
+  );
 
-  readonly permissionsMap = REVIEW_PERMISSIONS;
   readonly responseMaxLength = REVIEW_RESPONSE_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
@@ -103,6 +157,13 @@ export class ReviewDetailComponent {
   readonly images = computed(() => this.review()?.images ?? []);
   readonly responses = computed(() => this.review()?.responses ?? []);
   readonly hasResponse = computed(() => hasVendorResponse(this.review()));
+  readonly replyAccess = computed<ReplyAccess>(() => {
+    if (!this.hasReplyPermission()) {
+      return { state: 'denied', message: 'reviews.respond.access.permission_required' };
+    }
+    const state = this.accessState();
+    return state?.scope === this.scope() ? state.access : ACCESS_LOADING;
+  });
 
   readonly productReference = computed<EntityReference>(() => ({
     type: 'product',
@@ -120,21 +181,71 @@ export class ReviewDetailComponent {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = numericRouteId(params.get('id'));
-      this.reviewId.set(id);
-      if (id === null) {
-        this.status.set('not-found');
+      this.reviewId.set(numericRouteId(params.get('id')));
+    });
+
+    effect((onCleanup) => {
+      const scope = this.scope();
+      this.review.set(null);
+      this.respondSubmit.finish();
+      this.respondSubmit.setFormError(null);
+      untracked(() => this.respondForm.reset());
+      if (scope === null) {
+        this.status.set(this.reviewId() === null ? 'not-found' : 'loading');
         return;
       }
-      this.load(id);
+      untracked(() => this.load(scope));
+      onCleanup(() => {
+        this.reviewRequest?.unsubscribe();
+        this.replyRequest?.unsubscribe();
+      });
+    });
+
+    effect((onCleanup) => {
+      const scope = this.scope();
+      this.accessRevision();
+      if (scope === null || !this.hasReplyPermission()) {
+        this.accessState.set(null);
+        return;
+      }
+
+      this.accessState.set({ scope, access: ACCESS_LOADING });
+      const context = new HttpContext()
+        .set(SKIP_FORBIDDEN_TOAST, true)
+        .set(SKIP_GLOBAL_LOADING, true);
+      const request = untracked(() => this.api.replyAccess({ context }).subscribe({
+        next: (response) => {
+          if (this.scope() !== scope) return;
+          const decision = response?.tenant_id === scope.tenantId && Array.isArray(response.features)
+            ? response.features.find((feature) => feature?.key === REPLY_FEATURE)
+            : undefined;
+          let access = ACCESS_ERROR;
+          if (decision?.available === true) {
+            access = { state: 'available', message: '' };
+          } else if (decision?.available === false) {
+            const reason = ACCESS_REASONS.find((value) => value === decision.reason) ?? 'unavailable';
+            access = { state: 'denied', message: `reviews.respond.access.${reason}` };
+          }
+          this.accessState.set({ scope, access });
+        },
+        error: () => {
+          if (this.scope() === scope) this.accessState.set({ scope, access: ACCESS_ERROR });
+        },
+      }));
+      onCleanup(() => request.unsubscribe());
     });
   }
 
   reload(): void {
-    const id = this.reviewId();
-    if (id !== null) {
-      this.load(id);
+    const scope = this.scope();
+    if (scope !== null) {
+      this.load(scope);
     }
+  }
+
+  refreshReplyAccess(): void {
+    this.accessState.set(null);
+    this.accessRevision.update((revision) => revision + 1);
   }
 
   backToList(): void {
@@ -146,8 +257,8 @@ export class ReviewDetailComponent {
   }
 
   submitResponse(): void {
-    const id = this.reviewId();
-    if (id === null) {
+    const scope = this.scope();
+    if (scope === null || this.replyAccess().state !== 'available' || this.status() !== 'ready' || this.hasResponse()) {
       return;
     }
 
@@ -158,11 +269,12 @@ export class ReviewDetailComponent {
 
     const body = this.respondForm.getRawValue().body.trim();
 
-    this.api
-      .respond(id, { body }, formWriteOptions())
+    this.replyRequest = this.api
+      .respond(scope.reviewId, { body }, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          if (this.scope() !== scope) return;
           this.respondSubmit.finish();
           this.toast.success('reviews.respond.success');
           // The route answers only the new response's id, so the review is
@@ -171,21 +283,25 @@ export class ReviewDetailComponent {
           this.reload();
         },
         error: (error: ApiError) => {
+          if (this.scope() !== scope) return;
           this.respondSubmit.fail(error, {
             form: this.respondForm,
             defaultMessage: 'errors.generic',
           });
+          if (error.statusCode === 403) this.refreshReplyAccess();
         },
       });
   }
 
-  private load(id: number): void {
+  private load(scope: ReviewScope): void {
+    this.reviewRequest?.unsubscribe();
     this.status.set('loading');
 
-    this.api
-      .show(id)
+    this.reviewRequest = this.api
+      .show(scope.reviewId)
       .pipe(
         tap((found) => {
+          if (this.scope() !== scope) return;
           if (!found) {
             this.status.set('not-found');
             return;
@@ -194,6 +310,7 @@ export class ReviewDetailComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
+          if (this.scope() !== scope) return of(undefined);
           if (error.statusCode === 404) {
             this.status.set('not-found');
             return of(undefined);

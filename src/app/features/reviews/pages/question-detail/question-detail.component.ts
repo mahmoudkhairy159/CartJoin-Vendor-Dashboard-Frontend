@@ -5,9 +5,12 @@ import {
   ElementRef,
   LOCALE_ID,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
+import { HttpContext } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -15,7 +18,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
-import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { WorkspaceStore } from '@core/auth/workspace.store';
+import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
+import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -39,6 +46,7 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { QUESTION_ANSWER_MAX_LENGTH, ProductQuestion } from '../../models/question.model';
 import { reviewProductLabel } from '../../models/review.model';
 import { QuestionsApiService } from '../../services/questions-api.service';
+import { ReviewsApiService } from '../../services/reviews-api.service';
 import { questionStatusLabels, questionStatusVariant } from '../question-views';
 
 /**
@@ -67,7 +75,6 @@ import { questionStatusLabels, questionStatusVariant } from '../question-views';
     DetailPageComponent,
     EntityCardComponent,
     EntityLinkComponent,
-    HasPermissionDirective,
     StatusChipComponent,
   ],
   templateUrl: './question-detail.component.html',
@@ -76,6 +83,10 @@ import { questionStatusLabels, questionStatusVariant } from '../question-views';
 export class QuestionDetailComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(QuestionsApiService);
+  private readonly capabilityApi = inject(ReviewsApiService);
+  private readonly session = inject(SessionStore);
+  private readonly workspace = inject(WorkspaceStore);
+  private readonly permissions = inject(PermissionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
@@ -85,7 +96,36 @@ export class QuestionDetailComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly answerSubmit = createAsyncFormSubmit();
 
-  readonly permissionsMap = REVIEW_PERMISSIONS;
+  private readonly accessRevision = signal(0);
+  private readonly accessResult = signal<{
+    scope: string;
+    state: 'allowed' | 'denied' | 'error';
+  } | null>(null);
+  private readonly accessScope = computed(() => {
+    const admin = this.session.vendorAdmin();
+    const workspace = this.workspace.activeWorkspace();
+    const credential = this.session.credential();
+    if (
+      !admin ||
+      !workspace ||
+      !credential ||
+      this.questionId() === null ||
+      !this.permissions.has(admin.role, REVIEW_PERMISSIONS.respond)
+    ) {
+      return null;
+    }
+    return JSON.stringify([
+      admin.id,
+      workspace.tenantId,
+      credential.sessionId ?? credential.token,
+      this.questionId(),
+    ]);
+  });
+  readonly answerAccess = computed(() => {
+    const scope = this.accessScope();
+    const result = this.accessResult();
+    return scope === null ? 'denied' : result?.scope === scope ? result.state : 'loading';
+  });
   readonly answerMaxLength = QUESTION_ANSWER_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
@@ -115,12 +155,19 @@ export class QuestionDetailComponent {
   );
 
   readonly answerForm = this.fb.group({
-    answer: this.fb.control<string>('', [Validators.required, Validators.maxLength(QUESTION_ANSWER_MAX_LENGTH)]),
+    answer: this.fb.control<string>('', [
+      Validators.required,
+      Validators.maxLength(QUESTION_ANSWER_MAX_LENGTH),
+    ]),
   });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
+      if (this.questionId() !== id) {
+        this.question.set(null);
+        this.answerForm.reset();
+      }
       this.questionId.set(id);
       if (id === null) {
         this.status.set('not-found');
@@ -128,6 +175,41 @@ export class QuestionDetailComponent {
       }
       this.load(id);
     });
+    effect((cleanup) => {
+      const scope = this.accessScope();
+      const revision = this.accessRevision();
+      const tenantId = this.workspace.activeWorkspace()?.tenantId;
+      this.accessResult.set(null);
+      if (scope === null) return;
+      const context = new HttpContext()
+        .set(SKIP_FORBIDDEN_TOAST, true)
+        .set(SKIP_GLOBAL_LOADING, true);
+      const request = untracked(() =>
+        this.capabilityApi.replyAccess({ context }).subscribe({
+          next: (response) => {
+            if (scope !== this.accessScope() || revision !== this.accessRevision()) return;
+            const decision =
+              response?.tenant_id === tenantId &&
+              response?.features?.find((item) => item.key === 'vendor.questions.answer');
+            this.accessResult.set({
+              scope,
+              state: decision ? (decision.available ? 'allowed' : 'denied') : 'error',
+            });
+          },
+          error: () => {
+            if (scope === this.accessScope() && revision === this.accessRevision()) {
+              this.accessResult.set({ scope, state: 'error' });
+            }
+          },
+        }),
+      );
+      cleanup(() => request.unsubscribe());
+    });
+  }
+
+  refreshAccess(): void {
+    this.accessResult.set(null);
+    this.accessRevision.update((value) => value + 1);
   }
 
   reload(): void {
@@ -147,7 +229,7 @@ export class QuestionDetailComponent {
 
   submitAnswer(): void {
     const id = this.questionId();
-    if (id === null) {
+    if (id === null || this.answerAccess() !== 'allowed') {
       return;
     }
 
@@ -171,6 +253,7 @@ export class QuestionDetailComponent {
           this.reload();
         },
         error: (error: ApiError) => {
+          if (error.statusCode === 403) this.refreshAccess();
           this.answerSubmit.fail(error, {
             form: this.answerForm,
             defaultMessage: 'errors.generic',
@@ -186,6 +269,7 @@ export class QuestionDetailComponent {
       .show(id)
       .pipe(
         tap((found) => {
+          if (this.questionId() !== id) return;
           if (!found) {
             this.status.set('not-found');
             return;
@@ -194,6 +278,7 @@ export class QuestionDetailComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
+          if (this.questionId() !== id) return of(undefined);
           if (error.statusCode === 404) {
             this.status.set('not-found');
             return of(undefined);

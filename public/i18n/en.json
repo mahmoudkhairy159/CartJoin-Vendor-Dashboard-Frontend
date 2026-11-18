@@ -2695,6 +2695,11 @@
       "printToPdf": "Choose “Save as PDF” in the print dialog to download this invoice"
     }
   },
+  "questionAnswerAccess": {
+    "loading": "Checking whether you can answer in this store…",
+    "denied": "Answering this question is unavailable for your account in this store.",
+    "error": "Answer access could not be checked."
+  },
   "reviews": {
     "title": "Reviews",
     "emptyValue": "—",
@@ -2776,7 +2781,21 @@
     "respond": {
       "description": "Post one public reply to this review. Once posted, it cannot be edited or removed — there is no edit/delete route for a reply.",
       "confirm": "Post reply",
-      "success": "Reply posted"
+      "success": "Reply posted",
+      "access": {
+        "loading": "Checking reply access for this workspace…",
+        "unverified": "Reply access could not be checked. You can still read the review and its replies.",
+        "unavailable": "Replying to reviews is unavailable in this workspace.",
+        "not_included": "Review replies are outside this store’s subscription package.",
+        "service_restricted": "The store’s subscription currently restricts review replies.",
+        "marketplace_required": "This store must enable Marketplace to allow vendor review replies.",
+        "master_disabled": "The store disabled vendor review replies for everyone.",
+        "default_disabled": "The store disables review replies by default for vendors.",
+        "override_disabled": "The store disabled review replies for your vendor account.",
+        "subject_unavailable": "This vendor account is ineligible to reply in the current workspace.",
+        "permission_required": "Your vendor staff role needs permission to reply to reviews.",
+        "refresh": "Refresh reply access"
+      }
     },
     "questions": {
       "title": "Product questions",
