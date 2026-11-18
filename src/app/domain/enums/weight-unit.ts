@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 4411943f. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 583f2492. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Product/App/Enums/WeightUnit.php  (backed by int)

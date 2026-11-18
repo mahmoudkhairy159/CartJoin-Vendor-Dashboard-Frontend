@@ -18,6 +18,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { ServiceCaseResponseIntent } from '@domain/enums/service-case-response-intent';
 import { ServiceCaseStatus, ServiceCaseStatusValues } from '@domain/enums/service-case-status';
 import { CurrentPolicy, OperationsApiService } from './operations-api.service';
+import { productReviewActionLabel } from '@features/products/models/product-review.model';
 import {
   OperationsPage,
   OperationsSummary,
@@ -76,12 +77,14 @@ export class OperationsComponent {
     'required-evidence',
     'participation',
     'offers-under-review',
+    'publication-corrections',
     'open-returns',
     'payout-exceptions',
   ];
   page = 1;
   queuePage = 1;
   queueKey: QueueKey = 'late-dispatch';
+  readonly publicationLabel = productReviewActionLabel;
   filterStatus: ServiceCaseStatus | undefined;
   search = '';
   message = '';

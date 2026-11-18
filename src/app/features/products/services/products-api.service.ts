@@ -1,6 +1,13 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { toQueryParams } from '@core/api/query-params.util';
+import {
+  ProductReviewCommand,
+  ProductReviewDecision,
+  ProductReviewEvent,
+  ProductReviewState,
+} from '../models/product-review.model';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -89,10 +96,34 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
 
   /**
    * `POST product/products/{id}/submit-for-review` — the vendor's only path
-   * from `DRAFT` to `UNDER_REVIEW`. Message-only envelope; re-fetch the
-   * record (or reload the list) to see the new status.
+   * to `UNDER_REVIEW`, with a revision-bound explanation and immutable receipt.
    */
-  submitForReview(id: number): Observable<void | undefined> {
-    return this.api.post<void>(`${this.resourcePath}/${id}/submit-for-review`);
+  reviewState(id: number): Observable<ProductReviewState | undefined> {
+    return this.api.get<ProductReviewState>(`${this.resourcePath}/${id}/review`);
+  }
+
+  reviewEvents(
+    id: number,
+    before: number,
+  ): Observable<{ items: ProductReviewEvent[]; next_before_id: number | null } | undefined> {
+    return this.api.get<{ items: ProductReviewEvent[]; next_before_id: number | null }>(
+      `${this.resourcePath}/${id}/review/events`,
+      { params: toQueryParams({ before_id: before }) },
+    );
+  }
+
+  reviewCommand(
+    id: number,
+    decision: ProductReviewDecision,
+    command: ProductReviewCommand,
+  ): Observable<ProductReviewState | undefined> {
+    return this.api.post<ProductReviewState>(`${this.resourcePath}/${id}/${decision}`, command);
+  }
+
+  submitForReview(
+    id: number,
+    command: ProductReviewCommand,
+  ): Observable<ProductReviewState | undefined> {
+    return this.reviewCommand(id, 'submit-for-review', command);
   }
 }

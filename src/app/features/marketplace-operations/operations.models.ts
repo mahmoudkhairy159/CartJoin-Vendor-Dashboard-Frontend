@@ -2,6 +2,7 @@ import type { ServiceCaseKind } from '@domain/enums/service-case-kind';
 import type { ServiceCaseStatus } from '@domain/enums/service-case-status';
 import type { ServiceCaseEventKind } from '@domain/enums/service-case-event-kind';
 import type { OperationsActorType } from '@domain/enums/operations-actor-type';
+import type { ProductReviewAction } from '@domain/enums/product-review-action';
 
 export interface OperationsPage<T> {
   items: T[];
@@ -96,9 +97,14 @@ export type QueueKey =
   | 'required-evidence'
   | 'participation'
   | 'offers-under-review'
+  | 'publication-corrections'
   | 'open-returns'
   | 'payout-exceptions';
 export interface QueueItem {
+  review_id?: number | null;
+  review_action?: ProductReviewAction | null;
+  review_revision?: number | null;
+  reviewed_at?: string | null;
   queue_id: number;
   tenant_id: number;
   vendor_id: number;

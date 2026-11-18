@@ -21,7 +21,6 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Product } from '@domain/models/product.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -35,7 +34,11 @@ import { ListPageController } from '@shared/utils/list-page';
 import { ListQuerySort } from '@shared/utils/list-query';
 import { BrandsReferenceApiService } from '../../services/brands-reference-api.service';
 import { CategoriesReferenceApiService } from '../../services/categories-reference-api.service';
-import { PRODUCT_FILTER_SPEC, PRODUCT_SORTABLE_COLUMNS, ProductFilters } from '../../models/product-filters.model';
+import {
+  PRODUCT_FILTER_SPEC,
+  PRODUCT_SORTABLE_COLUMNS,
+  ProductFilters,
+} from '../../models/product-filters.model';
 import { ProductsApiService } from '../../services/products-api.service';
 import { PRODUCT_PERMISSIONS } from '../../products.permissions';
 import {
@@ -87,7 +90,6 @@ export class ProductListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
-  private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = PRODUCT_PERMISSIONS;
 
@@ -180,18 +182,8 @@ export class ProductListComponent implements OnInit {
    * list reloads.
    */
   confirmSubmitForReview(row: Product): void {
-    this.confirm.run(
-      {
-        title: 'products.submit.title',
-        body: 'products.submit.prompt',
-        bodyParams: { name: row.name ?? `#${row.id}` },
-        confirmLabel: 'products.actions.submit',
-      },
-      () => this.api.submitForReview(row.id),
-      {
-        success: 'products.submit.success',
-        onSuccess: () => this.list.reload(),
-      },
-    );
+    void this.router.navigate(['/products', row.id], {
+      queryParams: { tab: 'publication-review' },
+    });
   }
 }

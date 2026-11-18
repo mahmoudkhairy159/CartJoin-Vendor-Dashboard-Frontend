@@ -197,9 +197,7 @@ describe('ProductDetailComponent', () => {
     it('no longer stacks the variants table inside the overview', async () => {
       const fixture = await build();
 
-      expect(
-        fixture.nativeElement.querySelector('[data-testid="product-variant-9"]'),
-      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('[data-testid="product-variant-9"]')).toBeNull();
     });
   });
 
@@ -274,19 +272,20 @@ describe('ProductDetailComponent', () => {
   });
 
   describe('related tabs', () => {
-    it('appends the four scoped related tabs after the four record tabs', async () => {
+    it('appends the four scoped related tabs after catalog and publication review tabs', async () => {
       const fixture = await build();
       const labels = tabLabels(fixture);
 
-      expect(labels).toHaveLength(8);
+      expect(labels).toHaveLength(9);
       expect(labels[0]).toContain('products.detail.tabs.overview');
-      expect(labels[1]).toContain('products.detail.tabs.media');
-      expect(labels[2]).toContain('products.detail.tabs.variants');
-      expect(labels[3]).toContain('products.detail.tabs.pricing');
-      expect(labels[4]).toContain('nav.inventoryBalances');
-      expect(labels[5]).toContain('nav.reviews');
-      expect(labels[6]).toContain('nav.questions');
-      expect(labels[7]).toContain('nav.orders');
+      expect(labels[1]).toContain('productReview.title');
+      expect(labels[2]).toContain('products.detail.tabs.media');
+      expect(labels[3]).toContain('products.detail.tabs.variants');
+      expect(labels[4]).toContain('products.detail.tabs.pricing');
+      expect(labels[5]).toContain('nav.inventoryBalances');
+      expect(labels[6]).toContain('nav.reviews');
+      expect(labels[7]).toContain('nav.questions');
+      expect(labels[8]).toContain('nav.orders');
     });
 
     // The honest half: every related list is pinned to THIS product, and the

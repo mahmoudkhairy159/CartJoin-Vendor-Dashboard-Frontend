@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostListener,
   computed,
   inject,
   signal,
@@ -41,6 +42,8 @@ import { translationField } from '@shared/utils/translations';
 import { ProductsApiService } from '../../services/products-api.service';
 import { PRODUCT_PERMISSIONS, PRODUCT_PRICE_PERMISSIONS } from '../../products.permissions';
 import { PricingTabComponent } from './pricing-tab/pricing-tab.component';
+import { ProductReviewComponent } from './product-review/product-review.component';
+import { ProductReviewDraftStore } from '../../services/product-review-draft.store';
 import {
   canSubmitForReview,
   productStatusLabels,
@@ -120,13 +123,27 @@ import {
     HasPermissionDirective,
     LocalDateTimePipe,
     PricingTabComponent,
+    ProductReviewComponent,
     StatusChipComponent,
   ],
   templateUrl: './product-detail.component.html',
+  providers: [ProductReviewDraftStore],
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent {
   private readonly api = inject(ProductsApiService);
+  private readonly reviewDraft = inject(ProductReviewDraftStore);
+
+  hasUnsavedChanges(): boolean {
+    return this.reviewDraft.hasDraft();
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  protectPendingReview(event: BeforeUnloadEvent): void {
+    if (!this.hasUnsavedChanges()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
@@ -168,6 +185,12 @@ export class ProductDetailComponent {
    */
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'products.detail.tabs.overview', icon: 'ri-file-list-3-line' },
+    {
+      id: 'publication-review',
+      labelKey: 'productReview.title',
+      icon: 'ri-file-list-3-line',
+      permission: PRODUCT_PERMISSIONS.show,
+    },
     {
       id: 'media',
       labelKey: 'products.detail.tabs.media',
@@ -249,7 +272,11 @@ export class ProductDetailComponent {
    * active-locale accessor — the point of this block is to show what is
    * actually stored per locale, including a gap.
    */
-  translation(record: Product, locale: 'en' | 'ar', field: 'name' | 'slug' | 'description'): string {
+  translation(
+    record: Product,
+    locale: 'en' | 'ar',
+    field: 'name' | 'slug' | 'description',
+  ): string {
     return translationField(record.translations, locale, field) || this.dash();
   }
 
@@ -258,19 +285,9 @@ export class ProductDetailComponent {
   }
 
   confirmSubmitForReview(record: Product): void {
-    this.confirm.run(
-      {
-        title: 'products.submit.title',
-        body: 'products.submit.prompt',
-        bodyParams: { name: record.name ?? `#${record.id}` },
-        confirmLabel: 'products.actions.submit',
-      },
-      () => this.api.submitForReview(record.id),
-      {
-        success: 'products.submit.success',
-        onSuccess: () => this.reload(),
-      },
-    );
+    void this.router.navigate(['/products', record.id], {
+      queryParams: { tab: 'publication-review' },
+    });
   }
 
   private canDestroy(): boolean {
