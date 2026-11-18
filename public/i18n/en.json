@@ -460,7 +460,8 @@
       "catalogue": "Catalogue",
       "operations": "Operations"
     },
-    "vendorStaff": "Staff"
+    "vendorStaff": "Staff",
+    "discovery": "Global discovery"
   },
   "notifications": {
     "title": "Notifications",

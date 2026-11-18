@@ -460,7 +460,8 @@
       "catalogue": "الكتالوج",
       "operations": "العمليات"
     },
-    "vendorStaff": "الفريق"
+    "vendorStaff": "الفريق",
+    "discovery": "الاكتشاف العام"
   },
   "notifications": {
     "title": "الإشعارات",

@@ -368,6 +368,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: WORKSPACE_TERMS_PERMISSIONS.show,
       },
       {
+        label: 'nav.discovery',
+        icon: 'ri-store-3-line',
+        route: '/discovery',
+        permission: 'vendor.discovery.manage',
+      },
+      {
         label: 'operations.title',
         icon: 'ri-briefcase-line',
         route: '/marketplace-operations',

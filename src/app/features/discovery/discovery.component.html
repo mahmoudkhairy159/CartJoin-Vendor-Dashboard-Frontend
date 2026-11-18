@@ -1,0 +1,105 @@
+<div class="discovery-heading">
+  <div>
+    <h2>{{ t('Global discovery consent', 'موافقة الاكتشاف العام') }}</h2>
+    <p>
+      {{
+        t(
+          'This choice applies only to your selected store workspace. Joining one store never publishes your offers in another.',
+          'يخص هذا الاختيار مساحة المتجر المحددة فقط. لا يؤدي الانضمام لمتجر إلى نشر عروضك في متجر آخر.'
+        )
+      }}
+    </p>
+  </div>
+  <button mat-stroked-button (click)="load()" [disabled]="busy() || loading()">
+    {{ t('Refresh', 'تحديث') }}
+  </button>
+</div>
+@if (error()) {
+  <p role="alert" class="error">
+    {{
+      t(
+        'Unable to complete the request. Check your approved workspace and permission, then retry.',
+        'تعذر إكمال الطلب. تحقق من المساحة المعتمدة والصلاحية وأعد المحاولة.'
+      )
+    }}
+  </p>
+}
+@if (saved()) {
+  <p role="status">{{ t('Your choice was saved.', 'تم حفظ اختيارك.') }}</p>
+}
+<mat-card class="mb-25 discovery-card"
+  ><h3>{{ t('Choose where your offers may appear', 'اختر مكان ظهور عروضك') }}</h3>
+  <form (ngSubmit)="save()">
+    <mat-checkbox name="optedIn" [(ngModel)]="optedIn" [disabled]="busy() || loading()">{{
+      t(
+        'Allow my eligible offers in this workspace to appear on CartJoin',
+        'السماح بظهور عروضي المؤهلة في هذه المساحة على كارت جوين'
+      )
+    }}</mat-checkbox>
+    <p>
+      {{
+        t(
+          'Your consent is necessary, but the store must also select each offer and the platform must approve it. Your private stock quantities, costs, documents and statements never enter the public directory.',
+          'موافقتك ضرورية، ويجب أيضًا أن يختار المتجر كل عرض وتعتمده المنصة. لا تدخل كميات المخزون الخاصة أو التكلفة أو المستندات أو الكشوف إلى الدليل العام.'
+        )
+      }}
+    </p>
+    <p>
+      {{
+        t(
+          'Withdraw consent to hide your offers from global discovery immediately. This does not cancel your store participation or alter existing purchases.',
+          'اسحب الموافقة لإخفاء عروضك من الاكتشاف العام فورًا. لا يلغي ذلك مشاركتك في المتجر ولا يغير المشتريات السابقة.'
+        )
+      }}
+    </p>
+    <button mat-flat-button type="submit" [disabled]="busy() || loading()">
+      {{ t('Save my choice', 'حفظ اختياري') }}
+    </button>
+  </form></mat-card
+>
+<mat-card class="mb-25 discovery-card"
+  ><h3>{{ t('Offers selected by this store', 'العروض التي اختارها هذا المتجر') }}</h3>
+  @for (offer of workspace()?.offers ?? []; track offer.product_id) {
+    <article>
+      <h4>{{ name(offer.name) }}</h4>
+      <p>{{ offer.opted_in ? status(offer.status) : t('Withdrawn by store', 'سحبها المتجر') }}</p>
+      @if (offer.review_notes) {
+        <blockquote>{{ offer.review_notes }}</blockquote>
+      }
+      @if (offer.sync_error) {
+        <p>
+          {{
+            t(
+              'Not currently eligible. Ask the store to check publication, review, stock and store status.',
+              'غير مؤهل حاليًا. اطلب من المتجر مراجعة النشر والاعتماد والمخزون وحالة المتجر.'
+            )
+          }}
+        </p>
+      }
+    </article>
+  } @empty {
+    <p>
+      {{ t('The store has not selected any of your offers yet.', 'لم يحدد المتجر عروضًا لك بعد.') }}
+    </p>
+  }
+  @if (workspace(); as state) {
+    @if (state.pagination.last_page > 1) {
+      <nav class="actions">
+        <button
+          mat-button
+          [disabled]="loading() || state.pagination.current_page <= 1"
+          (click)="load(state.pagination.current_page - 1)"
+        >
+          {{ t('Previous', 'السابق') }}</button
+        ><span>{{ state.pagination.current_page }} / {{ state.pagination.last_page }}</span
+        ><button
+          mat-button
+          [disabled]="loading() || state.pagination.current_page >= state.pagination.last_page"
+          (click)="load(state.pagination.current_page + 1)"
+        >
+          {{ t('Next', 'التالي') }}
+        </button>
+      </nav>
+    }
+  }
+</mat-card>

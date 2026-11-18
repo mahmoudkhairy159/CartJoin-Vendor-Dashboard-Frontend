@@ -80,6 +80,7 @@ export interface OrderStatusHistoryEntry {
 }
 
 export interface Order {
+  can_cancel?: boolean;
   settlement_review_at?: string | null;
   is_guest_checkout?: boolean;
   id: number;
@@ -158,39 +159,17 @@ export interface Order {
 }
 
 /**
- * The vendor-visible slice of `OrderService::TRANSITION_MAP`
- * (`Modules/Order/App/Services/OrderService.php`), mirrored client-side so the
- * status-update control only ever offers a move that can succeed.
- *
- * The full backend graph is:
- *
- * ```
- * pending          → confirmed, cancelled
- * confirmed        → processing, cancelled
- * processing       → shipped, cancelled
- * shipped          → delivered
- * delivered        → refund_requested
- * refund_requested → refunded, confirmed
- * ```
- *
- * **One vendor-specific carve-out:** `OrderService::guardCancellation()`
- * additionally requires the acting actor to be a Tenant Admin or Platform
- * Admin to cancel an order that has reached `processing`
- * (`CANCEL_REQUIRES_ADMIN_STATUSES`). A Vendor Admin is neither, so — per the
- * `OrderController::updateStatus()` docblock, "Vendor may NOT cancel past
- * processing" — `cancelled` is dropped from `processing`'s allowed targets
- * below. Every other edge is identical to the full graph. If this map ever
- * disagrees with the backend the server still wins (422), and its message is
- * surfaced through the global error interceptor.
- *
- * `cancelled` and `refunded` are terminal.
+ * Actions available through the generic staff status endpoint.
+ * Shipped and delivered are applied only by the physical fulfillment receipt port
+ * after sealed parcel coverage and financial readiness. Vendors also cannot cancel
+ * at processing or review customer refunds. The server remains authoritative.
  */
 export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
   [OrderStatus.CONFIRMED]: [OrderStatus.PROCESSING, OrderStatus.CANCELLED],
   // No CANCELLED here — a vendor admin cannot cancel from `processing` on.
-  [OrderStatus.PROCESSING]: [OrderStatus.SHIPPED],
-  [OrderStatus.SHIPPED]: [OrderStatus.DELIVERED],
+  [OrderStatus.PROCESSING]: [],
+  [OrderStatus.SHIPPED]: [],
   [OrderStatus.DELIVERED]: [],
   [OrderStatus.REFUND_REQUESTED]: [],
   [OrderStatus.CANCELLED]: [],
@@ -201,9 +180,9 @@ export function canTransitionOrder(from: OrderStatus, to: OrderStatus): boolean 
   return (ORDER_TRANSITIONS[from] ?? []).includes(to);
 }
 
-/** Nothing leads out of these, so the detail page says so rather than going quiet. */
+/** Final lifecycle states, independent of which generic actions a role may perform. */
 export function isTerminalOrderStatus(status: OrderStatus): boolean {
-  return (ORDER_TRANSITIONS[status] ?? []).length === 0;
+  return status === OrderStatus.CANCELLED || status === OrderStatus.REFUNDED;
 }
 
 /**

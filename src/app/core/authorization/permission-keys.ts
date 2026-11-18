@@ -13,6 +13,8 @@
  */
 export type PermissionKey =
   // MarketplaceOps/config/vendor_acl.php: workspace service policies and cases.
+  // Storefront — Modules/Storefront/config/vendor_acl.php; workspace publication consent.
+  | 'vendor.discovery.manage'
   | 'vendor.marketplace-operations.show'
   | 'vendor.marketplace-policies.accept'
   | 'vendor.marketplace-cases.respond'
@@ -123,6 +125,7 @@ export type PermissionKey =
   | 'pricing.product-prices.destroy';
 
 export const PERMISSION_KEYS: readonly PermissionKey[] = [
+  'vendor.discovery.manage',
   'vendor.marketplace-operations.show',
   'vendor.marketplace-policies.accept',
   'vendor.marketplace-cases.respond',

@@ -238,6 +238,7 @@ describe('OrderDetailComponent', () => {
   // The lifecycle action acts on the whole record and must stay reachable from
   // the header — parking it in a lazily stamped tab hides it behind a click.
   it('offers the status change from the header, not from a tab body', async () => {
+    api.show.mockReturnValue(of(order({ status: OrderStatus.CONFIRMED, can_cancel: false })));
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
     const action = host.querySelector('[data-testid="order-status-action"]');
@@ -253,6 +254,7 @@ describe('OrderDetailComponent', () => {
   // Only the legal, vendor-permitted moves are offered, and they are handed to
   // the dialog rather than re-derived there.
   it('opens the status dialog with the legal transitions for the current status', async () => {
+    api.show.mockReturnValue(of(order({ status: OrderStatus.CONFIRMED, can_cancel: false })));
     const fixture = await build();
     const dialog = TestBed.inject(MatDialog);
     const open = vi.spyOn(dialog, 'open').mockReturnValue({
@@ -268,28 +270,36 @@ describe('OrderDetailComponent', () => {
     ];
     expect(component).toBe(UpdateOrderStatusDialogComponent);
     expect(config.data.orderNumber).toBe('ORD-7');
-    // `processing` may only move to `shipped` for a vendor admin.
-    expect(config.data.transitions).toEqual([OrderStatus.SHIPPED]);
+    // Physical outcomes use the evidence workflow; cancellation honors server capability.
+    expect(config.data.transitions).toEqual([OrderStatus.PROCESSING]);
   });
 
   // A confirmed move is applied straight away and the record is re-read, so
   // the page shows the status the server actually settled on.
   it('applies the confirmed move and reloads the order', async () => {
+    api.show.mockReturnValue(of(order({ status: OrderStatus.CONFIRMED, can_cancel: false })));
     const fixture = await build();
     api.updateStatus.mockReturnValue(of(undefined));
     const dialog = TestBed.inject(MatDialog);
     vi.spyOn(dialog, 'open').mockReturnValue({
-      afterClosed: () => of({ status: OrderStatus.SHIPPED, comment: 'Handed to courier' }),
+      afterClosed: () => of({ status: OrderStatus.PROCESSING, comment: 'Preparing confirmed parcels' }),
     } as never);
 
     fixture.componentInstance.openStatusDialog();
 
     expect(api.updateStatus).toHaveBeenCalledWith(
       7,
-      { status: OrderStatus.SHIPPED, comment: 'Handed to courier' },
+      { status: OrderStatus.PROCESSING, comment: 'Preparing confirmed parcels' },
       expect.anything(),
     );
     expect(api.show).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not offer generic physical outcomes or mark processing as terminal', async () => {
+    const fixture = await build();
+    expect(fixture.componentInstance.availableTransitions()).toEqual([]);
+    expect(fixture.componentInstance.isTerminal()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-testid="order-status-action"]')).toBeNull();
   });
 
   it('exposes only the tabs the show payload can fill', async () => {

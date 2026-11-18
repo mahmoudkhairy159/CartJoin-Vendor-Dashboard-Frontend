@@ -284,7 +284,7 @@ export class OrderDetailComponent {
       return [];
     }
     return (Object.keys(this.statusLabels()) as OrderStatus[]).filter((target) =>
-      canTransitionOrder(current.status, target),
+      (target !== OrderStatus.CANCELLED || current.can_cancel !== false) && canTransitionOrder(current.status, target),
     );
   });
 

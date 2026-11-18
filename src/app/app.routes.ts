@@ -102,6 +102,12 @@ export const routes: Routes = [
         },
       },
       {
+        path: 'discovery',
+        canMatch: [permissionGuard],
+        loadComponent: () => import('@features/discovery/discovery.component').then((m) => m.DiscoveryComponent),
+        data: { permission: 'vendor.discovery.manage', title: 'nav.discovery', breadcrumb: 'nav.discovery' },
+      },
+      {
         path: 'marketplace-operations',
         canMatch: [permissionGuard],
         canDeactivate: [unsavedChangesGuard],
