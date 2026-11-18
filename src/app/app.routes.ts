@@ -7,6 +7,7 @@ import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { workspaceGuard } from '@core/guards/workspace.guard';
+import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { CORE_CONFIG_PAGE_PERMISSIONS } from '@features/core-config/core-config.permissions';
@@ -74,8 +75,10 @@ export const routes: Routes = [
         redirectTo: () => {
           const role = inject(SessionStore).vendorAdmin()?.role;
           const permissions = inject(PermissionService);
-          return landingPages.find(({ permission }) => permissions.hasAny(role, permission))?.route ??
-            '/profile';
+          return (
+            landingPages.find(({ permission }) => permissions.hasAny(role, permission))?.route ??
+            '/profile'
+          );
         },
       },
       {
@@ -89,6 +92,20 @@ export const routes: Routes = [
           permission: DASHBOARD_PERMISSIONS.show,
           title: 'dashboard.title',
           breadcrumb: 'dashboard.title',
+        },
+      },
+      {
+        path: 'marketplace-operations',
+        canMatch: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () =>
+          import('@features/marketplace-operations/operations.component').then(
+            (module) => module.OperationsComponent,
+          ),
+        data: {
+          permission: 'vendor.marketplace-operations.show',
+          title: 'operations.title',
+          breadcrumb: 'operations.title',
         },
       },
       {
@@ -261,7 +278,8 @@ export const routes: Routes = [
       {
         path: 'faqs',
         canMatch: [permissionGuard],
-        loadChildren: () => import('@features/faqs/faqs.routes').then((module) => module.faqsRoutes),
+        loadChildren: () =>
+          import('@features/faqs/faqs.routes').then((module) => module.faqsRoutes),
         data: {
           permission: FAQ_PERMISSIONS.show,
           title: 'faqs.title',
@@ -286,7 +304,9 @@ export const routes: Routes = [
       {
         path: 'categories',
         loadChildren: () =>
-          import('@features/categories/categories.routes').then((module) => module.categoriesRoutes),
+          import('@features/categories/categories.routes').then(
+            (module) => module.categoriesRoutes,
+          ),
         data: { title: 'categories.title', breadcrumb: 'categories.title' },
       },
       {

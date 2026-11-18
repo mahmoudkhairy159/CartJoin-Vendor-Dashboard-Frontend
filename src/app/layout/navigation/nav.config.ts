@@ -367,6 +367,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         route: '/workspace-terms',
         permission: WORKSPACE_TERMS_PERMISSIONS.show,
       },
+      {
+        label: 'operations.title',
+        icon: 'ri-briefcase-line',
+        route: '/marketplace-operations',
+        permission: 'vendor.marketplace-operations.show',
+      },
     ],
   },
 

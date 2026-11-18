@@ -12,6 +12,10 @@
  * `resource.action` on the tenant/admin surfaces this was modelled on.
  */
 export type PermissionKey =
+  // MarketplaceOps/config/vendor_acl.php: workspace service policies and cases.
+  | 'vendor.marketplace-operations.show'
+  | 'vendor.marketplace-policies.accept'
+  | 'vendor.marketplace-cases.respond'
   // Dashboard
   | 'dashboard.show'
   // My Store (org profile — also gates addresses: `VendorAddressController`
@@ -118,6 +122,9 @@ export type PermissionKey =
   | 'pricing.product-prices.destroy';
 
 export const PERMISSION_KEYS: readonly PermissionKey[] = [
+  'vendor.marketplace-operations.show',
+  'vendor.marketplace-policies.accept',
+  'vendor.marketplace-cases.respond',
   'dashboard.show',
   'orders.show',
   'orders.update_status',
