@@ -190,8 +190,8 @@ export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatu
   // No CANCELLED here — a vendor admin cannot cancel from `processing` on.
   [OrderStatus.PROCESSING]: [OrderStatus.SHIPPED],
   [OrderStatus.SHIPPED]: [OrderStatus.DELIVERED],
-  [OrderStatus.DELIVERED]: [OrderStatus.REFUND_REQUESTED],
-  [OrderStatus.REFUND_REQUESTED]: [OrderStatus.REFUNDED, OrderStatus.CONFIRMED],
+  [OrderStatus.DELIVERED]: [],
+  [OrderStatus.REFUND_REQUESTED]: [],
   [OrderStatus.CANCELLED]: [],
   [OrderStatus.REFUNDED]: [],
 };
