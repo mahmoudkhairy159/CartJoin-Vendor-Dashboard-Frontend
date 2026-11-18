@@ -58,6 +58,7 @@ export type PermissionKey =
   | 'vendor.shipments.create'
   | 'vendor.shipments.tracking'
   | 'vendor.shipments.events'
+  | 'vendor.shipments.fulfillment'
   // ShippingProvider — shipment labels, `Modules/ShippingProvider/config/vendor_acl.php`.
   | 'vendor.shipping-labels.show'
   | 'vendor.shipping-labels.create'
@@ -136,6 +137,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'vendor.shipments.create',
   'vendor.shipments.tracking',
   'vendor.shipments.events',
+  'vendor.shipments.fulfillment',
   'vendor.shipping-labels.show',
   'vendor.shipping-labels.create',
   'inventory.balances.show',

@@ -1,3 +1,5 @@
+import { SavedViewsComponent, type SavedListView } from '@cartjoin/dashboard-core/saved-views';
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -62,6 +64,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SavedViewsComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -90,6 +93,26 @@ export class ProductListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+
+  private readonly workspace = inject(WorkspaceStore);
+  readonly savedViewScope = computed(() => {
+    const actor = this.session.vendorAdmin();
+    if (!actor) return null;
+    const tenant = this.workspace.activeTenantId();
+    return tenant ? `vendor.products.${actor.id}.${tenant}` : null;
+  });
+  readonly savedViewLabels = translatedComputed(() => ({
+    views: this.i18n.instant('savedViews.views'),
+    name: this.i18n.instant('savedViews.name'),
+    save: this.i18n.instant('savedViews.save'),
+    remove: this.i18n.instant('savedViews.remove'),
+    unavailable: this.i18n.instant('savedViews.unavailable'),
+  }));
+
+  restoreView(view: SavedListView): void {
+    const sort = view.sort && this.sortableColumns.some(field => field === view.sort?.field) ? view.sort : null;
+    this.list.applyFilters(view.filters, sort);
+  }
 
   readonly permissionsMap = PRODUCT_PERMISSIONS;
 

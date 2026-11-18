@@ -19,6 +19,7 @@
       icon="ri-shopping-cart-2-line"
     >
       <ng-container detailHeaderChips>
+        @if (current.settlement_review_at) { <app-status-chip [value]="'orders.settlementReview' | translate" variant="warning" /> }
         @if (current.is_guest_checkout) { <app-status-chip [value]="'guest.orderBadge' | translate" variant="neutral" /> }
         @if (current.status) {
           <app-status-chip enumName="OrderStatus"
@@ -46,6 +47,7 @@
         a tab the operator never opens is an action they never see.
       -->
       <ng-container detailHeaderActions>
+        <a *appHasPermission="packingPermissions.show" class="action-button action-button--secondary" [routerLink]="['/fulfillment/orders', current.id]">{{ 'packing.title' | translate }}</a>
         @if (availableTransitions().length > 0) {
           <app-action-button
             variant="primary"

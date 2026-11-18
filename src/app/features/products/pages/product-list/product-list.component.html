@@ -15,6 +15,9 @@
       (queryChange)="applyFilters($event)"
       (sortChange)="applySort($event)"
     />
+    <cj-saved-views [scope]="savedViewScope()" [filters]="filterQuery()" [sort]="sortState()"
+      [labels]="savedViewLabels()" (restore)="restoreView($event)" />
+
 
     <app-action-button
       *appHasPermission="permissionsMap.create"

@@ -80,6 +80,7 @@ export interface OrderStatusHistoryEntry {
 }
 
 export interface Order {
+  settlement_review_at?: string | null;
   is_guest_checkout?: boolean;
   id: number;
   tenant_id: number;

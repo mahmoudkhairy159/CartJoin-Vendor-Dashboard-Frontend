@@ -6,7 +6,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -55,7 +55,6 @@ import {
   StatusTimelineComponent,
   StatusTimelineEntry,
 } from '@shared/components/status-timeline/status-timeline.component';
-import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
@@ -116,6 +115,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     NgTemplateOutlet,
     MoneyPipe,
     TranslatePipe,
@@ -153,6 +153,7 @@ export class OrderDetailComponent {
   private readonly dialog = inject(MatDialog);
 
   readonly permissionsMap = ORDER_PERMISSIONS;
+  readonly packingPermissions = SHIPPING_PERMISSIONS;
   readonly shippingPermissions = SHIPPING_PERMISSIONS;
 
   private readonly detail = createDetailPage<Order>({
@@ -279,7 +280,7 @@ export class OrderDetailComponent {
   /** The forward moves this vendor admin is both technically and permission-wise allowed to make. */
   readonly availableTransitions = computed<readonly OrderStatus[]>(() => {
     const current = this.record();
-    if (!current || !this.canUpdateStatus()) {
+    if (!current || current.settlement_review_at || !this.canUpdateStatus()) {
       return [];
     }
     return (Object.keys(this.statusLabels()) as OrderStatus[]).filter((target) =>

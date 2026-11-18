@@ -70,6 +70,13 @@ export const routes: Routes = [
       ),
     children: [
       {
+        path: 'fulfillment/orders/:id',
+        canMatch: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('@features/fulfillment/packing-page.component').then(m => m.PackingPageComponent),
+        data: { permission: SHIPPING_PERMISSIONS.show, title: 'packing.title', breadcrumb: 'packing.title' },
+      },
+      {
         path: '',
         pathMatch: 'full',
         redirectTo: () => {
