@@ -80,7 +80,9 @@ describe('ShipmentDetailComponent', () => {
   // failure rendered at field-error size with no banner treatment.
   it('renders the tracking form s failure as an app-alert', async () => {
     const fixture = await build();
-    api.addTracking.mockReturnValue(throwError(() => ({ statusCode: 500, message: 'errors.server' })));
+    api.addTracking.mockReturnValue(
+      throwError(() => ({ statusCode: 500, message: 'errors.server' })),
+    );
 
     fixture.componentInstance.submitTracking();
     fixture.detectChanges();
@@ -111,7 +113,9 @@ describe('ShipmentDetailComponent', () => {
     fixture.detectChanges();
 
     expect(api.addEvent).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('[data-testid="event-form__summary"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="event-form__summary"]'),
+    ).not.toBeNull();
   });
 
   // fieldError() is typed to the tracking form, so the event form previously

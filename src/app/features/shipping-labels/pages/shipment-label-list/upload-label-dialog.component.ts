@@ -1,5 +1,12 @@
-import { computed,  ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  computed,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -19,6 +26,12 @@ import { FileDropZoneComponent } from '@shared/components/file-drop-zone/file-dr
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { map } from 'rxjs';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
+import { ShipmentLabelProvider } from '../../models/shipment-label.model';
 import { ShippingLabelsApiService } from '../../services/shipping-labels-api.service';
 
 export interface UploadLabelDialogData {
@@ -29,11 +42,8 @@ export interface UploadLabelDialogData {
  * `label` (pdf/zpl/png/jpg/jpeg, max 10MB), `provider_id` (required),
  * `tracking_number` (optional).
  *
- * **`provider_id` is a plain numeric input, not an `entity-select`.** No
- * shipping-providers reference-data lookup exists anywhere in this dashboard
- * yet (`ShippingProvider` is a brand-new module in this phase) — flagged as
- * a gap in the implementation report; wire an `entity-select` here once a
- * `list-dropdown`-shaped providers endpoint and lookup service exist.
+ * Provider choices come from the owned shipment's eligible-provider endpoint.
+ * Generated test labels need no upload; manual providers require a real file.
  *
  * A `403` here (`VendorLabelPurchaseDisabledException`) is a normal,
  * tenant-controlled policy state — the chosen provider does not allow vendor
@@ -50,6 +60,7 @@ const LABEL_ALLOWED_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'imag
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
+    EntitySelectComponent,
     TranslatePipe,
     AlertComponent,
     FileDropZoneComponent,
@@ -74,6 +85,7 @@ export class UploadLabelDialogComponent {
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly fileError = signal<string | null>(null);
+  readonly providerChoices = signal<ShipmentLabelProvider[]>([]);
   readonly selectedFile = signal<File | null>(null);
 
   /** Drop-zone render model: file name chip (labels are PDFs, no thumbnail). */
@@ -95,6 +107,36 @@ export class UploadLabelDialogComponent {
     tracking_number: ['', Validators.maxLength(255)],
   });
 
+  readonly providerSource: EntitySelectSource = (query) =>
+    this.api.providers(this.data.shipmentId).pipe(
+      map((providers) => {
+        this.providerChoices.set(providers ?? []);
+        const items = (providers ?? []).filter((provider) =>
+          provider.name.toLowerCase().includes((query.search ?? '').toLowerCase()),
+        );
+        return {
+          items,
+          pagination: {
+            total: items.length,
+            per_page: items.length || 15,
+            current_page: 1,
+            last_page: 1,
+            from: items.length ? 1 : null,
+            to: items.length || null,
+          },
+        };
+      }),
+    );
+  private readonly selectedProviderId = toSignal(this.form.controls.provider_id.valueChanges, {
+    initialValue: null,
+  });
+  readonly selectedProvider = computed(() =>
+    this.providerChoices().find((provider) => provider.id === this.selectedProviderId()),
+  );
+  readonly generatesLabel = computed(() =>
+    ['test', 'carrier'].includes(this.selectedProvider()?.label_mode ?? 'manual'),
+  );
+
   error(controlName: 'provider_id' | 'tracking_number'): string | null {
     return fieldError(this.form.controls[controlName]);
   }
@@ -108,7 +150,11 @@ export class UploadLabelDialogComponent {
 
   submit(): void {
     this.purchaseDisabled.set(false);
-    if (this.fileError() || !this.submitState.begin(this.form)) {
+    if (!this.generatesLabel() && !this.selectedFile() && this.form.valid) {
+      this.fileError.set('shippingLabels.test.fileRequired');
+      return;
+    }
+    if ((!this.generatesLabel() && this.fileError()) || !this.submitState.begin(this.form)) {
       return;
     }
 
@@ -119,7 +165,7 @@ export class UploadLabelDialogComponent {
       formData.append('tracking_number', raw.tracking_number.trim());
     }
     const file = this.selectedFile();
-    if (file) {
+    if (file && !this.generatesLabel()) {
       formData.append('label', file);
     }
 

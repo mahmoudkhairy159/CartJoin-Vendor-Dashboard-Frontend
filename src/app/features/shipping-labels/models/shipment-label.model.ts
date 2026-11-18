@@ -14,7 +14,13 @@ export interface ShipmentLabelProviderSummary {
  * abandoned because it crashed on a plain Collection. Never build a paginator
  * for this list.
  */
+export interface ShipmentLabelProvider extends ShipmentLabelProviderSummary {
+  label_mode: 'manual' | 'carrier' | 'test';
+  is_test: boolean;
+}
+
 export interface ShipmentLabel {
+  is_test?: boolean;
   id: number;
   tenant_id: number;
   shipment_id: number;

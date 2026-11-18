@@ -23,43 +23,30 @@
         </app-alert>
       }
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="label-provider-id">
-          {{ 'shippingLabels.form.fields.providerId' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <input
-            id="label-provider-id"
-            matInput
-            type="number"
-            dir="ltr"
-            formControlName="provider_id"
-          />
-          @if (error('provider_id'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
-        <p class="muted-color mb-0">{{ 'shippingLabels.form.providerIdHint' | translate }}</p>
-      </div>
+      <app-entity-select
+        formControlName="provider_id"
+        [source]="providerSource"
+        [label]="'shippingLabels.form.fields.providerId' | translate"
+        [required]="true"
+      />
+      <p class="muted-color">{{ 'shippingLabels.test.providerHint' | translate }}</p>
+      @if (selectedProvider()?.is_test) {
+        <app-alert tone="warning">{{ 'shippingLabels.test.notice' | translate }}</app-alert>
+      }
 
-      <div class="tagus-form-group">
+      <div class="tagus-form-group" [hidden]="generatesLabel()">
         <label class="d-block mb-12 fw-semibold gray-color" for="label-tracking-number">
           {{ 'shippingLabels.form.fields.trackingNumber' | translate }}
         </label>
         <mat-form-field appearance="fill">
-          <input
-            id="label-tracking-number"
-            matInput
-            dir="ltr"
-            formControlName="tracking_number"
-          />
+          <input id="label-tracking-number" matInput dir="ltr" formControlName="tracking_number" />
           @if (error('tracking_number'); as message) {
             <mat-error>{{ message | translate }}</mat-error>
           }
         </mat-form-field>
       </div>
 
-      <div class="tagus-form-group">
+      <div class="tagus-form-group" [hidden]="generatesLabel()">
         <label class="d-block mb-12 fw-semibold gray-color" for="label-file">
           {{ 'shippingLabels.form.fields.file' | translate }}
         </label>
@@ -90,7 +77,10 @@
       (click)="submit()"
     >
       <i class="ri-upload-2-line" aria-hidden="true"></i>
-      {{ 'shippingLabels.form.actions.upload' | translate }}
+      {{
+        (generatesLabel() ? 'shippingLabels.test.generate' : 'shippingLabels.form.actions.upload')
+          | translate
+      }}
     </button>
   </mat-dialog-actions>
 </div>

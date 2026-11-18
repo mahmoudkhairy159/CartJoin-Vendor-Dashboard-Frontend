@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
-import { ShipmentLabel } from '../models/shipment-label.model';
+import { ShipmentLabel, ShipmentLabelProvider } from '../models/shipment-label.model';
 
 export interface ShipmentLabelWriteOptions {
   context?: HttpContext;
@@ -30,6 +30,10 @@ export interface ShipmentLabelWriteOptions {
 @Injectable({ providedIn: 'root' })
 export class ShippingLabelsApiService {
   private readonly api = inject(ApiClient);
+
+  providers(shipmentId: number): Observable<ShipmentLabelProvider[] | undefined> {
+    return this.api.get<ShipmentLabelProvider[]>(`shipments/${shipmentId}/labels/providers`);
+  }
 
   list(shipmentId: number): Observable<readonly ShipmentLabel[] | undefined> {
     return this.api.get<readonly ShipmentLabel[]>(`shipments/${shipmentId}/labels`);

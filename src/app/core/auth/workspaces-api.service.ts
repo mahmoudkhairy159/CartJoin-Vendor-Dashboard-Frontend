@@ -40,14 +40,12 @@ export class WorkspacesApiService {
         // No `status` filter: the endpoint itself never returns anything but
         // approved rows (confirmed against the backend), so filtering here
         // would be dead code, not defense in depth.
-        (rows ?? []).map(
-          (row): Workspace => ({
-            tenantId: row.tenant.id,
-            name: row.tenant.name,
-            code: row.tenant.code ?? undefined,
-            logoUrl: row.tenant.logo_url ?? null,
-          }),
-        ),
+        (rows ?? []).map((row): Workspace => ({
+          tenantId: row.tenant.id,
+          name: row.tenant.name,
+          code: row.tenant.code ?? undefined,
+          logoUrl: row.tenant.logo_url ?? null,
+        })),
       ),
     );
   }

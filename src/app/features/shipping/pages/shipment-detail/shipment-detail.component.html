@@ -19,7 +19,8 @@
       icon="ri-truck-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip enumName="ShipmentStatus"
+        <app-status-chip
+          enumName="ShipmentStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
         />
@@ -56,7 +57,12 @@
               {{ 'shipping.detail.fields.trackingNumber' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr" class="app-info-card__reference" [attr.title]="record.tracking_number ?? dash()">{{ record.tracking_number ?? dash() }}</bdi>
+              <bdi
+                dir="ltr"
+                class="app-info-card__reference"
+                [attr.title]="record.tracking_number ?? dash()"
+                >{{ record.tracking_number ?? dash() }}</bdi
+              >
             </dd>
           </div>
           @if (record.tracking_url) {
@@ -307,7 +313,8 @@
                       `status_label` is the backend's resolved text; the chip
                       shows the locale's own label and falls back to it.
                     -->
-                    <app-status-chip enumName="ShipmentStatus"
+                    <app-status-chip
+                      enumName="ShipmentStatus"
                       [value]="entry.status"
                       [labelMap]="statusLabels()"
                     />
@@ -334,6 +341,7 @@
       </mat-card>
 
       <app-shipment-label-list
+        (labelCreated)="reload()"
         *appHasPermission="labelPermissionsMap.show"
         [shipmentId]="record.id"
       />

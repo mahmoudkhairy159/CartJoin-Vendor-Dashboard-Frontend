@@ -5,6 +5,7 @@ import {
   OnInit,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,7 +20,10 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { ListStatus } from '@shared/utils/list-page';
@@ -27,7 +31,6 @@ import { ShipmentLabel } from '../../models/shipment-label.model';
 import { ShippingLabelsApiService } from '../../services/shipping-labels-api.service';
 import { SHIPPING_LABEL_PERMISSIONS } from '../../shipping-labels.permissions';
 import { UploadLabelDialogComponent, UploadLabelDialogData } from './upload-label-dialog.component';
-
 
 /**
  * Embedded, unpaginated section on `shipment-detail` — labels always belong
@@ -61,6 +64,7 @@ export class ShipmentLabelListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly shipmentId = input.required<number>();
+  readonly labelCreated = output<void>();
   readonly permissionsMap = SHIPPING_LABEL_PERMISSIONS;
 
   readonly status = signal<ListStatus>('loading');
@@ -77,7 +81,8 @@ export class ShipmentLabelListComponent implements OnInit {
     {
       key: 'provider',
       header: this.i18n.instant('shippingLabels.columns.provider'),
-      cell: (row) => row.provider?.name ?? `#${row.provider_id}`,
+      cell: (row) =>
+        `${row.provider?.name ?? '#' + row.provider_id}${row.is_test ? ' · ' + this.i18n.instant('shippingLabels.test.marker') : ''}`,
     },
     {
       key: 'tracking_number',
@@ -104,15 +109,19 @@ export class ShipmentLabelListComponent implements OnInit {
 
   uploadLabel(): void {
     this.dialog
-      .open<UploadLabelDialogComponent, UploadLabelDialogData, boolean>(UploadLabelDialogComponent, {
-        data: { shipmentId: this.shipmentId() },
-      })
+      .open<UploadLabelDialogComponent, UploadLabelDialogData, boolean>(
+        UploadLabelDialogComponent,
+        {
+          data: { shipmentId: this.shipmentId() },
+        },
+      )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (saved) => {
           if (saved) {
             this.reload();
+            this.labelCreated.emit();
           }
         },
         error: () => undefined,

@@ -1946,13 +1946,13 @@
       "label": "Label"
     },
     "actions": {
-      "upload": "Upload / purchase label",
+      "upload": "Add label",
       "download": "Download"
     },
     "form": {
-      "title": "Upload / purchase label",
+      "title": "Create shipping label",
       "fields": {
-        "providerId": "Provider ID",
+        "providerId": "Shipping provider",
         "trackingNumber": "Tracking number",
         "file": "Label file"
       },
@@ -1966,6 +1966,13 @@
         "tooLarge": "The file must be 10 MB or smaller"
       },
       "dropPrompt": "Drop the label file here, or click to browse"
+    },
+    "test": {
+      "notice": "Local test carrier. Generates a private sample PDF only; no real booking, shipment or charge. No upload is needed.",
+      "generate": "Generate label",
+      "marker": "TEST — not valid for shipping",
+      "fileRequired": "Upload the label file required by this manual provider.",
+      "providerHint": "Only carriers enabled by this store for your shipment are listed. Ask the store operator if none are available."
     }
   },
   "vendorStaff": {

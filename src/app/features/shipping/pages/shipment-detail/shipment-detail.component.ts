@@ -42,9 +42,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import {
-  ShipmentLabelListComponent,
-} from '../../../shipping-labels/pages/shipment-label-list/shipment-label-list.component';
+import { ShipmentLabelListComponent } from '../../../shipping-labels/pages/shipment-label-list/shipment-label-list.component';
 import { SHIPPING_LABEL_PERMISSIONS } from '../../../shipping-labels/shipping-labels.permissions';
 import { Shipment } from '../../models/shipment.model';
 import { SHIPPING_PERMISSIONS } from '../../shipping.permissions';

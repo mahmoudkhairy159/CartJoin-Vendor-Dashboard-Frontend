@@ -1,7 +1,4 @@
-<app-entity-card
-  [title]="'shippingLabels.title' | translate"
-  [count]="labels().length"
->
+<app-entity-card [title]="'shippingLabels.title' | translate" [count]="labels().length">
   <div entityCardActions>
     <app-action-button
       *appHasPermission="permissionsMap.create"

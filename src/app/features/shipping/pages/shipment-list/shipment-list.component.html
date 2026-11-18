@@ -54,7 +54,8 @@
         </ng-template>
 
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip enumName="ShipmentStatus"
+          <app-status-chip
+            enumName="ShipmentStatus"
             [value]="row.status"
             [labelMap]="statusLabels()"
           />

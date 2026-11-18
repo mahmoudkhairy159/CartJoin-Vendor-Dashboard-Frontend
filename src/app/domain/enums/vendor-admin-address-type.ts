@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 369b85f9. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit e55ed88f. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/VendorAdmin/App/Enums/VendorAdminAddressType.php  (backed by int)
