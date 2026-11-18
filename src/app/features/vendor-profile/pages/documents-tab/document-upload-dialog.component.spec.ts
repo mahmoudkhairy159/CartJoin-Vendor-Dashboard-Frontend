@@ -36,6 +36,26 @@ describe('DocumentUploadDialogComponent', () => {
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
+  it('sends the optional printed expiry without verification privileges', () => {
+    component.form.controls.type.setValue(1);
+    component.form.controls.expires_on.setValue('2027-01-01');
+    component.onFileChange(changeEvent(file('current.pdf', 'application/pdf', 1024)));
+    component.submit();
+    const payload = api.store.mock.calls[0]![0] as FormData;
+    expect(payload.get('expires_on')).toBe('2027-01-01');
+    expect(payload.has('status')).toBe(false);
+    expect(payload.has('vendor_id')).toBe(false);
+  });
+
+  it('shows backend expiry validation on its date field', () => {
+    api.store.mockReturnValue(throwError(() => ({ statusCode: 422, message: 'Invalid expiry', errors: { expires_on: ['Use the printed calendar date.'] } })));
+    component.form.controls.type.setValue(1);
+    component.onFileChange(changeEvent(file('current.pdf', 'application/pdf', 1024)));
+    component.submit(); fixture.detectChanges();
+    expect(component.form.controls.expires_on.hasError('api')).toBe(true);
+    expect(root().textContent).toContain('Use the printed calendar date.');
+  });
+
   it('states the accepted formats and the size cap before anything is chosen', () => {
     const hint = root().querySelector('[data-testid="document-file-hint"]');
 
@@ -60,9 +80,7 @@ describe('DocumentUploadDialogComponent', () => {
   });
 
   it('rejects an oversized file client-side, before any request', () => {
-    component.onFileChange(
-      changeEvent(file('scan.pdf', 'application/pdf', 15000 * 1024 + 1)),
-    );
+    component.onFileChange(changeEvent(file('scan.pdf', 'application/pdf', 15000 * 1024 + 1)));
     component.submit();
 
     expect(component.fileError()).toBe('vendorProfile.documents.form.errors.tooLarge');
@@ -78,9 +96,8 @@ describe('DocumentUploadDialogComponent', () => {
   });
 
   it('renders the form-level failure as an alert, not as a field error', () => {
-    api.store = vi.fn(
-      (): Observable<never> =>
-        throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError),
+    api.store = vi.fn((): Observable<never> =>
+      throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError),
     );
     component.form.controls.type.setValue(1);
     component.onFileChange(changeEvent(file('trade-license.pdf', 'application/pdf', 1024)));

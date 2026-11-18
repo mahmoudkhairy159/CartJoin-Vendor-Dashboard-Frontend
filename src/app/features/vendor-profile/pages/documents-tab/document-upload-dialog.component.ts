@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { fieldError } from '@shared/forms/form-errors';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,6 +20,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -55,6 +64,7 @@ const DOCUMENT_HINT_PARAMS = Object.freeze({ formats: 'PDF, JPG, PNG, WebP', max
     ActionButtonComponent,
     AlertComponent,
     FileDropZoneComponent,
+    DateFieldComponent,
   ],
   templateUrl: './document-upload-dialog.component.html',
 })
@@ -92,8 +102,13 @@ export class DocumentUploadDialogComponent {
   }
 
   readonly form = this.fb.group({
+    expires_on: this.fb.control(''),
     type: this.fb.control<VendorDocumentType | null>(null, Validators.required),
   });
+
+  controlError(name: keyof typeof this.form.controls): string | null {
+    return fieldError(this.form.controls[name]);
+  }
 
   onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -114,6 +129,8 @@ export class DocumentUploadDialogComponent {
     const formData = new FormData();
     formData.append('type', String(this.form.getRawValue().type));
     formData.append('path', file);
+    const expiry = this.form.getRawValue().expires_on;
+    if (expiry) formData.append('expires_on', expiry);
 
     this.api
       .store(formData)

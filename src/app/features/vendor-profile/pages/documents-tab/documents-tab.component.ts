@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,7 +23,10 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
-import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusChipComponent,
+  StatusChipVariant,
+} from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListStatus } from '@shared/utils/list-page';
 import { VendorDocument } from '../../models/vendor-document.model';
@@ -41,6 +53,8 @@ const STATUS_VARIANTS: Readonly<Record<number, StatusChipVariant>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
+    MatFormFieldModule,
+    MatSelectModule,
     HasPermissionDirective,
     ActionButtonComponent,
     AlertComponent,
@@ -63,6 +77,10 @@ export class DocumentsTabComponent {
   readonly status = signal<ListStatus>('loading');
   readonly page = signal<Paginated<VendorDocument> | null>(null);
   readonly errorMessage = signal('errors.generic');
+  readonly expiryFilter = signal('');
+  readonly hasExpiryRisk = computed(() =>
+    (this.page()?.items ?? []).some((row) => row.is_expired || row.expires_soon),
+  );
   private readonly pageIndex = signal(1);
   private readonly perPage = signal(10);
 
@@ -96,6 +114,7 @@ export class DocumentsTabComponent {
   readonly columns = translatedComputed(() => [
     { key: 'type', header: this.i18n.instant('vendorProfile.documents.columns.type') },
     { key: 'status', header: this.i18n.instant('vendorProfile.documents.columns.status') },
+    { key: 'expires_on', header: this.i18n.instant('vendorProfile.documents.expiry.date') },
     { key: 'file', header: this.i18n.instant('vendorProfile.documents.columns.file') },
     {
       key: 'created_at',
@@ -104,6 +123,12 @@ export class DocumentsTabComponent {
   ]);
 
   constructor() {
+    this.load();
+  }
+
+  filterExpiry(value: string): void {
+    this.expiryFilter.set(value);
+    this.pageIndex.set(1);
     this.load();
   }
 
@@ -133,7 +158,11 @@ export class DocumentsTabComponent {
     this.status.set('loading');
 
     this.api
-      .list({ page: this.pageIndex(), per_page: this.perPage() })
+      .list({
+        page: this.pageIndex(),
+        per_page: this.perPage(),
+        expiry: this.expiryFilter() || undefined,
+      })
       .pipe(
         tap((page) => {
           if (!page) {

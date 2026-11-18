@@ -44,6 +44,14 @@ describe('DocumentsTabComponent', () => {
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
+  it('shows expiry risk separately from an earlier approval', async () => {
+    await mount([document({ status: 2, expires_on: '2026-11-17', is_expired: true, expires_soon: false })]);
+    expect(component.hasExpiryRisk()).toBe(true);
+    expect(root().textContent).toContain('vendorProfile.documents.expiry.expired');
+    expect(root().textContent).toContain('2026-11-17');
+    expect(component.page()?.items[0]?.status).toBe(2);
+  });
+
   it('formats the upload timestamp instead of printing the raw ISO string', async () => {
     await mount([document({ created_at: '2026-08-01T09:12:44+00:00' })]);
 

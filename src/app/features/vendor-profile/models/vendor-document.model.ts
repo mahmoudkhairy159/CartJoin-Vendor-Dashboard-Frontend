@@ -24,8 +24,11 @@ export interface VendorDocument {
   vendor_id: number;
   type: VendorDocumentType;
   status: VendorDocumentStatus;
+  expires_on?: string | null;
+  is_expired?: boolean;
+  expires_soon?: boolean;
   path: string;
-  url: string;
+  url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -38,4 +41,5 @@ export interface VendorDocument {
 export interface VendorDocumentPayload {
   type: VendorDocumentType;
   path: File;
+  expires_on?: string | null;
 }

@@ -12,11 +12,30 @@
   </app-action-button>
 </div>
 
+<mat-form-field appearance="fill">
+  <mat-label>{{ 'vendorProfile.documents.expiry.filter' | translate }}</mat-label>
+  <mat-select [value]="expiryFilter()" (selectionChange)="filterExpiry($event.value)">
+    <mat-option value="">{{ 'vendorProfile.documents.expiry.all' | translate }}</mat-option>
+    <mat-option value="expired">{{
+      'vendorProfile.documents.expiry.expired' | translate
+    }}</mat-option>
+    <mat-option value="expiring">{{
+      'vendorProfile.documents.expiry.expiring' | translate
+    }}</mat-option>
+    <mat-option value="undated">{{
+      'vendorProfile.documents.expiry.undated' | translate
+    }}</mat-option>
+  </mat-select>
+</mat-form-field>
+
+@if (hasExpiryRisk()) {
+  <app-alert tone="warning">{{ 'vendorProfile.documents.expiry.notice' | translate }}</app-alert>
+}
 <app-list-page
   [status]="status()"
   [hasData]="!!page()"
   [hasItems]="hasItems()"
-  [isFiltered]="false"
+  [isFiltered]="!!expiryFilter()"
   [loadingLabel]="'vendorProfile.documents.loading' | translate"
   [errorTitle]="'vendorProfile.documents.error.title' | translate"
   [errorMessage]="errorMessage() | translate"
@@ -52,15 +71,16 @@
       (pageChange)="applyPage($event)"
     >
       <ng-template appDataTableCell="type" let-row>
-        <app-status-chip enumName="VendorDocumentType"
+        <app-status-chip
+          enumName="VendorDocumentType"
           [value]="row.type"
           [labelMap]="typeLabels()"
-
         />
       </ng-template>
 
       <ng-template appDataTableCell="status" let-row>
-        <app-status-chip enumName="VendorDocumentStatus"
+        <app-status-chip
+          enumName="VendorDocumentStatus"
           [value]="row.status"
           [labelMap]="statusLabels()"
         />
@@ -75,6 +95,27 @@
           <span class="muted-color">
             {{ 'vendorProfile.documents.previewUnavailable' | translate }}
           </span>
+        }
+      </ng-template>
+
+      <ng-template appDataTableCell="expires_on" let-row>
+        @if (row.expires_on) {
+          <bdi dir="ltr">{{ row.expires_on }}</bdi>
+        } @else {
+          <span>{{ 'vendorProfile.documents.expiry.undated' | translate }}</span>
+        }
+        @if (row.is_expired) {
+          <app-status-chip
+            value="expired"
+            variant="danger"
+            [displayLabel]="'vendorProfile.documents.expiry.expired' | translate"
+          />
+        } @else if (row.expires_soon) {
+          <app-status-chip
+            value="expiring"
+            variant="warning"
+            [displayLabel]="'vendorProfile.documents.expiry.expiring' | translate"
+          />
         }
       </ng-template>
 

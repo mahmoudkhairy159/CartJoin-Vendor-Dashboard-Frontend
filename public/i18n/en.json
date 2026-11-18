@@ -1533,7 +1533,17 @@
         "dropPrompt": "Drop the document here, or click to browse"
       },
       "previewUnavailable": "File unavailable",
-      "rejectedNotice": "A rejected document does not carry a reason here. Contact the marketplace to find out what to change, then upload a replacement."
+      "rejectedNotice": "A rejected document does not carry a reason here. Contact the marketplace to find out what to change, then upload a replacement.",
+      "expiry": {
+        "date": "Expiry date",
+        "hint": "Use the date printed on the document. Leave blank when it has no expiry or the date is unknown. Uploading does not approve the document. Dates remain valid through the end of that UTC day.",
+        "filter": "Document expiry",
+        "all": "All dates",
+        "expired": "Expired",
+        "expiring": "Expires within 30 days",
+        "undated": "No expiry recorded",
+        "notice": "Some displayed documents are expired or due to expire. Upload current evidence for review; approval and expiry are separate checks."
+      }
     },
     "payoutAccounts": {
       "title": "Payout accounts",
