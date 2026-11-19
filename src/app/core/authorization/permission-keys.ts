@@ -18,6 +18,9 @@ export type PermissionKey =
   | 'vendor.marketplace-operations.show'
   | 'vendor.marketplace-policies.accept'
   | 'vendor.marketplace-cases.respond'
+  // FlashSale/config/vendor_acl.php: view campaigns and manage vendor-funded proposals.
+  | 'flash-sales.show'
+  | 'flash-sales.propose'
   // Dashboard
   | 'dashboard.show'
   // My Store (org profile — also gates addresses: `VendorAddressController`
@@ -130,6 +133,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'vendor.marketplace-operations.show',
   'vendor.marketplace-policies.accept',
   'vendor.marketplace-cases.respond',
+  'flash-sales.show',
+  'flash-sales.propose',
   'dashboard.show',
   'orders.show',
   'orders.update_status',

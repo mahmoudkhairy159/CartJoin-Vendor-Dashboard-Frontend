@@ -155,6 +155,8 @@ export class SettlementDetailComponent {
       'commission',
       'refund',
       'commission_reversal',
+      'coupon_funding',
+      'coupon_funding_reversal',
       'manual_adjustment',
       'adjustment',
       'carry_forward',

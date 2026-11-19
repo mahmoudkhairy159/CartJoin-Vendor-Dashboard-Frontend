@@ -12,6 +12,7 @@ import {
   ReportQuery,
   ReportType,
 } from '@domain/models/report.model';
+import { validJobId } from '../cohorts/cohort.model';
 
 export interface ReportWriteOptions {
   context?: HttpContext;
@@ -27,9 +28,16 @@ export interface ReportWriteOptions {
  * rather than on the HTTP status.
  *
  * ⚠️ **The export's status vocabulary is this module's own**: lowercase
- * `queued|processing|ready|failed` with a `download_url`, not the
- * `QUEUED/COMPLETED` + `job_id` shape `CrudApiService`'s export helpers parse.
- * That is why none of them is reused here.
+ * `queued|processing|ready|failed`, not the `QUEUED/COMPLETED` + `job_id`
+ * shape `CrudApiService`'s export helpers parse. That is why none of them is
+ * reused here.
+ *
+ * ⚠️ **The download is a fixed path, not a URL.** The status payload carries
+ * no `download_url`; the finished artifact streams from
+ * `reports/exports/{jobId}/download` under the same `vendor-api` guard and
+ * `reports.export` permission, as a private `no-store` JSON attachment. The
+ * active workspace rides along on the existing `X-Tenant-ID` interceptor —
+ * nowhere else — and a job queued under another workspace answers **404**.
  *
  * The poll opts out of the global loading bar through the shared
  * `backgroundPollContext()`, like every other repeated status check.
@@ -58,11 +66,30 @@ export class ReportsApiService {
 
   /**
    * Polls one job. Not permission-gated — the job is matched to the calling
-   * actor instead, so another vendor's job id answers 404.
+   * actor and its queued workspace instead, so another vendor's job id (or the
+   * same vendor under a different workspace) answers 404.
    */
   exportStatus(jobId: string): Observable<ReportExportStatus | undefined> {
     return this.api.get<ReportExportStatus>(`reports/exports/${jobId}`, {
       context: backgroundPollContext(),
     });
+  }
+
+  /**
+   * Fetches the finished artifact by job id on the fixed authenticated path —
+   * the same boundary `CohortApiService` draws. A non-UUID id can only be a
+   * client bug or tampering (the route's `whereUuid` would 404 it anyway), so
+   * it is rejected before a request is issued, and a foreign URL is never
+   * fetched.
+   */
+  download(jobId: string): Observable<Blob> {
+    return this.api.getBlob(`reports/exports/${this.id(jobId)}/download`);
+  }
+
+  private id(value: string): string {
+    if (!validJobId(value)) {
+      throw new Error('Invalid report export job reference');
+    }
+    return encodeURIComponent(value);
   }
 }

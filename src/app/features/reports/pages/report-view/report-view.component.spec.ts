@@ -9,6 +9,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { ReportsApiService } from '../../services/reports-api.service';
@@ -131,6 +132,142 @@ describe('ReportViewComponent', () => {
 
     expect(fixture.componentInstance.from()).toBe(expected);
     expect(fixture.componentInstance.to()).toBe(expected);
+  });
+});
+
+describe('ReportViewComponent — private export download & workspace reset', () => {
+  const jobId = '11111111-1111-4111-8111-111111111111';
+  const downloadApi = {
+    read: vi.fn(),
+    startExport: vi.fn(),
+    exportStatus: vi.fn(),
+    download: vi.fn(),
+  };
+
+  const readyStatus = { status: 'ready', expires_at: '2026-11-20T10:00:00+00:00' };
+
+  /** Lets `timer(0, POLL_INTERVAL_MS)` deliver its first tick. */
+  const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+  async function setUp(): Promise<ComponentFixture<ReportViewComponent>> {
+    await TestBed.resetTestingModule()
+      .configureTestingModule({
+        imports: [ReportViewComponent],
+        providers: [
+          provideRouter([{ path: 'reports/:type', children: [] }]),
+          provideNoopAnimations(),
+          provideTranslateStub(),
+          { provide: ReportsApiService, useValue: downloadApi },
+          {
+            provide: ActivatedRoute,
+            useValue: { paramMap: of(convertToParamMap({ type: 'revenue' })) },
+          },
+        ],
+      })
+      .compileComponents();
+
+    signInAsOwner();
+    TestBed.inject(WorkspaceStore).setWorkspaces([{ tenantId: 7, name: 'Market A' }]);
+    downloadApi.read.mockReturnValue(of({ available: true, data: {} }));
+    const fixture = TestBed.createComponent(ReportViewComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  /** Drives an export from dispatch to `ready`. */
+  async function runExportToReady(fixture: ComponentFixture<ReportViewComponent>): Promise<void> {
+    downloadApi.startExport.mockReturnValue(of({ job_id: jobId }));
+    downloadApi.exportStatus.mockReturnValue(of(readyStatus));
+
+    const exportButton = fixture.nativeElement.querySelector(
+      '[data-testid="export-report"]',
+    ) as HTMLButtonElement | null;
+    exportButton?.click();
+    await tick();
+    fixture.detectChanges();
+    await tick();
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    downloadApi.read.mockReset();
+    downloadApi.startExport.mockReset();
+    downloadApi.exportStatus.mockReset();
+    downloadApi.download.mockReset();
+  });
+
+  it('offers a download button — never an anchor — and fetches the artifact by job id', async () => {
+    const fixture = await setUp();
+    await runExportToReady(fixture);
+
+    const host = fixture.nativeElement as HTMLElement;
+    const download = host.querySelector('[data-testid="report-export-download"]');
+    expect(download).not.toBeNull();
+    // No server-named URL and no public anchor anywhere in the status area.
+    expect(host.querySelector('a[target="_blank"]')).toBeNull();
+    expect(host.querySelector('[data-testid="report-export-status"]')?.textContent).not.toContain(
+      'http',
+    );
+
+    (download as HTMLButtonElement).click();
+    expect(downloadApi.download).toHaveBeenCalledWith(jobId);
+  });
+
+  it('drops a finished export when the workspace signal changes and re-reads the new workspace', async () => {
+    const fixture = await setUp();
+    await runExportToReady(fixture);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="report-export-download"]',
+      ),
+    ).not.toBeNull();
+    const readsAfterSetup = downloadApi.read.mock.calls.length;
+
+    // The workspace is a signal change, not only a route: the screen must
+    // reset even though no navigation happens here.
+    const workspace = TestBed.inject(WorkspaceStore);
+    workspace.setWorkspaces([
+      { tenantId: 7, name: 'Market A' },
+      { tenantId: 9, name: 'Market B' },
+    ]);
+    workspace.selectWorkspace(9);
+    fixture.detectChanges();
+
+    // The job queued under workspace 7 must vanish, and the snapshot must be
+    // re-read under workspace 9.
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="report-export-download"]',
+      ),
+    ).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="report-export-status"]'),
+    ).toBeNull();
+    expect(downloadApi.read.mock.calls.length).toBeGreaterThan(readsAfterSetup);
+  });
+
+  it('drops a finished export when the period changes so no stale artifact is offered', async () => {
+    const fixture = await setUp();
+    await runExportToReady(fixture);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="report-export-download"]',
+      ),
+    ).not.toBeNull();
+
+    fixture.componentInstance.setPeriod('monthly');
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="report-export-download"]',
+      ),
+    ).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="report-export-status"]'),
+    ).toBeNull();
   });
 });
 

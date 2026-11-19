@@ -101,6 +101,7 @@ export interface Order {
   subtotal: string;
   discount_total: string;
   coupon_discount: string;
+  coupon_shipping_discount?: string | null;
   coupon_code: string | null;
   tax_total: string;
   shipping_total: string;

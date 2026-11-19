@@ -164,6 +164,30 @@
               </bdi>
             </dd>
           </div>
+          @if (current.vendor_coupon_discount && current.vendor_coupon_discount !== '0.00') {
+            <div class="invoice-summary__row">
+              <dt>{{ 'invoices.details.totals.includedCouponDiscount' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money">{{ current.vendor_coupon_discount | money: currencyCode() }}</bdi>
+              </dd>
+            </div>
+          }
+          @if (current.vendor_coupon_shipping_discount && current.vendor_coupon_shipping_discount !== '0.00') {
+            <div class="invoice-summary__row">
+              <dt>{{ 'invoices.details.totals.shippingCouponDiscount' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money">{{ current.vendor_coupon_shipping_discount | money: currencyCode() }}</bdi>
+              </dd>
+            </div>
+          }
+          @if (current.vendor_tenant_coupon_funding && current.vendor_tenant_coupon_funding !== '0.00') {
+            <div class="invoice-summary__row">
+              <dt>{{ 'invoices.details.totals.storeCouponFunding' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money">{{ current.vendor_tenant_coupon_funding | money: currencyCode() }}</bdi>
+              </dd>
+            </div>
+          }
           <div class="invoice-summary__row invoice-summary__row--total" [class.invoice-summary__row--repeated]="!showHeadlineTotals">
             <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
             <dd>

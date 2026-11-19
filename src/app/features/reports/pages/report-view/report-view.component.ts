@@ -2,9 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  DOCUMENT,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -13,8 +16,9 @@ import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subscription, timer } from 'rxjs';
+import { Subscription, TimeoutError, exhaustMap, map, merge, timeout, timer } from 'rxjs';
 
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -44,6 +48,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { downloadBlob } from '@shared/utils/download-blob';
 import { PageStatus } from '@shared/utils/page-status';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import { ReportsApiService } from '../../services/reports-api.service';
@@ -59,6 +64,8 @@ interface ReportTableView {
 /** How often the export job is polled, and how long before giving up. */
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 120000;
+/** Every single request (enqueue, status, download) is bounded by this. */
+const REQUEST_TIMEOUT_MS = 15_000;
 
 /**
  * One report at a time: pick the type and the period, read the snapshot.
@@ -87,7 +94,15 @@ const POLL_TIMEOUT_MS = 120000;
  *
  * The export is an async job with this module's own vocabulary (`ready`, not
  * `COMPLETED`), so it is polled here rather than through the shared
- * export-button.
+ * export-button. The finished artifact is fetched by **job id** on the fixed
+ * authenticated download path — the status payload has no URL to follow.
+ *
+ * ⚠️ **The workspace is a signal, not a route.** The bespoke report screens
+ * reset on `effect(activeTenantId)` rather than trusting the header's router
+ * hop, and so does this one: a workspace switch cancels any poll/download,
+ * clears the export UI, and re-reads the snapshot under the new workspace, so
+ * an artifact queued under workspace A can never be offered while operating
+ * workspace B (the server would 404 it anyway — this makes the UI honest).
  */
 @Component({
   selector: 'app-report-view',
@@ -120,6 +135,8 @@ export class ReportViewComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly workspace = inject(WorkspaceStore);
 
   readonly permissions = REPORT_PERMISSIONS;
   readonly types = REPORT_TYPES;
@@ -137,7 +154,12 @@ export class ReportViewComponent {
 
   readonly exportStatus = signal<ReportExportStatus | null>(null);
   readonly exporting = signal(false);
+  readonly downloading = signal(false);
+  /** The queued job's id — the artifact is addressed by it, never by a URL. */
+  readonly exportJobId = signal<string | null>(null);
   private poll: Subscription | null = null;
+  private enqueueRequest: Subscription | null = null;
+  private downloadRequest: Subscription | null = null;
 
   readonly typeLabels = translatedComputed<Record<string, string>>(() =>
     Object.fromEntries(REPORT_TYPES.map((key) => [key, this.i18n.instant(`reports.types.${key}`)])),
@@ -175,10 +197,20 @@ export class ReportViewComponent {
     })),
   );
 
-  /** Ready only once the job says so; the URL is absent until then. */
-  readonly downloadUrl = computed(() => {
+  /** Ready only once the job says so; the artifact is fetched by job id then. */
+  readonly exportReady = computed(() => {
     const status = this.exportStatus();
-    return status?.status === 'ready' ? (status.download_url ?? null) : null;
+    return status?.status === 'ready' && this.exportJobId() !== null;
+  });
+
+  /** A failed job's server reason, mapped to copy when we have it. */
+  readonly failureMessage = computed(() => {
+    const status = this.exportStatus();
+    if (status?.status !== 'failed') {
+      return null;
+    }
+    const reason = status.reason;
+    return reason ? `reports.export.reason.${reason}` : 'reports.export.failed';
   });
 
   constructor() {
@@ -187,10 +219,38 @@ export class ReportViewComponent {
       // An unknown type is not an error server-side — it answers
       // `available: false` — so it is normalised here instead.
       this.type.set(requested && isReportType(requested) ? requested : 'revenue');
+      // A new report means the previous export job is irrelevant; leaving it
+      // on screen would offer a download of a different report's data.
+      this.resetExport();
       this.reload();
     });
 
-    this.destroyRef.onDestroy(() => this.poll?.unsubscribe());
+    // Workspace switches are a signal change, not only a route change: this
+    // screen must reset even when it survives the navigation. The first run
+    // coincides with the initial paramMap read above, so it is a no-op.
+    let firstWorkspaceRun = true;
+    effect(() => {
+      const tenantId = this.workspace.activeTenantId();
+      untracked(() => {
+        if (firstWorkspaceRun) {
+          firstWorkspaceRun = false;
+          return;
+        }
+        this.resetExport();
+        if (tenantId !== null) {
+          this.reload();
+        } else {
+          this.record.set(null);
+          this.status.set('ready');
+        }
+      });
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.enqueueRequest?.unsubscribe();
+      this.poll?.unsubscribe();
+      this.downloadRequest?.unsubscribe();
+    });
   }
 
   selectType(type: ReportType): void {
@@ -200,6 +260,10 @@ export class ReportViewComponent {
 
   setPeriod(period: ReportGranularity): void {
     this.period.set(period);
+    // The queued export froze the previous period at enqueue; keeping its
+    // ready state on screen would offer one period's file under another's
+    // controls. Reset instead of presenting a stale artifact.
+    this.resetExport();
     this.reload();
   }
 
@@ -210,11 +274,13 @@ export class ReportViewComponent {
     if (this.to() < value) {
       this.to.set(value);
     }
+    this.resetExport();
     this.reload();
   }
 
   setTo(value: string): void {
     this.to.set(value);
+    this.resetExport();
     this.reload();
   }
 
@@ -291,12 +357,14 @@ export class ReportViewComponent {
       return;
     }
 
+    // A retry is a reset too: whatever older enqueue/poll/download is still in
+    // flight must not deliver into the new attempt's state.
+    this.resetExport();
     this.exporting.set(true);
-    this.exportStatus.set(null);
 
-    this.api
+    this.enqueueRequest = this.api
       .startExport(this.type(), { period: this.period(), from: this.from(), to: this.to() })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(timeout(REQUEST_TIMEOUT_MS), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (dispatch) => {
           if (!dispatch?.job_id) {
@@ -304,57 +372,121 @@ export class ReportViewComponent {
             this.toast.error('errors.generic');
             return;
           }
+          this.exportJobId.set(dispatch.job_id);
           this.watch(dispatch.job_id);
         },
-        error: (error: ApiError) => {
+        error: (error: ApiError | TimeoutError) => {
           this.exporting.set(false);
-          this.toast.error(error.message);
+          this.toast.error(
+            error instanceof TimeoutError ? 'reports.export.timeout' : error.message,
+          );
         },
       });
   }
 
   /**
+   * Fetches the finished artifact by job id on the fixed authenticated path —
+   * the status payload never names a URL and none is ever rendered as an
+   * anchor. A 404 (expired, another actor's job, or a job queued under a
+   * different workspace) offers re-run, not a retry.
+   */
+  downloadExport(): void {
+    const jobId = this.exportJobId();
+    if (!jobId || !this.exportReady() || this.downloading()) {
+      return;
+    }
+
+    this.downloading.set(true);
+    this.downloadRequest = this.api
+      .download(jobId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          this.downloading.set(false);
+          downloadBlob(blob, `${this.type()}_${jobId}.json`, this.document);
+        },
+        error: (error: ApiError) => {
+          this.downloading.set(false);
+          // A dead artifact is the same story as a dead job: re-run, never
+          // retry the link.
+          this.exportStatus.set(null);
+          this.exportJobId.set(null);
+          this.toast.error(error.statusCode === 404 ? 'reports.export.expired' : error.message);
+        },
+      });
+  }
+
+  /** Cancels any enqueue/poll/download and clears the artifact from the screen. */
+  private resetExport(): void {
+    this.enqueueRequest?.unsubscribe();
+    this.enqueueRequest = null;
+    this.poll?.unsubscribe();
+    this.poll = null;
+    this.downloadRequest?.unsubscribe();
+    this.downloadRequest = null;
+    this.exporting.set(false);
+    this.downloading.set(false);
+    this.exportStatus.set(null);
+    this.exportJobId.set(null);
+  }
+
+  /**
    * Polls until the job reports a terminal status, or until the timeout.
    *
-   * The job is matched to the calling actor server-side, so a 404 here means
-   * the job is gone (the cache entry lives a day) rather than forbidden.
+   * The job is matched to the calling actor and its queued workspace
+   * server-side, so a 404 here means the job is gone (expired, another
+   * vendor's id, or queued under a different workspace) rather than forbidden.
+   *
+   * Status requests are **flattened, never overlapped**: a slow response is
+   * not abandoned-and-refired every tick (which would stack open requests),
+   * each request is bounded by its own timeout, and an absolute deadline ends
+   * the whole poll even when every individual request keeps almost answering.
+   * The single outer subscription owns the active request, so a reset aborts
+   * it along with the timer.
    */
   private watch(jobId: string): void {
     this.poll?.unsubscribe();
-    const startedAt = Date.now();
-
-    this.poll = timer(0, POLL_INTERVAL_MS)
+    const requests = timer(0, POLL_INTERVAL_MS).pipe(
+      exhaustMap(() => this.api.exportStatus(jobId).pipe(timeout(REQUEST_TIMEOUT_MS))),
+    );
+    const deadline = timer(POLL_TIMEOUT_MS).pipe(map(() => null));
+    this.poll = merge(requests, deadline)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        if (Date.now() - startedAt > POLL_TIMEOUT_MS) {
+      .subscribe({
+        next: (status) => {
+          if (!status) {
+            this.stopPolling();
+            this.toast.error('reports.export.timeout');
+            return;
+          }
+          this.exportStatus.set(status);
+
+          if (!isTerminalReportExportStatus(status.status)) {
+            return;
+          }
+
           this.stopPolling();
-          this.toast.error('reports.export.timeout');
-          return;
-        }
-
-        this.api
-          .exportStatus(jobId)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe({
-            next: (status) => {
-              this.exportStatus.set(status ?? null);
-
-              if (!isTerminalReportExportStatus(status?.status)) {
-                return;
-              }
-
-              this.stopPolling();
-              if (status?.status === 'ready') {
-                this.toast.success('reports.export.ready');
-              } else {
-                this.toast.error('reports.export.failed');
-              }
-            },
-            error: (error: ApiError) => {
-              this.stopPolling();
-              this.toast.error(error.statusCode === 404 ? 'reports.export.expired' : error.message);
-            },
-          });
+          if (status.status === 'ready') {
+            this.toast.success('reports.export.ready');
+            if (this.type() === 'coupons') {
+              this.reload();
+            }
+          } else {
+            this.toast.error(
+              status.reason ? `reports.export.reason.${status.reason}` : 'reports.export.failed',
+            );
+          }
+        },
+        error: (error: ApiError | TimeoutError) => {
+          this.stopPolling();
+          this.toast.error(
+            error instanceof TimeoutError
+              ? 'reports.export.timeout'
+              : error.statusCode === 404
+                ? 'reports.export.expired'
+                : error.message,
+          );
+        },
       });
   }
 

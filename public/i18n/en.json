@@ -1148,6 +1148,7 @@
       "subtotal": "Subtotal",
       "discount": "Discount",
       "couponDiscount": "Coupon discount",
+      "shippingCoupon": "Shipping coupon savings",
       "tax": "Tax",
       "shipping": "Shipping",
       "grandTotal": "Order total",
@@ -2494,6 +2495,8 @@
         "sale": "Recorded sale",
         "refund": "Refund item",
         "commission_reversal": "Commission fee reversal",
+        "coupon_funding": "Store-funded coupon",
+        "coupon_funding_reversal": "Store-funded coupon reversal",
         "manual_adjustment": "Manual vendor balance adjustment",
         "recorded_entry": "Recorded entry"
       }
@@ -2663,6 +2666,9 @@
         "title": "Invoice totals",
         "yourSubtotal": "Your subtotal",
         "yourDiscount": "Your line discounts",
+        "includedCouponDiscount": "Merchandise coupon included in line discounts",
+        "shippingCouponDiscount": "Shipping coupon",
+        "storeCouponFunding": "Merchandise coupon funding from the store",
         "yourTax": "Your tax",
         "dueAmount": "Due amount",
         "dueNote": "For the whole invoice, all vendors"
@@ -2920,6 +2926,10 @@
       "timeout": "The export is taking longer than expected. Try again in a few minutes.",
       "ready": "Your export is ready to download",
       "failed": "The export failed. Please try again.",
+      "reason": {
+        "access_revoked": "Access to this export was revoked. Start a new one",
+        "definition_changed": "The profit calculation changed, so this export was discarded. Start a new one"
+      },
       "expired": "This export link has expired",
       "download": "Download file",
       "status": {
@@ -2940,6 +2950,9 @@
       "coupons": "Coupons",
       "credit_note_count": "Credit notes",
       "credit_note_total": "Credit note total",
+      "currency_code": "Currency",
+      "currency_id": "Currency ID",
+      "currency_totals": "Coupon totals by currency",
       "discount_total": "Discount total",
       "discounts": "Discounts",
       "first_party_sales": "Store-owned sales net of refunds",
@@ -2964,6 +2977,20 @@
       "products": "Products",
       "profit": "Profit",
       "quantity": "Quantity",
+      "campaigns": "Coupon performance by code",
+      "campaign_vendors": "Coupon performance by vendor",
+      "batches": "Coupon batch performance",
+      "batch_vendors": "Coupon batch performance by vendor",
+      "batch_id": "Batch ID",
+      "batch_name": "Batch name",
+      "coupon_code": "Coupon code",
+      "coupon_id": "Coupon ID",
+      "tenant_code": "Store code",
+      "tenant_id": "Store ID",
+      "vendor_slug": "Vendor",
+      "vendor_id": "Vendor ID",
+      "reserved_uses": "Reserved uses",
+      "confirmed_uses": "Confirmed uses",
       "redemption_count": "Redemptions",
       "refund_count": "Refunds",
       "refunded": "Refunded",
@@ -2974,6 +3001,7 @@
       "shipment_count": "Shipments",
       "shipping": "Shipping",
       "shipping_collected": "Shipping collected",
+      "shipping_discount_total": "Shipping discounts",
       "status": "Status",
       "tax_collected": "Tax collected",
       "tenant_profit": "Store contribution before costs",
@@ -4033,5 +4061,36 @@
       "unknown": "Source evidence is incomplete or unavailable; no raw internal reason is displayed."
     },
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available."
+  },
+  "vendorFlash": {
+    "loading": "Loading campaigns…",
+    "empty": "No campaigns in this workspace.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "terms": "Offer price {{price}} · reserved stock {{stock}} · maximum discount {{markdown}} per unit",
+    "withdraw": "Withdraw proposal",
+    "revise": "Revise proposal",
+    "propose": "Propose an offer",
+    "funding": "You cover the discount up to the amount you approve per unit.",
+    "variant": "Product option ID",
+    "price": "Offer price",
+    "stock": "Allocation",
+    "buyerLimit": "Units per customer",
+    "markdown": "Maximum discount per unit",
+    "stacking": "Allow other eligible discounts",
+    "submit": "Submit for approval",
+    "clear": "Clear changes",
+    "report": "View campaign results",
+    "reportRow": "Product option #{{variant}} · held {{held}} · paid {{paid}} · cash on delivery accepted {{cod}} · available {{available}}",
+    "reportTotal": "Currency #{{currency}} · offer revenue {{sales}} · discount cost {{cost}}",
+    "saved": "Proposal submitted.",
+    "phases": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "active": "Live",
+      "ended": "Ended",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    }
   }
 }

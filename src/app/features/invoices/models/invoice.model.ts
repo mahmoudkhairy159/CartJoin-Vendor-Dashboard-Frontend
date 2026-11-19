@@ -103,6 +103,9 @@ export interface Invoice {
    */
   vendor_subtotal: string;
   vendor_discount_total: string;
+  vendor_coupon_discount?: string | null;
+  vendor_coupon_shipping_discount?: string | null;
+  vendor_tenant_coupon_funding?: string | null;
   vendor_tax_total: string;
   /** Σ(line_total) — tax-inclusive, the figure the vendor reconciles against. */
   vendor_line_subtotal: string;

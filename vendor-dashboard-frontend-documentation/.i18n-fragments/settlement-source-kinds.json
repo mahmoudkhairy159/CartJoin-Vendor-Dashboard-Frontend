@@ -6,6 +6,8 @@
           "sale": "Recorded sale",
           "refund": "Refund item",
           "commission_reversal": "Commission fee reversal",
+          "coupon_funding": "Store-funded coupon",
+          "coupon_funding_reversal": "Store-funded coupon reversal",
           "manual_adjustment": "Manual vendor balance adjustment",
           "recorded_entry": "Recorded entry"
         }
@@ -19,6 +21,8 @@
           "sale": "بيع مسجل",
           "refund": "بند استرداد",
           "commission_reversal": "عكس رسوم العمولة",
+          "coupon_funding": "كوبون ممول من المتجر",
+          "coupon_funding_reversal": "عكس تمويل الكوبون",
           "manual_adjustment": "تعديل يدوي على رصيد البائع",
           "recorded_entry": "قيد مسجل"
         }

@@ -1,6 +1,7 @@
-import { Injectable, Signal, computed, signal } from '@angular/core';
+import { Injectable, Signal, computed, effect, inject, signal, untracked } from '@angular/core';
 
 import { ExportJobPhase, ExportJobStatus } from '@domain/models/export-job.model';
+import { WorkspaceStore } from '@core/auth/workspace.store';
 
 /**
  * Session-scoped registry of async export/import jobs.
@@ -27,10 +28,18 @@ import { ExportJobPhase, ExportJobStatus } from '@domain/models/export-job.model
  * outlive the token they were issued under and resurrect dead ids after the
  * 24-hour expiry, producing a screen full of "expired" rows on every login.
  *
+ * **Entries are workspace-tagged.** Every row records the active tenant
+ * workspace it was queued under, and an effect drops rows from any *other*
+ * workspace the moment the active workspace changes: a job queued under
+ * workspace A must never surface (or stay "ready") while operating workspace
+ * B — the server 404s such status/download requests anyway, so keeping the
+ * rows would only offer dead actions. Rows queued with no active workspace
+ * are tagged `null` and survive only while no workspace is active.
+ *
  * Entries are a **discriminated union** on `kind`. The two standard kinds keep
  * the §6.5-A uppercase `QUEUED|PROCESSING|COMPLETED|FAILED|EXPIRED` lifecycle;
  * `report-export` keeps the Reports module's own lowercase
- * `queued|processing|ready|failed` strings and its JSON download URL. The two
+ * `queued|processing|ready|failed` strings and downloads by job id. The two
  * are never coerced into one another — see `reports.md` "Export lifecycle".
  */
 
@@ -39,7 +48,7 @@ export type ReportExportStatus = 'queued' | 'processing' | 'ready' | 'failed';
 
 /**
  * UI phase for a report export. `expired` has no wire status: the status route
- * 404s once the cache key is gone (or when another admin owns the id), so
+ * 404s once the row is gone (expired, another actor, or another workspace), so
  * expiry is inferred, never reported.
  */
 export type ReportExportPhase = 'starting' | 'polling' | 'ready' | 'failed' | 'expired' | 'timeout';
@@ -55,6 +64,8 @@ interface JobRegistryEntryBase {
   readonly jobId: string;
   /** i18n key suffix under `jobs.resources.*` — e.g. `admins`, `reports.revenue`. */
   readonly resourceKey: string;
+  /** The active workspace when the job was queued; `null` before one was selected. */
+  readonly tenantId: number | null;
   readonly requestedAt: string;
   readonly updatedAt: string;
   readonly completedAt: string | null;
@@ -74,8 +85,12 @@ export interface ReportJobEntry extends JobRegistryEntryBase {
   readonly kind: 'report-export';
   readonly status?: ReportExportStatus;
   readonly phase: ReportExportPhase;
-  /** Absolute URL to a **JSON** file; fetched with the bearer token, never linked. */
-  readonly downloadUrl?: string;
+  /**
+   * When the private artifact stops being downloadable. The file is fetched by
+   * **job id** on the fixed authenticated path
+   * (`reports/exports/{jobId}/download`) — this entry never carries a URL,
+   * because the status payload has none to carry.
+   */
   readonly expiresAt?: string;
 }
 
@@ -95,7 +110,6 @@ export interface ReportJobRecord {
   resourceKey: string;
   phase: ReportExportPhase;
   status?: ReportExportStatus;
-  downloadUrl?: string;
   expiresAt?: string;
   message?: string;
 }
@@ -106,6 +120,20 @@ const TERMINAL_PHASES: ReadonlySet<string> = new Set(['ready', 'failed', 'expire
 @Injectable({ providedIn: 'root' })
 export class JobRegistryService {
   private readonly store = signal<readonly JobRegistryEntry[]>([]);
+  private readonly workspace = inject(WorkspaceStore);
+
+  /**
+   * Job ids evicted by a workspace switch. A poll that was in flight when the
+   * workspace changed can still deliver one more `record*` callback after the
+   * rows were cleared; without this guard its `existing` lookup misses and the
+   * entry would be re-created — tagged with the **new** workspace, presenting
+   * another workspace's job as if it belonged there. Evicted ids are never
+   * re-added in this session (job ids are server UUIDs, so a genuinely new
+   * export can never collide with one).
+   */
+  private readonly evictedJobIds = new Set<string>();
+  /** Keeps a long session's eviction memory bounded; ids are unique UUIDs. */
+  private static readonly EVICTED_IDS_LIMIT = 1_000;
 
   /** Newest first — the row a user just dispatched must never be below the fold. */
   readonly entries: Signal<readonly JobRegistryEntry[]> = computed(() =>
@@ -115,6 +143,34 @@ export class JobRegistryService {
   readonly activeCount = computed(
     () => this.store().filter((entry) => !TERMINAL_PHASES.has(entry.phase)).length,
   );
+
+  constructor() {
+    // A workspace switch clears every row tagged for another workspace, so a
+    // job queued under workspace A can never appear (or stay "ready") while
+    // operating workspace B. Rows queued with no active workspace (`null`) are
+    // likewise dropped the moment any workspace becomes active.
+    effect(() => {
+      const tenantId = this.workspace.activeTenantId();
+      untracked(() => {
+        this.store.update((entries) => {
+          const kept = entries.filter((entry) => entry.tenantId === tenantId);
+          for (const entry of entries) {
+            if (entry.tenantId !== tenantId) {
+              this.rememberEvicted(entry.id);
+            }
+          }
+          return kept;
+        });
+      });
+    });
+  }
+
+  private rememberEvicted(id: string): void {
+    if (this.evictedJobIds.size >= JobRegistryService.EVICTED_IDS_LIMIT) {
+      this.evictedJobIds.clear();
+    }
+    this.evictedJobIds.add(id);
+  }
 
   /** Records or updates a standard (§6.5-A) export/import job. */
   recordStandard(record: StandardJobRecord): void {
@@ -138,7 +194,6 @@ export class JobRegistryService {
         kind: 'report-export',
         status: record.status ?? previous?.status,
         phase: record.phase,
-        downloadUrl: record.downloadUrl ?? previous?.downloadUrl,
         expiresAt: record.expiresAt ?? previous?.expiresAt,
         message: record.message ?? existing?.message,
       };
@@ -189,6 +244,8 @@ export class JobRegistryService {
       id,
       jobId,
       resourceKey,
+      // Frozen at record time: the workspace the job was queued under.
+      tenantId: existing?.tenantId ?? this.workspace.activeTenantId(),
       requestedAt: existing?.requestedAt ?? now,
       updatedAt: now,
       completedAt: TERMINAL_PHASES.has(phase) ? (existing?.completedAt ?? now) : null,
@@ -201,6 +258,12 @@ export class JobRegistryService {
   ): void {
     this.store.update((entries) => {
       const index = entries.findIndex((entry) => entry.id === id);
+      if (index === -1 && this.evictedJobIds.has(id)) {
+        // A late async callback for a job a workspace switch evicted: dropping
+        // it is the whole point of the eviction memory. Recording it here would
+        // re-tag it with the new workspace and revive the row.
+        return entries;
+      }
       const next = build(index === -1 ? undefined : entries[index]);
       if (index === -1) {
         return [...entries, next];

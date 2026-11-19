@@ -1,0 +1,22 @@
+{
+  "en": {
+    "reports": {
+      "export": {
+        "reason": {
+          "access_revoked": "Access to this export was revoked. Start a new one",
+          "definition_changed": "The profit calculation changed, so this export was discarded. Start a new one"
+        }
+      }
+    }
+  },
+  "ar": {
+    "reports": {
+      "export": {
+        "reason": {
+          "access_revoked": "تم إلغاء صلاحية الوصول إلى هذا التصدير. ابدأ تصديرًا جديدًا",
+          "definition_changed": "تغيّرت طريقة حساب الأرباح، لذا تم استبعاد هذا التصدير. ابدأ تصديرًا جديدًا"
+        }
+      }
+    }
+  }
+}

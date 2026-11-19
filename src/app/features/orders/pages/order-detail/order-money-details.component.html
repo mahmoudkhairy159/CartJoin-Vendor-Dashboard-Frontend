@@ -61,6 +61,14 @@
         </bdi>
       </dd>
     </div>
+    @if (current.coupon_shipping_discount && current.coupon_shipping_discount !== '0.00') {
+      <div>
+        <dt>{{ 'orders.totals.shippingCoupon' | translate }}</dt>
+        <dd>
+          <bdi dir="ltr" class="app-money">{{ current.coupon_shipping_discount | money: currencyCode() }}</bdi>
+        </dd>
+      </div>
+    }
     <div class="order-detail__totals-row--strong">
       <dt>{{ 'orders.totals.grandTotal' | translate }}</dt>
       <dd>

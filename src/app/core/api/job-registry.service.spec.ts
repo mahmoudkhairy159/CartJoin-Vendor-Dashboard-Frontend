@@ -4,6 +4,7 @@ import { Component, DestroyRef, Injectable, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { LoadingService } from '@core/loading/loading.service';
 import { SKIP_GLOBAL_LOADING, loadingInterceptor } from '@core/interceptors/loading.interceptor';
 import { ExportJobStatusResponse } from '@domain/models/export-job.model';
@@ -25,8 +26,13 @@ class ProbeApiService extends CrudApiService<{ id: number }> {
   }
 }
 
+/** Root effects (the workspace filter) flush with a fixture's change detection. */
+@Component({ standalone: true, template: '' })
+class EffectHost {}
+
 describe('JobRegistryService', () => {
   let registry: JobRegistryService;
+  let effects: () => void;
 
   /** `noUncheckedIndexedAccess` is on; a spec asserting on row 0 should fail loudly if there is none. */
   function first(): JobRegistryEntry {
@@ -42,6 +48,8 @@ describe('JobRegistryService', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     registry = TestBed.inject(JobRegistryService);
+    const fixture = TestBed.createComponent(EffectHost);
+    effects = () => fixture.detectChanges();
   });
 
   describe('session-scoped accumulation', () => {
@@ -142,14 +150,14 @@ describe('JobRegistryService', () => {
         resourceKey: 'reports.profit',
         phase: 'ready',
         status: 'ready',
-        downloadUrl: '/storage/reports/report-job.json',
         expiresAt: '2026-09-06T10:00:00+00:00',
       });
 
       const entry = first() as ReportJobEntry;
       expect(entry.kind).toBe('report-export');
       expect(entry.status).toBe('ready');
-      expect(entry.downloadUrl).toBe('/storage/reports/report-job.json');
+      // The artifact is addressed by job id; no URL is ever stored.
+      expect('downloadUrl' in entry).toBe(false);
       expect(entry.expiresAt).toBe('2026-09-06T10:00:00+00:00');
     });
 
@@ -187,6 +195,130 @@ describe('JobRegistryService', () => {
       });
 
       expect(registry.actionsFor(first())).toEqual(['recheck', 're-run']);
+    });
+  });
+
+  describe('workspace tagging', () => {
+    it('tags each entry with the workspace active when it was queued', () => {
+      const workspace = TestBed.inject(WorkspaceStore);
+      workspace.setWorkspaces([{ tenantId: 7, name: 'Market A' }]);
+      registry.recordStandard({
+        jobId: 'j1',
+        resourceKey: 'products',
+        kind: 'export',
+        phase: 'polling',
+      });
+      registry.recordReportExport({
+        jobId: 'r1',
+        resourceKey: 'reports.revenue',
+        phase: 'polling',
+        status: 'queued',
+      });
+
+      expect(first().tenantId).toBe(7);
+      expect(registry.entries().every((entry) => entry.tenantId === 7)).toBe(true);
+    });
+
+    it('drops entries from another workspace the moment the workspace changes', () => {
+      const workspace = TestBed.inject(WorkspaceStore);
+      workspace.setWorkspaces([{ tenantId: 7, name: 'Market A' }]);
+      registry.recordReportExport({
+        jobId: 'r1',
+        resourceKey: 'reports.revenue',
+        phase: 'ready',
+        status: 'ready',
+        expiresAt: '2026-09-06T10:00:00+00:00',
+      });
+      effects();
+      expect(registry.entries()).toHaveLength(1);
+
+      // Switch to workspace 9: the row queued under 7 must vanish, not stay
+      // "ready" under a workspace whose server would 404 it.
+      workspace.setWorkspaces([
+        { tenantId: 7, name: 'Market A' },
+        { tenantId: 9, name: 'Market B' },
+      ]);
+      workspace.selectWorkspace(9);
+      effects();
+
+      expect(registry.entries()).toEqual([]);
+      expect(registry.activeCount()).toBe(0);
+    });
+
+    it('keeps rows queued under the current workspace across effect flushes', () => {
+      const workspace = TestBed.inject(WorkspaceStore);
+      workspace.setWorkspaces([{ tenantId: 7, name: 'Market A' }]);
+      registry.recordReportExport({
+        jobId: 'r1',
+        resourceKey: 'reports.orders',
+        phase: 'polling',
+        status: 'processing',
+      });
+      effects();
+      effects();
+
+      expect(registry.entries()).toHaveLength(1);
+      expect(first().tenantId).toBe(7);
+    });
+
+    it('drops rows queued with no workspace once a workspace becomes active', () => {
+      const workspace = TestBed.inject(WorkspaceStore);
+      registry.recordStandard({
+        jobId: 'j1',
+        resourceKey: 'products',
+        kind: 'export',
+        phase: 'polling',
+      });
+      effects();
+      expect(first().tenantId).toBeNull();
+
+      workspace.setWorkspaces([{ tenantId: 3, name: 'Market C' }]);
+      effects();
+
+      expect(registry.entries()).toEqual([]);
+    });
+
+    it('never repopulates an evicted job from a late async callback', () => {
+      const workspace = TestBed.inject(WorkspaceStore);
+      workspace.setWorkspaces([{ tenantId: 7, name: 'Market A' }]);
+      registry.recordReportExport({
+        jobId: 'r1',
+        resourceKey: 'reports.revenue',
+        phase: 'polling',
+        status: 'processing',
+      });
+      effects();
+
+      workspace.setWorkspaces([
+        { tenantId: 7, name: 'Market A' },
+        { tenantId: 9, name: 'Market B' },
+      ]);
+      workspace.selectWorkspace(9);
+      effects();
+      expect(registry.entries()).toEqual([]);
+
+      // The in-flight poll delivers once more after the switch; re-recording
+      // the old job must not re-create it under workspace 9.
+      registry.recordReportExport({
+        jobId: 'r1',
+        resourceKey: 'reports.revenue',
+        phase: 'ready',
+        status: 'ready',
+        expiresAt: '2026-09-06T10:00:00+00:00',
+      });
+      expect(registry.entries()).toEqual([]);
+
+      // A genuinely new job (a fresh server UUID) records normally.
+      registry.recordReportExport({
+        jobId: '22222222-2222-4222-8222-222222222222',
+        resourceKey: 'reports.orders',
+        phase: 'polling',
+        status: 'queued',
+      });
+      expect(registry.entries().map((entry) => entry.jobId)).toEqual([
+        '22222222-2222-4222-8222-222222222222',
+      ]);
+      expect(first().tenantId).toBe(9);
     });
   });
 
