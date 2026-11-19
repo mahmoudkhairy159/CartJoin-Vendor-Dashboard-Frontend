@@ -157,6 +157,7 @@ export class ReportViewComponent {
   readonly downloading = signal(false);
   /** The queued job's id — the artifact is addressed by it, never by a URL. */
   readonly exportJobId = signal<string | null>(null);
+  private snapshotRequest: Subscription | null = null;
   private poll: Subscription | null = null;
   private enqueueRequest: Subscription | null = null;
   private downloadRequest: Subscription | null = null;
@@ -225,28 +226,26 @@ export class ReportViewComponent {
       this.reload();
     });
 
-    // Workspace switches are a signal change, not only a route change: this
-    // screen must reset even when it survives the navigation. The first run
-    // coincides with the initial paramMap read above, so it is a no-op.
-    let firstWorkspaceRun = true;
+    // The route subscription loads the initial workspace. React only when it changes.
+    let previousTenantId = this.workspace.activeTenantId();
     effect(() => {
       const tenantId = this.workspace.activeTenantId();
+      if (tenantId === previousTenantId) return;
+      previousTenantId = tenantId;
       untracked(() => {
-        if (firstWorkspaceRun) {
-          firstWorkspaceRun = false;
-          return;
-        }
         this.resetExport();
+        this.record.set(null);
         if (tenantId !== null) {
           this.reload();
         } else {
-          this.record.set(null);
+          this.cancelSnapshotRead();
           this.status.set('ready');
         }
       });
     });
 
     this.destroyRef.onDestroy(() => {
+      this.cancelSnapshotRead();
       this.enqueueRequest?.unsubscribe();
       this.poll?.unsubscribe();
       this.downloadRequest?.unsubscribe();
@@ -285,6 +284,15 @@ export class ReportViewComponent {
   }
 
   reload(): void {
+    this.cancelSnapshotRead();
+
+    const tenantId = this.workspace.activeTenantId();
+    if (tenantId === null) {
+      this.record.set(null);
+      this.status.set('ready');
+      return;
+    }
+
     // `abort_unless` answers a bare 422 with no body, so the rules are checked
     // here to produce a message worth reading.
     if (!isValidReportRange(this.from(), this.to())) {
@@ -297,19 +305,27 @@ export class ReportViewComponent {
     this.rangeError.set(null);
     this.status.set('loading');
 
-    this.api
+    this.errorMessage.set('errors.generic');
+    this.snapshotRequest = this.api
       .read(this.type(), { period: this.period(), from: this.from(), to: this.to() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (payload) => {
+          if (this.workspace.activeTenantId() !== tenantId) return;
           this.record.set(payload ?? null);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
+          if (this.workspace.activeTenantId() !== tenantId) return;
           this.errorMessage.set(error.message || 'errors.generic');
           this.status.set('error');
         },
       });
+  }
+
+  private cancelSnapshotRead(): void {
+    this.snapshotRequest?.unsubscribe();
+    this.snapshotRequest = null;
   }
 
   /**
