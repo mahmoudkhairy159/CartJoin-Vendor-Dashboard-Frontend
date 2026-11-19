@@ -73,6 +73,8 @@ export class OperationsComponent {
   readonly responseIntent = ServiceCaseResponseIntent;
   readonly queueKeys: QueueKey[] = [
     'late-dispatch',
+    'fulfillment-attention',
+    'delivery-attention',
     'document-expiry',
     'required-evidence',
     'participation',

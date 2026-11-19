@@ -3423,6 +3423,8 @@
     },
     "queueLabels": {
       "late-dispatch": "Recorded late dispatch",
+      "fulfillment-attention": "Fulfillment needs attention",
+      "delivery-attention": "Carrier delivery exceptions",
       "document-expiry": "Expired or expiring documents",
       "required-evidence": "Missing required evidence",
       "participation": "Participation needing attention",

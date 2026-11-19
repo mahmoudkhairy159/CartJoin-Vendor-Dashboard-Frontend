@@ -93,6 +93,8 @@ export interface OperationsSummary {
 }
 export type QueueKey =
   | 'late-dispatch'
+  | 'fulfillment-attention'
+  | 'delivery-attention'
   | 'document-expiry'
   | 'required-evidence'
   | 'participation'

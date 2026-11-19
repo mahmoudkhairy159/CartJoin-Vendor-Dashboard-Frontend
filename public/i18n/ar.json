@@ -3423,6 +3423,8 @@
     },
     "queueLabels": {
       "late-dispatch": "تأخر الإرسال المسجّل",
+      "fulfillment-attention": "طلبات الشحن التي تحتاج إلى متابعة",
+      "delivery-attention": "استثناءات التوصيل لدى الناقل",
       "document-expiry": "مستندات منتهية أو قريبة الانتهاء",
       "required-evidence": "مستندات مطلوبة غير مكتملة",
       "participation": "مشاركات تحتاج إلى متابعة",
