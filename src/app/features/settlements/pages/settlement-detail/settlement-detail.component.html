@@ -20,7 +20,8 @@
       icon="ri-bill-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip enumName="SettlementStatus"
+        <app-status-chip
+          enumName="SettlementStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
         />
@@ -55,8 +56,12 @@
               {{ 'settlements.detail.fields.period' | translate }}
             </dt>
             <dd>
-              <app-date-range [start]="record.period_start" [end]="record.period_end"
-                [emptyStart]="dash()" [emptyEnd]="dash()" />
+              <app-date-range
+                [start]="record.period_start"
+                [end]="record.period_end"
+                [emptyStart]="dash()"
+                [emptyEnd]="dash()"
+              />
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -150,8 +155,9 @@
             </ng-template>
             <ng-template appDataTableCell="amount" let-line>
               <bdi dir="ltr" class="settlement-detail__numeric app-money">{{
-                line.amount | money
+                line.amount | money: record.currency?.code
               }}</bdi>
+              <span class="ms-8 muted-color">{{ lineDirection(line) | translate }}</span>
             </ng-template>
             <ng-template appDataTableCell="effective_at" let-line>
               {{ lineEffectiveAt(line) }}
@@ -183,7 +189,8 @@
               </span>
             </ng-template>
             <ng-template appDataTableCell="status" let-payout>
-              <app-status-chip enumName="PayoutStatus"
+              <app-status-chip
+                enumName="PayoutStatus"
                 [value]="payout.status"
                 [labelMap]="payoutStatusLabels()"
               />

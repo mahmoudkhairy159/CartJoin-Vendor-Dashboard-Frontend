@@ -290,7 +290,7 @@ describe('ReportViewComponent — private export download & workspace reset', ()
 
 describe('Profit fee/balance semantics with real localized catalogs', () => {
   it.each(['en', 'ar'] as const)(
-    'renders %s fee reversals, signed manual balance and subtotal explanation separately',
+    'renders %s fee reversals, signed manual balance and recorded transfers by currency',
     async (locale) => {
       await TestBed.configureTestingModule({
         imports: [ReportViewComponent],
@@ -314,11 +314,28 @@ describe('Profit fee/balance semantics with real localized catalogs', () => {
                 of({
                   report_type: 'profit',
                   available: true,
+                  definition_version: 3,
                   data: {
-                    commission_charged: '8.00',
-                    vendor_earnings: '92.00',
-                    manual_vendor_adjustments: '-4.25',
-                    manual_vendor_adjustment_count: 2,
+                    currency_rows: [
+                      {
+                        currency_id: 1,
+                        currency_code: 'EGP',
+                        net_commission: '8.00',
+                        commission_adjustments: '-2.00',
+                        manual_vendor_adjustments: '-4.25',
+                        pending_refund_effect_count: 0,
+                        vendor_paid: '40.00',
+                      },
+                      {
+                        currency_id: 2,
+                        currency_code: 'USD',
+                        net_commission: null,
+                        commission_adjustments: '0.00',
+                        manual_vendor_adjustments: '1.75',
+                        pending_refund_effect_count: 1,
+                        vendor_paid: '13.20',
+                      },
+                    ],
                   },
                 }),
             },
@@ -348,23 +365,28 @@ describe('Profit fee/balance semantics with real localized catalogs', () => {
       workspace.selectWorkspace(7);
       const fixture = TestBed.createComponent(ReportViewComponent);
       fixture.detectChanges();
-      const text = fixture.nativeElement.textContent as string;
-      expect(text).toContain(
-        locale === 'en' ? 'Net commission fees charged' : 'صافي رسوم العمولة المخصومة',
-      );
-      expect(text).toContain((locale === 'ar' ? AR : EN).reports.metrics.manual_vendor_adjustments);
-      expect(text).toContain('-4.25');
-      const basis = fixture.nativeElement.querySelector('[data-testid="profit-basis"]');
+      const host = fixture.nativeElement as HTMLElement;
+      const labels = (locale === 'ar' ? AR : EN).reports.metrics;
+      const table = host.querySelector('table');
+      expect(table?.getAttribute('aria-label')).toBe(labels.currency_rows);
+      expect(table?.textContent).toContain(labels.commission_adjustments);
+      expect(table?.textContent).toContain(labels.manual_vendor_adjustments);
+      expect(table?.textContent).toContain(labels.vendor_paid);
+      expect(table?.textContent).toContain(labels.pending_refund_effect_count);
+      const rows = [...(table?.querySelectorAll('tbody tr') ?? [])];
+      expect(rows).toHaveLength(2);
+      expect(rows[0]?.textContent).toContain('EGP');
+      expect(rows[0]?.textContent).toContain('-4.25');
+      expect(rows[0]?.textContent).toContain('40.00');
+      expect(rows[1]?.textContent).toContain('USD');
+      expect(rows[1]?.textContent).toContain('1.75');
+      expect(rows[1]?.textContent).toContain('13.20');
+      expect(rows[1]?.textContent).not.toContain('8.00');
+      const basis = host.querySelector('[data-testid="profit-basis"]');
       expect(basis?.textContent).toContain(
         locale === 'en'
-          ? 'not a cash balance or payment instruction'
-          : 'ليست رصيدًا نقديًا أو أمرًا بالدفع',
-      );
-      expect(text).not.toContain('manual_vendor_adjustments');
-      expect(basis?.textContent).toContain(
-        locale === 'en'
-          ? 'Product costs and operating costs are not deducted'
-          : 'لا تُخصم منها تكلفة البضائع أو تكاليف التشغيل',
+          ? 'Statement movement excludes carried balances.'
+          : 'لا تشمل حركة الكشف الأرصدة المرحلة.',
       );
     },
   );

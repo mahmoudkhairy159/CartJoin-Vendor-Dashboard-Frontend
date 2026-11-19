@@ -1,3 +1,6 @@
+import { MatDialog } from '@angular/material/dialog';
+
+import { SettlementExportDialogComponent } from '@features/settlements/pages/settlement-export-dialog/settlement-export-dialog.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -66,6 +69,7 @@ export class CommissionListComponent implements OnInit {
   readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
 
   private readonly api = inject(CommissionsApiService);
+  private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -142,5 +146,9 @@ export class CommissionListComponent implements OnInit {
 
   detailLink(row: OrderItemCommission): (string | number)[] {
     return ['/commissions', row.id];
+  }
+
+  openExportDialog(): void {
+    this.dialog.open(SettlementExportDialogComponent, { data: 'commissions', role: 'dialog' });
   }
 }

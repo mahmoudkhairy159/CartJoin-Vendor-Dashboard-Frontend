@@ -66,6 +66,16 @@
               </app-entity-link>
             </dd>
           </div>
+          @if (record.replacement_order; as replacement) {
+            <div class="entity-detail__fact" data-testid="return-replacement">
+              <dt>{{ 'returns.replacementOrder' | translate }}</dt>
+              <dd>
+                <app-entity-link type="order" [id]="replacement.id">
+                  <bdi dir="ltr">{{ replacement.order_number }}</bdi>
+                </app-entity-link>
+              </dd>
+            </div>
+          }
           <div class="entity-detail__fact">
             <dt>
               <i class="ri-calendar-check-line" aria-hidden="true"></i>

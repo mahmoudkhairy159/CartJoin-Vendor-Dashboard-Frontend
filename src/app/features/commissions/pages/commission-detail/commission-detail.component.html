@@ -148,13 +148,15 @@
               }
             </dd>
           </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-percent-line" aria-hidden="true"></i>
-              {{ 'commissions.columns.percentage' | translate }}
-            </dt>
-            <dd>{{ percentageDisplay() }}</dd>
-          </div>
+          @if (!record.rate_snapshot) {
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-percent-line" aria-hidden="true"></i>
+                {{ 'commissions.columns.percentage' | translate }}
+              </dt>
+              <dd>{{ percentageDisplay() }}</dd>
+            </div>
+          }
           <div class="entity-detail__fact">
             <dt>
               <i class="ri-route-line" aria-hidden="true"></i>
@@ -178,6 +180,60 @@
           </div>
         </dl>
       </app-entity-card>
+
+      @if (record.rate_snapshot; as rate) {
+        <app-entity-card
+          [title]="'commissions.detail.rateSnapshot.title' | translate"
+          data-testid="commission-rate-snapshot"
+        >
+          <dl class="entity-detail__facts">
+            <div class="entity-detail__fact">
+              <dt>{{ 'commissions.detail.rateSnapshot.' + rate.type | translate }}</dt>
+              <dd>
+                @if (rate.type === fixedRuleType) {
+                  <bdi dir="ltr">{{ rate.value | money: rateCurrencyCode() }}</bdi>
+                } @else {
+                  <bdi dir="ltr">{{ rate.value }}%</bdi>
+                }
+              </dd>
+            </div>
+            @if (rate.fixed_amount !== null) {
+              <div class="entity-detail__fact">
+                <dt>{{ 'commissions.detail.rateSnapshot.fixedAmount' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ rate.fixed_amount | money: rateCurrencyCode() }}</bdi>
+                </dd>
+              </div>
+            }
+            @if (rate.minimum_amount !== null) {
+              <div class="entity-detail__fact">
+                <dt>{{ 'commissions.detail.rateSnapshot.minimumAmount' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ rate.minimum_amount | money: rateCurrencyCode() }}</bdi>
+                </dd>
+              </div>
+            }
+            @if (rate.as_of) {
+              <div class="entity-detail__fact">
+                <dt>{{ 'commissions.detail.rateSnapshot.evaluatedAt' | translate }}</dt>
+                <dd>{{ rate.as_of | localDateTime }}</dd>
+              </div>
+            }
+            @if (rate.effective_from) {
+              <div class="entity-detail__fact">
+                <dt>{{ 'commissions.detail.rateSnapshot.effectiveFrom' | translate }}</dt>
+                <dd>{{ rate.effective_from | localDateTime }}</dd>
+              </div>
+            }
+            @if (rate.effective_until) {
+              <div class="entity-detail__fact">
+                <dt>{{ 'commissions.detail.rateSnapshot.effectiveUntil' | translate }}</dt>
+                <dd>{{ rate.effective_until | localDateTime }}</dd>
+              </div>
+            }
+          </dl>
+        </app-entity-card>
+      }
 
       <app-commission-adjustment-list />
     </div>

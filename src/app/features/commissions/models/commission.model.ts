@@ -14,14 +14,24 @@ export interface CommissionOrderSummary {
   order_number: string;
 }
 
+/** Rate terms captured with this commission line. */
+export interface CommissionRateSnapshot {
+  type: CommissionRuleType;
+  value: string;
+  currency_id: number | null;
+  fixed_amount: string | null;
+  minimum_amount: string | null;
+  effective_from: string | null;
+  effective_until: string | null;
+  as_of: string | null;
+}
+
 /**
  * A captured commission line, as seen through the vendor-api surface —
  * `Modules/Commission/App/Http/Resources/Vendor/Commission/OrderItemCommissionResource`.
  *
- * **`resolution_trace` is intentionally absent** — the backend never sends it
- * on this guard, because it could disclose another vendor's rule
- * configuration. Only `resolution_source` (which tier of the cascade won) is
- * surfaced. Do not build UI expecting the trace.
+ * The vendor resource exposes the winning `resolution_source` and the
+ * captured rate terms for this line. The full resolution trace stays internal.
  *
  * Net fee uses only matched automatic fee reversals. Explicit null or an
  * incomplete summary is unknown, never the original fee or a zero balance.
@@ -52,6 +62,7 @@ export interface OrderItemCommission {
   commission_percentage: string | null;
   commission_type: CommissionRuleType | null;
   commission_value: string;
+  rate_snapshot?: CommissionRateSnapshot | null;
   resolution_source: CommissionResolutionSource | null;
   status: CommissionStatus | null;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */

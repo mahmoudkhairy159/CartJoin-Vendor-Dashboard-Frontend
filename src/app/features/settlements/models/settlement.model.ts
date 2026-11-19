@@ -34,6 +34,7 @@ export interface Settlement {
   id: number;
   vendor_id: number;
   currency_id: number;
+  currency?: { id: number; code: string; symbol: string; name: string } | null;
   settlement_number: string;
   period_start: string;
   period_end: string;

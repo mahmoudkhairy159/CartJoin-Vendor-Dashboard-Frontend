@@ -12,7 +12,10 @@
         [initialQuery]="filterQuery()"
         (queryChange)="applyFilters($event)"
       />
-      <!-- No create control: commissions are never vendor-initiated. -->
+      <button mat-stroked-button type="button" (click)="openExportDialog()">
+        <i class="ri-download-2-line" aria-hidden="true"></i>
+        {{ 'commissions.export.title' | translate }}
+      </button>
     </div>
   }
 
@@ -44,7 +47,8 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip enumName="CommissionStatus"
+          <app-status-chip
+            enumName="CommissionStatus"
             [value]="row.status ?? 0"
             [labelMap]="statusLabels()"
           />

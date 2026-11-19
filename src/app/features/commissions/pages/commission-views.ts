@@ -134,7 +134,7 @@ export function adjustmentColumns(
     { key: 'type', header: i18n.instant('commissions.adjustments.columns.type') },
     {
       key: 'amount',
-      header: i18n.instant('commissions.adjustments.columns.amount'),
+      header: i18n.instant('commissions.adjustments.columns.balanceEffect'),
       align: 'end',
     },
     {

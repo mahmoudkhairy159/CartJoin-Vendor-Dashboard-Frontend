@@ -1,3 +1,4 @@
+import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -112,9 +113,8 @@ export class CommissionAdjustmentListComponent implements OnInit {
   /** The shared empty-value placeholder, for cells whose reference is null. */
   readonly dash = translatedComputed(() => this.i18n.instant('commissions.emptyValue'));
 
-  /** Negative gives commission back to the vendor, so it reads as a credit. */
   isNegative(row: CommissionAdjustment): boolean {
-    return row.amount.trim().startsWith('-');
+    return this.vendorBalanceEffect(row).startsWith('-');
   }
 
   /**
@@ -152,5 +152,13 @@ export class CommissionAdjustmentListComponent implements OnInit {
 
   retry(): void {
     this.list.retry();
+  }
+
+  vendorBalanceEffect(row: CommissionAdjustment): string {
+    const amount = row.amount.trim();
+    const reversal =
+      row.type === CommissionAdjustmentType.REFUND || row.type === CommissionAdjustmentType.RETURN;
+    if (!reversal || !/[1-9]/.test(amount)) return amount;
+    return amount.startsWith('-') ? amount.slice(1) : '-' + amount;
   }
 }

@@ -7,16 +7,13 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ToastService } from '@core/notifications/toast.service';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { Settlement } from '../../models/settlement.model';
@@ -44,8 +41,7 @@ import {
 
 /**
  * Settlement statements this vendor has been issued. Pure read for list/show;
- * "Export statement" dispatches a fire-and-forget background job
- * (`POST /settlements/export`) rather than navigating to a route.
+ * The statement is prepared in the background and downloaded here when ready.
  */
 @Component({
   selector: 'app-settlement-list',
@@ -75,7 +71,6 @@ export class SettlementListComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
   private readonly dialog = inject(MatDialog);
-  private readonly toast = inject(ToastService);
 
   readonly permissionsMap = SETTLEMENT_PERMISSIONS;
 
@@ -134,18 +129,6 @@ export class SettlementListComponent implements OnInit {
   }
 
   openExportDialog(): void {
-    this.dialog
-      .open<SettlementExportDialogComponent, void, boolean>(SettlementExportDialogComponent)
-      .afterClosed()
-      .pipe(
-        filter((confirmed) => confirmed === true),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => this.toast.success('settlements.export.success'),
-        // The dialog owns its own failure messaging; nothing left to say here,
-        // but the arm keeps an unexpected stream error from going unhandled.
-        error: () => undefined,
-      });
+    this.dialog.open(SettlementExportDialogComponent, { data: 'settlements', role: 'dialog' });
   }
 }

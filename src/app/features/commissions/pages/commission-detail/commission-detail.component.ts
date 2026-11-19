@@ -17,6 +17,7 @@ import { catchError, of, tap } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { CommissionRuleType } from '@domain/enums/commission-rule-type';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -25,7 +26,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { LocalDateTimePipe, formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { EntityReference } from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -61,6 +62,7 @@ import { CommissionAdjustmentListComponent } from '../commission-adjustment-list
     TranslatePipe,
     MatCardModule,
     MoneyPipe,
+    LocalDateTimePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
@@ -107,6 +109,7 @@ export class CommissionDetailComponent {
   readonly dash = translatedComputed(() => this.i18n.instant('commissions.emptyValue'));
 
   readonly statusVariant = commissionStatusVariant;
+  readonly fixedRuleType = CommissionRuleType.FIXED;
 
   readonly orderReference = computed<EntityReference>(() => ({
     type: 'order',
@@ -167,6 +170,10 @@ export class CommissionDetailComponent {
    * code rather than guessing one.
    */
   readonly currencyCode = computed(() => this.commission()?.currency?.code ?? null);
+  readonly rateCurrencyCode = computed(() => {
+    const record = this.commission();
+    return record?.rate_snapshot?.currency_id === record?.currency_id ? this.currencyCode() : null;
+  });
 
   readonly hasNetAfterAdjustments = computed(() => {
     const record = this.commission();

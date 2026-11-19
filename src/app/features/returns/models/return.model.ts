@@ -58,6 +58,8 @@ export interface OrderReturn {
   order_id: number;
   /** Eager-loaded on both index and show — gives the row a readable order number. */
   order?: ReturnOrderSummary | null;
+  /** Read-only order reference scoped to this vendor and approved workspace. */
+  replacement_order?: ReturnOrderSummary | null;
   return_number: string;
   status: ReturnStatus;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */

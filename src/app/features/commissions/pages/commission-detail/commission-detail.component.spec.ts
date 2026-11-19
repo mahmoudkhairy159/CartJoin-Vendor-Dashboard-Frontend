@@ -6,6 +6,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
+import { CommissionRuleType } from '@domain/enums/commission-rule-type';
 import { CommissionStatus } from '@domain/enums/commission-status';
 import { OrderItemCommission } from '../../models/commission.model';
 import { signInAsOwner } from '../../../../../testing/session.stub';
@@ -176,6 +177,78 @@ describe('CommissionDetailComponent', () => {
 
     expect(fixture.componentInstance.currencyCode()).toBeNull();
   });
+
+  it.each(['en', 'ar'] as const)('shows the captured rate terms in %s', async (locale) => {
+    api.show.mockReturnValue(
+      of(
+        commission({
+          rate_snapshot: {
+            type: CommissionRuleType.PERCENTAGE,
+            value: '12.50',
+            currency_id: 1,
+            fixed_amount: '3.00',
+            minimum_amount: '15.00',
+            effective_from: '2026-01-01T00:00:00Z',
+            effective_until: '2026-02-01T00:00:00Z',
+            as_of: '2026-01-02T00:00:00Z',
+          },
+        }),
+      ),
+    );
+    const fixture = await build(locale);
+    const card: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="commission-rate-snapshot"]',
+    );
+    const copy = (locale === 'ar' ? AR : EN).commissions.detail.rateSnapshot;
+    expect(card.textContent).toContain(copy.title);
+    expect(card.textContent).toContain(copy.percentage);
+    expect(card.textContent).toContain(copy.fixedAmount);
+    expect(card.textContent).toContain(copy.minimumAmount);
+    expect(card.textContent).toContain(copy.effectiveFrom);
+    expect(card.textContent).toContain(copy.effectiveUntil);
+    expect(card.textContent).toContain(copy.evaluatedAt);
+    expect(card.textContent).toContain('12.50%');
+    expect(card.textContent).toContain('3.00 EGP');
+    expect(card.textContent).toContain('15.00 EGP');
+    expect(card.textContent).toContain('2026');
+  });
+
+  it('formats a captured fixed fee as money and omits absent optional terms', async () => {
+    api.show.mockReturnValue(
+      of(
+        commission({
+          rate_snapshot: {
+            type: CommissionRuleType.FIXED,
+            value: '8.00',
+            currency_id: 1,
+            fixed_amount: null,
+            minimum_amount: null,
+            effective_from: null,
+            effective_until: null,
+            as_of: null,
+          },
+        }),
+      ),
+    );
+    const fixture = await build('en');
+    const card: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="commission-rate-snapshot"]',
+    );
+    expect(card.textContent).toContain('Fixed commission');
+    expect(card.textContent).toContain('8.00 EGP');
+    expect(card.querySelectorAll('dt')).toHaveLength(1);
+    expect(card.textContent).not.toContain('%');
+  });
+
+  it('preserves the original percentage display for a legacy commission', async () => {
+    api.show.mockReturnValue(of(commission({ rate_snapshot: null })));
+    const fixture = await build();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="commission-rate-snapshot"]'),
+    ).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('10.00%');
+  });
+
   it.each(['en', 'ar'] as const)(
     'preserves %s unknown net fee and separates positive manual vendor credit',
     async (locale) => {

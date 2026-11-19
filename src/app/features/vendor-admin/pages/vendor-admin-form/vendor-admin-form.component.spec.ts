@@ -59,6 +59,7 @@ describe('VendorAdminFormComponent', () => {
     fixture.componentInstance.form.patchValue({
       name: 'Amal Farouk',
       email: 'amal@example.test',
+      phone: '+201001001001',
       password: 'Sup3rSecret!',
       password_confirmation: 'Sup3rSecret!',
     });

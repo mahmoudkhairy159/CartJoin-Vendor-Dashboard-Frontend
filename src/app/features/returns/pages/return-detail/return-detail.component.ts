@@ -1,13 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   LOCALE_ID,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormArray,
   FormControl,
@@ -22,10 +22,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { EMPTY, map } from 'rxjs';
 
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -69,6 +70,13 @@ interface InspectItemControls {
   restock: FormControl<TriState>;
   vendor_recommendation: FormControl<VendorReturnRecommendation | ''>;
   inspection_notes: FormControl<string>;
+}
+
+interface ReturnScope {
+  returnId: number;
+  tenantId: number;
+  vendorId: number;
+  actorId: number;
 }
 
 /**
@@ -115,15 +123,29 @@ export class ReturnDetailComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly workspace = inject(WorkspaceStore);
   private readonly confirm = createConfirmAction();
+  private readonly reloadVersion = signal(0);
+  private readonly activeScope = computed<ReturnScope | null>(() => {
+    const returnId = this.returnId();
+    const tenantId = this.workspace.activeTenantId();
+    const actor = this.session.vendorAdmin();
+    return returnId && tenantId && actor?.vendor_id &&
+      this.permissions.has(actor.role, RETURN_PERMISSIONS.show)
+      ? { returnId, tenantId, vendorId: actor.vendor_id, actorId: actor.id }
+      : null;
+  });
+  private readonly loaded = signal<{ scope: ReturnScope; record: OrderReturn } | null>(null);
 
   readonly permissionsMap = RETURN_PERMISSIONS;
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
-  readonly orderReturn = signal<OrderReturn | null>(null);
-  readonly returnId = signal<number | null>(null);
+  readonly orderReturn = computed(() => {
+    const loaded = this.loaded();
+    return loaded?.scope === this.activeScope() ? (loaded?.record ?? null) : null;
+  });
+  readonly returnId = toSignal(this.route.paramMap.pipe(map((params) => numericRouteId(params.get('id')))));
 
   readonly statusLabels = translatedComputed(() => returnStatusLabels(this.i18n));
   readonly conditionLabels = translatedComputed(() => returnConditionLabels(this.i18n));
@@ -212,22 +234,39 @@ export class ReturnDetailComponent {
   }
 
   constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = numericRouteId(params.get('id'));
-      this.returnId.set(id);
-      if (id === null) {
+    effect((onCleanup) => {
+      const scope = this.activeScope();
+      this.reloadVersion();
+      this.loaded.set(null);
+      this.inspectError.set(null);
+      if (!scope) {
         this.status.set('not-found');
         return;
       }
-      this.load(id);
+      this.status.set('loading');
+      const read = this.api.show(scope.returnId).subscribe({
+        next: (record) => {
+          if (scope !== this.activeScope()) return;
+          if (record?.tenant_id !== scope.tenantId || record.id !== scope.returnId) {
+            this.status.set('not-found');
+            return;
+          }
+          this.loaded.set({ scope, record });
+          this.buildForm(record.items ?? []);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (scope !== this.activeScope()) return;
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set(error.statusCode === 404 ? 'not-found' : 'error');
+        },
+      });
+      onCleanup(() => read.unsubscribe());
     });
   }
 
   reload(): void {
-    const id = this.returnId();
-    if (id !== null) {
-      this.load(id);
-    }
+    this.reloadVersion.update((version) => version + 1);
   }
 
   backToList(): void {
@@ -285,8 +324,8 @@ export class ReturnDetailComponent {
 
   /** Opens a confirmation making clear this is advisory only, then submits. */
   submitInspection(): void {
-    const id = this.returnId();
-    if (id === null) {
+    const scope = this.activeScope();
+    if (!scope || !this.orderReturn() || !this.canInspect()) {
       return;
     }
 
@@ -319,14 +358,16 @@ export class ReturnDetailComponent {
         confirmLabel: 'returns.inspect.confirm',
         destructive: false,
       },
-      () => this.api.inspect(id, payload, formWriteOptions()),
+      () =>
+        scope === this.activeScope()
+          ? this.api.inspect(scope.returnId, payload, formWriteOptions())
+          : EMPTY,
       {
         success: 'returns.inspect.success',
         onSuccess: () => {
-          this.inspectError.set(null);
-          this.load(id);
+          if (scope === this.activeScope()) this.reload();
         },
-        onError: (error) => this.handleInspectError(error),
+        onError: (error) => scope !== this.activeScope() || this.handleInspectError(error),
       },
     );
   }
@@ -350,35 +391,6 @@ export class ReturnDetailComponent {
     );
     this.inspectError.set(mapped.unmapped[0] ?? 'validation.summary');
     return true;
-  }
-
-  private load(id: number): void {
-    this.status.set('loading');
-
-    this.api
-      .show(id)
-      .pipe(
-        tap((found) => {
-          if (!found) {
-            this.status.set('not-found');
-            return;
-          }
-          this.orderReturn.set(found);
-          this.buildForm(found.items ?? []);
-          this.status.set('ready');
-        }),
-        catchError((error: ApiError) => {
-          if (error.statusCode === 404) {
-            this.status.set('not-found');
-            return of(undefined);
-          }
-          this.loadError.set(error.message || 'errors.generic');
-          this.status.set('error');
-          return of(undefined);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
   }
 
   private buildForm(items: readonly ReturnItem[]): void {

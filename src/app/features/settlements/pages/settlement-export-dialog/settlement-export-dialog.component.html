@@ -1,6 +1,6 @@
 <div class="create-dialog-box app-dialog">
   <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-    <h4 class="mb-0">{{ 'settlements.export.title' | translate }}</h4>
+    <h4 class="mb-0">{{ resource + '.export.title' | translate }}</h4>
     <button
       type="button"
       class="close-btn bg-transparent p-0 border-none"
@@ -14,13 +14,7 @@
   <div mat-dialog-content>
     <p class="muted-color">{{ 'settlements.export.description' | translate }}</p>
 
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      @if (formError(); as summary) {
-        <app-alert tone="danger" data-testid="settlement-export-form__summary">
-          {{ summary | translate }}
-        </app-alert>
-      }
-
+    <form [formGroup]="form">
       <app-entity-select
         [label]="'settlements.export.fields.currency' | translate"
         [placeholder]="'settlements.export.fields.currencyPlaceholder' | translate"
@@ -40,9 +34,6 @@
           dir="ltr"
           formControlName="from"
         />
-        @if (error('from'); as message) {
-          <p class="app-field-error" role="alert">{{ message | translate }}</p>
-        }
       </div>
 
       <div class="tagus-form-group">
@@ -56,31 +47,32 @@
           dir="ltr"
           formControlName="to"
         />
-        @if (error('to'); as message) {
-          <p class="app-field-error" role="alert">{{ message | translate }}</p>
-        }
       </div>
 
-      <p class="muted-color settlement-export-dialog__hint">
-        {{ 'settlements.export.notifyHint' | translate }}
-      </p>
+      @if (form.hasError('dateRange')) {
+        <p class="app-field-error" role="alert">{{ 'settlements.export.dateRange' | translate }}</p>
+      }
     </form>
   </div>
 
   <mat-dialog-actions align="end">
     <button mat-flat-button class="gray" type="button" (click)="close()">
-      {{ 'dialog.cancel' | translate }}
+      {{ 'dialog.close' | translate }}
     </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="settlement-export-save"
-      [disabled]="busy()"
-      (click)="submit()"
-    >
-      <i class="ri-file-download-line" aria-hidden="true"></i>
-      {{ 'settlements.export.submit' | translate }}
-    </button>
+    <app-export-button
+      [api]="exportApi"
+      [startDisabled]="form.invalid"
+      [allowRestart]="true"
+      fileExtension="csv"
+      [filenamePrefix]="resource"
+    />
+    @if (exportApi.lastRequested(); as requested) {
+      <p class="muted-color mt-8 mb-0" role="status">
+        {{
+          'settlements.export.requestedScope'
+            | translate: { currency: requested.currency_id, from: requested.from, to: requested.to }
+        }}
+      </p>
+    }
   </mat-dialog-actions>
 </div>

@@ -2,15 +2,17 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   Observable,
+  TimeoutError,
   catchError,
   concat,
   defer,
+  exhaustMap,
   map,
   of,
   switchMap,
-  take,
   takeWhile,
   tap,
+  timeout,
   timer,
 } from 'rxjs';
 
@@ -100,9 +102,9 @@ export class ExportJobService {
     const maxPolls = options.maxPolls ?? EXPORT_JOB_MAX_POLLS;
 
     return timer(0, intervalMs).pipe(
-      take(maxPolls),
-      switchMap((_, index) =>
+      exhaustMap((_, index) =>
         statusRequest(jobId).pipe(
+          timeout({ first: 30_000 }),
           map((response) => this.toStatusState(jobId, response, index + 1, maxPolls)),
           catchError((error: unknown) => of(this.toErrorState(error, jobId, index + 1))),
         ),
@@ -216,7 +218,7 @@ export class ExportJobService {
 
     if (jobId !== undefined && pollCount !== undefined) {
       return {
-        phase: 'expired',
+        phase: error instanceof TimeoutError ? 'timeout' : 'expired',
         jobId,
         pollCount,
         message: apiError.message,

@@ -232,4 +232,10 @@ export class SettlementDetailComponent {
       )
       .subscribe();
   }
+
+  lineDirection(line: SettlementLine): string {
+    if (line.source_type === 'carry_forward') return 'settlements.detail.carried';
+    if (!/[1-9]/.test(line.amount)) return 'settlements.detail.neutral';
+    return line.amount.startsWith('-') ? 'settlements.detail.debit' : 'settlements.detail.credit';
+  }
 }

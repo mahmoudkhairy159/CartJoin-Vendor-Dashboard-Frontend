@@ -1,4 +1,3 @@
-import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -16,25 +15,6 @@ export interface SettlementListQuery {
   currencyId?: number;
 }
 
-export interface ExportSettlementPayload {
-  currency_id: number;
-  from: string;
-  to: string;
-}
-
-export interface ExportSettlementOptions {
-  context?: HttpContext;
-}
-
-/**
- * Settlements, from `Modules/SettlementPayout/routes/vendor-api.php`.
- *
- * Pure read for `list`/`show`. `exportStatement` is fire-and-forget:
- * `POST /settlements/export` dispatches a background job and answers
- * `202 Accepted` with a message only — no job id, no polling, no download
- * URL. Hand-written against `ApiClient` directly (not `CrudApiService`)
- * because this isn't a create.
- */
 @Injectable({ providedIn: 'root' })
 export class SettlementsApiService {
   private readonly api = inject(ApiClient);
@@ -57,17 +37,4 @@ export class SettlementsApiService {
     return this.api.get<Settlement>(`${this.resourcePath}/${id}`);
   }
 
-  /**
-   * Fire-and-forget. Resolves once the `202 Accepted` response arrives; the
-   * resolved value is `undefined` (message-only envelope) — callers toast on
-   * completion rather than reading a return value.
-   */
-  exportStatement(
-    payload: ExportSettlementPayload,
-    options: ExportSettlementOptions = {},
-  ): Observable<undefined> {
-    return this.api.post<undefined>(`${this.resourcePath}/export`, payload, {
-      context: options.context,
-    });
-  }
 }

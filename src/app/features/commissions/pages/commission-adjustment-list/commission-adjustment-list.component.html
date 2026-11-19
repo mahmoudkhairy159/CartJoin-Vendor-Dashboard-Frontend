@@ -47,21 +47,22 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="type" let-row>
-          <app-status-chip enumName="CommissionAdjustmentType"
+          <app-status-chip
+            enumName="CommissionAdjustmentType"
             [value]="row.type ?? 0"
             [labelMap]="typeLabels()"
           />
         </ng-template>
 
-        <!-- Signed: a negative gives commission back to the vendor. -->
+        <!-- The sign represents the effect on the vendor balance. -->
         <ng-template appDataTableCell="amount" let-row>
           <bdi
             dir="ltr"
             class="commission-adjustment-list__numeric app-money"
             [class.commission-adjustment-list__negative]="isNegative(row)"
             [class.commission-adjustment-list__positive]="!isNegative(row)"
-            >{{ row.amount | money: null }}
-            @if ((row.amount | money) !== '—' && currencyCodeFor(row)) {
+            >{{ vendorBalanceEffect(row) | money: null }}
+            @if ((vendorBalanceEffect(row) | money) !== '—' && currencyCodeFor(row)) {
               <span class="app-money__currency"> {{ currencyCodeFor(row) }}</span>
             }
           </bdi>

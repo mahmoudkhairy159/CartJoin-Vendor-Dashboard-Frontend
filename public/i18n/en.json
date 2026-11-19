@@ -1683,6 +1683,7 @@
   },
   "returns": {
     "title": "Returns",
+    "replacementOrder": "Replacement order",
     "emptyValue": "—",
     "list": {
       "title": "Returns",
@@ -2347,6 +2348,16 @@
       "commissionAmount": "Original recorded fee: {{amount}}",
       "grossAmount": "Gross amount: {{amount}}",
       "summary": "Summary",
+      "rateSnapshot": {
+        "title": "Captured commission terms",
+        "percentage": "Commission rate",
+        "fixed": "Fixed commission",
+        "fixedAmount": "Additional fixed fee",
+        "minimumAmount": "Minimum commission",
+        "evaluatedAt": "Evaluated at",
+        "effectiveFrom": "Effective from",
+        "effectiveUntil": "Effective until"
+      },
       "adjustmentsHeading": "Adjustments",
       "fields": {
         "orderItemId": "Order item",
@@ -2376,7 +2387,8 @@
         "orderItem": "Order item",
         "recordedAt": "Recorded at",
         "order": "Order",
-        "refund": "Refund"
+        "refund": "Refund",
+        "balanceEffect": "Vendor balance effect"
       },
       "filters": {
         "type": "Type"
@@ -2392,6 +2404,10 @@
         "title": "No adjustments match your filters",
         "description": "Try clearing your filters to see every adjustment"
       }
+    },
+    "export": {
+      "description": "Choose one currency. The UTC range includes the start date and excludes the end date. Download the CSV when it is ready.",
+      "title": "Export commission statement"
     }
   },
   "settlements": {
@@ -2436,9 +2452,11 @@
       "view": "View"
     },
     "export": {
+      "requestedScope": "Last request · Currency #{{currency}} · {{from}} to {{to}} UTC",
+      "incompleteLedger": "The statement has incomplete financial evidence. Review the source records and request a new export.",
       "action": "Export statement",
       "title": "Export statement",
-      "description": "Generate a downloadable statement for a currency and date range",
+      "description": "Choose one currency. The UTC range includes the start date and excludes the end date. Download the CSV when it is ready.",
       "fields": {
         "currency": "Currency",
         "currencyPlaceholder": "Select a currency",
@@ -2447,7 +2465,8 @@
       },
       "notifyHint": "You'll be notified once your statement is ready",
       "submit": "Export",
-      "success": "Your export has been queued"
+      "success": "Your export has been queued",
+      "dateRange": "Enter an end date after the start date."
     },
     "detail": {
       "title": "Settlement",
@@ -2481,7 +2500,11 @@
       "noPayouts": {
         "title": "No payouts yet",
         "description": "No payout has been issued for this settlement yet"
-      }
+      },
+      "credit": "Credit",
+      "debit": "Debit",
+      "carried": "Carried balance",
+      "neutral": "No balance effect"
     },
     "lines": {
       "type": "Type",
@@ -2955,6 +2978,15 @@
       "credit_note_total": "Credit note total",
       "currency_code": "Currency",
       "currency_id": "Currency ID",
+      "currency_rows": "Financial figures by currency",
+      "closed_statement_movement": "Closed statement movement",
+      "vendor_paid": "Recorded vendor transfers",
+      "fee_summary_complete": "Fee evidence complete",
+      "unknown_automatic_adjustment_count": "Unproven fee reversals",
+      "pending_refund_effect_count": "Refunds awaiting fee effects",
+      "recorded_legacy_order_count": "Legacy recorded orders",
+      "unproven_captured_order_count": "Orders lacking funding proof",
+      "unproven_refund_count": "Refunds lacking funding proof",
       "currency_totals": "Coupon totals by currency",
       "discount_total": "Discount total",
       "discounts": "Discounts",
@@ -3016,7 +3048,9 @@
       "manual_vendor_adjustments": "Manual vendor balance adjustments",
       "manual_vendor_adjustment_count": "Manual adjustment entries"
     },
-    "profitBasis": "These are recorded transaction and commission totals, not a full profit-and-loss statement. Product costs and operating costs are not deducted. Period commerce subtotals are not a cash balance or payment instruction; manual vendor adjustments, opening/carry balances and transfers are separate. Positive manual adjustments credit the vendor; negative adjustments debit it."
+    "snapshotGeneratedAt": "Snapshot generated at",
+    "snapshotRefreshQueued": "The report is being prepared for these dates. Refresh to check for the result.",
+    "profitBasis": "Sales, fee recognition, closed statement movement and recorded transfers use separate dates. Statement movement excludes carried balances. Product and operating costs are outside this report. Positive manual adjustments credit the vendor."
   },
   "taxes": {
     "title": "Tax rates",

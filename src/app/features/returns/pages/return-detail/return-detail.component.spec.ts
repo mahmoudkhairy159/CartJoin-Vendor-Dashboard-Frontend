@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { ReturnStatus } from '@domain/enums/return-status';
 import { OrderReturn, ReturnItem } from '../../models/return.model';
@@ -72,6 +73,12 @@ describe('ReturnDetailComponent', () => {
       .compileComponents();
 
     signIn();
+    const workspace = TestBed.inject(WorkspaceStore);
+    workspace.setWorkspaces([
+      { tenantId: 1, name: 'Workspace One' },
+      { tenantId: 2, name: 'Workspace Two' },
+    ]);
+    workspace.selectWorkspace(1);
     const fixture = TestBed.createComponent(ReturnDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -138,6 +145,46 @@ describe('ReturnDetailComponent', () => {
       'returns.detail.items',
     );
     expect(host.querySelector('[data-testid="return-item-21-condition"]')).toBeNull();
+  });
+
+  it('links the replacement only for a role with order read access', async () => {
+    api.show.mockReturnValue(of(orderReturn({ replacement_order: { id: 57, order_number: 'REPL-57' } })));
+    const fixture = await build(() => signInWith(['returns.show', 'orders.show']));
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelector('[data-testid="return-replacement"] a')?.getAttribute('href'))
+      .toBe('/orders/57');
+  });
+
+  it('keeps a replacement reference as text when order read access is missing', async () => {
+    api.show.mockReturnValue(of(orderReturn({ replacement_order: { id: 57, order_number: 'REPL-57' } })));
+    const fixture = await build(() => signInWith(['returns.show']));
+    const reference = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="return-replacement"]');
+
+    expect(reference?.textContent).toContain('REPL-57');
+    expect(reference?.querySelector('a')).toBeNull();
+  });
+
+  it('removes the prior replacement as soon as the selected workspace changes', async () => {
+    const secondResponse = new Subject<OrderReturn>();
+    api.show
+      .mockReturnValueOnce(of(orderReturn({ replacement_order: { id: 57, order_number: 'REPL-57' } })))
+      .mockReturnValueOnce(secondResponse);
+    const fixture = await build();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('[data-testid="return-replacement"]')).not.toBeNull();
+
+    TestBed.inject(WorkspaceStore).selectWorkspace(2);
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="return-replacement"]')).toBeNull();
+
+    secondResponse.next(orderReturn({
+      tenant_id: 2,
+      replacement_order: { id: 75, order_number: 'REPL-75' },
+    }));
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="return-replacement"] a')?.getAttribute('href'))
+      .toBe('/orders/75');
   });
 
   // R1: every line used to read "Order item #88" — the resource carried no
