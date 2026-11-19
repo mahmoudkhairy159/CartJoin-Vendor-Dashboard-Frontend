@@ -113,6 +113,7 @@ export type PermissionKey =
   // Reports — `Modules/Reports/config/vendor_acl.php`. Read-only snapshots plus
   // an async export; polling the export's status is ungated (actor-scoped).
   | 'reports.show'
+  | 'reports.generate'
   | 'reports.export'
   // Invoice list and detail — `Modules/Invoice/routes/vendor-api.php`.
   | 'invoices.show'
@@ -178,6 +179,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'reviews.show',
   'reviews.respond',
   'reports.show',
+  'reports.generate',
   'reports.export',
   'invoices.show',
   // --- Additive block (pricing tab on the product detail page) ---
