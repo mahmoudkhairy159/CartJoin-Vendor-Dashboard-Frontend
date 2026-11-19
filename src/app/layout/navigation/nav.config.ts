@@ -300,6 +300,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-settings-5-line',
         children: [
           {
+            label: 'orderOperations.title',
+            icon: 'ri-truck-line',
+            route: '/reports/order-operations',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
             label: 'reports.types.payments',
             icon: 'ri-bank-card-line',
             route: '/reports/payments',
