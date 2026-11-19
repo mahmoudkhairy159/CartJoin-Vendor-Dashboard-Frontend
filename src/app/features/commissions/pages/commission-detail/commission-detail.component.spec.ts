@@ -197,16 +197,13 @@ describe('CommissionDetailComponent', () => {
       expect(host.querySelector('[data-testid="commission-fee-unknown"]')?.textContent).toContain(
         locale === 'en' ? 'unknown does not mean zero' : 'غير المعروف لا يعني صفرًا',
       );
-      expect(
-        host.querySelector('[data-testid="commission-manual-balance"]')?.textContent,
-      ).toContain('128.45');
-      expect(host.textContent).toContain(
-        locale === 'en' ? 'Original recorded fee' : 'الرسوم الأصلية المسجلة',
+      const manualBalance = host.querySelector('[data-testid="commission-manual-balance"]');
+      expect(manualBalance?.textContent).toContain('128.45');
+      expect(manualBalance?.textContent).toContain(
+        (locale === 'ar' ? AR : EN).commissions.detail.manualBalanceHint,
       );
       expect(host.textContent).toContain(
-        locale === 'en'
-          ? 'Positive amounts credit your vendor balance'
-          : 'المبالغ الموجبة تضيف إلى رصيد المورد',
+        locale === 'en' ? 'Original recorded fee' : 'الرسوم الأصلية المسجلة',
       );
     },
   );

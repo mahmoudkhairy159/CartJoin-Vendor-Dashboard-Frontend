@@ -19,7 +19,7 @@
     "title": "CartJoin Store"
   },
   "auth": {
-    "validationSummary": "Check the highlighted fields and complete the required details",
+    "validationSummary": "Check the highlighted fields and fill in the required information.",
     "backToLogin": "Back to sign in",
     "logout": "Sign out",
     "signedOut": "You are signed out",
@@ -28,8 +28,8 @@
     "signingOutCopy": "Signing you out securely. You can return to sign in if this takes too long.",
     "login": {
       "title": "Sign in to your vendor account",
-      "subtitle": "Use the email, username or phone your vendor account was created with",
-      "identity": "Phone number or email",
+      "subtitle": "Use your vendor account email address, username or phone number.",
+      "identity": "Email, username or phone number",
       "password": "Password",
       "placeholders": {
         "identity": "+201012345678",
@@ -40,12 +40,12 @@
       "submitting": "Signing in",
       "cooldown": "Try again in {{seconds}}s",
       "resetDone": "Password reset. Sign in with your new password.",
-      "attemptWarning": "One more failed attempt can block this account. Contact your vendor owner if you need help.",
+      "attemptWarning": "One more failed attempt may block this account. Ask your vendor account owner for help.",
       "errors": {
-        "invalid": "The identity or password is incorrect",
-        "blocked": "This account is blocked. Contact your vendor owner to restore access.",
-        "inactive": "This account is inactive. Contact your vendor owner.",
-        "throttled": "Too many attempts. Wait for the countdown before trying again."
+        "invalid": "The sign-in details or password are incorrect.",
+        "blocked": "This account is blocked. Ask your vendor account owner to restore access.",
+        "inactive": "This account is inactive. Contact your vendor account owner.",
+        "throttled": "Too many attempts. Try again after the timer ends."
       }
     },
     "recovery": {
@@ -58,13 +58,13 @@
       "throttled": "Too many attempts. Try again in {{seconds}}s",
       "request": {
         "title": "Recover password",
-        "copy": "Enter your account phone number. A verification code is sent by SMS when the account is eligible. Legacy email-only accounts can still use email.",
+        "copy": "Enter the phone number on your account. If you can reset your password by phone, we’ll text you a verification code. If your account uses email only, enter your email address instead.",
         "submit": "Send code"
       },
       "verify": {
         "title": "Verify code",
         "copy": "Enter the code you received",
-        "codeFormat": "Enter the code exactly as it was sent",
+        "codeFormat": "Enter the code as shown in the message.",
         "invalid": "The code is invalid or expired",
         "resend": "Resend code",
         "resent": "A new code was requested if the account is eligible.",
@@ -83,27 +83,27 @@
         "submit": "Reset password",
         "submitting": "Resetting password",
         "codeRejected": "That code is no longer valid. Request a new one.",
-        "policyRejected": "That password does not meet the policy",
+        "policyRejected": "The password doesn’t meet the requirements.",
         "restart": "Start over"
       }
     },
     "selectWorkspace": {
       "title": "Choose a marketplace",
-      "subtitle": "Your account is approved to operate on more than one marketplace. Choose which one to work in.",
+      "subtitle": "You’re approved to sell on more than one marketplace. Choose where you want to work.",
       "listTitle": "Approved marketplaces",
       "chooseAria": "Work in {{name}}",
       "loading": "Loading your marketplaces",
       "errorTitle": "We could not load your marketplaces",
-      "errorBody": "Something went wrong while reading the marketplaces you are approved on",
+      "errorBody": "We couldn’t load the marketplaces where you’re approved to sell.",
       "emptyTitle": "No approved marketplaces found",
-      "emptyBody": "We could not find a marketplace you are approved on. Try again, or sign out and sign back in.",
+      "emptyBody": "We couldn’t find any marketplaces where you’re approved to sell. Try again, or sign out and sign back in.",
       "signOut": "Sign out",
       "signingOut": "Signing out"
     },
     "noWorkspace": {
       "title": "No marketplace yet",
       "heading": "You are not approved on any marketplace yet",
-      "body": "You are signed in, but no marketplace has approved your vendor account yet. We can only see approved marketplaces — an application that is still being reviewed will not show up here. Check with the marketplace you want to sell on.",
+      "body": "You’re signed in. You’ll see a marketplace here once it approves your vendor account. If your application is still under review, contact that marketplace.",
       "checkAgain": "Check again",
       "checking": "Checking for approved marketplaces",
       "stillNone": "Still no approved marketplace on this account",
@@ -154,9 +154,9 @@
   "contentViewer": {
     "empty": "This version has no content",
     "notes": {
-      "html": "Tenant-authored markup. It renders in a sandboxed frame with scripts disabled; switch to Source to read the raw markup.",
+      "html": "HTML submitted by the store. Scripts are disabled in the preview. Switch to Source to see the original markup.",
       "text": "Plain text, shown exactly as stored",
-      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
+      "markdown": "Markdown submitted by the store, shown as plain text."
     },
     "modes": {
       "label": "Content view",
@@ -182,14 +182,14 @@
     "forbidden": {
       "message": "You do not have permission to view this page",
       "title": "Not permitted",
-      "toast": "You do not have permission to do that"
+      "toast": "You don’t have permission to do this."
     },
     "generic": "Something went wrong",
     "notFound": {
       "message": "The page or record could not be found",
       "title": "Not found"
     },
-    "offline": "Cannot reach the server. Check your connection and try again.",
+    "offline": "Can’t connect. Check your internet connection and try again.",
     "server": "The server could not complete the request. Try again shortly.",
     "backToDashboard": "Back to dashboard",
     "throttled": "Too many attempts. Please try again in a moment."
@@ -389,14 +389,14 @@
     "reports": "Reports",
     "webhooks": "Webhooks",
     "searchQueryLog": "Search queries",
-    "supportTickets": "Support tickets",
+    "supportTickets": "Support requests",
     "cmsPages": "Pages",
     "navigationMenus": "Navigation menus",
     "contentBlocks": "Content blocks",
     "reviews": "Reviews",
     "seo": "SEO",
     "seoRedirects": "Redirects",
-    "seoMeta": "Meta overrides",
+    "seoMeta": "Custom metadata",
     "storefrontSettings": "Storefront settings",
     "myStore": "My store",
     "storeProfile": "Store profile",
@@ -406,7 +406,7 @@
     "attributes": "Attributes",
     "inventory": "Inventory",
     "inventoryLocations": "Locations",
-    "inventoryAdjustments": "Adjustments",
+    "inventoryAdjustments": "Stock adjustments",
     "inventoryMovements": "Movements",
     "pricing": "Pricing",
     "productPrices": "Price rules",
@@ -421,7 +421,7 @@
     "shippingZones": "Zones",
     "shippingMethods": "Methods",
     "shippingRates": "Rates",
-    "shippingRateQuotes": "Rate quotes",
+    "shippingRateQuotes": "Shipping quotes",
     "marketing": "Marketing",
     "promotions": "Promotions",
     "recommendations": "Recommendations",
@@ -435,7 +435,7 @@
     "loyaltyReports": "Loyalty reports",
     "walletAccounts": "Wallet accounts",
     "walletAdjustments": "Wallet adjustments",
-    "walletCases": "Reconciliation cases",
+    "walletCases": "Account reconciliation cases",
     "walletReports": "Wallet liability",
     "commissionRules": "Commission rules",
     "settlementSettings": "Settlement schedules",
@@ -451,7 +451,7 @@
     "allProducts": "All products",
     "staff": "Staff",
     "roles": "Roles",
-    "fulfilment": "Fulfilment",
+    "fulfilment": "Fulfilment and shipping",
     "earnings": "Earnings",
     "settlementsAndPayouts": "Settlements & payouts",
     "feedback": "Feedback",
@@ -643,7 +643,7 @@
         }
       },
       "pipeline": {
-        "title": "Order pipeline",
+        "title": "Orders by status",
         "empty": {
           "title": "No orders in this period",
           "description": "Orders placed in the selected period are grouped here by status"
@@ -721,10 +721,10 @@
     "removeSelected": "Remove {{name}}",
     "variant": {
       "product": "Product",
-      "variant": "Variant",
-      "loading": "Loading variants",
-      "none": "This product has no variants",
-      "pickProduct": "Pick a product to choose one of its variants",
+      "variant": "Product option",
+      "loading": "Loading product options",
+      "none": "This product has no product options",
+      "pickProduct": "Pick a product to choose one of its product options",
       "unresolved": "Currently variant #{{id}}. Pick a product to change it"
     }
   },
@@ -803,7 +803,7 @@
     "children": "Child categories",
     "loading": "Loading related records",
     "empty": "No related records",
-    "variant": "Variant ID",
+    "variant": "Product option ID",
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
     "soldCount": "Sold"
@@ -820,7 +820,7 @@
     },
     "file": {
       "empty": "No file set",
-      "readOnly": "File settings are read-only until the API exposes an upload flow"
+      "readOnly": "You can view these files. Uploads aren’t available yet."
     },
     "locales": {
       "en": "English",
@@ -828,7 +828,7 @@
     },
     "editor": {
       "placeholder": "Write and format terms, policy, or rich content",
-      "placeholderAr": "اكتب ونسّق المحتوى العربي"
+      "placeholderAr": "Write and format the Arabic content"
     }
   },
   "status": {
@@ -1147,7 +1147,7 @@
     "totals": {
       "subtotal": "Subtotal",
       "discount": "Discount",
-      "couponDiscount": "Coupon",
+      "couponDiscount": "Coupon discount",
       "tax": "Tax",
       "shipping": "Shipping",
       "grandTotal": "Order total",
@@ -1181,7 +1181,7 @@
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown actor"
@@ -1331,8 +1331,8 @@
       "overview": "Overview",
       "dimensions": "Dimensions",
       "timestamps": "History",
-      "variants": "Variants",
-      "variantsHint": "Variants are managed by your marketplace and shown here for reference only",
+      "variants": "Product options",
+      "variantsHint": "Your marketplace manages these product options. You can view them here.",
       "featured": "Featured",
       "createdAt": "Created",
       "updatedAt": "Updated",
@@ -1341,10 +1341,10 @@
         "overview": "Overview",
         "pricing": "Pricing",
         "media": "Media",
-        "variants": "Variants"
+        "variants": "Product options"
       },
       "variantColumns": {
-        "name": "Variant",
+        "name": "Product option",
         "sku": "SKU",
         "price": "Price",
         "compareAtPrice": "Compare at",
@@ -1357,8 +1357,8 @@
       "publishableYes": "Ready",
       "publishableNo": "Not ready",
       "publishedAt": "Published at",
-      "noVariants": "No variants yet",
-      "noVariantsHint": "Variants are created by the store team. Pricing becomes available once this product has at least one.",
+      "noVariants": "No product options yet",
+      "noVariantsHint": "Product options are created by the store team. Pricing becomes available once this product has at least one.",
       "media": {
         "title": "Gallery",
         "hint": "Gallery images are managed by the store team and are shown here for reference only",
@@ -1370,8 +1370,8 @@
     },
     "pricing": {
       "title": "Prices",
-      "variantLabel": "Variant",
-      "noVariants": "This product has no variants yet, so prices cannot be added",
+      "variantLabel": "Product option",
+      "noVariants": "Pricing will be available when the store adds a product option.",
       "loading": "Loading prices",
       "active": "Active",
       "inactive": "Inactive",
@@ -1382,7 +1382,7 @@
       },
       "empty": {
         "title": "No prices yet",
-        "description": "Add a price tier for this variant so it can be sold at more than the default price"
+        "description": "Add a price tier for this product option to offer a price other than the default."
       },
       "type": {
         "regular": "Regular",
@@ -1410,7 +1410,7 @@
         "createTitle": "Add price",
         "editTitle": "Edit price",
         "fields": {
-          "variant": "Variant",
+          "variant": "Product option",
           "type": "Price type",
           "price": "Price",
           "minQuantity": "Minimum quantity",
@@ -1473,7 +1473,7 @@
         "legal": "Legal",
         "warehouse": "Warehouse",
         "office": "Office",
-        "returns": "Returns"
+        "returns": "Return address"
       },
       "actions": {
         "add": "Add address",
@@ -1631,14 +1631,14 @@
       },
       "empty": {
         "title": "No stock balances yet",
-        "description": "Stock balances appear here once your products have variants with recorded quantities"
+        "description": "Stock balances appear here once your products have product options with recorded quantities"
       },
       "filteredEmpty": {
         "title": "No matching balances",
         "description": "Try clearing filters or searching for something else"
       },
       "columns": {
-        "variant": "Variant",
+        "variant": "Product option",
         "location": "Location",
         "onHand": "On hand",
         "reserved": "Reserved",
@@ -1648,7 +1648,7 @@
         "sku": "SKU"
       },
       "filters": {
-        "variantId": "Variant ID",
+        "variantId": "Product option ID",
         "locationId": "Location ID",
         "lowStock": "Stock status",
         "idPlaceholder": "Enter an ID",
@@ -1667,12 +1667,12 @@
       "fields": {
         "reason": "Reason",
         "notes": "Notes",
-        "variantId": "Variant",
+        "variantId": "Product option",
         "quantityChange": "Quantity change"
       },
       "hints": {
         "quantityChange": "Positive to add stock, negative to remove it. Cannot be zero.",
-        "variantLookup": "Search by product, variant or SKU"
+        "variantLookup": "Search by product, product option or SKU"
       },
       "validation": {
         "quantityNonZero": "Quantity change cannot be zero"
@@ -1766,10 +1766,10 @@
     },
     "inspect": {
       "title": "Inspect your lines",
-      "description": "Record what you observed on your own lines. This is advisory only — it never changes this return's status; only a tenant admin can approve, reject, restock or refund a return.",
-      "advisoryHint": "Your inspection is advisory. It helps the tenant admin decide, but it never changes this return's own status.",
+      "description": "Record what you found when inspecting your items. The store admin uses your findings to decide whether to approve, reject, restock or refund. The inspection leaves the return status as it is.",
+      "advisoryHint": "Your inspection helps the store admin make a decision. It leaves the return status as it is.",
       "confirmTitle": "Submit inspection?",
-      "confirmBody": "This records your condition, restock and recommendation notes for the tenant admin. It will not change this return's status.",
+      "confirmBody": "We’ll save the item condition, whether it can go back into stock and your recommendation for the store admin. The return status stays the same.",
       "confirm": "Submit inspection",
       "success": "Inspection submitted",
       "fields": {
@@ -1777,7 +1777,7 @@
         "restock": "Restockable?",
         "recommendation": "Recommendation",
         "notes": "Notes",
-        "notesPlaceholder": "Optional notes for the tenant admin",
+        "notesPlaceholder": "Optional notes for the store admin",
         "unset": "Not set",
         "restockYes": "Yes",
         "restockNo": "No",
@@ -1883,7 +1883,7 @@
     },
     "statuses": {
       "1": "Pending",
-      "2": "Picked",
+      "2": "Items picked",
       "3": "Packed",
       "4": "Dispatched",
       "5": "In transit",
@@ -1957,15 +1957,15 @@
     },
     "empty": {
       "title": "No labels yet",
-      "description": "Upload or purchase a label for this shipment"
+      "description": "Upload or buy a shipping label for this shipment."
     },
     "columns": {
       "provider": "Provider",
       "trackingNumber": "Tracking number",
-      "label": "Label"
+      "label": "Shipping label"
     },
     "actions": {
-      "upload": "Add label",
+      "upload": "Add shipping label",
       "download": "Download"
     },
     "form": {
@@ -1973,13 +1973,13 @@
       "fields": {
         "providerId": "Shipping provider",
         "trackingNumber": "Tracking number",
-        "file": "Label file"
+        "file": "Shipping label file"
       },
       "providerIdHint": "Enter the numeric ID of the shipping provider",
       "actions": {
         "upload": "Upload"
       },
-      "purchaseDisabled": "Label purchase is disabled for this provider by the marketplace",
+      "purchaseDisabled": "The marketplace has turned off label purchases for this carrier.",
       "errors": {
         "invalidType": "Only PDF, ZPL, PNG or JPG files are allowed",
         "tooLarge": "The file must be 10 MB or smaller"
@@ -1987,10 +1987,10 @@
       "dropPrompt": "Drop the label file here, or click to browse"
     },
     "test": {
-      "notice": "Local test carrier. Generates a private sample PDF only; no real booking, shipment or charge. No upload is needed.",
-      "generate": "Generate label",
+      "notice": "This test carrier generates a private sample PDF. It doesn’t book a shipment or charge you. No upload is needed.",
+      "generate": "Generate shipping label",
       "marker": "TEST — not valid for shipping",
-      "fileRequired": "Upload the label file required by this manual provider.",
+      "fileRequired": "Upload the label file for this manual shipping provider.",
       "providerHint": "Only carriers enabled by this store for your shipment are listed. Ask the store operator if none are available."
     }
   },
@@ -2304,7 +2304,7 @@
       "product_rule": "Product rule",
       "category_rule": "Category rule",
       "vendor_rule": "Vendor rule",
-      "tenant_rule": "Tenant rule",
+      "tenant_rule": "Store rule",
       "vendor_contract": "Vendor contract",
       "platform_default": "Platform default",
       "config_default": "Config default"
@@ -2361,7 +2361,7 @@
       "orderSubtitleNamed": "Order {{orderNumber}}",
       "netFee": "Net commission fee",
       "manualVendorAdjustments": "Manual vendor balance adjustments",
-      "manualBalanceHint": "Positive amounts credit your vendor balance; negative amounts debit it. These are separate from commission fees and actual transfers.",
+      "manualBalanceHint": "Positive amounts increase your vendor balance and negative amounts reduce it. Commission fees and payouts are separate.",
       "feeUnknown": "The net fee is unknown because automatic fee evidence is incomplete. The original fee is shown separately; unknown does not mean zero."
     },
     "adjustments": {
@@ -2508,7 +2508,7 @@
         },
         "empty": {
           "title": "No payouts yet",
-          "description": "Payouts will appear here once one is issued to you"
+          "description": "Your payouts will appear here once they’re issued."
         },
         "filteredEmpty": {
           "title": "No payouts match your filters",
@@ -2517,12 +2517,12 @@
         "searchHint": "Search by payout number"
       },
       "columns": {
-        "payoutNumber": "Payout #",
+        "payoutNumber": "Payout number",
         "settlement": "Settlement",
         "status": "Status",
         "amount": "Amount",
         "provider": "Provider",
-        "paidAt": "Paid"
+        "paidAt": "Date paid"
       },
       "filters": {
         "status": "Status",
@@ -2544,7 +2544,7 @@
         "loading": "Loading payout",
         "notFound": {
           "title": "Payout not found",
-          "description": "This payout doesn't exist or you don't have access to it"
+          "description": "We couldn’t find this payout, or you don’t have access to it."
         },
         "error": {
           "title": "Couldn't load this payout"
@@ -2561,8 +2561,8 @@
           "paidAt": "Paid at",
           "transferReference": "Transfer reference"
         },
-        "destination": "Destination",
-        "destinationHint": "Destination details are masked for security",
+        "destination": "Transfer destination",
+        "destinationHint": "Some transfer destination details are hidden for your security.",
         "destinationUnavailable": "No destination details available"
       }
     }
@@ -2798,7 +2798,7 @@
       "description": "This review does not exist, or it belongs to another vendor"
     },
     "respond": {
-      "description": "Post one public reply to this review. Once posted, it cannot be edited or removed — there is no edit/delete route for a reply.",
+      "description": "You can post one public reply to this review. You can’t edit or remove it after posting.",
       "confirm": "Post reply",
       "success": "Reply posted",
       "access": {
@@ -3008,7 +3008,7 @@
       },
       "empty": {
         "title": "No tax rates yet",
-        "description": "Tax rates configured for your tenant appear here"
+        "description": "Tax rates set for this store will appear here."
       }
     },
     "detail": {
@@ -3021,7 +3021,7 @@
     },
     "notFound": {
       "title": "Tax rate not found",
-      "description": "This tax rate does not exist, or it belongs to another tenant"
+      "description": "This tax rate couldn’t be found in this store."
     }
   },
   "faqs": {
@@ -3116,7 +3116,7 @@
       "approvedAt": "Approved at"
     },
     "tenantTerms": {
-      "title": "Tenant defaults",
+      "title": "Store defaults",
       "fields": {
         "currency": "Currency ID",
         "timezone": "Timezone",
@@ -3448,7 +3448,7 @@
     "sku": "Product SKU",
     "nameEN": "English name",
     "nameAR": "Arabic name",
-    "variants": "Variant identities",
+    "variants": "Product options",
     "categories": "Category references",
     "images": "Gallery images",
     "reason": "Submission or decision explanation",
@@ -3496,7 +3496,7 @@
     "refunded": "Refunded units",
     "required": "Still required",
     "assigned": "Assigned",
-    "refundHint": "Only settled unit refunds reduce the quantity to pack. A monetary adjustment alone does not remove physical items.",
+    "refundHint": "Only units with settled refunds reduce the quantity to pack. An adjustment to the amount alone won’t change that quantity.",
     "parcels": "Order parcels",
     "parcel": "Parcel",
     "noTracking": "No tracking reference",
@@ -3548,9 +3548,9 @@
     "storeOwned": "Store-owned order",
     "backShipments": "Back to shipments",
     "retainedHandoff": "Handoff evidence is retained. Changing parcel status does not erase it.",
-    "testEvidence": "Test observation — no live carrier action.",
-    "incompleteExplanation": "Allocate every purchased unit remaining after settled quantity refunds exactly once, and use or void every parcel before confirming complete packing.",
-    "orderStateExplanation": "This order cannot be packed in its current state. Resolve any inventory settlement review first. Packing does not advance pending, cancelled, refunded or completed orders."
+    "testEvidence": "Test record. No carrier action was taken.",
+    "incompleteExplanation": "Before confirming packing, assign each purchased unit that remains after settled quantity refunds to one parcel. Add items to every parcel you’ll use and void unused parcels.",
+    "orderStateExplanation": "This order can’t be packed in its current state. Resolve any pending stock settlement review first. Packing won’t advance pending, cancelled, refunded or completed orders."
   },
   "workspaceActions": {
     "capacity": "This workspace has reached the limit for that action.",
@@ -3794,7 +3794,7 @@
       "cancellation": "First known cancellation among these placed orders, observed before cutoff, even more than 30 days after placement. Open orders stay in the denominator; this is not a final cancellation probability. Initiator is not fault.",
       "cancellation_event_counts": "Cancellation occurrence falls in the selected days, including orders placed outside them. Do not divide this count by the placed-order population above.",
       "lifecycle_as_of": "Open, terminal-at-cutoff and unknown partition the placed cohort. Terminal does not rule out later refund or return work. Refunds are not cancellations.",
-      "dispatch": "Only your frozen vendor child orders contribute to this workspace report. Whole-order dispatch needs supported physical evidence; a label, one parcel or delivery alone cannot supply an exact dispatch time. Durations use only your supported causal timings.",
+      "dispatch": "This report includes only your vendor orders recorded at the time of the split. Confirming when a whole order shipped requires verified physical evidence of handoff. A shipping label, a single parcel or a delivery update alone can’t establish the exact time. Durations use only verified timings for the steps involved.",
       "sla": "A separate population of original accepted vendor commitments due in selected days. No universal deadline is assumed. Supported pre-deadline cancellation without prior handoff may be excluded; later cancellation does not erase a missed deadline. No automatic penalty or payout action follows.",
       "coverage": "Placed, event-date and due-date source diagnostics are independent and must not be added as unique orders. Unknown history is not reconstructed from current status, shipping ETA or comments."
     },

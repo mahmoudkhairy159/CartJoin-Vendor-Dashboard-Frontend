@@ -19,7 +19,7 @@
           "sale": "بيع مسجل",
           "refund": "بند استرداد",
           "commission_reversal": "عكس رسوم العمولة",
-          "manual_adjustment": "تسوية يدوية لرصيد المورد",
+          "manual_adjustment": "تعديل يدوي على رصيد البائع",
           "recorded_entry": "قيد مسجل"
         }
       }

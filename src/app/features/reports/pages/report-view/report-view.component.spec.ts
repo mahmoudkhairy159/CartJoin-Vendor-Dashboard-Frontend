@@ -195,9 +195,7 @@ describe('Profit fee/balance semantics with real localized catalogs', () => {
       expect(text).toContain(
         locale === 'en' ? 'Net commission fees charged' : 'صافي رسوم العمولة المخصومة',
       );
-      expect(text).toContain(
-        locale === 'en' ? 'Manual vendor balance adjustments' : 'تسويات رصيد المورد اليدوية',
-      );
+      expect(text).toContain((locale === 'ar' ? AR : EN).reports.metrics.manual_vendor_adjustments);
       expect(text).toContain('-4.25');
       const basis = fixture.nativeElement.querySelector('[data-testid="profit-basis"]');
       expect(basis?.textContent).toContain(

@@ -69,7 +69,7 @@
         "cancellation": "First known cancellation among these placed orders, observed before cutoff, even more than 30 days after placement. Open orders stay in the denominator; this is not a final cancellation probability. Initiator is not fault.",
         "cancellation_event_counts": "Cancellation occurrence falls in the selected days, including orders placed outside them. Do not divide this count by the placed-order population above.",
         "lifecycle_as_of": "Open, terminal-at-cutoff and unknown partition the placed cohort. Terminal does not rule out later refund or return work. Refunds are not cancellations.",
-        "dispatch": "Only your frozen vendor child orders contribute to this workspace report. Whole-order dispatch needs supported physical evidence; a label, one parcel or delivery alone cannot supply an exact dispatch time. Durations use only your supported causal timings.",
+        "dispatch": "This report includes only your vendor orders recorded at the time of the split. Confirming when a whole order shipped requires verified physical evidence of handoff. A shipping label, a single parcel or a delivery update alone can’t establish the exact time. Durations use only verified timings for the steps involved.",
         "sla": "A separate population of original accepted vendor commitments due in selected days. No universal deadline is assumed. Supported pre-deadline cancellation without prior handoff may be excluded; later cancellation does not erase a missed deadline. No automatic penalty or payout action follows.",
         "coverage": "Placed, event-date and due-date source diagnostics are independent and must not be added as unique orders. Unknown history is not reconstructed from current status, shipping ETA or comments."
       },
@@ -215,7 +215,7 @@
         "cancellation": "أول إلغاء مثبت لهذه الطلبات، مرصود قبل الحد الزمني حتى لو وقع بعد أكثر من ٣٠ يومًا من الإنشاء. تبقى الطلبات المفتوحة في المقام؛ ليست هذه احتمالية إلغاء نهائية. المبادر بالإلغاء ليس بالضرورة المخطئ.",
         "cancellation_event_counts": "وقع حدث الإلغاء خلال الأيام المختارة، ويشمل طلبات أُنشئت خارجها. لا تقسّم هذا العدد على مجتمع الطلبات المنشأة أعلاه.",
         "lifecycle_as_of": "تقسم حالات مفتوح ونهائي عند حد الرصد ومجهول مجتمع الطلبات المنشأة. الحالة النهائية لا تنفي أعمال إرجاع أو استرداد لاحقة. الاسترداد ليس إلغاءً.",
-        "dispatch": "تسهم طلباتك الفرعية المثبتة بصفتك بائعًا فقط في تقرير هذه المساحة. يتطلب شحن الطلب بالكامل دليلًا فعليًا مثبتًا؛ لا يثبت الملصق أو الطرد الواحد أو التسليم وحده وقت شحن دقيقًا. تستخدم المدد أوقاتك السببية المثبتة فقط.",
+        "dispatch": "يشمل التقرير طلبات البائع التابعة لحسابك وقت تقسيم الطلبات فقط. لتأكيد وقت شحن الطلب بالكامل، يلزم إثبات فعلي لتسليمه لشركة الشحن. بوليصة الشحن أو طرد واحد أو تحديث التوصيل لا يكفي وحده لتحديد الوقت بدقة. يعرض التقرير المدد التي يمكن التحقق من توقيت خطواتها فقط.",
         "sla": "مجتمع مستقل للالتزامات الأصلية المقبولة للبائع والمستحقة خلال الأيام المختارة. لا تُفترض مهلة موحدة. قد يُستبعد إلغاء مثبت قبل الموعد دون تسليم سابق للشاحن؛ الإلغاء اللاحق لا يمحو فوات الموعد. لا تنشأ عقوبة أو إجراءات صرف تلقائية.",
         "coverage": "تشخيصات مصادر الطلبات المنشأة وأحداث الإلغاء والالتزامات المستحقة مستقلة ولا تُجمع كطلبات فريدة. لا يُختلق التاريخ المجهول من الحالة الحالية أو موعد الوصول المتوقع أو التعليقات."
       },

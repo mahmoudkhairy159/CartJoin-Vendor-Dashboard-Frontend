@@ -6,7 +6,7 @@
         "netAfterAdjustmentsHint": "Original fee after supported automatic refund/return fee reversals",
         "commissionAmount": "Original recorded fee: {{amount}}",
         "manualVendorAdjustments": "Manual vendor balance adjustments",
-        "manualBalanceHint": "Positive amounts credit your vendor balance; negative amounts debit it. These are separate from commission fees and actual transfers.",
+        "manualBalanceHint": "Positive amounts increase your vendor balance and negative amounts reduce it. Commission fees and payouts are separate.",
         "feeUnknown": "The net fee is unknown because automatic fee evidence is incomplete. The original fee is shown separately; unknown does not mean zero."
       }
     }
@@ -17,8 +17,8 @@
         "netFee": "صافي رسوم العمولة",
         "netAfterAdjustmentsHint": "الرسوم الأصلية بعد عكس رسوم الاسترداد أو الإرجاع التلقائي المدعوم",
         "commissionAmount": "الرسوم الأصلية المسجلة: {{amount}}",
-        "manualVendorAdjustments": "تسويات رصيد المورد اليدوية",
-        "manualBalanceHint": "المبالغ الموجبة تضيف إلى رصيد المورد، والسالبة تخصم منه. هذه التسويات منفصلة عن رسوم العمولة والتحويلات الفعلية.",
+        "manualVendorAdjustments": "تعديلات يدوية على رصيد البائع",
+        "manualBalanceHint": "المبالغ الموجبة بتزوّد رصيدك، والسالبة بتخصم منه. رسوم العمولة وتحويلات المستحقات بتتسجّل بشكل منفصل.",
         "feeUnknown": "صافي الرسوم غير معروف لأن أدلة عكس الرسوم التلقائي غير مكتملة. تظهر الرسوم الأصلية منفصلة؛ وغير المعروف لا يعني صفرًا."
       }
     }
