@@ -1372,6 +1372,7 @@
     "pricing": {
       "title": "Prices",
       "variantLabel": "Product option",
+      "storefrontRule": "In stores that have enabled vendor tiers, an eligible Regular tier can set the buyer’s unit price. Eligible store price lists take precedence.",
       "noVariants": "Pricing will be available when the store adds a product option.",
       "loading": "Loading prices",
       "active": "Active",
@@ -4093,6 +4094,35 @@
       "ended": "Ended",
       "cancelled": "Cancelled",
       "archived": "Archived"
+    }
+  },
+  "priceListAgreements": {
+    "title": "Price list agreements",
+    "variant": "Product variant",
+    "floor": "Minimum unit price",
+    "funding": "Funding owner",
+    "contribution": "Store contribution per unit",
+    "stacking": "Promotion stacking",
+    "allowed": "Allowed within the floor",
+    "excluded": "Excluded",
+    "company": "Company",
+    "location": "Location",
+    "channel": "Storefront channel",
+    "group": "Customer group",
+    "start": "Valid from",
+    "end": "Valid through",
+    "break": "{{quantity}}+ units at {{price}} {{currency}} each",
+    "approve": "Approve terms",
+    "decline": "Decline terms",
+    "empty": "No price list agreements in this workspace.",
+    "state": {
+      "1": "Pending",
+      "2": "Approved",
+      "3": "Declined"
+    },
+    "owner": {
+      "1": "Vendor",
+      "2": "Store"
     }
   }
 }

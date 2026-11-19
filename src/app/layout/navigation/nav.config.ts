@@ -1,4 +1,5 @@
 import { VENDOR_FLASH_SALES_SHOW } from '@features/flash-sales/vendor-flash-sales.permissions';
+import { PRICE_LIST_AGREEMENTS_SHOW } from '@features/price-list-agreements/price-list-agreements.api';
 import { NavItem } from '@core/models/nav-item.model';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { CORE_CONFIG_PAGE_PERMISSIONS } from '@features/core-config/core-config.permissions';
@@ -125,6 +126,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-flashlight-line',
         route: '/flash-sales',
         permission: VENDOR_FLASH_SALES_SHOW,
+      },
+      {
+        label: 'priceListAgreements.title',
+        icon: 'ri-price-tag-3-line',
+        route: '/price-list-agreements',
+        permission: PRICE_LIST_AGREEMENTS_SHOW,
       },
       {
         label: 'nav.inventory',

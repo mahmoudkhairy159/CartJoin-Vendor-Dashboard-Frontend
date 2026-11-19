@@ -1,4 +1,5 @@
 import { VENDOR_FLASH_SALES_SHOW } from '@features/flash-sales/vendor-flash-sales.permissions';
+import { PRICE_LIST_AGREEMENTS_SHOW } from '@features/price-list-agreements/price-list-agreements.api';
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
@@ -127,6 +128,12 @@ export const routes: Routes = [
         canMatch: [permissionGuard],
         loadComponent: () => import('@features/flash-sales/vendor-flash-sales.component').then((feature) => feature.VendorFlashSalesComponent),
         data: { permission: VENDOR_FLASH_SALES_SHOW, title: 'nav.flashSales', breadcrumb: 'nav.flashSales' },
+      },
+      {
+        path: 'price-list-agreements',
+        canMatch: [permissionGuard],
+        loadComponent: () => import('@features/price-list-agreements/price-list-agreements.component').then((feature) => feature.PriceListAgreementsComponent),
+        data: { permission: PRICE_LIST_AGREEMENTS_SHOW, title: 'priceListAgreements.title', breadcrumb: 'priceListAgreements.title' },
       },
       {
         path: 'products',

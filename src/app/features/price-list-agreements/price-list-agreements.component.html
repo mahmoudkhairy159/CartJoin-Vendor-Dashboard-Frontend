@@ -1,0 +1,44 @@
+<h1>{{ 'priceListAgreements.title' | translate }}</h1>
+@if (message(); as error) { <p role="alert">{{ error | translate }}</p> }
+@if (pending()) { <p role="status">{{ 'vendorFlash.loading' | translate }}</p> }
+@for (row of page()?.items; track row.id) {
+  <section class="card p-20 mb-20">
+    <h2>{{ 'priceListAgreements.variant' | translate }} <bdi>#{{ row.variant_id }}</bdi></h2>
+    <p>{{ ('priceListAgreements.state.' + row.state) | translate }}</p>
+    <dl>
+      <dt>{{ 'priceListAgreements.floor' | translate }}</dt><dd><bdi>{{ row.unit_floor }} {{ row.terms.currency_code }}</bdi></dd>
+      <dt>{{ 'priceListAgreements.funding' | translate }}</dt><dd>{{ ('priceListAgreements.owner.' + row.funding_owner) | translate }}</dd>
+      @if (row.funding_owner === 2) {
+        <dt>{{ 'priceListAgreements.contribution' | translate }}</dt><dd><bdi>{{ row.tenant_funding_per_unit }} {{ row.terms.currency_code }}</bdi></dd>
+      }
+      <dt>{{ 'priceListAgreements.stacking' | translate }}</dt><dd>{{ (row.allow_stacking ? 'priceListAgreements.allowed' : 'priceListAgreements.excluded') | translate }}</dd>
+      @if (row.terms.company_id) { <dt>{{ 'priceListAgreements.company' | translate }}</dt><dd>#{{ row.terms.company_id }}</dd> }
+      @if (row.terms.location_id) { <dt>{{ 'priceListAgreements.location' | translate }}</dt><dd>#{{ row.terms.location_id }}</dd> }
+      @if (row.terms.channel_id) { <dt>{{ 'priceListAgreements.channel' | translate }}</dt><dd>#{{ row.terms.channel_id }}</dd> }
+      @if (row.terms.user_group_id) { <dt>{{ 'priceListAgreements.group' | translate }}</dt><dd>#{{ row.terms.user_group_id }}</dd> }
+      @if (row.terms.valid_from) { <dt>{{ 'priceListAgreements.start' | translate }}</dt><dd>{{ row.terms.valid_from }}</dd> }
+      @if (row.terms.valid_to) { <dt>{{ 'priceListAgreements.end' | translate }}</dt><dd>{{ row.terms.valid_to }}</dd> }
+    </dl>
+    <ul>
+      @for (tier of row.terms.tiers; track tier.min_quantity) {
+        <li>{{ 'priceListAgreements.break' | translate: { quantity: tier.min_quantity, price: tier.price, currency: row.terms.currency_code } }}</li>
+      }
+    </ul>
+    <ng-container *appHasPermission="permission">
+      @if (row.state === 1) {
+        <button class="btn btn-primary" type="button" [disabled]="pending()" (click)="decide(row, 'approve')">{{ 'priceListAgreements.approve' | translate }}</button>
+        <button class="btn" type="button" [disabled]="pending()" (click)="decide(row, 'decline')">{{ 'priceListAgreements.decline' | translate }}</button>
+      }
+    </ng-container>
+  </section>
+} @empty {
+  @if (!pending() && !message()) { <p>{{ 'priceListAgreements.empty' | translate }}</p> }
+}
+@if (page()?.pagination; as pagination) {
+  @if (pagination.current_page > 1) {
+    <button class="btn" type="button" [disabled]="pending()" (click)="load(pagination.current_page - 1)">{{ 'vendorFlash.previous' | translate }}</button>
+  }
+  @if (pagination.current_page < pagination.last_page) {
+    <button class="btn" type="button" [disabled]="pending()" (click)="load(pagination.current_page + 1)">{{ 'vendorFlash.next' | translate }}</button>
+  }
+}

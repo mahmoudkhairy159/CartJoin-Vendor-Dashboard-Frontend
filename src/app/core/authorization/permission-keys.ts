@@ -20,6 +20,8 @@ export type PermissionKey =
   | 'vendor.marketplace-cases.respond'
   // FlashSale/config/vendor_acl.php: view campaigns and manage vendor-funded proposals.
   | 'flash-sales.show'
+  | 'price-list-agreements.show'
+  | 'price-list-agreements.decide'
   | 'flash-sales.propose'
   // Dashboard
   | 'dashboard.show'
@@ -134,6 +136,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'vendor.marketplace-policies.accept',
   'vendor.marketplace-cases.respond',
   'flash-sales.show',
+  'price-list-agreements.show',
+  'price-list-agreements.decide',
   'flash-sales.propose',
   'dashboard.show',
   'orders.show',
