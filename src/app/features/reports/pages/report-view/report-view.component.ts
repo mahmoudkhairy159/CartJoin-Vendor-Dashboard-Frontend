@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, TimeoutError, exhaustMap, map, merge, timeout, timer } from 'rxjs';
 
@@ -215,8 +215,11 @@ export class ReportViewComponent {
   });
 
   constructor() {
+    let routeType: string | null = null;
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const requested = params.get('type');
+      routeType = requested;
+      this.applyQueryParams(this.route.snapshot.queryParamMap);
       // An unknown type is not an error server-side — it answers
       // `available: false` — so it is normalised here instead.
       this.type.set(requested && isReportType(requested) ? requested : 'revenue');
@@ -244,6 +247,14 @@ export class ReportViewComponent {
       });
     });
 
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      // On a type change the path subscription reads the new query parameters.
+      if (this.route.snapshot.paramMap.get('type') === routeType && this.applyQueryParams(params)) {
+        this.resetExport();
+        this.reload();
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       this.cancelSnapshotRead();
       this.enqueueRequest?.unsubscribe();
@@ -254,7 +265,7 @@ export class ReportViewComponent {
 
   selectType(type: ReportType): void {
     // The type lives in the URL so a report is shareable.
-    void this.router.navigate(['/reports', type]);
+    void this.router.navigate(['/reports', type], { queryParamsHandling: 'preserve' });
   }
 
   setPeriod(period: ReportGranularity): void {
@@ -262,8 +273,7 @@ export class ReportViewComponent {
     // The queued export froze the previous period at enqueue; keeping its
     // ready state on screen would offer one period's file under another's
     // controls. Reset instead of presenting a stale artifact.
-    this.resetExport();
-    this.reload();
+    this.updateFilters();
   }
 
   setFrom(value: string): void {
@@ -273,14 +283,37 @@ export class ReportViewComponent {
     if (this.to() < value) {
       this.to.set(value);
     }
-    this.resetExport();
-    this.reload();
+    this.updateFilters();
   }
 
   setTo(value: string): void {
     this.to.set(value);
+    this.updateFilters();
+  }
+
+  private applyQueryParams(params: ParamMap): boolean {
+    const requestedPeriod = params.get('period');
+    const period = REPORT_GRANULARITIES.find((value) => value === requestedPeriod) ?? 'daily';
+    const from = params.get('from') ?? today();
+    const to = params.get('to') ?? from;
+    if (this.period() === period && this.from() === from && this.to() === to) {
+      return false;
+    }
+
+    this.period.set(period);
+    this.from.set(from);
+    this.to.set(to);
+    return true;
+  }
+
+  private updateFilters(): void {
     this.resetExport();
     this.reload();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { period: this.period(), from: this.from(), to: this.to() },
+      queryParamsHandling: 'merge',
+    });
   }
 
   reload(): void {

@@ -65,13 +65,23 @@ describe('ReportViewComponent', () => {
           { provide: ReportsApiService, useValue: api },
           {
             provide: ActivatedRoute,
-            useValue: { paramMap: of(convertToParamMap({ type: 'revenue' })) },
+            useValue: {
+              paramMap: of(convertToParamMap({ type: 'revenue' })),
+              queryParamMap: of(convertToParamMap({})),
+              snapshot: {
+                paramMap: convertToParamMap({ type: 'revenue' }),
+                queryParamMap: convertToParamMap({}),
+              },
+            },
           },
         ],
       })
       .compileComponents();
 
     signInAsOwner();
+    const workspace = TestBed.inject(WorkspaceStore);
+    workspace.setWorkspaces([{ tenantId: 7, name: 'Workspace' }]);
+    workspace.selectWorkspace(7);
     const fixture = TestBed.createComponent(ReportViewComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -160,7 +170,14 @@ describe('ReportViewComponent — private export download & workspace reset', ()
           { provide: ReportsApiService, useValue: downloadApi },
           {
             provide: ActivatedRoute,
-            useValue: { paramMap: of(convertToParamMap({ type: 'revenue' })) },
+            useValue: {
+              paramMap: of(convertToParamMap({ type: 'revenue' })),
+              queryParamMap: of(convertToParamMap({})),
+              snapshot: {
+                paramMap: convertToParamMap({ type: 'revenue' }),
+                queryParamMap: convertToParamMap({}),
+              },
+            },
           },
         ],
       })
@@ -326,6 +343,9 @@ describe('Profit fee/balance semantics with real localized catalogs', () => {
       translations.setTranslation('ar', AR);
       translations.use(locale);
       signInAsOwner();
+      const workspace = TestBed.inject(WorkspaceStore);
+      workspace.setWorkspaces([{ tenantId: 7, name: 'Workspace' }]);
+      workspace.selectWorkspace(7);
       const fixture = TestBed.createComponent(ReportViewComponent);
       fixture.detectChanges();
       const text = fixture.nativeElement.textContent as string;
