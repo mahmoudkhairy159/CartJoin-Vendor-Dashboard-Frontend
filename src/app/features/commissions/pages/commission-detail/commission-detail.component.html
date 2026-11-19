@@ -19,14 +19,19 @@
       icon="ri-percent-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip enumName="CommissionStatus"
+        <app-status-chip
+          enumName="CommissionStatus"
           [value]="record.status ?? 0"
           [labelMap]="statusLabels()"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-arrow-go-back-line" (clicked)="backToList()">
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
           {{ 'commissions.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -38,22 +43,44 @@
       <app-entity-card [title]="'commissions.detail.amount' | translate">
         <app-stat-card
           [money]="true"
-          [label]="'commissions.detail.amount' | translate"
-          [value]="(hasNetAfterAdjustments() ? record.net_after_adjustments : record.commission_amount) | money"
+          data-testid="commission-net-fee"
+          [label]="'commissions.detail.netFee' | translate"
+          [value]="(hasNetAfterAdjustments() ? record.net_after_adjustments : null) | money"
           [currency]="currencyCode()"
-          [hint]="hasNetAfterAdjustments() ? ('commissions.detail.netAfterAdjustmentsHint' | translate) : null"
-          tone="success"
+          [hint]="
+            hasNetAfterAdjustments()
+              ? ('commissions.detail.netAfterAdjustmentsHint' | translate)
+              : null
+          "
+          [tone]="hasNetAfterAdjustments() ? 'success' : 'neutral'"
           icon="ri-percent-line"
+        />
+
+        @if (!hasNetAfterAdjustments()) {
+          <p class="muted-color mt-15" data-testid="commission-fee-unknown">
+            {{ 'commissions.detail.feeUnknown' | translate }}
+          </p>
+        }
+        <app-stat-card
+          data-testid="commission-manual-balance"
+          [money]="true"
+          [label]="'commissions.detail.manualVendorAdjustments' | translate"
+          [value]="record.manual_vendor_adjustments | money"
+          [currency]="currencyCode()"
+          [hint]="'commissions.detail.manualBalanceHint' | translate"
+          tone="neutral"
         />
 
         <div class="mt-15">
           <bdi dir="ltr" class="commission-detail__amount-secondary">{{
-            'commissions.detail.commissionAmount' | translate: { amount: (record.commission_amount | money: currencyCode()) }
+            'commissions.detail.commissionAmount'
+              | translate: { amount: (record.commission_amount | money: currencyCode()) }
           }}</bdi>
         </div>
         <div>
           <bdi dir="ltr" class="commission-detail__amount-secondary">{{
-            'commissions.detail.grossAmount' | translate: { amount: (record.gross_amount | money: currencyCode()) }
+            'commissions.detail.grossAmount'
+              | translate: { amount: (record.gross_amount | money: currencyCode()) }
           }}</bdi>
         </div>
       </app-entity-card>
@@ -67,7 +94,9 @@
             </dt>
             <dd>
               <app-entity-link type="order" [id]="record.order_id">
-                <bdi dir="ltr" class="app-info-card__reference" [attr.title]="orderLabel()">{{ orderLabel() }}</bdi>
+                <bdi dir="ltr" class="app-info-card__reference" [attr.title]="orderLabel()">{{
+                  orderLabel()
+                }}</bdi>
               </app-entity-link>
             </dd>
           </div>
@@ -87,7 +116,9 @@
               </app-entity-link>
               @if (sku(); as skuValue) {
                 <small class="muted-color d-block" data-testid="commission-sku"
-                  ><bdi dir="ltr" class="app-info-card__reference" [attr.title]="skuValue">{{ skuValue }}</bdi></small
+                  ><bdi dir="ltr" class="app-info-card__reference" [attr.title]="skuValue">{{
+                    skuValue
+                  }}</bdi></small
                 >
               }
             </dd>
@@ -107,7 +138,12 @@
               </app-entity-link>
               @if (record.product_name) {
                 <small class="muted-color d-block" data-testid="commission-order-item-id"
-                  ><bdi dir="ltr" class="app-info-card__reference" [attr.title]="'#' + (record.order_item_id)">#{{ record.order_item_id }}</bdi></small
+                  ><bdi
+                    dir="ltr"
+                    class="app-info-card__reference"
+                    [attr.title]="'#' + record.order_item_id"
+                    >#{{ record.order_item_id }}</bdi
+                  ></small
                 >
               }
             </dd>

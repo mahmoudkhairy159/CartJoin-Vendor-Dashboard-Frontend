@@ -133,11 +133,20 @@
       @if (record(); as report) {
         <p class="muted-color mb-15">
           {{ 'reports.coverage' | translate }}
-          <app-date-range [start]="report.period_start ?? from()" [end]="report.period_end ?? to()" />
+          <app-date-range
+            [start]="report.period_start ?? from()"
+            [end]="report.period_end ?? to()"
+          />
         </p>
       }
 
       <!-- Scalars as metrics; the keys are the generator's own. -->
+      @if (type() === 'profit') {
+        <p class="muted-color mb-15" data-testid="profit-basis">
+          {{ 'reports.profitBasis' | translate }}
+        </p>
+      }
+
       @if (metrics().length > 0) {
         <dl class="reports__metrics">
           @for (metric of metrics(); track metric.key) {

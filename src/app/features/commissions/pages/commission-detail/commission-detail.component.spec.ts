@@ -1,3 +1,6 @@
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import EN from '../../../../../../public/i18n/en.json';
+import AR from '../../../../../../public/i18n/ar.json';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -45,7 +48,9 @@ describe('CommissionDetailComponent', () => {
     ...overrides,
   });
 
-  const build = async (): Promise<ComponentFixture<CommissionDetailComponent>> => {
+  const build = async (
+    locale?: 'en' | 'ar',
+  ): Promise<ComponentFixture<CommissionDetailComponent>> => {
     await TestBed.resetTestingModule()
       .configureTestingModule({
         imports: [CommissionDetailComponent],
@@ -56,7 +61,7 @@ describe('CommissionDetailComponent', () => {
             { path: 'products/:id', children: [] },
           ]),
           provideNoopAnimations(),
-          provideTranslateStub(),
+          locale ? provideTranslateService({ lang: locale }) : provideTranslateStub(),
           { provide: CommissionsApiService, useValue: api },
           {
             // This page mounts `<app-commission-adjustment-list />`, so the
@@ -77,6 +82,13 @@ describe('CommissionDetailComponent', () => {
     signInAsOwner();
     const fixture = TestBed.createComponent(CommissionDetailComponent);
     fixture.detectChanges();
+    if (locale) {
+      const translations = TestBed.inject(TranslateService);
+      translations.setTranslation('en', EN);
+      translations.setTranslation('ar', AR);
+      translations.use(locale);
+      fixture.detectChanges();
+    }
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
@@ -93,9 +105,7 @@ describe('CommissionDetailComponent', () => {
     const fixture = await build();
 
     expect(fixture.componentInstance.orderLabel()).toBe('ORD-3');
-    expect(fixture.componentInstance.orderSubtitle()).toBe(
-      'commissions.detail.orderSubtitleNamed',
-    );
+    expect(fixture.componentInstance.orderSubtitle()).toBe('commissions.detail.orderSubtitleNamed');
   });
 
   it('falls back to #id when the order embed is absent', async () => {
@@ -145,6 +155,15 @@ describe('CommissionDetailComponent', () => {
 
   // Money is a decimal string end to end; the code is appended, never parsed in.
   it('renders the figures with the embedded currency code', async () => {
+    api.show.mockReturnValue(
+      of(
+        commission({
+          net_after_adjustments: '95.00',
+          fee_summary_complete: true,
+          manual_vendor_adjustments: '0.00',
+        }),
+      ),
+    );
     const fixture = await build();
 
     expect(fixture.componentInstance.currencyCode()).toBe('EGP');
@@ -156,5 +175,81 @@ describe('CommissionDetailComponent', () => {
     const fixture = await build();
 
     expect(fixture.componentInstance.currencyCode()).toBeNull();
+  });
+  it.each(['en', 'ar'] as const)(
+    'preserves %s unknown net fee and separates positive manual vendor credit',
+    async (locale) => {
+      api.show.mockReturnValue(
+        of(
+          commission({
+            net_after_adjustments: null,
+            fee_summary_complete: false,
+            manual_vendor_adjustments: '128.45',
+          }),
+        ),
+      );
+      const fixture = await build(locale),
+        host = fixture.nativeElement as HTMLElement;
+      const fee = host.querySelector('[data-testid="commission-net-fee"]')!;
+      expect(fee.textContent).toContain('—');
+      expect(fee.textContent).not.toContain('100.00');
+      expect(fee.textContent).not.toContain('0.00');
+      expect(host.querySelector('[data-testid="commission-fee-unknown"]')?.textContent).toContain(
+        locale === 'en' ? 'unknown does not mean zero' : 'غير المعروف لا يعني صفرًا',
+      );
+      expect(
+        host.querySelector('[data-testid="commission-manual-balance"]')?.textContent,
+      ).toContain('128.45');
+      expect(host.textContent).toContain(
+        locale === 'en' ? 'Original recorded fee' : 'الرسوم الأصلية المسجلة',
+      );
+      expect(host.textContent).toContain(
+        locale === 'en'
+          ? 'Positive amounts credit your vendor balance'
+          : 'المبالغ الموجبة تضيف إلى رصيد المورد',
+      );
+    },
+  );
+  it('keeps a complete zero net fee as known rather than replacing it with the original', async () => {
+    api.show.mockReturnValue(
+      of(
+        commission({
+          net_after_adjustments: '0.00',
+          fee_summary_complete: true,
+          manual_vendor_adjustments: '-4.00',
+        }),
+      ),
+    );
+    const fixture = await build();
+    expect(fixture.componentInstance.hasNetAfterAdjustments()).toBe(true);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="commission-fee-unknown"]'),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="commission-net-fee"]').textContent,
+    ).toContain('0.00');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="commission-manual-balance"]').textContent,
+    ).toContain('-4.00');
+  });
+  it('does not trust a numeric net fee when the summary is explicitly incomplete', async () => {
+    api.show.mockReturnValue(
+      of(commission({ net_after_adjustments: '50.00', fee_summary_complete: false })),
+    );
+    const fixture = await build();
+    expect(fixture.componentInstance.hasNetAfterAdjustments()).toBe(false);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="commission-net-fee"]').textContent,
+    ).not.toContain('50.00');
+  });
+  it('does not invent a net or manual balance when summary fields are absent', async () => {
+    const fixture = await build();
+    expect(fixture.componentInstance.hasNetAfterAdjustments()).toBe(false);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="commission-net-fee"]').textContent,
+    ).toContain('—');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="commission-manual-balance"]').textContent,
+    ).toContain('—');
   });
 });

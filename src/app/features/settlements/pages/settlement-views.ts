@@ -74,15 +74,16 @@ export function settlementPayoutColumns(i18n: I18nService): readonly DataTableCo
 /**
  * Where a settlement line came from, as a linkable destination.
  *
- * `source_type` is a closed backend vocabulary written by
- * `SettlementGenerationService` — `commission` (source_id = the commission
- * row), `carry_forward` (source_id = the PRIOR settlement that carried the
- * balance) and `adjustment` (source_id = a manual adjustment row, which has
- * no vendor-side detail route, so it renders as plain text). Anything else is
- * an unrecognised value and resolves to `null` rather than being guessed at.
+ * Sale and commission IDs both identify the original commission snapshot.
+ * Carry-forward identifies the prior settlement. Refund identifies a refund
+ * item, not a refund header; reversal/manual IDs identify adjustment rows.
+ * Those kinds have no vendor detail destination, so stay plain text. Unknown
+ * kinds never acquire a guessed route.
  */
 export function settlementLineSourceReference(line: SettlementLine): EntityReference | null {
+  if (!Number.isInteger(line.source_id) || (line.source_id ?? 0) < 1) return null;
   switch (line.source_type) {
+    case 'sale':
     case 'commission':
       return { type: 'commission', id: line.source_id };
     case 'carry_forward':
@@ -108,10 +109,7 @@ export function settlementFilters(i18n: I18nService): readonly FilterDefinition[
 export function settlementStatusVariant(status: SettlementStatus): StatusChipVariant {
   return statusTone(status, {
     positive: [SettlementStatus.PAID, SettlementStatus.APPROVED],
-    pending: [
-      SettlementStatus.GENERATING,
-      SettlementStatus.PAYOUT_PENDING,
-    ],
+    pending: [SettlementStatus.GENERATING, SettlementStatus.PAYOUT_PENDING],
     negative: [SettlementStatus.FAILED, SettlementStatus.DISPUTED],
     neutral: [SettlementStatus.CLOSED],
   });

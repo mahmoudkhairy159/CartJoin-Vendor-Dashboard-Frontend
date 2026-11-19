@@ -43,10 +43,9 @@ import { CommissionAdjustmentListComponent } from '../commission-adjustment-list
 /**
  * One commission line, from this vendor's point of view.
  *
- * **`net_after_adjustments` is the number to trust once adjustments exist** —
- * it is `commission_amount` plus every linked adjustment, bcmath-summed
- * server-side. It renders as the large, primary figure whenever present;
- * `commission_amount` alone stays visible as secondary context.
+ * A complete server fee summary is distinct from the original recorded fee
+ * and signed manual vendor balances. Missing or incomplete evidence stays
+ * unknown; this page never substitutes the original as a derived net fee.
  *
  * The resource never returns `resolution_trace` (by design, to avoid leaking
  * another vendor's rule configuration) — there is nothing to show for it.
@@ -169,7 +168,12 @@ export class CommissionDetailComponent {
    */
   readonly currencyCode = computed(() => this.commission()?.currency?.code ?? null);
 
-  readonly hasNetAfterAdjustments = computed(() => this.commission()?.net_after_adjustments != null);
+  readonly hasNetAfterAdjustments = computed(() => {
+    const record = this.commission();
+    return (
+      record?.fee_summary_complete === true && typeof record.net_after_adjustments === 'string'
+    );
+  });
 
   readonly resolutionSourceLabel = computed(() => {
     const source = this.commission()?.resolution_source;
@@ -182,10 +186,20 @@ export class CommissionDetailComponent {
   });
 
   readonly settledAt = computed(() =>
-    formatBackendUtcDateTime(this.commission()?.settled_at ?? null, this.locale, 'long', this.dash()),
+    formatBackendUtcDateTime(
+      this.commission()?.settled_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
   readonly createdAt = computed(() =>
-    formatBackendUtcDateTime(this.commission()?.created_at ?? null, this.locale, 'medium', this.dash()),
+    formatBackendUtcDateTime(
+      this.commission()?.created_at ?? null,
+      this.locale,
+      'medium',
+      this.dash(),
+    ),
   );
 
   constructor() {

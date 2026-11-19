@@ -300,6 +300,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-settings-5-line',
         children: [
           {
+            label: 'merchantLifecycle.title',
+            icon: 'ri-store-3-line',
+            route: '/reports/merchant-lifecycle',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
             label: 'orderOperations.title',
             icon: 'ri-truck-line',
             route: '/reports/order-operations',

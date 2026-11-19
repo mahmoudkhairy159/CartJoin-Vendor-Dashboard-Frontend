@@ -1,3 +1,6 @@
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import EN from '../../../../../../public/i18n/en.json';
+import AR from '../../../../../../public/i18n/ar.json';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -66,7 +69,9 @@ describe('SettlementDetailComponent', () => {
     ...overrides,
   });
 
-  const build = async (): Promise<ComponentFixture<SettlementDetailComponent>> => {
+  const build = async (
+    locale?: 'en' | 'ar',
+  ): Promise<ComponentFixture<SettlementDetailComponent>> => {
     await TestBed.resetTestingModule()
       .configureTestingModule({
         imports: [SettlementDetailComponent],
@@ -78,7 +83,7 @@ describe('SettlementDetailComponent', () => {
             { path: 'payouts/:id', children: [] },
           ]),
           provideNoopAnimations(),
-          provideTranslateStub(),
+          locale ? provideTranslateService({ lang: locale }) : provideTranslateStub(),
           { provide: SettlementsApiService, useValue: api },
           { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '5' })) } },
         ],
@@ -88,6 +93,13 @@ describe('SettlementDetailComponent', () => {
     signInAsOwner();
     const fixture = TestBed.createComponent(SettlementDetailComponent);
     fixture.detectChanges();
+    if (locale) {
+      const translation = TestBed.inject(TranslateService);
+      translation.setTranslation('en', EN);
+      translation.setTranslation('ar', AR);
+      translation.use(locale);
+      fixture.detectChanges();
+    }
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
@@ -148,7 +160,7 @@ describe('SettlementDetailComponent', () => {
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.textContent).toContain('settlements.lines.sources.adjustment #12');
+    expect(host.textContent).toContain('Recorded entry #12');
     expect(host.querySelector('app-entity-link a')).toBeNull();
   });
 
@@ -159,5 +171,67 @@ describe('SettlementDetailComponent', () => {
     );
 
     expect(href).toContain('/payouts/91');
+  });
+  it('links a sale to the original commission snapshot, not an order or payment', async () => {
+    api.show.mockReturnValue(
+      of(settlement({ lines: [line({ source_type: 'sale', source_id: 88 })], payouts: [] })),
+    );
+    const fixture = await build();
+    expect(
+      fixture.componentInstance.sourceReference(line({ source_type: 'sale', source_id: 88 })),
+    ).toEqual({ type: 'commission', id: 88 });
+    expect(fixture.nativeElement.querySelector('a[href="/commissions/88"]')).not.toBeNull();
+  });
+  it.each(['en', 'ar'] as const)(
+    'labels all %s financial source kinds without inventing refund-header links',
+    async (locale) => {
+      const kinds = [
+        'sale',
+        'refund',
+        'commission_reversal',
+        'manual_adjustment',
+        'adjustment',
+        'unexpected_private_class',
+      ];
+      api.show.mockReturnValue(
+        of(
+          settlement({
+            lines: kinds.map((source_type, index) =>
+              line({ id: 100 + index, source_type, source_id: 70 + index }),
+            ),
+            payouts: [],
+          }),
+        ),
+      );
+      const fixture = await build(locale),
+        text = fixture.nativeElement.textContent as string;
+      const catalog = locale === 'en' ? EN : AR;
+      for (const kind of ['sale', 'refund', 'commission_reversal', 'manual_adjustment'] as const)
+        expect(text).toContain(catalog.settlements.lines.sources[kind]);
+      expect(text).toContain(catalog.settlements.lines.sources.adjustment);
+      expect(text).toContain(catalog.settlements.lines.sources.recorded_entry);
+      expect(text).not.toContain('unexpected_private_class');
+      expect(text).not.toContain('settlements.lines.sources.');
+      for (const source_type of [
+        'refund',
+        'commission_reversal',
+        'manual_adjustment',
+        'adjustment',
+        'unknown',
+      ])
+        expect(
+          fixture.componentInstance.sourceReference(line({ source_type, source_id: 71 })),
+        ).toBeNull();
+      expect(fixture.nativeElement.querySelector('a[href="/refunds/71"]')).toBeNull();
+    },
+  );
+  it('does not invent a source destination for a missing or invalid snapshot id', async () => {
+    const fixture = await build();
+    expect(
+      fixture.componentInstance.sourceReference(line({ source_type: 'sale', source_id: null })),
+    ).toBeNull();
+    expect(
+      fixture.componentInstance.sourceReference(line({ source_type: 'commission', source_id: -1 })),
+    ).toBeNull();
   });
 });

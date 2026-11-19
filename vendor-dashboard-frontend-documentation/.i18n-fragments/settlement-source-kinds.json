@@ -1,0 +1,28 @@
+{
+  "en": {
+    "settlements": {
+      "lines": {
+        "sources": {
+          "sale": "Recorded sale",
+          "refund": "Refund item",
+          "commission_reversal": "Commission fee reversal",
+          "manual_adjustment": "Manual vendor balance adjustment",
+          "recorded_entry": "Recorded entry"
+        }
+      }
+    }
+  },
+  "ar": {
+    "settlements": {
+      "lines": {
+        "sources": {
+          "sale": "بيع مسجل",
+          "refund": "بند استرداد",
+          "commission_reversal": "عكس رسوم العمولة",
+          "manual_adjustment": "تسوية يدوية لرصيد المورد",
+          "recorded_entry": "قيد مسجل"
+        }
+      }
+    }
+  }
+}

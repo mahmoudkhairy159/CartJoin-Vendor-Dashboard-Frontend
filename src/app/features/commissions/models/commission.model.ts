@@ -23,12 +23,9 @@ export interface CommissionOrderSummary {
  * configuration. Only `resolution_source` (which tier of the cascade won) is
  * surfaced. Do not build UI expecting the trace.
  *
- * **`net_after_adjustments` is derived server-side** (`commission_amount` +
- * the sum of every linked adjustment, bcmath-computed) and is present
- * whenever the `adjustments` relation is loaded. The vendor controller
- * eager-loads `adjustments` on both `index` and `show`, so in practice this
- * field is always present on this guard — but it is still typed optional
- * because the resource itself gates it with `whenLoaded()`.
+ * Net fee uses only matched automatic fee reversals. Explicit null or an
+ * incomplete summary is unknown, never the original fee or a zero balance.
+ * Signed manual vendor balance effects are a separate projection.
  */
 export interface OrderItemCommission {
   id: number;
@@ -62,7 +59,9 @@ export interface OrderItemCommission {
   settled_at: string | null;
   created_at: string | null;
   /** Present when `adjustments` is loaded — always true on this guard's index/show. */
-  net_after_adjustments?: string;
+  net_after_adjustments?: string | null;
+  fee_summary_complete?: boolean;
+  manual_vendor_adjustments?: string;
 }
 
 /**

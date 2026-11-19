@@ -1,3 +1,8 @@
+import { signal } from '@angular/core';
+import { I18nService } from '@core/i18n/i18n.service';
+import { provideTranslateService } from '@ngx-translate/core';
+import EN from '../../../../../../public/i18n/en.json';
+import AR from '../../../../../../public/i18n/ar.json';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -127,4 +132,85 @@ describe('ReportViewComponent', () => {
     expect(fixture.componentInstance.from()).toBe(expected);
     expect(fixture.componentInstance.to()).toBe(expected);
   });
+});
+
+describe('Profit fee/balance semantics with real localized catalogs', () => {
+  it.each(['en', 'ar'] as const)(
+    'renders %s fee reversals, signed manual balance and subtotal explanation separately',
+    async (locale) => {
+      await TestBed.configureTestingModule({
+        imports: [ReportViewComponent],
+        providers: [
+          provideRouter([]),
+          provideNoopAnimations(),
+          provideTranslateService({ lang: 'en' }),
+          {
+            provide: I18nService,
+            useFactory: (translations: TranslateService) => ({
+              language: signal(locale),
+              catalogueVersion: signal(0),
+              instant: (key: string) => translations.instant(key),
+            }),
+            deps: [TranslateService],
+          },
+          {
+            provide: ReportsApiService,
+            useValue: {
+              read: () =>
+                of({
+                  report_type: 'profit',
+                  available: true,
+                  data: {
+                    commission_charged: '8.00',
+                    vendor_earnings: '92.00',
+                    manual_vendor_adjustments: '-4.25',
+                    manual_vendor_adjustment_count: 2,
+                  },
+                }),
+            },
+          },
+
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              paramMap: of(convertToParamMap({ type: 'profit' })),
+              queryParamMap: of(convertToParamMap({})),
+              queryParams: of({}),
+              snapshot: {
+                paramMap: convertToParamMap({ type: 'profit' }),
+                queryParamMap: convertToParamMap({}),
+              },
+            },
+          },
+        ],
+      }).compileComponents();
+      const translations = TestBed.inject(TranslateService);
+      translations.setTranslation('en', EN);
+      translations.setTranslation('ar', AR);
+      translations.use(locale);
+      signInAsOwner();
+      const fixture = TestBed.createComponent(ReportViewComponent);
+      fixture.detectChanges();
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain(
+        locale === 'en' ? 'Net commission fees charged' : 'صافي رسوم العمولة المخصومة',
+      );
+      expect(text).toContain(
+        locale === 'en' ? 'Manual vendor balance adjustments' : 'تسويات رصيد المورد اليدوية',
+      );
+      expect(text).toContain('-4.25');
+      const basis = fixture.nativeElement.querySelector('[data-testid="profit-basis"]');
+      expect(basis?.textContent).toContain(
+        locale === 'en'
+          ? 'not a cash balance or payment instruction'
+          : 'ليست رصيدًا نقديًا أو أمرًا بالدفع',
+      );
+      expect(text).not.toContain('manual_vendor_adjustments');
+      expect(basis?.textContent).toContain(
+        locale === 'en'
+          ? 'Product costs and operating costs are not deducted'
+          : 'لا تُخصم منها تكلفة البضائع أو تكاليف التشغيل',
+      );
+    },
+  );
 });

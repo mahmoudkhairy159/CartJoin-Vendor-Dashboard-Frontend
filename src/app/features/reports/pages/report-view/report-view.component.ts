@@ -34,7 +34,10 @@ import {
 } from '@domain/models/report.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';

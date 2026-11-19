@@ -35,10 +35,7 @@ import { formatBackendUtcDateRange } from '@shared/utils/date-range';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { Settlement, SettlementLine } from '../../models/settlement.model';
 import { SettlementsApiService } from '../../services/settlements-api.service';
-import {
-  payoutStatusLabels,
-  payoutStatusVariant,
-} from '../payout-views';
+import { payoutStatusLabels, payoutStatusVariant } from '../payout-views';
 import {
   settlementLineColumns,
   settlementLineSourceReference,
@@ -113,18 +110,35 @@ export class SettlementDetailComponent {
     if (!record) {
       return this.dash();
     }
-    return formatBackendUtcDateRange(record.period_start, record.period_end, this.locale, this.dash(), this.dash());
+    return formatBackendUtcDateRange(
+      record.period_start,
+      record.period_end,
+      this.locale,
+      this.dash(),
+      this.dash(),
+    );
   });
 
-  readonly periodTitle = computed(() =>
-    `${formatBackendUtcDateTime(this.settlement()?.period_start, this.locale, 'long', this.dash())} – ${formatBackendUtcDateTime(this.settlement()?.period_end, this.locale, 'long', this.dash())}`,
+  readonly periodTitle = computed(
+    () =>
+      `${formatBackendUtcDateTime(this.settlement()?.period_start, this.locale, 'long', this.dash())} – ${formatBackendUtcDateTime(this.settlement()?.period_end, this.locale, 'long', this.dash())}`,
   );
 
   readonly closedAt = computed(() =>
-    formatBackendUtcDateTime(this.settlement()?.closed_at ?? null, this.locale, 'long', this.dash()),
+    formatBackendUtcDateTime(
+      this.settlement()?.closed_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
   readonly approvedAt = computed(() =>
-    formatBackendUtcDateTime(this.settlement()?.approved_at ?? null, this.locale, 'long', this.dash()),
+    formatBackendUtcDateTime(
+      this.settlement()?.approved_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
   readonly paidAt = computed(() =>
     formatBackendUtcDateTime(this.settlement()?.paid_at ?? null, this.locale, 'long', this.dash()),
@@ -136,11 +150,30 @@ export class SettlementDetailComponent {
    * dash placeholder rather than a half-formed reference.
    */
   sourceLabel(line: SettlementLine): string {
-    if (!line.source_type || line.source_id === null) {
-      return this.dash();
-    }
-    const kind = this.i18n.instant(`settlements.lines.sources.${line.source_type}`);
-    return `${kind} #${line.source_id}`;
+    const recognized = [
+      'sale',
+      'commission',
+      'refund',
+      'commission_reversal',
+      'manual_adjustment',
+      'adjustment',
+      'carry_forward',
+    ];
+    const kind =
+      line.source_type && recognized.includes(line.source_type)
+        ? line.source_type
+        : 'recorded_entry';
+    const key = `settlements.lines.sources.${kind}`;
+    const translated = this.i18n.instant(key);
+    const label =
+      translated === key
+        ? this.i18n.language() === 'ar'
+          ? 'قيد مسجل'
+          : 'Recorded entry'
+        : translated;
+    return Number.isInteger(line.source_id) && (line.source_id ?? 0) > 0
+      ? `${label} #${line.source_id}`
+      : label;
   }
 
   lineEffectiveAt(line: SettlementLine): string {
