@@ -2928,7 +2928,9 @@
       "failed": "The export failed. Please try again.",
       "reason": {
         "access_revoked": "Access to this export was revoked. Start a new one",
-        "definition_changed": "The profit calculation changed, so this export was discarded. Start a new one"
+        "definition_changed": "The profit calculation changed, so this export was discarded. Start a new one",
+        "not_generated": "No current report is available for this period. Choose a prepared period or try again after reports are generated.",
+        "execution_stalled": "The export stopped before completion. Request a new export."
       },
       "expired": "This export link has expired",
       "download": "Download file",
