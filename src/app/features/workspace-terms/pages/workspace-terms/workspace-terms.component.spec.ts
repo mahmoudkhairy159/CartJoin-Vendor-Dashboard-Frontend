@@ -3,6 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { WorkspaceTerms } from '../../models/workspace-terms.model';
 import { WorkspaceTermsApiService } from '../../services/workspace-terms-api.service';
 import { signInAsOwner } from '../../../../../testing/session.stub';
@@ -53,6 +54,7 @@ describe('WorkspaceTermsComponent', () => {
           provideNoopAnimations(),
           provideTranslateStub(),
           { provide: WorkspaceTermsApiService, useValue: api },
+          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map([[5, 'EGP']])) } },
         ],
       })
       .compileComponents();
@@ -85,6 +87,7 @@ describe('WorkspaceTermsComponent', () => {
     // Tenant terms facts render verbatim; the translate stub echoes keys, so
     // the boolean chips show their label keys.
     expect(host.textContent).toContain('Africa/Cairo');
+    expect(host.querySelector('dd bdi')?.textContent).toBe('EGP');
     expect(host.textContent).toContain('14.00');
     expect(host.textContent).toContain('workspaceTerms.yes');
     expect(host.textContent).toContain('workspaceTerms.no');

@@ -45,7 +45,7 @@
             <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
             {{ 'workspaceTerms.tenantTerms.fields.currency' | translate }}
           </dt>
-          <dd>{{ record.tenant_terms.currency_id ?? dash() }}</dd>
+          <dd><bdi>{{ currencyCode() ?? dash() }}</bdi></dd>
         </div>
         <div class="entity-detail__fact">
           <dt>

@@ -16,6 +16,7 @@ import { NotFoundStateComponent } from '@shared/components/not-found-state/not-f
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { currencyCodeForRecord } from '@shared/utils/currency-code';
 import { PageStatus } from '@shared/utils/page-status';
 import { WorkspaceTerms, WorkspaceTermsPayoutAccount } from '../../models/workspace-terms.model';
 import { WorkspaceTermsApiService } from '../../services/workspace-terms-api.service';
@@ -55,6 +56,7 @@ export class WorkspaceTermsComponent {
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly terms = signal<WorkspaceTerms | null>(null);
+  readonly currencyCode = currencyCodeForRecord(() => this.terms()?.tenant_terms ?? null);
 
   readonly dash = translatedComputed(() => this.i18n.instant('workspaceTerms.emptyValue'));
 
