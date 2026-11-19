@@ -3,6 +3,7 @@ export interface ApiError {
   message: string;
   errors?: Record<string, string[]>;
   retryAfter?: number;
+  featureDenial?: { feature: string; reason: string };
   /**
    * The undecoded response body of a failed `responseType: 'blob'` request.
    *

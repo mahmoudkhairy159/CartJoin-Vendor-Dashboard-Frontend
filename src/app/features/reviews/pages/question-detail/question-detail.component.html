@@ -128,9 +128,9 @@
             } @else {
               <div data-testid="question-answer-access" [attr.data-state]="answerAccess()">
                 <p role="status" class="muted-color">
-                  {{ 'questionAnswerAccess.' + answerAccess() | translate }}
+                  {{ answerAccessMessage() | translate }}
                 </p>
-                @if (answerAccess() === 'error') {
+                @if (answerAccess() !== 'loading' && hasAnswerPermission()) {
                   <app-action-button variant="secondary" (clicked)="refreshAccess()">
                     {{ 'actions.retry' | translate }}
                   </app-action-button>

@@ -1,4 +1,3 @@
-import { HttpContext } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,13 +17,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, catchError, of, tap } from 'rxjs';
 
-import { PermissionService } from '@core/authorization/permission.service';
-import { SessionStore } from '@core/auth/session.store';
-import { WorkspaceStore } from '@core/auth/workspace.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
-import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { EntityReference } from '@shared/utils/entity-destinations';
@@ -42,25 +36,13 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { REVIEW_RESPONSE_MAX_LENGTH, Review, hasVendorResponse, reviewProductLabel } from '../../models/review.model';
 import { ReviewsApiService } from '../../services/reviews-api.service';
+import { VENDOR_REVIEW_REPLY, VendorFeatureAccessStore } from '../../services/vendor-feature-access.store';
 import { reviewStatusLabels, reviewStatusVariant } from '../review-views';
 
-const REPLY_FEATURE = 'vendor.reviews.respond';
-const ACCESS_REASONS = [
-  'not_included',
-  'service_restricted',
-  'marketplace_required',
-  'master_disabled',
-  'override_disabled',
-  'default_disabled',
-  'subject_unavailable',
-  'permission_required',
-] as const;
-
 interface ReviewScope {
-  tenantId: number;
+  workspace: string;
   reviewId: number;
 }
 
@@ -113,31 +95,16 @@ export class ReviewDetailComponent {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
-  private readonly session = inject(SessionStore);
-  private readonly workspace = inject(WorkspaceStore);
-  private readonly permissions = inject(PermissionService);
+  private readonly access = inject(VendorFeatureAccessStore);
   private readonly respondSubmit = createAsyncFormSubmit();
   private reviewRequest?: Subscription;
   private replyRequest?: Subscription;
-  private readonly accessRevision = signal(0);
-  private readonly accessState = signal<{ scope: ReviewScope; access: ReplyAccess } | null>(null);
-  private readonly sessionIdentity = computed(() => {
-    const credential = this.session.credential();
-    return credential ? (credential.sessionId ?? credential.token) : null;
-  });
-  private readonly actorId = computed(() => this.session.vendorAdmin()?.id ?? null);
-  private readonly approvedTenantId = computed(() => this.workspace.activeWorkspace()?.tenantId ?? null);
   private readonly scope = computed<ReviewScope | null>(() => {
-    const tenantId = this.approvedTenantId();
+    const workspace = this.access.scope();
     const reviewId = this.reviewId();
-    if (this.sessionIdentity() === null || this.actorId() === null || tenantId === null || reviewId === null) {
-      return null;
-    }
-    return { tenantId, reviewId };
+    return workspace && reviewId !== null ? { workspace, reviewId } : null;
   });
-  readonly hasReplyPermission = computed(() =>
-    this.permissions.has(this.session.vendorAdmin()?.role, REVIEW_PERMISSIONS.respond),
-  );
+  readonly hasReplyPermission = this.access.hasReplyPermission;
 
   readonly responseMaxLength = REVIEW_RESPONSE_MAX_LENGTH;
 
@@ -158,11 +125,17 @@ export class ReviewDetailComponent {
   readonly responses = computed(() => this.review()?.responses ?? []);
   readonly hasResponse = computed(() => hasVendorResponse(this.review()));
   readonly replyAccess = computed<ReplyAccess>(() => {
-    if (!this.hasReplyPermission()) {
-      return { state: 'denied', message: 'reviews.respond.access.permission_required' };
+    const decision = this.access.decision(VENDOR_REVIEW_REPLY);
+    switch (decision.state) {
+      case 'available':
+        return { state: 'available', message: '' };
+      case 'denied':
+        return { state: 'denied', message: 'reviews.respond.access.' + decision.reason };
+      case 'error':
+        return ACCESS_ERROR;
+      default:
+        return ACCESS_LOADING;
     }
-    const state = this.accessState();
-    return state?.scope === this.scope() ? state.access : ACCESS_LOADING;
   });
 
   readonly productReference = computed<EntityReference>(() => ({
@@ -200,40 +173,6 @@ export class ReviewDetailComponent {
         this.replyRequest?.unsubscribe();
       });
     });
-
-    effect((onCleanup) => {
-      const scope = this.scope();
-      this.accessRevision();
-      if (scope === null || !this.hasReplyPermission()) {
-        this.accessState.set(null);
-        return;
-      }
-
-      this.accessState.set({ scope, access: ACCESS_LOADING });
-      const context = new HttpContext()
-        .set(SKIP_FORBIDDEN_TOAST, true)
-        .set(SKIP_GLOBAL_LOADING, true);
-      const request = untracked(() => this.api.replyAccess({ context }).subscribe({
-        next: (response) => {
-          if (this.scope() !== scope) return;
-          const decision = response?.tenant_id === scope.tenantId && Array.isArray(response.features)
-            ? response.features.find((feature) => feature?.key === REPLY_FEATURE)
-            : undefined;
-          let access = ACCESS_ERROR;
-          if (decision?.available === true) {
-            access = { state: 'available', message: '' };
-          } else if (decision?.available === false) {
-            const reason = ACCESS_REASONS.find((value) => value === decision.reason) ?? 'unavailable';
-            access = { state: 'denied', message: `reviews.respond.access.${reason}` };
-          }
-          this.accessState.set({ scope, access });
-        },
-        error: () => {
-          if (this.scope() === scope) this.accessState.set({ scope, access: ACCESS_ERROR });
-        },
-      }));
-      onCleanup(() => request.unsubscribe());
-    });
   }
 
   reload(): void {
@@ -244,8 +183,7 @@ export class ReviewDetailComponent {
   }
 
   refreshReplyAccess(): void {
-    this.accessState.set(null);
-    this.accessRevision.update((revision) => revision + 1);
+    this.access.refresh();
   }
 
   backToList(): void {
@@ -284,11 +222,14 @@ export class ReviewDetailComponent {
         },
         error: (error: ApiError) => {
           if (this.scope() !== scope) return;
+          if (this.access.refreshAfterDenial(error, VENDOR_REVIEW_REPLY, scope.workspace)) {
+            this.respondSubmit.finish();
+            return;
+          }
           this.respondSubmit.fail(error, {
             form: this.respondForm,
             defaultMessage: 'errors.generic',
           });
-          if (error.statusCode === 403) this.refreshReplyAccess();
         },
       });
   }

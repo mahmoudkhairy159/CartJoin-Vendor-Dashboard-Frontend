@@ -10,19 +10,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { HttpContext } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { Subscription, catchError, of, tap } from 'rxjs';
 
-import { PermissionService } from '@core/authorization/permission.service';
-import { SessionStore } from '@core/auth/session.store';
-import { WorkspaceStore } from '@core/auth/workspace.store';
-import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
-import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -42,12 +36,16 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
 import { QUESTION_ANSWER_MAX_LENGTH, ProductQuestion } from '../../models/question.model';
 import { reviewProductLabel } from '../../models/review.model';
 import { QuestionsApiService } from '../../services/questions-api.service';
-import { ReviewsApiService } from '../../services/reviews-api.service';
+import { VENDOR_QUESTION_ANSWER, VendorFeatureAccessStore } from '../../services/vendor-feature-access.store';
 import { questionStatusLabels, questionStatusVariant } from '../question-views';
+
+interface QuestionScope {
+  workspace: string;
+  questionId: number;
+}
 
 /**
  * One question, from this vendor's point of view.
@@ -83,10 +81,7 @@ import { questionStatusLabels, questionStatusVariant } from '../question-views';
 export class QuestionDetailComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(QuestionsApiService);
-  private readonly capabilityApi = inject(ReviewsApiService);
-  private readonly session = inject(SessionStore);
-  private readonly workspace = inject(WorkspaceStore);
-  private readonly permissions = inject(PermissionService);
+  private readonly access = inject(VendorFeatureAccessStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
@@ -96,35 +91,25 @@ export class QuestionDetailComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly answerSubmit = createAsyncFormSubmit();
 
-  private readonly accessRevision = signal(0);
-  private readonly accessResult = signal<{
-    scope: string;
-    state: 'allowed' | 'denied' | 'error';
-  } | null>(null);
-  private readonly accessScope = computed(() => {
-    const admin = this.session.vendorAdmin();
-    const workspace = this.workspace.activeWorkspace();
-    const credential = this.session.credential();
-    if (
-      !admin ||
-      !workspace ||
-      !credential ||
-      this.questionId() === null ||
-      !this.permissions.has(admin.role, REVIEW_PERMISSIONS.respond)
-    ) {
-      return null;
-    }
-    return JSON.stringify([
-      admin.id,
-      workspace.tenantId,
-      credential.sessionId ?? credential.token,
-      this.questionId(),
-    ]);
+  private questionRequest?: Subscription;
+  private answerRequest?: Subscription;
+  private readonly scope = computed<QuestionScope | null>(() => {
+    const workspace = this.access.scope();
+    const questionId = this.questionId();
+    return workspace && questionId !== null ? { workspace, questionId } : null;
   });
+
+  readonly hasAnswerPermission = this.access.hasReplyPermission;
+  private readonly answerDecision = computed(() => this.access.decision(VENDOR_QUESTION_ANSWER));
   readonly answerAccess = computed(() => {
-    const scope = this.accessScope();
-    const result = this.accessResult();
-    return scope === null ? 'denied' : result?.scope === scope ? result.state : 'loading';
+    const state = this.answerDecision().state;
+    return state === 'available' ? 'allowed' : state;
+  });
+  readonly answerAccessMessage = computed(() => {
+    const decision = this.answerDecision();
+    return decision.state === 'denied'
+      ? 'questionAnswerAccess.reasons.' + decision.reason
+      : 'questionAnswerAccess.' + decision.state;
   });
   readonly answerMaxLength = QUESTION_ANSWER_MAX_LENGTH;
 
@@ -163,60 +148,35 @@ export class QuestionDetailComponent {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = numericRouteId(params.get('id'));
-      if (this.questionId() !== id) {
-        this.question.set(null);
-        this.answerForm.reset();
-      }
-      this.questionId.set(id);
-      if (id === null) {
-        this.status.set('not-found');
+      this.questionId.set(numericRouteId(params.get('id')));
+    });
+
+    effect((cleanup) => {
+      const scope = this.scope();
+      this.question.set(null);
+      this.answerSubmit.finish();
+      this.answerSubmit.setFormError(null);
+      untracked(() => this.answerForm.reset());
+      if (!scope) {
+        this.status.set(this.questionId() === null ? 'not-found' : 'loading');
         return;
       }
-      this.load(id);
-    });
-    effect((cleanup) => {
-      const scope = this.accessScope();
-      const revision = this.accessRevision();
-      const tenantId = this.workspace.activeWorkspace()?.tenantId;
-      this.accessResult.set(null);
-      if (scope === null) return;
-      const context = new HttpContext()
-        .set(SKIP_FORBIDDEN_TOAST, true)
-        .set(SKIP_GLOBAL_LOADING, true);
-      const request = untracked(() =>
-        this.capabilityApi.replyAccess({ context }).subscribe({
-          next: (response) => {
-            if (scope !== this.accessScope() || revision !== this.accessRevision()) return;
-            const decision =
-              response?.tenant_id === tenantId &&
-              response?.features?.find((item) => item.key === 'vendor.questions.answer');
-            this.accessResult.set({
-              scope,
-              state: decision ? (decision.available ? 'allowed' : 'denied') : 'error',
-            });
-          },
-          error: () => {
-            if (scope === this.accessScope() && revision === this.accessRevision()) {
-              this.accessResult.set({ scope, state: 'error' });
-            }
-          },
-        }),
-      );
-      cleanup(() => request.unsubscribe());
+
+      untracked(() => this.load(scope));
+      cleanup(() => {
+        this.questionRequest?.unsubscribe();
+        this.answerRequest?.unsubscribe();
+      });
     });
   }
 
   refreshAccess(): void {
-    this.accessResult.set(null);
-    this.accessRevision.update((value) => value + 1);
+    this.access.refresh();
   }
 
   reload(): void {
-    const id = this.questionId();
-    if (id !== null) {
-      this.load(id);
-    }
+    const scope = this.scope();
+    if (scope) this.load(scope);
   }
 
   backToList(): void {
@@ -228,8 +188,8 @@ export class QuestionDetailComponent {
   }
 
   submitAnswer(): void {
-    const id = this.questionId();
-    if (id === null || this.answerAccess() !== 'allowed') {
+    const scope = this.scope();
+    if (!scope || this.answerAccess() !== 'allowed' || this.status() !== 'ready' || this.hasAnswer()) {
       return;
     }
 
@@ -240,11 +200,12 @@ export class QuestionDetailComponent {
 
     const answer = this.answerForm.getRawValue().answer.trim();
 
-    this.api
-      .answer(id, { answer }, formWriteOptions())
+    this.answerRequest = this.api
+      .answer(scope.questionId, { answer }, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          if (this.scope() !== scope) return;
           this.answerSubmit.finish();
           this.toast.success('reviews.questions.answer.success');
           // The route answers only the new answer's id — the question is
@@ -253,7 +214,11 @@ export class QuestionDetailComponent {
           this.reload();
         },
         error: (error: ApiError) => {
-          if (error.statusCode === 403) this.refreshAccess();
+          if (this.scope() !== scope) return;
+          if (this.access.refreshAfterDenial(error, VENDOR_QUESTION_ANSWER, scope.workspace)) {
+            this.answerSubmit.finish();
+            return;
+          }
           this.answerSubmit.fail(error, {
             form: this.answerForm,
             defaultMessage: 'errors.generic',
@@ -262,14 +227,15 @@ export class QuestionDetailComponent {
       });
   }
 
-  private load(id: number): void {
+  private load(scope: QuestionScope): void {
+    this.questionRequest?.unsubscribe();
     this.status.set('loading');
 
-    this.api
-      .show(id)
+    this.questionRequest = this.api
+      .show(scope.questionId)
       .pipe(
         tap((found) => {
-          if (this.questionId() !== id) return;
+          if (this.scope() !== scope) return;
           if (!found) {
             this.status.set('not-found');
             return;
@@ -278,7 +244,7 @@ export class QuestionDetailComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          if (this.questionId() !== id) return of(undefined);
+          if (this.scope() !== scope) return of(undefined);
           if (error.statusCode === 404) {
             this.status.set('not-found');
             return of(undefined);

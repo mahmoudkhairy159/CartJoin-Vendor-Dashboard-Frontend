@@ -44,7 +44,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
       const mapped = mapHttpError(error);
 
       // 403 and 404 are surfaced, never signed out on (FR-016).
-      if (mapped.statusCode === 403 && !request.context.get(SKIP_FORBIDDEN_TOAST)) {
+      if (mapped.statusCode === 403 && !mapped.featureDenial && !request.context.get(SKIP_FORBIDDEN_TOAST)) {
         notifyForbidden(injector);
       }
 
@@ -87,12 +87,24 @@ export function mapHttpError(error: unknown): ApiError {
   const message =
     readString(body['message']) ?? (error.status === 0 ? 'errors.offline' : 'errors.generic');
   const retryAfter = readRetryAfter(error);
-  const errors = readErrors(body['errors']);
+  const parsedErrors = readErrors(body['errors']);
+  const code = parsedErrors?.['code']?.[0];
+  const scopedReason =
+    code === 'capacity_exceeded' || code === 'platform_capacity_exceeded'
+      ? 'workspaceActions.capacity'
+      : code === 'service_restricted' || code === 'marketplace_required'
+        ? 'workspaceActions.unavailable'
+        : undefined;
+  const errors = scopedReason ? undefined : parsedErrors;
+  const data = isRecord(body['data']) ? body['data'] : {};
+  const feature = readString(data['feature']);
+  const reason = readString(data['reason']);
 
   return {
     statusCode: error.status || readNumber(body['statusCode']) || 0,
-    message,
+    message: scopedReason ?? message,
     ...(errors ? { errors } : {}),
+    ...(error.status === 403 && feature && reason ? { featureDenial: { feature, reason } } : {}),
     ...(retryAfter !== undefined ? { retryAfter } : {}),
     ...(blob ? { blob } : {}),
   };

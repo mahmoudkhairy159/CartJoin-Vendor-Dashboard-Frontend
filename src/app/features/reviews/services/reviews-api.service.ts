@@ -67,7 +67,7 @@ export class ReviewsApiService {
     return this.api.get<Review>(`${this.resourcePath}/${id}`);
   }
 
-  replyAccess(options: ReviewWriteOptions): Observable<WorkspaceFeatureAccess | undefined> {
+  featureAccess(options: ReviewWriteOptions): Observable<WorkspaceFeatureAccess | undefined> {
     return this.api.get<WorkspaceFeatureAccess>('feature-access', options);
   }
 
