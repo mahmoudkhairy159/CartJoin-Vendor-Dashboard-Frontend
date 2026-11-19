@@ -1,3 +1,4 @@
+import { VENDOR_FLASH_SALES_SHOW } from '@features/flash-sales/vendor-flash-sales.permissions';
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
@@ -120,6 +121,12 @@ export const routes: Routes = [
           title: 'operations.title',
           breadcrumb: 'operations.title',
         },
+      },
+      {
+        path: 'flash-sales',
+        canMatch: [permissionGuard],
+        loadComponent: () => import('@features/flash-sales/vendor-flash-sales.component').then((feature) => feature.VendorFlashSalesComponent),
+        data: { permission: VENDOR_FLASH_SALES_SHOW, title: 'nav.flashSales', breadcrumb: 'nav.flashSales' },
       },
       {
         path: 'products',

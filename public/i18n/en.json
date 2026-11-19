@@ -4033,5 +4033,36 @@
       "unknown": "Source evidence is incomplete or unavailable; no raw internal reason is displayed."
     },
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available."
+  },
+  "vendorFlash": {
+    "loading": "Loading campaigns…",
+    "empty": "No campaigns in this workspace.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "terms": "Offer price {{price}} · reserved stock {{stock}} · maximum discount {{markdown}} per unit",
+    "withdraw": "Withdraw proposal",
+    "revise": "Revise proposal",
+    "propose": "Propose an offer",
+    "funding": "You cover the discount up to the amount you approve per unit.",
+    "variant": "Product option ID",
+    "price": "Offer price",
+    "stock": "Allocation",
+    "buyerLimit": "Units per customer",
+    "markdown": "Maximum discount per unit",
+    "stacking": "Allow other eligible discounts",
+    "submit": "Submit for approval",
+    "clear": "Clear changes",
+    "report": "View campaign results",
+    "reportRow": "Product option #{{variant}} · held {{held}} · paid {{paid}} · cash on delivery accepted {{cod}} · available {{available}}",
+    "reportTotal": "Currency #{{currency}} · offer revenue {{sales}} · discount cost {{cost}}",
+    "saved": "Proposal submitted.",
+    "phases": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "active": "Live",
+      "ended": "Ended",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    }
   }
 }

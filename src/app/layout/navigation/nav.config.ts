@@ -1,3 +1,4 @@
+import { VENDOR_FLASH_SALES_SHOW } from '@features/flash-sales/vendor-flash-sales.permissions';
 import { NavItem } from '@core/models/nav-item.model';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { CORE_CONFIG_PAGE_PERMISSIONS } from '@features/core-config/core-config.permissions';
@@ -118,6 +119,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-folder-3-line',
         route: '/categories',
         permission: CATALOG_REFERENCE_PERMISSION_KEYS[1],
+      },
+      {
+        label: 'nav.flashSales',
+        icon: 'ri-flashlight-line',
+        route: '/flash-sales',
+        permission: VENDOR_FLASH_SALES_SHOW,
       },
       {
         label: 'nav.inventory',
