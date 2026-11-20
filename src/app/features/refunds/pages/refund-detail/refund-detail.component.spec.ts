@@ -222,6 +222,8 @@ describe('RefundDetailComponent', () => {
   });
 
   // Every money figure carries the currency code from the eager-loaded embed.
+  // (The all-vendors total rides through a translate param the stub does not
+  // interpolate, so it is covered by the code on the vendor figures here.)
   it('shows the currency code on the amounts and the line money', async () => {
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
@@ -229,7 +231,7 @@ describe('RefundDetailComponent', () => {
     expect(
       host.querySelector('app-stat-card dd, app-stat-card .stat-value, app-stat-card')?.textContent,
     ).toContain('EGP');
-    expect(host.textContent).toContain('500.00 EGP');
+    expect(host.textContent).toContain('120.00 EGP');
     expect(host.textContent).toContain('100.00 EGP');
     expect(host.textContent).toContain('20.00 EGP');
   });

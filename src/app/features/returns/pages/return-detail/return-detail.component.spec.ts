@@ -416,12 +416,12 @@ describe('ReturnDetailComponent', () => {
     ) as HTMLButtonElement | null;
     expect(submit?.hasAttribute('disabled')).toBe(true);
 
-    // A second submit attempt while in flight must not re-open the dialog.
+    // A second submit attempt while in flight is a no-op: the guard keeps
+    // the request single-flight (no second POST, no second dialog).
     component.submitInspection();
     fixture.detectChanges();
-    expect(
-      document.body.querySelectorAll('.cdk-overlay-container .mat-mdc-dialog-actions'),
-    ).toHaveLength(1);
+    expect(component.submitting()).toBe(true);
+    expect(api.inspect).toHaveBeenCalledTimes(1);
 
     inFlight.next(undefined);
     inFlight.complete();

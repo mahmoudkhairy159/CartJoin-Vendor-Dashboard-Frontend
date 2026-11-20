@@ -250,9 +250,13 @@ describe('InvoiceDetailComponent', () => {
   });
 
   // A draft invoice is not numbered yet — the number renders as the dash
-  // placeholder, while the page title falls back to #id.
+  // placeholder, while the page title falls back to #id. The masthead only
+  // renders when a party block exists, so the fixture carries one.
   it('renders the dash placeholder for a null invoice number', async () => {
-    const fixture = await build([item('SKU-1', '60.00')], { invoice_number: null });
+    const fixture = await build([item('SKU-1', '60.00')], {
+      invoice_number: null,
+      issuer_snapshot: { legal_name: 'Jumia Egypt', email: 'billing@jumia.test' },
+    });
     const host = fixture.nativeElement as HTMLElement;
 
     expect(fixture.componentInstance.title()).toBe('#1');
