@@ -101,7 +101,7 @@ describe('InvoiceDetailComponent', () => {
           { provide: PermissionService, useValue: { has: () => true } },
           { provide: SessionStore, useValue: { vendorAdmin: () => ({ role: null }) } },
           { provide: InvoicesApiService, useValue: { show } },
-          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map()) } },
+          { provide: CurrencyLookupService, useValue: { code: () => of(null) } },
           {
             provide: ActivatedRoute,
             useValue: {

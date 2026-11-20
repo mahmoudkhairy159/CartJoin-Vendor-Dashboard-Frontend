@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { AuthService } from '@core/auth/auth.service';
-import { Workspace, WorkspaceStore } from '@core/auth/workspace.store';
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { ToastService } from '@core/notifications/toast.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';

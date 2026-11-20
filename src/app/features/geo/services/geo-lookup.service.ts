@@ -54,12 +54,13 @@ export class GeoLookupService {
 
   option(level: 'country' | 'state' | 'city', id: number): Observable<DropdownOption | undefined> {
     const api = { country: this.countriesApi, state: this.statesApi, city: this.citiesApi }[level];
+    const load = (): Observable<DropdownOption | undefined> => api.show(id);
     return this.cache.read({
       domain: 'geography',
       scope: this.reference.scope(),
       locale: this.reference.locale(),
       params: { level, id },
-    }, () => api.show(id)).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
+    }, load).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
   }
 
   /**
@@ -88,10 +89,6 @@ export class GeoLookupService {
       return api.dropdown(query);
     }
 
-    // `per_page` belongs in the key: a caller asking for a wider page than the
-    // one already cached must not be handed the narrower answer. Resolving a
-    // stored id to its label does exactly that, and silently receiving the
-    // cached 100 rows is why a country outside them rendered as a bare id.
     return this.cache.read({
       domain: 'geography',
       scope: this.reference.scope(),

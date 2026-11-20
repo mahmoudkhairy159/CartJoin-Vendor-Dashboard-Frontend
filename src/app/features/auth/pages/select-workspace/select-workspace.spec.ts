@@ -53,7 +53,9 @@ describe('SelectWorkspaceComponent', () => {
     render([]);
 
     expect(host().querySelector('app-loading-block')).not.toBeNull();
-    expect(host().querySelector('.app-loading-block')?.getAttribute('role')).toBe('status');
+    expect(host().querySelector('app-loading-block [role="status"]')?.textContent).toContain(
+      'auth.selectWorkspace.loading',
+    );
     expect(host().querySelector('mat-spinner')).toBeNull();
     expect(host().querySelector('app-empty-state')).toBeNull();
   });
