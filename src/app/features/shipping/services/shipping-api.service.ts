@@ -75,7 +75,7 @@ export class ShippingApiService {
    */
   create(
     payload: CreateShipmentPayload,
-    options: ShipmentWriteOptions = {},
+    options: ShipmentWriteOptions & { headers?: Record<string, string> } = {},
   ): Observable<Shipment | undefined> {
     return this.api.post<Shipment>(this.resourcePath, payload, options);
   }

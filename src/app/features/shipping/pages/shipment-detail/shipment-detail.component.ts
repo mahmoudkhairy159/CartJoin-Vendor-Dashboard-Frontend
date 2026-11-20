@@ -24,7 +24,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { ShipmentStatus, ShipmentStatusValues } from '@domain/enums/shipment-status';
+import { ShipmentStatus } from '@domain/enums/shipment-status';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
@@ -102,23 +102,6 @@ export class ShipmentDetailComponent {
 
   readonly permissionsMap = SHIPPING_PERMISSIONS;
   readonly labelPermissionsMap = SHIPPING_LABEL_PERMISSIONS;
-  /**
-   * Every `ShipmentStatus`, deliberately.
-   *
-   * There is **no transition graph to constrain these to**: unlike Order,
-   * `Modules/Shipping` ships no transition map at all —
-   * `ShipmentService::addEvent()/addEventForVendor()` assign
-   * `$shipment->status = $data['status']` unconditionally, and
-   * `AddShipmentEventRequest` validates only `Rule::in(ShipmentStatus::values())`.
-   * A shipment in a terminal state therefore accepts any status the backend
-   * knows; narrowing the list here would invent a client-only rule and block
-   * legitimate corrections (a delivered parcel later coming back as
-   * `RETURNED`, a mis-scanned `DISPATCHED` being walked back).
-   *
-   * A signal so the list stays a stable class member for AOT.
-   */
-  readonly statusOptions = signal<readonly ShipmentStatus[]>(ShipmentStatusValues);
-
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly shipment = signal<Shipment | null>(null);
@@ -134,7 +117,14 @@ export class ShipmentDetailComponent {
   readonly canUpdateTracking = computed(() =>
     this.permissions.has(this.session.vendorAdmin()?.role, SHIPPING_PERMISSIONS.tracking),
   );
+  readonly statusOptions = computed(() => {
+    const record = this.shipment();
+    return record && !record.is_voided
+      ? [...new Set([record.status, ...(record.manual_status_options ?? [])])]
+      : [];
+  });
   readonly canAddEvent = computed(() =>
+    this.statusOptions().length > 0 &&
     this.permissions.has(this.session.vendorAdmin()?.role, SHIPPING_PERMISSIONS.events),
   );
 
@@ -255,7 +245,7 @@ export class ShipmentDetailComponent {
       return;
     }
 
-    if (this.eventForm.invalid) {
+    if (this.eventForm.invalid || !this.statusOptions().some((option) => option === this.eventForm.controls.status.value)) {
       this.eventForm.markAllAsTouched();
       this.eventError.set('validation.summary');
       return;

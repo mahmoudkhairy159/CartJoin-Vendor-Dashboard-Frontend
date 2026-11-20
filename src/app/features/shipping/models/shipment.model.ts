@@ -7,6 +7,8 @@ import { ShipmentStatus } from '@domain/enums/shipment-status';
  * deleted once written.
  */
 export interface ShipmentEvent {
+  is_verified?: boolean;
+  is_test?: boolean;
   id: number;
   shipment_id: number;
   tenant_id: number;
@@ -38,7 +40,23 @@ export interface ShipmentMethodSummary {
  * `events` and `order`/`shipping_method` are only present when the backend
  * eager-loads them (`show`, not `index`).
  */
+export interface ShipmentDeliveryException {
+  id: number;
+  state: string;
+  attempt_count: number;
+  occurred_at: string;
+  acknowledged_at?: string | null;
+  reason_code?: string | null;
+  carrier_state?: number | null;
+}
+
 export interface Shipment {
+  verified_status?: ShipmentStatus | null;
+  verified_status_at?: string | null;
+  manual_status_options?: ShipmentStatus[];
+  delivery_exception?: ShipmentDeliveryException | null;
+  delivery_exception_actions?: ('report_attempt' | 'acknowledge')[];
+  is_voided?: number | boolean;
   id: number;
   order_id: number;
   status: ShipmentStatus;

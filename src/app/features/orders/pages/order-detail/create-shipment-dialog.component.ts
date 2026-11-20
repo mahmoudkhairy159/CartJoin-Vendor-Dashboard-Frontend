@@ -60,6 +60,8 @@ export class CreateShipmentDialogComponent {
   readonly data = inject<CreateShipmentDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<CreateShipmentDialogComponent, boolean>);
 
+  private request?: { fingerprint: string; key: string };
+
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
@@ -88,8 +90,13 @@ export class CreateShipmentDialogComponent {
       tracking_url: raw.tracking_url.trim() || null,
     };
 
+    const fingerprint = JSON.stringify(payload);
+    if (this.request?.fingerprint !== fingerprint) {
+      this.request = { fingerprint, key: crypto.randomUUID() };
+    }
+
     this.api
-      .create(payload, formWriteOptions())
+      .create(payload, { ...formWriteOptions(), headers: { 'Idempotency-Key': this.request.key } })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
