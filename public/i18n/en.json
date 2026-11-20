@@ -185,14 +185,8 @@
     }
   },
   "appearance": {
-    "cardBorder": "Card borders",
-    "cardRounded": "Rounded cards",
-    "headerDark": "Dark header",
     "languageArabic": "العربية",
     "languageEnglish": "English",
-    "sidebarDark": "Dark sidebar",
-    "sidebarHidden": "Hide sidebar",
-    "sidebarRight": "Sidebar on the opposite side",
     "useDark": "Use dark appearance",
     "useLight": "Use light appearance"
   },
@@ -359,7 +353,6 @@
   },
   "nav": {
     "account": "Account",
-    "appearance": "Appearance settings",
     "brand": "CartJoin Store",
     "dashboard": "Dashboard",
     "branches": "Branches",
@@ -967,7 +960,6 @@
     "refresh": "Refresh",
     "retryAll": "Reload the dashboard",
     "header": {
-      "welcome": "Overview",
       "greeting": "Overview",
       "generatedAt": "{{period}} · updated {{timestamp}}",
       "scopedTo": "Workspace: {{workspace}}"

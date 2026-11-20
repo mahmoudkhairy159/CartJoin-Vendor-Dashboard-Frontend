@@ -185,14 +185,8 @@
     }
   },
   "appearance": {
-    "cardBorder": "حدود البطاقات",
-    "cardRounded": "بطاقات مستديرة",
-    "headerDark": "رأس داكن",
     "languageArabic": "العربية",
     "languageEnglish": "English",
-    "sidebarDark": "شريط جانبي داكن",
-    "sidebarHidden": "إخفاء الشريط الجانبي",
-    "sidebarRight": "الشريط الجانبي في الجهة المقابلة",
     "useDark": "استخدام المظهر الداكن",
     "useLight": "استخدام المظهر الفاتح"
   },
@@ -359,7 +353,6 @@
   },
   "nav": {
     "account": "الحساب",
-    "appearance": "إعدادات المظهر",
     "brand": "متجر كارت جوين",
     "dashboard": "لوحة التحكم",
     "branches": "الفروع",
@@ -967,7 +960,6 @@
     "refresh": "تحديث",
     "retryAll": "إعادة تحميل لوحة التحكم",
     "header": {
-      "welcome": "نظرة عامة",
       "greeting": "نظرة عامة",
       "generatedAt": "{{period}} · آخر تحديث {{timestamp}}",
       "scopedTo": "مساحة العمل: {{workspace}}"

@@ -252,7 +252,7 @@
                             }
                             &:hover, &.active {
                                 background-color: var(--appAccentFillColor);
-                                color: var(--whiteColor);
+                                color: var(--cj-on-accent);
 
                                 .badge {
                                     background: var(--cj-surface);
@@ -522,290 +522,6 @@
             }
         }
     }
-    &.hide-sidebar {
-        width: 60px;
-
-        .logo {
-            padding: {
-                inline-start: 12px;
-                inline-end: 12px;
-            };
-            a {
-                .logo-text {
-                    display: none;
-                }
-            }
-        }
-        .sidebar-inner {
-            padding: {
-                top: 80px;
-                inline-start: 12px;
-                inline-end: 12px;
-            };
-        }
-        .sidebar-menu {
-            .sub-title {
-                display: none;
-            }
-        }
-        .mat-accordion {
-            .mat-expansion-panel {
-                margin: {
-                    top: 3px;
-                    bottom: 3px;
-                };
-                .mat-expansion-panel-header {
-                    padding: 0;
-                    width: 36px;
-                    height: 36px;
-
-                    i {
-                        inset-inline-start: 0;
-                        inset-inline-end: 0;
-                        text-align: center;
-                    }
-                    .title {
-                        display: none;
-                    }
-                    .mat-expansion-indicator {
-                        display: none;
-                    }
-                    .badge {
-                        display: none;
-                    }
-                }
-                .mat-expansion-panel-content {
-                    display: none;
-                }
-            }
-            .sidebar-menu-link {
-                padding: 0;
-                width: 36px;
-                height: 36px;
-
-                i {
-                    inset-inline-start: 0;
-                    inset-inline-end: 0;
-                    text-align: center;
-                }
-                .title {
-                    display: none;
-                }
-            }
-        }
-        .burger-menu {
-            opacity: 0;
-            visibility: hidden;
-        }
-        &:hover,
-        &:focus-within {
-            width: 260px;
-
-            .logo {
-                padding: {
-                    inline-start: 16px;
-                    inline-end: 16px;
-                };
-                a {
-                    .logo-text {
-                        display: inline-block;
-                    }
-                }
-            }
-            .sidebar-inner {
-                padding: {
-                    top: 100px;
-                    inline-start: 16px;
-                    inline-end: 16px;
-                };
-            }
-            .sidebar-menu {
-                .sub-title {
-                    display: block;
-                }
-            }
-            .mat-accordion {
-                .mat-expansion-panel {
-                    margin: {
-                        top: 0;
-                        bottom: 0;
-                    };
-                    .mat-expansion-panel-header {
-                        width: auto;
-                        height: auto;
-                        padding: {
-                            bottom: 14px;
-                            inline-end: 60px;
-                            inline-start: 37px;
-                            top: 14px;
-                        };
-                        i {
-                            inset-inline-start: 15px;
-                            inset-inline-end: auto;
-                            text-align: unset;
-                        }
-                        .title {
-                            display: block;
-                        }
-                        .mat-expansion-indicator {
-                            display: inline-block;
-                        }
-                        .badge {
-                            display: inline-block;
-                        }
-                    }
-                    .mat-expansion-panel-content {
-                        display: block;
-                    }
-                }
-                .sidebar-menu-link {
-                    width: auto;
-                    height: auto;
-                    padding: {
-                        bottom: 14px;
-                        inline-end: 60px;
-                        inline-start: 37px;
-                        top: 14px;
-                    };
-                    i {
-                        inset-inline-start: 15px;
-                        inset-inline-end: auto;
-                        text-align: unset;
-                    }
-                    .title {
-                        display: block;
-                    }
-                }
-            }
-        }
-    }
-    &.dark-sidebar {
-        color: var(--whiteColor);
-        
-        .logo {
-            a {
-                color: var(--whiteColor);
-            }
-            &.bg-white {
-                background-color: var(--cj-surface) !important;
-            }
-        }
-        .burger-menu {
-            span {
-                background: var(--cj-surface);
-            }
-        }
-        .sidebar-menu {
-            .sub-title {
-                &::before {
-                    background: var(--cj-control);
-                }
-            }
-        }
-        .mat-accordion {
-            .mat-expansion-panel {
-                color: var(--whiteColor);
-    
-                .mat-expansion-panel-header {
-                    color: var(--whiteColor);
-                    
-                    .mat-content {
-                        .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
-                            color: var(--whiteColor);
-                        }
-                    }
-                    &.mat-expanded {
-                        background-color: var(--cj-elevated);
-                    }
-                    .mat-expansion-indicator {
-                        svg {
-                            fill: rgba(255, 255, 255, 0.54);
-                        }
-                    }
-                    &:hover {
-                        background-color: var(--cj-elevated);
-                    }
-                }
-                .mat-expansion-panel-body {
-                    .sidebar-sub-menu {
-                        .sidemenu-item {
-                            .sidemenu-link {
-                                color: var(--whiteColor);
-                                
-                                &::after {
-                                    background-color: var(--cj-control);
-                                }
-                                &:hover, &.active {
-                                    background-color: var(--appAccentFillColor);
-                                    color: var(--whiteColor);
-    
-                                    &::after {
-                                        background-color: var(--cj-surface);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .mat-expansion-panel-header {
-                        &::after {
-                            background-color: var(--cj-control);
-                        }
-                        .mat-content {
-                            .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
-                                color: var(--whiteColor);
-                            }
-                        }
-                        &:hover {
-                            background-color: var(--appHoverSurfaceColor) !important;
-                            color: var(--whiteColor);
-    
-                            .mat-content {
-                                .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
-                                    color: var(--whiteColor);
-                                }
-                            }
-                            &::after {
-                                background-color: var(--cj-surface);
-                            }
-                            .mat-expansion-indicator {
-                                svg {
-                                    fill: var(--whiteColor);
-                                }
-                            }
-                        }
-                    }
-                }
-                &:has(> .mat-expansion-panel-content-wrapper > .mat-expansion-panel-content > .mat-expansion-panel-body > .sidebar-sub-menu > .sidemenu-item > .sidemenu-link.active) {
-                    .mat-expansion-panel-header {
-                        background-color: var(--cj-elevated);
-                    }
-                }
-            }
-            .sidebar-menu-link {
-                color: var(--whiteColor);
-                
-                &:hover, &.active {
-                    background-color: var(--cj-elevated);
-                }
-            }
-        }
-        .gray-color {
-            color: var(--cj-muted) !important;
-        }
-        &.bg-white {
-            background-color: var(--cj-surface) !important;
-        }
-        &.card-borderd-theme {
-            .sidebar-area {
-                box-shadow: var(--borderWhiteBoxShadow) !important;
-            }
-        }
-    }
-    &.right-sidebar {
-        border-radius: var(--appRadiusCard) 0 0 var(--appRadiusCard);
-        inset-inline-start: auto;
-        inset-inline-end: 0;
-    }
     .ng-scroll-viewport > .ng-scroll-content, .ng-scrollbar-external-viewport .ng-scroll-viewport>.ng-scroll-content {
         padding-inline-end: 0 !important;
     }
@@ -866,7 +582,7 @@
                                 }
                                 &:hover, &.active {
                                     background-color: var(--appAccentFillColor);
-                                    color: var(--whiteColor);
+                                    color: var(--cj-on-accent);
     
                                     &::after {
                                         background-color: var(--cj-surface);
@@ -919,38 +635,14 @@
             }
         }
     }
-    &.card-borderd-theme {
-        .sidebar-area {
-            box-shadow: var(--borderWhiteBoxShadow) !important;
-        }
-    }
 }
 
-// Borderd Card Theme
-.card-borderd-theme {
-    .sidebar-area {
-        box-shadow: var(--borderBoxShadow) !important;
-    }
-}
 
-// Borderd Card Theme
-.card-borderd-theme {
-    .sidebar-area {
-        box-shadow: var(--borderBoxShadow) !important;
-    }
-}
 
-// Border Radius Card Theme
-.card-border-radius {
-    .sidebar-area {
-        border-radius: 0 !important;
-    }
-}
 
-// RTL CSS
-// Layout mirrors via logical properties; only the expansion chevron glyph
-// needs an explicit RTL rotation.
-.rtl-enabled {
+// RTL: layout mirrors via logical properties; only the expansion chevron
+// glyph needs an explicit RTL rotation.
+[dir='rtl'] {
     .sidebar-area {
         .mat-accordion {
             .mat-expansion-panel {
@@ -1241,15 +933,6 @@
                 }
             }
         }
-        &.right-sidebar {
-            inset-inline-end: -100%;
-            inset-inline-start: auto;
-
-            &.active {
-                inset-inline-start: auto;
-                inset-inline-end: 0;
-            }
-        }
     }
 
 }
@@ -1355,15 +1038,6 @@
                 }
             }
         }
-        &.right-sidebar {
-            inset-inline-start: auto;
-            inset-inline-end: -100%;
-
-            &.active {
-                inset-inline-start: auto;
-                inset-inline-end: 0;
-            }
-        }
     }
 
 }
@@ -1466,15 +1140,6 @@
                 }
             }
         }
-        &.right-sidebar {
-            inset-inline-start: auto;
-            inset-inline-end: -100%;
-
-            &.active {
-                inset-inline-start: auto;
-                inset-inline-end: 0;
-            }
-        }
     }
 
 }
@@ -1491,16 +1156,6 @@
             &:hover,
             &:focus-within {
                 width: 240px;
-            }
-        }
-        &.hide-sidebar {
-            &.active {
-                width: 60px;
-                
-                &:hover,
-                &:focus-within {
-                    width: 240px;
-                }
             }
         }
     }
@@ -1594,51 +1249,6 @@
             }
         }
         &.active {
-            width: 60px;
-    
-            &:hover,
-            &:focus-within {
-                width: 300px;
-    
-                .logo {
-                    padding: {
-                        inline-start: 24px;
-                        inline-end: 24px;
-                    };
-                }
-                .sidebar-inner {
-                    padding: {
-                        inline-start: 24px;
-                        inline-end: 24px;
-                    };
-                }
-                .mat-accordion {
-                    .mat-expansion-panel {
-                        .mat-expansion-panel-header {
-                            padding: {
-                                inline-end: 75px;
-                                inline-start: 45px;
-                            };
-                            i {
-                                inset-inline-start: 20px;
-                                inset-inline-end: auto;
-                            }
-                        }
-                    }
-                    .sidebar-menu-link {
-                        padding: {
-                            inline-end: 75px;
-                            inline-start: 45px;
-                        };
-                        i {
-                            inset-inline-start: 20px;
-                            inset-inline-end: auto;
-                        }
-                    }
-                }
-            }
-        }
-        &.hide-sidebar {
             width: 60px;
     
             &:hover,
@@ -1817,8 +1427,7 @@
     }
   }
   @media (min-width: 1200px) {
-    &.active:not(:hover):not(:focus-within),
-    &.hide-sidebar:not(:hover):not(:focus-within) {
+    &.active:not(:hover):not(:focus-within) {
       .sidebar-menu .mat-accordion .sidebar-menu-link,
       .sidebar-menu .mat-accordion .mat-expansion-panel-header {
         padding-inline: 0 !important;

@@ -24,7 +24,7 @@ export type StatusChipVariant =
     @if (icon(); as iconClass) {
       <i [class]="iconClass" aria-hidden="true"></i>
     }
-    <span class="app-status-chip__label">{{ label() }}</span>
+    <span class="app-status-chip__label" [attr.title]="label()">{{ label() }}</span>
   </span>`,
   styles: `
     :host {
@@ -120,8 +120,17 @@ export class StatusChipComponent {
   });
 
   label(): string {
-    return this.displayLabel() ?? this.labelMap()[this.value()] ?? String(this.value());
+    return this.displayLabel() ?? this.labelMap()[this.value()] ?? humanize(this.value());
   }
+}
+
+/**
+ * A status the catalogue does not know yet (a newer backend) still reads as
+ * words, not a machine key: `awaiting_pickup` → "Awaiting pickup".
+ */
+function humanize(value: string | number): string {
+  const text = String(value).replace(/[_-]+/g, ' ').trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
 }
 
 function derivedVariant(value: string | number): StatusChipVariant {

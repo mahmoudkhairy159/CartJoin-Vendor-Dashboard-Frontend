@@ -30,11 +30,15 @@ import {
   lastClosedDay,
   dayQuery,
 } from './funnel.model';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ScrollCueDirective } from '@shared/components/data-table/scroll-cue.directive';
 
 @Component({
   selector: 'app-shopping-funnel',
   standalone: true,
   imports: [
+    ScrollCueDirective,
+    LoadingBlockComponent,
     DatePipe,
     FormsModule,
     TranslatePipe,

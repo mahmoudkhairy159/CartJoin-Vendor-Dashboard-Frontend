@@ -25,6 +25,8 @@ import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 
+import { ScrollCueDirective } from './scroll-cue.directive';
+
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { Paginated } from '@core/models/paginated.model';
@@ -97,6 +99,7 @@ export class DataTableActionsDirective {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
+    ScrollCueDirective,
     EntityLinkComponent,
     MatCardModule,
     MatSortModule,
@@ -128,7 +131,11 @@ export class DataTableActionsDirective {}
     }
 
     <ng-template #tableChrome>
-      <div class="mat-elevation-z8 tagus-mat-table" [class.tagus-mat-table--compact]="compact()">
+      <div
+        class="mat-elevation-z8 tagus-mat-table"
+        appScrollCue
+        [class.tagus-mat-table--compact]="compact()"
+      >
         <table
           mat-table
           matSort
@@ -277,6 +284,7 @@ export class DataTableActionsDirective {}
       max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
     }
 
     .tagus-mat-table--compact th,

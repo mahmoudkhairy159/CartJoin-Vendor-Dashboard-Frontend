@@ -155,6 +155,18 @@
     min-block-size: var(--cj-size-control);
     padding-block: var(--appSpace2);
   }
+  /* Loading rows: a skeleton fills the option at full strength — the
+     disabled-option fade would wash it out. */
+  .entity-select__loading,
+  .location-picker-dialog__loading {
+    opacity: 1;
+    .mdc-list-item__primary-text {
+      inline-size: 100%;
+    }
+    app-skeleton {
+      display: block;
+    }
+  }
   .inventory-variant-option {
     white-space: normal;
     overflow-wrap: anywhere;
@@ -392,7 +404,7 @@ body.dark-theme {
 body.dark-theme {
   .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
     &[aria-checked='true'] {
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
       background-color: var(--appAccentFillColor);
 
       i {
@@ -554,7 +566,7 @@ body.dark-theme {
  * pickers. Beat both LTR and RTL rules (0,2,1) so the icon stays centered.
  */
 .tagus-form-group .app-dialog__drop i,
-.rtl-enabled .tagus-form-group .app-dialog__drop i {
+[dir='rtl'] .tagus-form-group .app-dialog__drop i {
   position: static;
   inset: auto;
   top: auto;

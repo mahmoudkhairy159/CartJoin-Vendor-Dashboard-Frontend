@@ -7,7 +7,7 @@
   margin: 0 0 12px;
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily);
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -65,7 +65,7 @@
   flex-shrink: 0;
   margin-inline-start: auto;
   color: var(--appMutedColor);
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
 }
 
 /* No RTL transform here: styles/_rtl.scss already swaps this glyph under

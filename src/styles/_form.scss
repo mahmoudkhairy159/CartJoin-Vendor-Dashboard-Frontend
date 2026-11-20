@@ -227,7 +227,6 @@ select.input-control {
     }
 }
 
-.rtl-enabled select.input-control,
 [dir='rtl'] select.input-control {
     background-position: left 14px center;
     padding-inline-end: 16px;
@@ -507,7 +506,7 @@ mat-select.input-control {
                 &:not(.mat-calendar-body-comparison-identical) {
                     background-color: var(--appAccentFillColor) !important;
                     border-color: var(--heraBlueColor) !important;
-                    color: var(--whiteColor) !important;
+                    color: var(--cj-on-accent) !important;
                 }
             }
         }
@@ -559,7 +558,7 @@ mat-select.input-control {
             height: 50px;
             margin-top: 0;
             border-radius: var(--cj-radius-full);
-            color: var(--whiteColor);
+            color: var(--cj-on-accent);
             background-color: var(--appAccentFillColor);
 
             i {
@@ -581,89 +580,6 @@ mat-select.input-control {
             margin-top: 0;
             height: 50px;
             inset-inline-end: 0;
-        }
-    }
-}
-.tagus-wizard {
-    .mat-horizontal-content-container {
-        padding: 0;
-    }
-    .mat-horizontal-stepper-header-container {
-        margin-bottom: 20px;
-    }
-    .mat-horizontal-stepper-header {
-        height: auto;
-        padding: 0;
-
-        .mat-step-icon {
-            background-color: var(--cj-accent-soft);
-            color: var(--heraBlueColor);
-            margin-inline-end: 0;
-            height: 45px;
-            width: 45px;
-            font: {
-                size: var(--cj-text-xl);
-                weight: 500;
-            };
-        }
-    }
-    .mat-step-icon-content {
-        line-height: 1;
-    }
-    .mat-step-text-label {
-        margin-inline-start: 16px;
-        padding-inline-end: 16px;
-        background: var(--cj-surface);
-        font: {
-            size: var(--fontSize);
-            weight: 500;
-        };
-    }
-    .mat-step-header {
-        &.cdk-keyboard-focused, &.cdk-program-focused, &:hover:not([aria-disabled]), &:hover[aria-disabled=false] {
-            background-color: transparent;
-        }
-        .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
-            background-color: var(--appAccentFillColor);
-            color: var(--whiteColor);
-        }
-    }
-    &.mat-stepper-vertical {
-        .mat-step-header {
-            .mat-step-header-ripple {
-                display: none;
-            }
-        }
-        .mat-step-text-label {
-            margin-inline-start: 0;
-            padding-inline-end: 0;
-        }
-        .mat-vertical-stepper-header {
-            height: auto;
-            padding: 20px 0;
-        }
-        .mat-vertical-content {
-            padding-block: 0;
-            padding-inline: 24px 0;
-        }
-        .mat-step-icon {
-            background-color: var(--cj-accent-soft);
-            color: var(--heraBlueColor);
-            height: 45px;
-            width: 45px;
-            font: {
-                size: var(--cj-text-xl);
-                weight: 500;
-            };
-        }
-        .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
-            background-color: var(--appAccentFillColor);
-            color: var(--whiteColor);
-        }
-        .mat-stepper-vertical-line {
-            &::before {
-                inset-inline-start: -14px;
-            }
         }
     }
 }
@@ -763,24 +679,6 @@ mat-select.input-control {
             }
         }
     }
-    .tagus-wizard {
-        &.mat-stepper-horizontal, &.mat-stepper-vertical {
-            background-color: var(--cj-surface);
-        }
-        .mat-horizontal-stepper-header {
-            .mat-step-icon {
-                background-color: var(--cj-elevated);
-            }
-        }
-        .mat-step-text-label {
-            background: var(--cj-surface);
-        }
-        &.mat-stepper-vertical {
-            .mat-step-icon {
-                background-color: var(--cj-elevated);
-            }
-        }
-    }
     .tagus-form {
         .mat-mdc-checkbox {
             .mdc-checkbox {
@@ -812,25 +710,15 @@ mat-select.input-control {
     }
 }
 
-// RTL CSS — layout mirrors via logical properties. These two survive because
-// they override Material-internal physical margins that have no LTR base here.
-.rtl-enabled {
+// RTL — layout mirrors via logical properties. This survives because it
+// overrides a Material-internal physical margin that has no LTR base here.
+[dir='rtl'] {
     .tagus-form-group {
         .mat-mdc-icon-button {
             &.mat-mdc-button-base {
                 margin: {
                     right: 0;
                     left: 0;
-                };
-            }
-        }
-    }
-    .tagus-wizard {
-        .mat-vertical-stepper-header {
-            .mat-step-icon {
-                margin: {
-                    right: 0;
-                    left: 12px;
                 };
             }
         }
@@ -957,7 +845,7 @@ body.dark-theme {
 //     inset-inline-start:-38px` (mirrors itself in RTL). Our picker
 //     icon is a suffix that lives *inside* the field, so it must opt out —
 //     inheriting that threw it outside the rounded border.
-//  2. `.rtl-enabled .tagus-form-group .mat-mdc-form-field-icon-suffix
+//  2. `[dir='rtl'] .tagus-form-group .mat-mdc-form-field-icon-suffix
 //     .mat-mdc-button-base` zeroes the suffix button's margins, which left the
 //     icon flush against the border. That selector is four classes deep, so
 //     the override below has to be deeper still — component styles cannot win
@@ -994,8 +882,8 @@ body.dark-theme {
 
 .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
 .tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-.rtl-enabled .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-.rtl-enabled .tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
+[dir='rtl'] .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
+[dir='rtl'] .tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
   margin-inline-end: 8px;
 }
 

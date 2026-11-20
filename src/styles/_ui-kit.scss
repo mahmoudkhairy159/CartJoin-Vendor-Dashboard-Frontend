@@ -92,7 +92,7 @@ html {
   // the pair have to move together, and doing it here reaches every M3
   // component that uses the pair, not just the buttons carrying `.tagus`.
   --mat-sys-primary: var(--heraBlueColor);
-  --mat-sys-on-primary: var(--whiteColor);
+  --mat-sys-on-primary: var(--cj-on-accent);
 }
 
 // Mat Progressbar
@@ -180,15 +180,15 @@ html {
   // A plain `<button mat-flat-button color="primary">` never carries `.tagus`,
   // so without this it drew its container from `--mat-sys-primary` — which the
   // dark theme re-lightens for accent *text*, leaving a white label at 3.48:1.
+  // Label = `--cj-on-accent`: stone-0 on gold-700 in light, stone-1000 on
+  // gold-300 in dark (white on gold-300 was 1.8:1).
   &.mat-primary {
     --mat-button-filled-container-color: var(--appAccentFillColor);
-    --mat-button-filled-label-text-color: var(--whiteColor);
+    --mat-button-filled-label-text-color: var(--cj-on-accent);
   }
   &.tagus {
-    & {
-      --mat-button-filled-container-color: var(--appAccentFillColor);
-      --mat-button-filled-label-text-color: var(--whiteColor);
-    }
+    --mat-button-filled-container-color: var(--appAccentFillColor);
+    --mat-button-filled-label-text-color: var(--cj-on-accent);
   }
   &.gray {
     & {
@@ -213,15 +213,15 @@ html {
 .mat-mdc-fab,
 .mat-mdc-mini-fab {
   &.tagus {
-    --mat-mdc-fab-color: var(--whiteColor);
-    --mat-icon-color: var(--whiteColor);
-    --mat-fab-foreground-color: var(--whiteColor);
+    --mat-mdc-fab-color: var(--cj-on-accent);
+    --mat-icon-color: var(--cj-on-accent);
+    --mat-fab-foreground-color: var(--cj-on-accent);
   }
   &.mat-primary {
-    --mat-fab-foreground-color: var(--whiteColor);
+    --mat-fab-foreground-color: var(--cj-on-accent);
   }
   &.mat-accent {
-    --mat-fab-foreground-color: var(--whiteColor);
+    --mat-fab-foreground-color: var(--cj-on-accent);
   }
   &.mat-warn {
     --mat-fab-foreground-color: var(--whiteColor);
@@ -757,22 +757,22 @@ blockquote {
   .mat-mdc-unelevated-button {
     &.mat-primary {
       --mat-button-filled-container-color: var(--appAccentFillColor);
-      --mat-button-filled-label-text-color: var(--whiteColor);
+      --mat-button-filled-label-text-color: var(--cj-on-accent);
     }
     &:not(.tagus):not(.gray):not(.mat-primary):not(.mat-accent):not(.mat-warn) {
       --mat-button-filled-container-color: var(--appMutedFillColor);
-      --mat-button-filled-label-text-color: var(--whiteColor);
+      --mat-button-filled-label-text-color: var(--cj-ink);
     }
     &.tagus {
       & {
         --mat-button-filled-container-color: var(--appAccentFillColor);
-        --mat-button-filled-label-text-color: var(--whiteColor);
+        --mat-button-filled-label-text-color: var(--cj-on-accent);
       }
     }
     &.gray {
       & {
         --mat-button-filled-container-color: var(--appMutedFillColor);
-        --mat-button-filled-label-text-color: var(--whiteColor);
+        --mat-button-filled-label-text-color: var(--cj-ink);
       }
     }
     &[disabled][disabled] {
@@ -1147,286 +1147,6 @@ blockquote {
   }
 }
 
-// RTL CSS — layout mirrors via logical properties. What remains overrides
-// Material-internal physical styles (no LTR base in this file), glyph
-// transforms, or bidi direction, so it is kept as-is.
-.rtl-enabled {
-  // Mat Paginator
-  //
-  // Tagus forces `direction: ltr` on .mat-mdc-paginator-range-actions to stop
-  // the "1 – 2 of 2" range label bidi-scrambling. Do NOT port that here:
-  //
-  //  * It pins the first/prev/next/last buttons to LTR order, so "first page"
-  //    sits on the left in Arabic. Material's own
-  //    `[dir=rtl] .mat-mdc-paginator-icon { transform: rotate(180deg) }` keys
-  //    off the `dir` attribute on <html>, which a CSS `direction` declaration
-  //    does not change — so the glyphs mirror while the positions do not, and
-  //    every arrow ends up pointing away from the page it navigates to.
-  //  * The label problem it works around is already solved properly by
-  //    AppPaginatorIntl, which translates the joiner to the strong-RTL "من"
-  //    so the bidi algorithm orders the numerals correctly. Forcing an LTR
-  //    context around that Arabic string is what re-scrambles it.
-  //
-  // Leaving the row to inherit `rtl` mirrors buttons and glyphs together.
-
-  // Autocomplete
-  .mat-mdc-autocomplete-panel {
-    direction: rtl;
-    text-align: start;
-
-    .mat-mdc-option {
-      .mdc-list-item__primary-text {
-        margin-right: 0;
-      }
-      .example-option-img {
-        margin: {
-          right: 0;
-          left: 8px;
-        }
-      }
-    }
-  }
-
-  // Mat Button Toggle
-  .mat-button-toggle-group-appearance-standard {
-    .mat-button-toggle + .mat-button-toggle {
-      border: {
-        left: none;
-        right: solid 1px var(--appBorderColor);
-      }
-    }
-  }
-
-  // Mat Button
-  .mat-mdc-extended-fab > .mat-icon,
-  .mat-mdc-extended-fab > .material-icons {
-    margin: {
-      right: calc(12px - 20px);
-      left: 12px;
-    }
-  }
-
-  // Mat Chips
-  .mat-mdc-standard-chip {
-    &.mdc-evolution-chip--with-primary-graphic {
-      .mdc-evolution-chip__action--primary {
-        padding: {
-          left: 12px;
-          right: 0;
-        }
-      }
-    }
-    &.mdc-evolution-chip--with-trailing-action {
-      .mdc-evolution-chip__action--primary {
-        padding: {
-          left: 0;
-          right: 12px;
-        }
-      }
-    }
-  }
-
-  // Mat Expansion
-  .mat-expansion-panel-header-title,
-  .mat-expansion-panel-header-description {
-    margin: {
-      right: 0;
-      left: 16px;
-    }
-  }
-
-  // Mat Form Field
-  .mdc-text-field {
-    padding: {
-      right: 16px;
-      left: 16px;
-    }
-  }
-  .mat-mdc-form-field-has-icon-suffix {
-    .mat-mdc-text-field-wrapper {
-      padding: {
-        right: 16px;
-        left: 0;
-      }
-    }
-  }
-  .mdc-notched-outline__leading {
-    border: {
-      right: 1px solid;
-      left: none;
-    }
-  }
-  .mdc-text-field--outlined {
-    .mdc-notched-outline {
-      .mdc-notched-outline__leading {
-        border-top-left-radius: 0;
-        border-top-right-radius: var(--mdc-shape-small, 4px);
-        border-bottom-right-radius: var(--mdc-shape-small, 4px);
-        border-bottom-left-radius: 0;
-      }
-    }
-    .mdc-notched-outline {
-      .mdc-notched-outline__trailing {
-        border-top-left-radius: var(--mdc-shape-small, 4px);
-        border-top-right-radius: 0;
-        border-bottom-right-radius: 0;
-        border-bottom-left-radius: var(--mdc-shape-small, 4px);
-      }
-    }
-  }
-  .mat-mdc-form-field {
-    text-align: right;
-
-    &.mat-mdc-form-field {
-      &.mat-mdc-form-field {
-        &.mat-mdc-form-field {
-          &.mat-mdc-form-field {
-            .mdc-notched-outline__notch {
-              border: {
-                left: 1px solid rgba(0, 0, 0, 0.38);
-                right: 1px solid transparent;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-  .mdc-notched-outline__trailing {
-    border: {
-      right: none;
-      left: 1px solid;
-    }
-  }
-  .mdc-text-field--outlined {
-    padding-right: 16px;
-    padding-left: max(16px, var(--mdc-shape-small, 4px));
-  }
-
-  // Mat List
-  .mdc-list-item--with-trailing-checkbox {
-    .mdc-list-item__end {
-      margin: {
-        right: 24px;
-        left: 8px;
-      }
-    }
-    &.mdc-list-item {
-      padding: {
-        right: auto;
-        left: 0;
-      }
-    }
-  }
-  .mdc-list-item--with-leading-icon {
-    &.mdc-list-item {
-      padding: {
-        right: 0;
-        left: auto;
-      }
-    }
-    .mdc-list-item__start {
-      margin: {
-        right: 16px;
-        left: 32px;
-      }
-    }
-  }
-  .mdc-list-item--with-trailing-radio {
-    .mdc-list-item__end {
-      margin: {
-        right: 24px;
-        left: 8px;
-      }
-    }
-    &.mdc-list-item {
-      padding: {
-        right: auto;
-        left: 0;
-      }
-    }
-  }
-
-  // Mat Progress
-  .mdc-linear-progress__bar {
-    transform-origin: top right;
-  }
-
-  // Mat Table
-  .mdc-data-table__cell {
-    text-align: right;
-  }
-
-  // Mat Calendar
-  .mat-calendar {
-    direction: rtl;
-    text-align: start;
-
-    .mat-calendar-next-button {
-      &::after {
-        border-right-width: 0;
-        border-left-width: 2px;
-        transform: translateX(2px) rotate(-45deg);
-      }
-    }
-    .mat-calendar-previous-button {
-      &::after {
-        border-left-width: 0;
-        border-right-width: 2px;
-        transform: translateX(2px) rotate(45deg);
-      }
-    }
-  }
-  .mat-calendar-arrow {
-    margin: {
-      left: 0;
-      right: 5px;
-    }
-  }
-
-  // Mat Tabs
-  .mat-horizontal-stepper-header {
-    .mat-step-icon {
-      margin: {
-        right: 0;
-        left: 8px;
-      }
-    }
-  }
-  .mat-stepper-vertical-line {
-    &::before {
-      left: auto;
-      right: 0;
-    }
-  }
-  .mat-vertical-stepper-header {
-    .mat-step-icon {
-      margin: {
-        right: 0;
-        left: 12px;
-      }
-    }
-  }
-
-  // Mat Select
-  .mat-mdc-select-panel {
-    direction: rtl;
-    text-align: start;
-
-    .mat-mdc-option {
-      .mdc-list-item__primary-text {
-        margin-right: 0;
-      }
-    }
-    .mat-mdc-option .mat-icon,
-    .mat-mdc-option .mat-pseudo-checkbox-full {
-      margin: {
-        right: 0 !important;
-        left: 10px !important;
-      }
-    }
-  }
-}
 
 @media only screen and (max-width: 767px) {
   // Mat Button

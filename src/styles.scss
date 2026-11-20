@@ -210,7 +210,7 @@ button {
     border: 0;
     font-size: var(--cj-text-md);
     border-radius: var(--cj-radius-sm);
-    color: var(--whiteColor);
+    color: var(--cj-on-accent);
     padding-block: 11px;
     padding-inline: 16px 31px;
     transition: var(--transition);
@@ -226,7 +226,7 @@ button {
     }
     &:hover {
         background-color: var(--aareRiverColor);
-        color: var(--whiteColor);
+        color: var(--cj-on-accent);
     }
 }
 
@@ -274,12 +274,12 @@ button {
         padding: 16px;
 
         h5 {
-          color: var(--whiteColor);
+          color: var(--cj-on-accent);
           font-size: var(--cj-text-lg);
         }
 
         button {
-          color: var(--whiteColor);
+          color: var(--cj-on-accent);
           cursor: pointer;
           font-size: var(--cj-text-md);
         }
@@ -1040,88 +1040,6 @@ button {
                         }
                     }
                 }
-                &.teamMembersListTable {
-                    -webkit-overflow-scrolling: touch;
-                    overflow: {
-                        x: auto;
-                        y: hidden;
-                    };
-                    .mat-mdc-table {
-                        .mdc-data-table__header-row {
-                            .mdc-data-table__header-cell {
-                                padding: {
-                                    inline-start: 25px;
-                                    inline-end: 25px;
-                                };
-                                &:first-child {
-                                    color: var(--heraBlueColor);
-                                }
-                            }
-                        }
-                        .mdc-data-table__content {
-                            .mdc-data-table__row {
-                                .mdc-data-table__cell {
-                                    padding: {
-                                        inline-start: 25px;
-                                        inline-end: 25px;
-                                    };
-                                    a {
-                                        color: var(--paragraphColor);
-
-                                        &:hover {
-                                            color: var(--heraBlueColor);
-                                        }
-                                    }
-                                    .mdc-checkbox {
-                                        margin-inline-end: 4px;
-                                    }
-                                    .role-info {
-                                        display: inline-block;
-                                        padding-inline-start: 28px;
-
-                                        i, img {
-                                            inset-inline-start: 0;
-                                            top: 50%;
-                                            line-height: 1;
-                                            font-size: var(--cj-text-base);
-                                            position: absolute;
-                                            transform: translateY(-50%);
-                                            color: var(--heraBlueColor);
-                                        }
-                                    }
-                                    .user-info {
-                                        margin-inline-end: 24px;
-                                        color: var(--blackColor);
-                                        font: {
-                                            size: var(--cj-text-base);
-                                            weight: 500;
-                                            family: var(--headingFontFamily);
-                                        };
-                                        img {
-                                            margin-inline-end: 12px;
-                                        }
-                                        span {
-                                            margin-top: 4px;
-                                            font: {
-                                                size: var(--cj-text-md);
-                                                family: var(--fontFamily);
-                                            };
-                                        }
-                                    }
-                                    .badge {
-                                        background: var(--cj-success-soft);
-                                        color: var(--appPositiveColor);
-        
-                                        &.inactive {
-                                            color: var(--cj-danger);
-                                            background: var(--cj-danger-soft);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
                 &.myTasksTable {
                     -webkit-overflow-scrolling: touch;
                     overflow: {
@@ -1242,66 +1160,6 @@ button {
             &:first-child {
                 padding-top: 0;
             }
-            .product-tabs {
-                &.mat-mdc-tab-group {
-                    display: block;
-                    margin-top: 24px;
-
-                    .mat-mdc-tab-header {
-                        margin-bottom: 20px;
-                        border-bottom: 1px solid var(--cj-hairline);
-        
-                        .mat-mdc-tab-label-container {
-                            .mat-mdc-tab-list {
-                                .mat-mdc-tab-labels {
-                                    .mat-mdc-tab {
-                                        height: auto;
-                                        display: block;
-                                        min-width: auto;
-                                        margin-inline-end: 16px;
-                                        padding: 16px 32px;
-                                        border-radius: var(--cj-radius-sm);
-                                        background-color: var(--cj-sunken);
-                                        transition: var(--transition);
-                                        font: {
-                                            size: var(--cj-text-lg);
-                                            weight: 500;
-                                            family: var(--headingFontFamily);
-                                        };
-                                        .mdc-tab__text-label {
-                                            transition: var(--transition);
-                                            color: var(--blackColor);
-                                        }
-                                        .mdc-tab-indicator {
-                                            display: none;
-                                        }
-                                        &:last-child {
-                                            margin-inline-end: 0;
-                                        }
-                                        &.mdc-tab--active {
-                                            background-color: var(--appAccentFillColor);
-                                            color: var(--whiteColor);
-        
-                                            .mdc-tab__text-label {
-                                                color: var(--whiteColor);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .mat-mdc-tab-body-wrapper {
-                        .mat-mdc-tab-body {
-                            overflow: hidden;
-        
-                            .mat-mdc-tab-body-content {
-                                overflow: hidden;
-                            }
-                        }
-                    }
-                }
-            }
             .note-box {
                 .mat-mdc-form-field {
                     display: block;
@@ -1375,7 +1233,7 @@ button {
                     min-height: unset;
                     max-height: unset;
                     height: auto !important;
-                    color: var(--whiteColor);
+                    color: var(--cj-on-accent);
                     min-width: unset !important;
                     padding: 17px 50px !important;
                     background-color: var(--appAccentFillColor);
@@ -1410,225 +1268,6 @@ button {
         }
         &.bg-main-color {
             background-color: var(--appAccentFillColor) !important;
-        }
-        &.enrolled-created-box {
-            .mat-mdc-tab-group {
-                .mat-mdc-tab-header {
-                    margin-bottom: 16px;
-
-                    .mat-mdc-tab-label-container {
-                        border-bottom-width: 0;
-                        
-                        .mat-mdc-tab-list {
-                            .mat-mdc-tab-labels {
-                                .mat-mdc-tab {
-                                    height: auto;
-                                    display: block;
-                                    min-width: auto;
-                                    margin-inline-end: 16px;
-                                    padding: 16px 32px;
-                                    border-radius: var(--cj-radius-sm);
-                                    background-color: var(--cj-sunken);
-                                    transition: var(--transition);
-                                    font: {
-                                        size: var(--cj-text-lg);
-                                        weight: 500;
-                                        family: var(--headingFontFamily);
-                                    };
-                                    .mdc-tab__text-label {
-                                        transition: var(--transition);
-                                        color: var(--blackColor);
-                                    }
-                                    .mdc-tab-indicator {
-                                        display: none;
-                                    }
-                                    &:last-child {
-                                        margin-inline-end: 0;
-                                    }
-                                    &.mdc-tab--active {
-                                        background-color: var(--appAccentFillColor);
-                                        color: var(--whiteColor);
-
-                                        .mdc-tab__text-label {
-                                            color: var(--whiteColor);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .mat-mdc-tab-body-wrapper {
-                    .mat-mdc-tab-body {
-                        overflow: hidden;
-
-                        .mat-mdc-tab-body-content {
-                            overflow: hidden;
-
-                            .mat-elevation-z8 {
-                                .mat-mdc-table {
-                                    .mdc-data-table__header-row {
-                                        .mdc-data-table__header-cell {
-                                            &:first-child {
-                                                text-align: start;
-                                            }
-                                            &:nth-child(2) {
-                                                text-align: center;
-                                            }
-                                        }
-                                    }
-                                    .mdc-data-table__content {
-                                        .mdc-data-table__row {
-                                            .mdc-data-table__cell {
-                                                .course-info {
-                                                    margin-inline-end: -45px;
-                                                    text-align: start;
-                                                    font: {
-                                                        size: var(--cj-text-base);
-                                                        weight: 500;
-                                                        family: var(--headingFontFamily);
-                                                    };
-                                                    img {
-                                                        width: 75px;
-                                                        margin-inline-end: 18px;
-                                                    }
-                                                    a {
-                                                        max-width: 275px;
-                                                        line-height: 1.6;
-                                                        white-space: normal;
-                                                    }
-                                                }
-                                                span {
-                                                    margin-bottom: 4px;
-                                                    font: {
-                                                        weight: normal;
-                                                        size: var(--cj-text-md);
-                                                    };
-                                                    &:last-child {
-                                                        margin-bottom: 0;
-                                                    }
-                                                }
-                                                .badge {
-                                                    border-radius: var(--cj-radius-xs);
-                                                    padding: 4px 20px 4px;
-                                                    color: var(--heraBlueColor);
-                                                    background: var(--appNeutralSoftColor);
-                    
-                                                    &.failed {
-                                                        color: var(--cj-danger);
-                                                        background: var(--cj-danger-soft);
-                                                    }
-                                                    &.passed {
-                                                        color: var(--appPositiveColor);
-                                                        background: var(--appPositiveSoftColor);
-                                                    }
-                                                }
-                                                &:nth-child(2) {
-                                                    text-align: center;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        &.create-project-card {
-            form {
-                .mat-mdc-form-field {
-                    display: block;
-
-                    .mat-mdc-form-field-focus-overlay {
-                        display: none;
-                    }
-                }
-                .mdc-text-field--filled {
-                    &:not(.mdc-text-field--disabled) {
-                        background-color: transparent;
-                    }
-                }
-                .mdc-text-field--focused {
-                    &:not(.mdc-text-field--disabled) {
-                        .mdc-floating-label {
-                            color: var(--heraBlueColor) !important;
-                        }
-                    }
-                }
-                .mat-mdc-text-field-wrapper {
-                    border: 1px solid var(--cj-control);
-                    border-radius: var(--appRadiusControl);
-                    padding-block: 0;
-                    padding-inline: 60px 16px;
-                }
-                .date-input {
-                    .mat-mdc-text-field-wrapper {
-                        padding-block: 0;
-                        padding-inline: 20px 16px;
-                    }
-                }
-                .mat-mdc-icon-button {
-                    &.mat-mdc-button-base {
-                        padding: 8px 0 12px 0;
-                        margin-inline-end: -8px;
-                    }
-                }
-                .mdc-line-ripple {
-                    display: none;
-                }
-                .mdc-text-field {
-                    &:not(.mdc-text-field--disabled) {
-                        .mdc-floating-label {
-                            color: var(--appMutedTextColor);
-                        }
-                    }
-                }
-                i {
-                    top: 15.5px;
-                    inset-inline-start: -38px;
-                    line-height: 1;
-                    color: var(--appMutedTextColor);
-                    position: absolute;
-                    font: {
-                        size: var(--cj-text-2xl);
-                        weight: normal;
-                    };
-                }
-                input[type="file"] {
-                    border: 1px solid var(--cj-control);
-                    border-radius: var(--appRadiusControl);
-                    padding: 16px 24px;
-                    cursor: pointer;
-                    display: block;
-                    width: 100%;
-                }
-            }
-            .default-btn {
-                width: auto;
-                max-width: unset;
-                min-height: unset;
-                max-height: unset;
-                height: auto !important;
-                color: var(--whiteColor);
-                min-width: unset !important;
-                padding: 17px 50px !important;
-                background-color: var(--appAccentFillColor);
-                font: {
-                    family: var(--headingFontFamily) !important;
-                    weight: 500 !important;
-                    size: var(--cj-text-base) !important;
-                };
-                .mdc-button__label {
-                    display: block;
-                    position: unset;
-                }
-                &:hover {
-                    color: var(--whiteColor);
-                    background-color: var(--aareRiverColor);
-                }
-            }
         }
         .course-details-desc {
             .mat-accordion {
@@ -1725,6 +1364,15 @@ button {
 quill-editor {
     width: 100%;
 
+    // Quill ships physical `text-align: left` / picker `right: 0`; logical
+    // equivalents serve both directions (replaces the old .rtl-enabled mirror).
+    .ql-editor {
+        text-align: start;
+    }
+    .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) svg {
+        inset-inline: auto 0;
+    }
+
     .ql-toolbar {
         &.ql-snow {
             border-color: var(--cj-control);
@@ -1800,18 +1448,6 @@ quill-editor {
 
                 &::before {
                     display: none;
-                }
-                a {
-                    position: relative;
-                    padding-inline-start: 22px;
-
-                    i {
-                        inset-inline-start: 0;
-                        top: 50%;
-                        font-size: var(--cj-text-base);
-                        position: absolute;
-                        transform: translateY(-50%);
-                    }
                 }
             }
             &:last-child {
@@ -1909,7 +1545,7 @@ quill-editor {
             transition: var(--transition);
             padding-block: 16px;
             padding-inline: 50px 28px;
-            color: var(--whiteColor);
+            color: var(--cj-on-accent);
             display: inline-block;
             position: relative;
             border-radius: var(--cj-radius-sm);
@@ -1950,313 +1586,8 @@ quill-editor {
     }
 }
 
-// Borderd Card Theme
-.card-borderd-theme {
-    .mat-mdc-card {
-        &.tagus-card {
-            box-shadow: var(--borderBoxShadow);
-        }
-    }
-}
 
-// Border Radius Card Theme
-.card-border-radius {
-    .mat-mdc-card {
-        border-radius: 0 !important;
-        
-        &.tagus-card {
-            border-radius: 0 !important;
-        }
-    }
-}
 
-// RTL CSS
-.rtl-enabled {
-    direction: rtl;
-    text-align: right;
-
-    // Default BTN
-
-    // Mat Card CSS
-    .mat-mdc-card {
-        &.tagus-card {
-            .mat-mdc-card-content {
-                .tagus-mat-table {
-                    .mat-mdc-table {
-                        .mdc-data-table__header-row {
-                            .mdc-data-table__header-cell {
-                                .mat-mdc-checkbox {
-                                    .mdc-checkbox {
-                                        margin: {
-                                            left: 8px;
-                                        };
-                                    }
-                                }
-                            }
-                        }
-                        .mdc-data-table__content {
-                            .mdc-data-table__row {
-                                .mdc-data-table__cell {
-                                    .mat-mdc-checkbox {
-                                        .mdc-checkbox {
-                                            margin: {
-                                                left: 8px;
-                                            };
-                                        }
-                                    }
-                                    .colors {
-                                        span {
-                                            &:first-child {
-                                                margin-left: 2px;
-                                            }
-                                            &:last-child {
-                                                margin-right: 2px;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    &.teamMembersListTable {
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        .mdc-checkbox {
-                                            margin: {
-                                                right: -10px;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .product-tabs {
-                    &.mat-mdc-tab-group {
-                        .mat-mdc-tab-header {
-                            .mat-mdc-tab-label-container {
-                                .mat-mdc-tab-list {
-                                    .mat-mdc-tab-labels {
-                                        .mat-mdc-tab {
-                                            margin: {
-                                                left: 5px;
-                                            };
-                                            &:last-child {
-                                                margin: {
-                                                    right: 5px;
-                                                };
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            &.enrolled-created-box {
-                .mat-mdc-tab-group {
-                    .mat-mdc-tab-header {
-                        .mat-mdc-tab-label-container {
-                            .mat-mdc-tab-list {
-                                .mat-mdc-tab-labels {
-                                    .mat-mdc-tab {
-                                        &:last-child {
-                                            margin: {
-                                                right: 16px;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            &.create-project-card {
-                form {
-                    .mat-mdc-icon-button {
-                        &.mat-mdc-button-base {
-                            margin: {
-                                left: -15px;
-                            };
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Col
-    .col {
-        margin: {
-            right: 0 !important;
-            left: 25px !important;
-        };
-        &:last-child {
-            margin-left: 0 !important;
-
-            .col {
-                margin: {
-                    right: 0 !important;
-                    left: 25px !important;
-                };
-                &:last-child {
-                    margin-left: 0 !important;
-
-                    .col {
-                        margin: {
-                            right: 0 !important;
-                            left: 25px !important;
-                        };
-                        &:last-child {
-                            margin-left: 0 !important;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // Calendar CSS
-    .fc {
-        &.fc-direction-ltr {
-            direction: rtl;
-            text-align: right;
-
-            .fc-button-group>.fc-button:not(:last-child) {
-                border-bottom-right-radius: .25em;
-                border-top-right-radius: .25em;
-                border-bottom-left-radius: 0;
-                border-top-left-radius: 0;
-            }
-            .fc-button-group>.fc-button:not(:first-child) {
-                border-bottom-left-radius: .25em;
-                border-top-left-radius: .25em;
-                border-bottom-right-radius: 0;
-                border-top-right-radius: 0;
-            }
-            .fc-toolbar>*>:not(:first-child) {
-                margin: {
-                    right: 0.75em;
-                    left: 0;
-                };
-            }
-        }
-    }
-
-    // Breadcrumb CSS
-    .breadcrumb-card {
-        .breadcrumb {
-            .breadcrumb-item {
-                &:first-child {
-                    margin: {
-                        left: 8px;
-                    };
-                }
-                &:last-child {
-                    margin: {
-                        right: 8px;
-                    };
-                }
-            }
-        }
-    }
-
-    // Editor
-    .ql-editor {
-        text-align: right;
-    }
-    .ql-snow {
-        .ql-picker {
-            &:not(.ql-color-picker) {
-                &:not(.ql-icon-picker) {
-                    svg {
-                        right: auto;
-                        left: 0;
-                    }
-                }
-            }
-        }
-    }
-    .NgxEditor__Dropdown {
-        .NgxEditor__Dropdown--Text {
-            &:after {
-                margin: {
-                    left: 0;
-                    right: 24px;
-                };
-            }
-        }
-    }
-
-    // Menu Dropdown CSS
-    .menu-dropdown {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                direction: rtl;
-
-                .menu-footer {
-                    a,
-                    .menu-footer__search {
-                        padding: {
-                            right: 0;
-                            left: 18px;
-                        };
-                        i {
-                            right: auto;
-                            left: 0;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    .profile-menu-dropdown {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                ul {
-                    direction: rtl;
-    
-                }
-            }
-        }
-    }
-    .language-menu-dropdown {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                ul {
-                    direction: rtl;
-    
-                }
-            }
-        }
-    }
-    .monthMenu {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                .mat-mdc-menu-content {
-                    direction: rtl;
-    
-                    a,
-                    button {
-                        text-align: start;
-                    }
-                }
-            }
-        }
-    }
-
-    // Create Dialog Box
-    .create-dialog-box {
-        direction: rtl;
-
-    }
-
-}
 
 // Keyframes CSS
 @keyframes ripple {
@@ -2560,48 +1891,6 @@ quill-editor {
                             }
                         }
                     }
-                    &.teamMembersListTable {
-                        .mat-mdc-table {
-                            .mdc-data-table__header-row {
-                                .mdc-data-table__header-cell {
-                                    padding: {
-                                        inline-start: 15px;
-                                        inline-end: 15px;
-                                    };
-                                }
-                            }
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        padding: {
-                                            inline-start: 15px;
-                                            inline-end: 15px;
-                                        };
-                                        .role-info {
-                                            padding-inline-start: 27px;
-
-                                            i, img {
-                                                font-size: var(--cj-text-md);
-                                            }
-                                        }
-                                        .user-info {
-                                            padding-inline-end: 32px;
-                                            margin-inline-end: 0;
-                                            font-size: var(--cj-text-md);
-
-                                            img {
-                                                width: 42px;
-                                                margin-inline-end: 12px;
-                                            }
-                                            span {
-                                                font-size: var(--cj-text-md);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     &.myTasksTable {
                         .mdc-data-table__content {
                             .mdc-data-table__row {
@@ -2632,27 +1921,6 @@ quill-editor {
                         }
                     }
                 }
-                .product-tabs {
-                    &.mat-mdc-tab-group {
-                        margin-top: 20px;
-        
-                        .mat-mdc-tab-header {
-                            margin-bottom: 16px;
-            
-                            .mat-mdc-tab-label-container {
-                                .mat-mdc-tab-list {
-                                    .mat-mdc-tab-labels {
-                                        .mat-mdc-tab {
-                                            font-size: var(--cj-text-md);
-                                            padding: 12px 20px;
-                                            margin-inline-end: 8px;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
                 .note-box {
                     .mat-mdc-text-field-wrapper {
                         padding-block: 0;
@@ -2666,60 +1934,6 @@ quill-editor {
                     .default-btn {
                         font-size: var(--cj-text-md) !important;
                         padding: 16px 32px !important;
-                    }
-                }
-            }
-            &.enrolled-created-box {
-                .mat-mdc-tab-group {
-                    .mat-mdc-tab-header {
-                        .mat-mdc-tab-label-container {
-                            .mat-mdc-tab-list {
-                                .mat-mdc-tab-labels {
-                                    .mat-mdc-tab {
-                                        font-size: var(--cj-text-md);
-                                        padding: 12px 20px;
-                                        margin-inline-end: 8px;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .mat-mdc-tab-body-wrapper {
-                        .mat-mdc-tab-body {
-                            .mat-mdc-tab-body-content {
-                                .mat-elevation-z8 {
-                                    .mat-mdc-table {
-                                        .mdc-data-table__content {
-                                            .mdc-data-table__row {
-                                                .mdc-data-table__cell {
-                                                    .course-info {
-                                                        margin-inline-end: 0;
-                                                        display: block !important;
-                                                        font: {
-                                                            size: var(--cj-text-md);
-                                                        };
-                                                        img {
-                                                            display: block;
-                                                            margin: {
-                                                                inline-end: 0;
-                                                                bottom: 12px;
-                                                            };
-                                                        }
-                                                        a {
-                                                            max-width: 100%;
-                                                            white-space: nowrap;
-                                                        }
-                                                    }
-                                                    .badge {
-                                                        padding: 4px 16px 4px;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -2759,23 +1973,6 @@ quill-editor {
                             margin-bottom: 16px;
                         }
                     }
-                }
-            }
-            &.create-project-card {
-                form {
-                    .mat-mdc-text-field-wrapper {
-                        padding-block: 0;
-                        padding-inline: 45px 16px;
-                    }
-                    i {
-                        top: 16px;
-                        inset-inline-start: -30px;
-                        font-size: var(--cj-text-2xl);
-                    }
-                }
-                .default-btn {
-                    font-size: var(--cj-text-md) !important;
-                    padding: 16px 32px !important;
                 }
             }
         }
@@ -2842,91 +2039,7 @@ quill-editor {
         }
     }
 
-    // Calendar CSS
-    .fc {
-        .fc-toolbar-title {
-            font-size: 1.3em !important;
-        }
-        .fc-daygrid-block-event {
-            .fc-event-time, .fc-event-title {
-                padding: 0 4px;
-                font-size: var(--cj-text-sm);
-                white-space: nowrap;
-            }
-        }
-    }
 
-    // RTL CSS
-    .rtl-enabled {
-        
-        // Default BTN
-        .default-btn {
-            padding: {
-                left: 11px;
-            };
-        }
-
-        // Mat Card CSS
-        .mat-mdc-card {
-            &.tagus-card {
-                .mat-mdc-card-content {
-                    .product-tabs {
-                        &.mat-mdc-tab-group {
-                            .mat-mdc-tab-header {
-                                .mat-mdc-tab-label-container {
-                                    .mat-mdc-tab-list {
-                                        .mat-mdc-tab-labels {
-                                            .mat-mdc-tab {
-                                                margin: {
-                                                    left: 0;
-                                                };
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Col
-        .col {
-            margin: {
-                right: 0 !important;
-                left: 0 !important;
-            };
-            &:last-child {
-                margin-left: 0 !important;
-
-                .col {
-                    margin: {
-                        right: 0 !important;
-                        left: 0 !important;
-                    };
-                    &:last-child {
-                        margin-left: 0 !important;
-
-                        .col {
-                            margin: {
-                                right: 0 !important;
-                                left: 0 !important;
-                            };
-                            &:last-child {
-                                margin-left: 0 !important;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Menu Dropdown CSS
-
-        // Create Dialog Box
-
-    }
 
 }
 
@@ -3065,33 +2178,6 @@ quill-editor {
                             }
                         }
                     }
-                    &.teamMembersListTable {
-                        .mat-mdc-table {
-                            .mdc-data-table__header-row {
-                                .mdc-data-table__header-cell {
-                                    padding: {
-                                        inline-start: 20px;
-                                        inline-end: 20px;
-                                    };
-                                }
-                            }
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        padding: {
-                                            inline-start: 20px;
-                                            inline-end: 20px;
-                                        };
-                                        .user-info {
-                                            padding-inline-end: 32px;
-                                            margin-inline-end: 0;
-                                            font-size: var(--cj-text-md);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     &.invoiceListsTable {
                         .mat-mdc-table {
                             .mdc-data-table__content {
@@ -3107,93 +2193,10 @@ quill-editor {
                     }
                 }
             }
-            &.enrolled-created-box {
-                .mat-mdc-tab-group {
-                    .mat-mdc-tab-header {
-                        .mat-mdc-tab-label-container {
-                            .mat-mdc-tab-list {
-                                .mat-mdc-tab-labels {
-                                    .mat-mdc-tab {
-                                        padding: 14px 24px;
-                                        font-size: var(--cj-text-base);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .mat-mdc-tab-body-wrapper {
-                        .mat-mdc-tab-body {
-                            .mat-mdc-tab-body-content {
-                                .mat-elevation-z8 {
-                                    .mat-mdc-table {
-                                        .mdc-data-table__content {
-                                            .mdc-data-table__row {
-                                                .mdc-data-table__cell {
-                                                    .course-info {
-                                                        margin-inline-end: 0;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 
-    // Calendar CSS
-    .fc {
-        .fc-daygrid-block-event {
-            .fc-event-time, .fc-event-title {
-                padding: 0 3px;
-                font-size: var(--cj-text-sm);
-            }
-        }
-    }
 
-    // RTL CSS
-    .rtl-enabled {
-
-        // Mat Card CSS
-    
-        // Col
-        .col {
-            margin: {
-                right: 0 !important;
-                left: 0 !important;
-            };
-            &:last-child {
-                margin-left: 0 !important;
-    
-                .col {
-                    margin: {
-                        right: 0 !important;
-                        left: 0 !important;
-                    };
-                    &:last-child {
-                        margin-left: 0 !important;
-    
-                        .col {
-                            margin: {
-                                right: 0 !important;
-                                left: 0 !important;
-                            };
-                            &:last-child {
-                                margin-left: 0 !important;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Menu Dropdown CSS
-    
-    }
 
 }
 
@@ -3233,98 +2236,7 @@ quill-editor {
         }
     }
 
-    // Calendar CSS
-    .fc {
-        .fc-daygrid-block-event {
-            .fc-event-time, .fc-event-title {
-                padding: 0 8px;
-                font-size: var(--cj-text-md);
-            }
-        }
-    }
 
-    // RTL CSS
-    .rtl-enabled {
-
-        // Mat Card CSS
-        .mat-mdc-card {
-            &.tagus-card {
-                .mat-mdc-card-content {
-                    .tagus-mat-table {
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        .product-info {
-                                            margin-left: 0;
-                                            padding: {
-                                                left: 35px;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                &.enrolled-created-box {
-                    .mat-mdc-tab-group {
-                        .mat-mdc-tab-body-wrapper {
-                            .mat-mdc-tab-body {
-                                .mat-mdc-tab-body-content {
-                                    .mat-elevation-z8 {
-                                        .mat-mdc-table {
-                                            .mdc-data-table__content {
-                                                .mdc-data-table__row {
-                                                    .mdc-data-table__cell {
-                                                        .course-info {
-                                                            margin-left: 0;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    
-        // Col
-        .col {
-            margin: {
-                right: 0 !important;
-                left: 0 !important;
-            };
-            &:last-child {
-                margin-left: 0 !important;
-    
-                .col {
-                    margin: {
-                        right: 0 !important;
-                        left: 0 !important;
-                    };
-                    &:last-child {
-                        margin-left: 0 !important;
-    
-                        .col {
-                            margin: {
-                                right: 0 !important;
-                                left: 0 !important;
-                            };
-                            &:last-child {
-                                margin-left: 0 !important;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    
-    }
 
 }
 
@@ -3364,12 +2276,6 @@ quill-editor {
         }
     }
 
-    // RTL CSS
-    .rtl-enabled {
-
-        // Mat Card CSS
-    
-    }
 
 }
 
@@ -3405,24 +2311,6 @@ quill-editor {
                             }
                         }
                     }
-                    &.teamMembersListTable {
-                        overflow: {
-                            x: hidden;
-                            y: hidden;
-                        };
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        .user-info {
-                                            margin-inline-end: -80px;
-                                            padding-inline-end: 0;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     &.myTasksTable {
                         overflow: {
                             x: hidden;
@@ -3441,14 +2329,6 @@ quill-editor {
         }
     }
     
-    // RTL CSS
-    .rtl-enabled {
-
-        // Default BTN
-
-        // Mat Card CSS
-
-    }
 
 }
 // ---------------------------------------------------------------------------
@@ -3638,9 +2518,6 @@ body {
   background: var(--appSurfaceColor) !important;
   box-shadow: var(--appCardShadow);
 }
-.card-border-radius .mat-mdc-card.tagus-card {
-  border-radius: 0 !important;
-}
 .box-shadow {
   box-shadow: var(--appCardShadow) !important;
 }
@@ -3755,7 +2632,6 @@ body.dark-theme {
     app-header,
     app-footer,
     app-page-header,
-    app-customizer,
     .skip-link,
     .toast-container,
     .cdk-overlay-container {
@@ -4075,4 +2951,10 @@ body.dark-theme {
       }
     }
   }
+}
+
+// Chrome reports script-moved focus as :focus-visible, so programmatic focus targets (tabindex="-1" headings, <main>, alerts) must never draw a ring; no interactive control here relies on tabindex="-1" for its ring.
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none;
 }

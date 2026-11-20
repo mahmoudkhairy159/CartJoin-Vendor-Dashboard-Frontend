@@ -12,26 +12,11 @@
   padding: var(--appSpace4) var(--appSpace5);
   color: var(--appHeadingColor);
   border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
-  &.rtl-enabled {
-    direction: rtl;
-  }
-  &.active,
-  &.hide-sidebar {
+  &.active {
     --header-sidebar-offset: 84px;
   }
-  &.right-sidebar {
-    inset-inline-start: var(--header-edge);
-    inset-inline-end: var(--header-sidebar-offset);
-  }
-  &.hide-sidebar .burger-menu {
-    display: none;
-  }
-  &.dark-header,
   &.component-dark-theme {
     background: var(--appSurfaceColor) !important;
-  }
-  &.card-border-radius {
-    border-radius: 0 !important;
   }
 
   .header-toolbar,
@@ -63,8 +48,7 @@
     }
   }
   app-language-switcher,
-  app-notification-bell,
-  app-customizer-trigger {
+  app-notification-bell {
     display: flex;
     flex: none;
   }
@@ -270,24 +254,20 @@
 /* Header offsets track the sidebar's own widths in `_sidebar.scss` (the
    sidebar goes off-canvas below 1200px, mirrored in sidebar.component.ts). */
 @media (min-width: 1200px) and (max-width: 1399.98px) {
-  .header-area:not(.active):not(.hide-sidebar) {
+  .header-area:not(.active) {
     --header-sidebar-offset: 264px;
   }
 }
 @media (min-width: 1600px) {
-  .header-area:not(.active):not(.hide-sidebar) {
+  .header-area:not(.active) {
     --header-sidebar-offset: 324px;
   }
 }
 @media (max-width: 1199.98px) {
   .header-area {
     &,
-    &.active,
-    &.hide-sidebar {
+    &.active {
       --header-sidebar-offset: var(--header-edge);
-    }
-    &.hide-sidebar .burger-menu {
-      display: inline-flex;
     }
   }
 }

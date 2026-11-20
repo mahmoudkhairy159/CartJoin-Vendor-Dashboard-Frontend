@@ -156,7 +156,7 @@ export interface TranslatableInputField {
 
     .translatable-input__tab-flag {
       color: var(--dangerColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       line-height: 1;
     }
 

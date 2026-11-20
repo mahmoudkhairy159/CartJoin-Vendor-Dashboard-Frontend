@@ -11,7 +11,7 @@
 </app-detail-header>
 <p class="packing-intro">{{ 'packing.intro' | translate }}</p>
 @if (loading()) {
-  <p role="status">{{ 'packing.loading' | translate }}</p>
+  <app-loading-block [label]="'packing.loading' | translate" [repeat]="3" />
 }
 @if (error()) {
   <div class="packing-notice packing-notice--error" role="alert">{{ error() | translate }}</div>
@@ -91,7 +91,7 @@
   }
 
   <app-entity-card [title]="'packing.items' | translate">
-    <div class="packing-table-scroll" tabindex="0" [attr.aria-label]="'packing.items' | translate">
+    <div class="packing-table-scroll" appScrollCue tabindex="0" [attr.aria-label]="'packing.items' | translate">
       <table class="packing-table">
         <thead>
           <tr>

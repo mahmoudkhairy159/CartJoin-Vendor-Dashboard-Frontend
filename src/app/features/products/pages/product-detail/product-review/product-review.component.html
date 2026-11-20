@@ -38,7 +38,7 @@
     <details>
       <summary>{{ 'productReview.compare' | translate }}</summary>
       <p>{{ 'productReview.compareHint' | translate }}</p>
-      <div class="review-table">
+      <div class="review-table" appScrollCue>
         <table>
           <thead>
             <tr>
@@ -125,6 +125,6 @@
       }}</app-action-button>
     }
   } @else if (busy()) {
-    <p role="status">{{ 'productReview.loading' | translate }}</p>
+    <app-loading-block [label]="'productReview.loading' | translate" [repeat]="3" />
   }
 </app-entity-card>
