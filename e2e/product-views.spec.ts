@@ -27,8 +27,7 @@ test('a product view restores its filters after navigation and a language switch
   await views.getByRole('button', { name: 'Catalog shortlist', exact: true }).click();
   await expect(page).toHaveURL(/search=Sample/);
   const documentId = await page.evaluate(() => performance.timeOrigin);
-  await page.getByTestId('language-trigger').click();
-  await page.locator('bdi[lang="ar"]').click();
+  await page.getByTestId('language-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(views).toContainText('طرق العرض المحفوظة');
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentId);

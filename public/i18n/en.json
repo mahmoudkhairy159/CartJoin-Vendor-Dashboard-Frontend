@@ -352,6 +352,9 @@
     "chooseTypeFirst": "Choose a type first"
   },
   "nav": {
+    "switchToArabic": "Switch to Arabic",
+    "switchToEnglish": "Switch to English",
+    "languageSwitchFailed": "Couldn't switch the language. Check your connection and try again.",
     "account": "Account",
     "brand": "CartJoin Store",
     "dashboard": "Dashboard",
