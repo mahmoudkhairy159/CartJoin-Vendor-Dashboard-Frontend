@@ -80,45 +80,95 @@ body.dark-theme {
 }
 
 /*
- * products-customers identity cell, lifted out of Tagus's nested table
- * selectors so list/detail screens can share the same chrome.
+ * Shared media cell — image/avatar + name (+ subtitle). Rendered by
+ * `app-user-info`; hand-rolled rows may reuse the same classes.
+ *
+ * The media slot is first in the DOM, so a flex row puts it at the
+ * inline-start in both directions; it is always rendered at a fixed size so
+ * rows without an image keep their names on the same start edge. Size it
+ * per surface with `--app-media-cell-size` (default 40px) on any ancestor.
  */
-.user-info {
-  gap: 12px;
-  padding-inline-end: 15px;
+.app-media-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace3);
   min-width: 0;
-  color: var(--blackColor);
-  font: {
-    size: 16px;
-    weight: 500;
-    family: var(--headingFontFamily);
-  }
+  max-width: 100%;
+  text-align: start;
+}
 
-  img,
-  .user-info__initials {
-    width: 47px;
-    height: 47px;
-    flex: 0 0 auto;
-    border-radius: 50%;
+/* Defensive: a stray `dir="auto"` ancestor must never flip a media row to LTR
+   because the name happens to be Latin. */
+html[dir='rtl'] .app-media-cell,
+html[dir='rtl'] .user-info {
+  direction: rtl;
+}
+
+.app-media-cell__media {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: var(--app-media-cell-size, 40px);
+  block-size: var(--app-media-cell-size, 40px);
+  overflow: hidden;
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: 50%;
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-weight: 500;
+  line-height: 1;
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
   }
 
-  .user-info__initials {
-    display: grid;
-    place-items: center;
-    color: var(--whiteColor);
-    background: var(--appAccentFillColor);
-    font-weight: 500;
+  i {
+    font-size: var(--appIconSize);
+    line-height: 1;
   }
+}
 
-  .title h5 {
-    font-size: 16px;
-  }
+.app-media-cell--rounded .app-media-cell__media {
+  border-radius: var(--appRadiusControl);
+}
 
-  .title span {
-    font-size: 14px;
-    font-family: var(--fontFamily);
-  }
+/* Block spans inherit the page direction, so `start` is the same edge on every
+   row; the `<bdi>` inside isolates mixed-script names without re-aligning. */
+.app-media-cell__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.app-media-cell__name,
+.app-media-cell__subtitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.app-media-cell__name {
+  -webkit-line-clamp: 2;
+  color: var(--appHeadingColor);
+  font-family: var(--fontFamily);
+  font-size: var(--appTextBody);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.app-media-cell__subtitle {
+  -webkit-line-clamp: 1;
+  color: var(--appMutedTextColor);
+  font-family: var(--fontFamily);
+  font-size: var(--appTextSmall);
+  line-height: 1.4;
 }
 
 /*
@@ -371,6 +421,15 @@ body.dark-theme {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    /* Product/store imagery: rounded square on a neutral tile with a hairline,
+       so transparent PNGs read as intentional rather than floating on amber. */
+    &.app-detail-header__avatar--rounded {
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusCard);
+      background-color: var(--appMutedSurfaceColor);
+      color: var(--appMutedTextColor);
     }
 
     &.app-detail-header__avatar--icon {

@@ -81,21 +81,27 @@ describe('SelectWorkspaceComponent', () => {
     const rows = host().querySelectorAll<HTMLButtonElement>('.workspace-option');
     expect(rows.length).toBe(2);
     expect(rows[0]!.getAttribute('aria-label')).toBe('auth.selectWorkspace.chooseAria');
-    // The logo-less row still reserves the avatar slot, so rows stay aligned.
-    expect(rows[0]!.querySelector('.workspace-option__avatar')?.textContent?.trim()).toBe('SO');
-    expect(rows[1]!.querySelector('.workspace-option__avatar img')).not.toBeNull();
+    // The logo-less row still reserves the media slot, so rows stay aligned,
+    // and the slot precedes the name in the DOM (inline-start in LTR and RTL).
+    expect(rows[0]!.querySelector('.app-media-cell__media')?.textContent?.trim()).toBe('SO');
+    expect(rows[1]!.querySelector('.app-media-cell__media img')).not.toBeNull();
+    const cell = rows[0]!.querySelector('.app-media-cell')!;
+    expect(cell.firstElementChild?.classList).toContain('app-media-cell__media');
+    expect(cell.querySelector('[dir="auto"]')).toBeNull();
+    expect(rows[0]!.querySelector('.app-media-cell__subtitle')?.textContent?.trim()).toBe('SOUQ1');
     expect(host().querySelector('[style]')).toBeNull();
   });
 
   it('falls back to initials when a logo fails to load', () => {
     render(WORKSPACES);
 
-    const image = host().querySelector<HTMLImageElement>('.workspace-option__avatar img')!;
+    const image = host().querySelector<HTMLImageElement>('.app-media-cell__media img')!;
     image.dispatchEvent(new Event('error'));
     fixture.detectChanges();
 
-    expect(host().querySelectorAll('.workspace-option__avatar img').length).toBe(0);
-    expect(fixture.componentInstance.logoUrl(WORKSPACES[1]!)).toBeNull();
+    const slots = host().querySelectorAll('.app-media-cell__media');
+    expect(host().querySelectorAll('.app-media-cell__media img').length).toBe(0);
+    expect(slots[1]!.textContent?.trim()).toBe('MT');
   });
 
   it('selects the chosen workspace in the store and enters the shell', () => {

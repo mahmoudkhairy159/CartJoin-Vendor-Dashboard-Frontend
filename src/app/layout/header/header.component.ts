@@ -279,15 +279,18 @@ import { personInitials } from '@shared/utils/person-initials';
               [attr.aria-label]="'nav.account' | translate"
             >
               <span class="profile-avatar rounded-circle" aria-hidden="true">
-                @if (imageUrl(); as url) {
-                  <img [src]="url" alt="" />
+                @if (avatarUrl(); as url) {
+                  <img [src]="url" alt="" decoding="async" (error)="onAvatarError(url)" />
                 } @else {
                   {{ initials() }}
                 }
               </span>
+              <!-- Block spans inherit the page direction so name and role share
+                   one start edge; the inner <bdi> isolates a Latin name without
+                   re-aligning its line (a bare <bdi> flex item is dir="auto"). -->
               <span class="profile-copy">
-                <bdi class="profile-name">{{ displayName() }}</bdi>
-                <bdi class="profile-role">{{ roleName() }}</bdi>
+                <span class="profile-name"><bdi>{{ displayName() }}</bdi></span>
+                <span class="profile-role"><bdi>{{ roleName() }}</bdi></span>
               </span>
               <i class="ri-arrow-down-s-line profile-chevron" aria-hidden="true"></i>
             </button>
@@ -481,6 +484,12 @@ export class HeaderComponent {
 
   readonly displayName = computed(() => this.session.vendorAdmin()?.name ?? '');
   readonly imageUrl = computed(() => this.session.vendorAdmin()?.image_url ?? null);
+  /** The avatar URL that failed to load; a new session image retries. */
+  private readonly brokenAvatarUrl = signal<string | null>(null);
+  readonly avatarUrl = computed(() => {
+    const url = this.imageUrl();
+    return url && url !== this.brokenAvatarUrl() ? url : null;
+  });
   readonly roleName = computed(() => this.session.vendorAdmin()?.role?.name ?? '');
 
   /**
@@ -526,4 +535,8 @@ export class HeaderComponent {
   }
 
   readonly initials = computed(() => personInitials(this.displayName()));
+
+  onAvatarError(url: string): void {
+    this.brokenAvatarUrl.set(url);
+  }
 }

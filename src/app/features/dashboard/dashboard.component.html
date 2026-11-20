@@ -434,7 +434,9 @@
                   <div class="dashboard-stock__identity">
                     <span class="dashboard-stock__name">{{ stockLabel(item) }}</span>
                     @if (item.sku) {
-                      <bdi dir="ltr" class="dashboard-stock__sku gray-color">{{ item.sku }}</bdi>
+                      <!-- Block span keeps the page direction (start-aligned under
+                           the name in RTL); only the SKU text is isolated LTR. -->
+                      <span class="dashboard-stock__sku gray-color"><bdi dir="ltr">{{ item.sku }}</bdi></span>
                     }
                   </div>
                   <div class="dashboard-stock__figures">

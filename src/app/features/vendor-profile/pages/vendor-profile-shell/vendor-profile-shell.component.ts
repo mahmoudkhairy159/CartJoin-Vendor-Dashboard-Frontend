@@ -115,6 +115,7 @@ const TABS: readonly DetailTabDescriptor[] = [
           [title]="store.name"
           [subtitle]="store.email"
           [imageUrl]="store.logo_url"
+          imageShape="rounded"
           icon="ri-store-2-line"
         >
           <ng-container detailHeaderChips>

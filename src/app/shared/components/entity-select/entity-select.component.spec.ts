@@ -122,6 +122,23 @@ describe('EntitySelectComponent', () => {
     expect(host.control.valid).toBe(true);
   });
 
+  it('reserves the media slot for every option once any option has an image', () => {
+    const select = entitySelect();
+    expect(select.optionsHaveMedia()).toBe(false);
+
+    select.options.set([
+      { id: 1, name: 'With image', image_url: 'https://cdn.example/a.png' },
+      { id: 2, name: 'Without image', image_url: null },
+    ]);
+    expect(select.optionsHaveMedia()).toBe(true);
+    expect(select.optionImageUrl(select.options()[0]!)).toBe('https://cdn.example/a.png');
+    expect(select.optionImageUrl(select.options()[1]!)).toBeNull();
+
+    // A failed image degrades to the neutral icon instead of a broken glyph.
+    select.onOptionImageError(1);
+    expect(select.optionImageUrl(select.options()[0]!)).toBeNull();
+  });
+
   it('maps a selected option object to its name for the autocomplete trigger', () => {
     const option = { id: 3, name: 'Operations' };
     expect(entitySelect().displayOption(option)).toBe('Operations');

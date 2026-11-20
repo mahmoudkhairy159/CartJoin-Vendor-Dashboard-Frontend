@@ -1085,7 +1085,7 @@ button {
                                         }
                                     }
                                     .user-info {
-                                        margin-right: 25px;
+                                        margin-inline-end: 25px;
                                         color: var(--blackColor);
                                         font: {
                                             size: 16px;
@@ -1093,7 +1093,7 @@ button {
                                             family: var(--headingFontFamily);
                                         };
                                         img {
-                                            margin-right: 12px;
+                                            margin-inline-end: 12px;
                                         }
                                         span {
                                             margin-top: 4px;
@@ -1180,7 +1180,7 @@ button {
                                 .mdc-data-table__cell {
                                     .user-info {
                                         .title {
-                                            margin-left: 12px;
+                                            margin-inline-start: 12px;
 
                                             h5 {
                                                 font-size: 16px;
@@ -2803,18 +2803,6 @@ quill-editor {
                                                 right: 0;
                                             }
                                         }
-                                        .user-info {
-                                            margin: {
-                                                right: 0;
-                                                left: 25px;
-                                            };
-                                            img {
-                                                margin: {
-                                                    right: 0;
-                                                    left: 12px;
-                                                };
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -2825,14 +2813,6 @@ quill-editor {
                             .mdc-data-table__content {
                                 .mdc-data-table__row {
                                     .mdc-data-table__cell {
-                                        .user-info {
-                                            .title {
-                                                margin: {
-                                                    left: 0;
-                                                    right: 12px;
-                                                };
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -3600,13 +3580,13 @@ quill-editor {
                                             }
                                         }
                                         .user-info {
-                                            padding-right: 35px;
-                                            margin-right: 0;
+                                            padding-inline-end: 35px;
+                                            margin-inline-end: 0;
                                             font-size: 14px;
 
                                             img {
                                                 width: 42px;
-                                                margin-right: 12px;
+                                                margin-inline-end: 12px;
                                             }
                                             span {
                                                 font-size: 14px;
@@ -3639,7 +3619,7 @@ quill-editor {
                                 .mdc-data-table__row {
                                     .mdc-data-table__cell {
                                         .user-info {
-                                            padding-right: 40px;
+                                            padding-inline-end: 40px;
                                         }
                                     }
                                 }
@@ -3938,19 +3918,6 @@ quill-editor {
                                                     right: 27px;
                                                 };
                                             }
-                                            .user-info {
-                                                margin-left: 0;
-                                                padding: {
-                                                    left: 35px;
-                                                    right: 0;
-                                                };
-                                                img {
-                                                    margin: {
-                                                        right: 0;
-                                                        left: 12px;
-                                                    };
-                                                }
-                                            }
                                         }
                                     }
                                 }
@@ -3961,12 +3928,6 @@ quill-editor {
                                 .mdc-data-table__content {
                                     .mdc-data-table__row {
                                         .mdc-data-table__cell {
-                                            .user-info {
-                                                padding: {
-                                                    left: 40px;
-                                                    right: 0;
-                                                };
-                                            }
                                         }
                                     }
                                 }
@@ -4386,8 +4347,8 @@ quill-editor {
                                             right: 20px;
                                         };
                                         .user-info {
-                                            padding-right: 35px;
-                                            margin-right: 0;
+                                            padding-inline-end: 35px;
+                                            margin-inline-end: 0;
                                             font-size: 15px;
                                         }
                                     }
@@ -4401,7 +4362,7 @@ quill-editor {
                                 .mdc-data-table__row {
                                     .mdc-data-table__cell {
                                         .user-info {
-                                            padding-right: 40px;
+                                            padding-inline-end: 40px;
                                         }
                                     }
                                 }
@@ -4494,13 +4455,6 @@ quill-editor {
                                 .mdc-data-table__content {
                                     .mdc-data-table__row {
                                         .mdc-data-table__cell {
-                                            .user-info {
-                                                margin-left: 0;
-                                                padding: {
-                                                    right: 0;
-                                                    left: 35px;
-                                                };
-                                            }
                                         }
                                     }
                                 }
@@ -4511,12 +4465,6 @@ quill-editor {
                                 .mdc-data-table__content {
                                     .mdc-data-table__row {
                                         .mdc-data-table__cell {
-                                            .user-info {
-                                                padding: {
-                                                    right: 0;
-                                                    left: 40px;
-                                                };
-                                            }
                                         }
                                     }
                                 }
@@ -4685,12 +4633,6 @@ quill-editor {
                                 .mdc-data-table__content {
                                     .mdc-data-table__row {
                                         .mdc-data-table__cell {
-                                            .user-info {
-                                                margin: {
-                                                    right: 0;
-                                                    left: 35px;
-                                                };
-                                            }
                                         }
                                     }
                                 }
@@ -4701,12 +4643,6 @@ quill-editor {
                                 .mdc-data-table__content {
                                     .mdc-data-table__row {
                                         .mdc-data-table__cell {
-                                            .user-info {
-                                                padding: {
-                                                    right: 0;
-                                                    left: 40px;
-                                                };
-                                            }
                                         }
                                     }
                                 }
@@ -4883,8 +4819,8 @@ quill-editor {
                                 .mdc-data-table__row {
                                     .mdc-data-table__cell {
                                         .user-info {
-                                            margin-right: -80px;
-                                            padding-right: 0;
+                                            margin-inline-end: -80px;
+                                            padding-inline-end: 0;
                                         }
                                     }
                                 }
@@ -4949,12 +4885,6 @@ quill-editor {
                                 .mdc-data-table__content {
                                     .mdc-data-table__row {
                                         .mdc-data-table__cell {
-                                            .user-info {
-                                                margin: {
-                                                    right: 0;
-                                                    left: -80px;
-                                                };
-                                            }
                                         }
                                     }
                                 }

@@ -1,6 +1,7 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import type { MediaCellShape } from '@shared/components/user-info/user-info.component';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -18,13 +19,15 @@ import { TranslatePipe } from '@ngx-translate/core';
       <mat-card-content>
         <div class="app-detail-header__identity">
           <div class="app-detail-header__person">
-            @if (imageUrl() || initials() || icon()) {
+            <!-- Media first in the DOM = inline-start in LTR and RTL. -->
+            @if (resolvedImageUrl() || initials() || icon()) {
               <span
                 class="app-detail-header__avatar"
-                [class.app-detail-header__avatar--icon]="!imageUrl() && !initials() && !!icon()"
+                [class.app-detail-header__avatar--rounded]="imageShape() === 'rounded' && !!resolvedImageUrl()"
+                [class.app-detail-header__avatar--icon]="!resolvedImageUrl() && !initials() && !!icon()"
               >
-                @if (imageUrl(); as url) {
-                  <img [src]="url" alt="" />
+                @if (resolvedImageUrl(); as url) {
+                  <img [src]="url" alt="" decoding="async" (error)="onImageError(url)" />
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {
@@ -84,4 +87,18 @@ export class DetailHeaderComponent {
   readonly imageUrl = input<string | null>(null);
   readonly initials = input<string | null>(null);
   readonly icon = input<string | null>(null);
+  /** `circle` for people (default), `rounded` for products, stores and brands. */
+  readonly imageShape = input<MediaCellShape>('circle');
+
+  /** The URL that failed to load: the header falls back to initials or icon. */
+  private readonly brokenUrl = signal<string | null>(null);
+
+  readonly resolvedImageUrl = computed(() => {
+    const url = this.imageUrl();
+    return url && url !== this.brokenUrl() ? url : null;
+  });
+
+  onImageError(url: string): void {
+    this.brokenUrl.set(url);
+  }
 }

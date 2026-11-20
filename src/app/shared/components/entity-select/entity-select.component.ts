@@ -7,6 +7,7 @@ import {
   ElementRef,
   OnInit,
   TemplateRef,
+  computed,
   effect,
   inject,
   input,
@@ -142,11 +143,21 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
               @if (optionTemplate(); as template) {
                 <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: option }" />
               } @else {
-              <span class="entity-select__option">
-                @if (option.image_url; as imageUrl) {
-                  <img [src]="imageUrl" alt="" />
+              <!-- Shared media cell: when any option carries an image every
+                   option reserves the slot (neutral icon fallback), so names
+                   share one inline-start edge in LTR and RTL. -->
+              <span class="entity-select__option app-media-cell app-media-cell--rounded">
+                @if (optionsHaveMedia()) {
+                  <span class="app-media-cell__media" aria-hidden="true">
+                    @if (optionImageUrl(option); as imageUrl) {
+                      <img [src]="imageUrl" alt="" loading="lazy" decoding="async"
+                        (error)="onOptionImageError(option.id)" />
+                    } @else {
+                      <i class="ri-image-line"></i>
+                    }
+                  </span>
                 }
-                <span>{{ option.name }}</span>
+                <span class="app-media-cell__name"><bdi>{{ option.name }}</bdi></span>
               </span>
               }
             </mat-option>
@@ -169,18 +180,12 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
     }
 
     .entity-select__option {
-      display: inline-flex;
-      align-items: center;
-      min-width: 0;
-      gap: 8px;
+      --app-media-cell-size: 28px;
+      gap: var(--appSpace2);
     }
 
-    .entity-select__option img {
-      width: 24px;
-      height: 24px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      object-fit: cover;
+    .entity-select__option .app-media-cell__name {
+      font-weight: 400;
     }
 
     .entity-select__chevron {
@@ -271,6 +276,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly selectedOptionChange = output<DropdownOption | null>();
 
   readonly options = signal<readonly DropdownOption[]>([]);
+  /** Option ids whose image failed to load; they fall back to the icon. */
+  private readonly brokenOptionImages = signal<ReadonlySet<number>>(new Set());
+  /** Reserve the media slot on every option once any option has an image. */
+  readonly optionsHaveMedia = computed(() => this.options().some((option) => !!option.image_url));
+  readonly optionImageUrl = (option: DropdownOption): string | null =>
+    option.image_url && !this.brokenOptionImages().has(option.id) ? option.image_url : null;
+  readonly onOptionImageError = (id: number): void =>
+    this.brokenOptionImages.update((broken) => new Set(broken).add(id));
   readonly loading = signal(false);
   readonly selectedId = signal<number | null>(null);
   readonly searchText = signal('');
