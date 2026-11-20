@@ -8,15 +8,8 @@ import { StatesApiService } from './states-api.service';
 import { apiUrl } from '../../../../testing/api-url';
 
 /**
- * These assertions exist because the tenant geo contract differs from the
- * platform admin one this feature was ported from, in two ways that fail
- * **silently**:
- *
- * - there is no `list-dropdown` route, so a picker that called one got a 404;
- * - the index whitelisted only `search`, so the parent filter never reached
- *   `CityFilter`/`StateFilter` and the "filtered" list came back whole. The
- *   whitelist now forwards `countryId` and `stateId`, camelCase like every
- *   other filter on this guard.
+ * Vendor geography pickers read the paginated index. The backend whitelist
+ * reads the parent filters `country_id` and `state_id`.
  */
 describe('geo API services', () => {
   let http: HttpTestingController;
@@ -39,12 +32,12 @@ describe('geo API services', () => {
     request.flush(page([{ id: 1, name: 'Egypt' }]));
   });
 
-  it('narrows a state feed with the camelCase parent key the API reads', () => {
+  it('narrows a state feed by its parent country', () => {
     TestBed.inject(StatesApiService).dropdown({ countryId: 12 }).subscribe();
 
     const request = http.expectOne((r) => r.url === apiUrl('area/states'));
-    expect(request.request.params.get('countryId')).toBe('12');
-    expect(request.request.params.has('country_id')).toBe(false);
+    expect(request.request.params.get('country_id')).toBe('12');
+    expect(request.request.params.has('countryId')).toBe(false);
     request.flush(page([{ id: 5, name: 'Cairo' }]));
   });
 
@@ -57,7 +50,8 @@ describe('geo API services', () => {
       });
 
     const request = http.expectOne((r) => r.url === apiUrl('area/cities'));
-    expect(request.request.params.get('stateId')).toBe('5');
+    expect(request.request.params.get('state_id')).toBe('5');
+    expect(request.request.params.has('stateId')).toBe(false);
     request.flush(page([{ id: 9, name: 'Nasr City', country_id: 1, state_id: 5 }]));
 
     expect(options).toEqual([{ id: 9, name: 'Nasr City' }]);

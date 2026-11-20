@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -108,6 +109,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,

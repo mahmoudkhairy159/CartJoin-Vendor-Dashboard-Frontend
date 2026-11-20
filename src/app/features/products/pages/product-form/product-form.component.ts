@@ -130,12 +130,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   /** Current image, shown until a new one is picked; `null` once cleared/replaced. */
   readonly currentImageUrl = signal<string | null>(null);
+  readonly currentImageSources = signal<Product['image_variants']>(undefined);
   readonly selectedImagePreview = signal<string | null>(null);
   private selectedImageFile: File | null = null;
   private coverRemoved = false;
   readonly coverPreviews = computed(() => {
-    const url = this.selectedImagePreview() ?? this.currentImageUrl();
-    return url ? [{ url, name: '' }] : [];
+    const selected = this.selectedImagePreview();
+    const url = selected ?? this.currentImageUrl();
+    return url ? [{ url, name: '', sources: selected ? undefined : this.currentImageSources() }] : [];
   });
 
   /** Gallery additions queued for this save: `file -> preview URL`. */
@@ -218,6 +220,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
+  readonly resolveBrand = (id: number) => this.brandsApi.show(id);
   readonly brandLabels = signal<Readonly<Record<number, string>>>({});
   readonly brandSource: EntitySelectSource = (query) => this.brandsApi.list(query);
   readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
@@ -517,6 +520,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     });
 
     this.currentImageUrl.set(product.image_url);
+    this.currentImageSources.set(product.image_variants);
     this.categoriesTouched.set(false);
     this.selectedImageFile = null;
     this.revokePreview();

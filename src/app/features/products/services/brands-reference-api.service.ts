@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -14,16 +14,15 @@ import { EntitySelectQuery } from '@shared/components/entity-select/entity-selec
  * No `list-dropdown` companion; the plain paginated index selects `id` plus
  * the translated `name`, matching `DropdownOption`.
  *
- * `BrandController::index()` builds its filter array as
- * `['isActive' => 1, 'tenantId' => $tenantId]` only — `search` is never
- * merged in, so the backend ignores it. `search` is still sent (harmless) so
- * this source behaves like every other `EntitySelectSource`; the picker just
- * always shows the full (tenant-scoped, active) brand list regardless of what
- * is typed, which degrades gracefully rather than erroring.
+ * The index serves searchable pages; the detail route resolves saved IDs.
  */
 @Injectable({ providedIn: 'root' })
 export class BrandsReferenceApiService {
-  constructor(private readonly api: ApiClient) {}
+  private readonly api = inject(ApiClient);
+
+  show(id: number): Observable<DropdownOption | undefined> {
+    return this.api.get<DropdownOption>('brands/' + id);
+  }
 
   list(query: EntitySelectQuery): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>('brands', {

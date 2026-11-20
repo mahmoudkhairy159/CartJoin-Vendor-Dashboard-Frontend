@@ -352,6 +352,9 @@
     "chooseTypeFirst": "اختر النوع أولًا"
   },
   "nav": {
+    "switchToArabic": "التبديل إلى العربية",
+    "switchToEnglish": "التبديل إلى الإنجليزية",
+    "languageSwitchFailed": "تعذّر تغيير اللغة. تحقّق من اتصالك وحاول مرة أخرى.",
     "account": "الحساب",
     "brand": "متجر كارت جوين",
     "dashboard": "لوحة التحكم",
@@ -376,6 +379,8 @@
     "toggleSidebar": "إظهار/إخفاء الشريط الجانبي",
     "workspaceSwitcher": {
       "loading": "جارٍ تحديث الأسواق الإلكترونية",
+      "previousPage": "الصفحة السابقة",
+      "nextPage": "الصفحة التالية",
       "error": "تعذّر تحديث القائمة",
       "empty": "لا توجد أسواق إلكترونية معتمدة",
       "switched": "أنت تعمل الآن في {{name}}"

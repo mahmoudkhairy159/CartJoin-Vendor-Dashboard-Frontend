@@ -1,13 +1,3 @@
-@if (status() === 'loading') {
-  <app-loading-block [label]="'vendorProfile.form.loading' | translate" />
-} @else if (status() === 'error') {
-  <app-error-state
-    [title]="'vendorProfile.form.error.title' | translate"
-    [message]="errorMessage() | translate"
-    [retryLabel]="'actions.retry' | translate"
-    (retry)="reload()"
-  />
-} @else if (profile()) {
   <form class="vendor-profile-form" [formGroup]="form" (ngSubmit)="submit()">
     @if (formError(); as summary) {
       <app-alert tone="danger" data-testid="vendor-profile-form__summary">
@@ -88,4 +78,3 @@
       </app-action-button>
     </div>
   </form>
-}

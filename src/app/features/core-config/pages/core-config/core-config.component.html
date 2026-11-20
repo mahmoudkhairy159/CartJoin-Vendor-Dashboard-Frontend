@@ -1,6 +1,6 @@
 @if (status() === 'loading') {
   <app-entity-card [title]="'coreConfig.title' | translate">
-    <app-loading-block [label]="'coreConfig.loading' | translate" />
+    <app-loading-block kind="form" [label]="'coreConfig.loading' | translate" />
   </app-entity-card>
 } @else if (status() === 'error') {
   <app-entity-card [title]="'coreConfig.title' | translate">
@@ -50,7 +50,7 @@
 
     <!-- ------------------------------------------------------------ -->
     <ng-template appDetailTabContent="colors">
-      <app-entity-card [title]="'coreConfig.colors.title' | translate" [count]="colorItems().length">
+      <app-entity-card [title]="'coreConfig.colors.title' | translate" [count]="colorsTotal()">
         @if (colorsFailed()) {
           <app-error-state
             data-testid="core-config-colors-error"
@@ -59,15 +59,19 @@
             [retryLabel]="'actions.retry' | translate"
             (retry)="retry()"
           />
-        } @else if (colorItems().length > 0) {
-          <!-- One fixed page, no pager: say so rather than losing row 201. -->
-          @if (colorsCapped()) {
-            <app-alert tone="info" data-testid="core-config-colors-capped">
-              {{ 'coreConfig.capped' | translate: { shown: colorItems().length, total: colorsTotal() } }}
-            </app-alert>
+        }
+        @if (colorPage(); as page) {
+          @if (page.pagination.total > 0) {
+            <app-data-table
+              [columns]="colorColumns()"
+              [data]="page"
+              [attr.aria-busy]="colorsLoading() ? 'true' : null"
+              [tableLabel]="'coreConfig.colors.title' | translate"
+              (pageChange)="changeColorPage($event)"
+            />
           }
-          <app-data-table [columns]="colorColumns()" [rows]="colorItems()" [tableLabel]="'coreConfig.colors.title' | translate" />
-        } @else {
+        }
+        @if (colorsTotal() === 0 && !colorsFailed()) {
           <app-empty-state icon="ri-palette-line" [title]="'coreConfig.colors.empty' | translate" />
         }
       </app-entity-card>
@@ -75,7 +79,7 @@
 
     <!-- ------------------------------------------------------------ -->
     <ng-template appDetailTabContent="tags">
-      <app-entity-card [title]="'coreConfig.tags.title' | translate" [count]="tagItems().length">
+      <app-entity-card [title]="'coreConfig.tags.title' | translate" [count]="tagsTotal()">
         @if (tagsFailed()) {
           <app-error-state
             data-testid="core-config-tags-error"
@@ -84,14 +88,19 @@
             [retryLabel]="'actions.retry' | translate"
             (retry)="retry()"
           />
-        } @else if (tagItems().length > 0) {
-          @if (tagsCapped()) {
-            <app-alert tone="info" data-testid="core-config-tags-capped">
-              {{ 'coreConfig.capped' | translate: { shown: tagItems().length, total: tagsTotal() } }}
-            </app-alert>
+        }
+        @if (tagPage(); as page) {
+          @if (page.pagination.total > 0) {
+            <app-data-table
+              [columns]="tagColumns()"
+              [data]="page"
+              [attr.aria-busy]="tagsLoading() ? 'true' : null"
+              [tableLabel]="'coreConfig.tags.title' | translate"
+              (pageChange)="changeTagPage($event)"
+            />
           }
-          <app-data-table [columns]="tagColumns()" [rows]="tagItems()" [tableLabel]="'coreConfig.tags.title' | translate" />
-        } @else {
+        }
+        @if (tagsTotal() === 0 && !tagsFailed()) {
           <app-empty-state icon="ri-price-tag-3-line" [title]="'coreConfig.tags.empty' | translate" />
         }
       </app-entity-card>

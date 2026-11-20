@@ -3,9 +3,12 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
+  input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +17,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -23,8 +25,6 @@ import { ToastService } from '@core/notifications/toast.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import {
   TranslatableInputComponent,
   TranslatableInputField,
@@ -32,7 +32,6 @@ import {
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
-import { PageStatus } from '@shared/utils/page-status';
 import { validateVendorLogo } from '@shared/validators/vendor.validators';
 import { VendorProfile, VendorProfileUpdatePayload } from '../../models/vendor-profile.model';
 import { VendorProfileApiService } from '../../services/vendor-profile-api.service';
@@ -63,8 +62,6 @@ const PHONE_PATTERN = /^\+\d{10,15}$/;
     ActionButtonComponent,
     AlertComponent,
     AvatarFieldComponent,
-    ErrorStateComponent,
-    LoadingBlockComponent,
     TranslatableInputComponent,
   ],
   templateUrl: './profile-tab.component.html',
@@ -101,15 +98,13 @@ export class ProfileTabComponent {
    */
   readonly saved = output<void>();
 
-  readonly status = signal<PageStatus>('loading');
-  readonly errorMessage = signal('errors.generic');
-  readonly profile = signal<VendorProfile | null>(null);
+  readonly profile = input.required<VendorProfile>();
   readonly logoFile = signal<File | null>(null);
   readonly logoError = signal<string | null>(null);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
-  readonly currentImageUrl = computed(() => this.profile()?.logo_url ?? null);
+  readonly currentImageUrl = computed(() => this.profile().logo_url ?? null);
 
   readonly locales = computed<readonly TranslatableLocale[]>(() => {
     this.i18n.catalogueVersion();
@@ -150,15 +145,14 @@ export class ProfileTabComponent {
   });
 
   constructor() {
-    this.load();
+    effect(() => {
+      const profile = this.profile();
+      untracked(() => this.patch(profile));
+    });
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.emitDirty();
     });
-  }
-
-  reload(): void {
-    this.load();
   }
 
   onLogoFile(file: File | null): void {
@@ -195,38 +189,11 @@ export class ProfileTabComponent {
         this.submitState.finish();
         this.logoFile.set(null);
         this.toast.success('vendorProfile.form.updated');
-        this.load();
         this.saved.emit();
       },
       error: (error: ApiError) =>
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
     });
-  }
-
-  private load(): void {
-    this.status.set('loading');
-
-    this.api
-      .show()
-      .pipe(
-        tap((profile) => {
-          if (!profile) {
-            this.errorMessage.set('errors.generic');
-            this.status.set('error');
-            return;
-          }
-          this.profile.set(profile);
-          this.patch(profile);
-          this.status.set('ready');
-        }),
-        catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
-          this.status.set('error');
-          return of(undefined);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
   }
 
   private patch(profile: VendorProfile): void {

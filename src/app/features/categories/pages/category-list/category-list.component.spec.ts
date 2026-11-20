@@ -114,37 +114,22 @@ describe('CategoryListComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Category 31');
   });
 
-  // The Parent cell resolves through the embedded `parent` object first, then
-  // the one-shot parent-names index (`CategoryParentNamesService`, fetched
-  // with per_page 200), and only then degrades to the muted `#id`.
-  it('falls back to the parent-names index when the payload lacks the parent object', async () => {
-    // The loader (per_page 200) and the paged list hit the same stub, so
-    // branch on the query: the loader gets the id→name index, the list gets a
-    // row whose payload carries parent_id but no parent embed.
-    api.list.mockImplementation((query?: { per_page?: number }) =>
-      query?.per_page === 200
-        ? of(page([category(7, { name: 'Root Dept' })]))
-        : of(page([category(2, { parent_id: 7 })])),
-    );
-
+  it('renders the scoped parent label for a parent outside the current page without an extra request', async () => {
+    api.list.mockReturnValue(of(page([category(2, { parent_id: 240, parent_name: 'Root Dept' })])));
 
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelector('app-entity-link')).not.toBeNull();
     expect(host.textContent).toContain('Root Dept');
-    expect(host.textContent).not.toContain('#7');
-    // The cell is a real link to the parent category.
+    expect(host.textContent).not.toContain('#240');
+    expect(api.list).toHaveBeenCalledTimes(1);
     const link = host.querySelector<HTMLAnchorElement>('app-entity-link a');
-    expect(link?.getAttribute('href')).toContain('/categories/7');
+    expect(link?.getAttribute('href')).toContain('/categories/240');
   });
 
   it('degrades to the muted #id when neither source has the parent name', async () => {
-    api.list.mockImplementation((query?: { per_page?: number }) =>
-      query?.per_page === 200
-        ? of(page([]))
-        : of(page([category(2, { parent_id: 9 })])),
-    );
+    api.list.mockReturnValue(of(page([category(2, { parent_id: 9 })])));
 
     const fixture = await build();
     const host: HTMLElement = fixture.nativeElement;

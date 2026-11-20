@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,7 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
-import { Workspace, WorkspaceStore } from '@core/auth/workspace.store';
+import { Workspace, WorkspacePage, WorkspaceStore } from '@core/auth/workspace.store';
 import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ToastService } from '@core/notifications/toast.service';
@@ -46,6 +47,7 @@ import { personInitials } from '@shared/utils/person-initials';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    AppImageComponent,
     MatMenuModule,
     MatButtonModule,
     RouterLink,
@@ -135,7 +137,7 @@ import { personInitials } from '@shared/utils/person-initials';
 
         <ul class="header-right-side d-flex align-items-center mt-0 mb-0">
           <li>
-            <app-language-switcher variant="menu" />
+            <app-language-switcher variant="toggle" />
           </li>
 
           <li>
@@ -215,6 +217,25 @@ import { personInitials } from '@shared/utils/person-initials';
                     </li>
                   }
 
+                  @if (workspaceStore.workspacePage()?.pagination; as page) {
+                    @if (page.current_page > 1) {
+                      <li role="none">
+                        <button mat-menu-item type="button" [disabled]="workspacesLoading()"
+                          (click)="moveWorkspacePage($event, page.current_page - 1)">
+                          {{ 'nav.workspaceSwitcher.previousPage' | translate }}
+                        </button>
+                      </li>
+                    }
+                    @if (page.current_page < page.last_page) {
+                      <li role="none">
+                        <button mat-menu-item type="button" [disabled]="workspacesLoading()"
+                          (click)="moveWorkspacePage($event, page.current_page + 1)">
+                          {{ 'nav.workspaceSwitcher.nextPage' | translate }}
+                        </button>
+                      </li>
+                    }
+                  }
+
                   @if (workspacesLoading()) {
                     <li role="none">
                       <p
@@ -270,7 +291,7 @@ import { personInitials } from '@shared/utils/person-initials';
             >
               <span class="profile-avatar rounded-circle" aria-hidden="true">
                 @if (avatarUrl(); as url) {
-                  <img [src]="url" alt="" decoding="async" (error)="onAvatarError(url)" />
+                  <img appImage [appImagePriority]="true" [src]="url" alt="" (error)="onAvatarError(url)" />
                 } @else {
                   {{ initials() }}
                 }
@@ -396,7 +417,12 @@ export class HeaderComponent {
   retryWorkspaces(event: Event): void {
     // Without this the click closes the menu before the retry can show.
     event.stopPropagation();
-    this.loadWorkspaces();
+    this.loadWorkspaces(this.workspaceStore.workspacePage()?.pagination.current_page);
+  }
+
+  moveWorkspacePage(event: Event, page: number): void {
+    event.stopPropagation();
+    this.loadWorkspaces(page);
   }
 
   async selectWorkspace(workspace: Workspace): Promise<void> {
@@ -428,7 +454,7 @@ export class HeaderComponent {
     }
   }
 
-  private loadWorkspaces(): void {
+  private loadWorkspaces(page = 1): void {
     if (this.workspacesLoading() || this.switchingWorkspace()) {
       return;
     }
@@ -436,20 +462,24 @@ export class HeaderComponent {
     this.workspacesLoading.set(true);
     this.workspacesError.set(false);
     this.workspacesApi
-      .list()
+      .list(page, 20, this.workspaceStore.activeTenantId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (list) => {
+        next: (result) => {
           this.workspacesLoading.set(false);
-          this.workspacesEmpty.set(list.length === 0);
+          if (result.pagination.total > 0 && result.pagination.current_page > result.pagination.last_page) {
+            this.loadWorkspaces(result.pagination.last_page);
+            return;
+          }
+          this.workspacesEmpty.set(result.pagination.total === 0);
 
           const active = this.workspaceStore.activeTenantId();
-          if (!list.some(({ tenantId }) => tenantId === active)) {
-            void this.leaveRevokedWorkspace(list);
+          if (result.selectedWorkspace?.tenantId !== active && !result.items.some(({ tenantId }) => tenantId === active)) {
+            void this.leaveRevokedWorkspace(result);
             return;
           }
 
-          this.workspaceStore.setWorkspaces(list);
+          this.workspaceStore.setWorkspacePage(result);
         },
         error: () => {
           // The already-loaded list stays on screen; only the refresh failed.
@@ -460,13 +490,13 @@ export class HeaderComponent {
       });
   }
 
-  private async leaveRevokedWorkspace(list: readonly Workspace[]): Promise<void> {
-    const next = list.length === 0 ? '/auth/no-workspace' : '/auth/select-workspace';
+  private async leaveRevokedWorkspace(result: WorkspacePage): Promise<void> {
+    const next = result.pagination.total === 0 ? '/auth/no-workspace' : '/auth/select-workspace';
     if (!(await this.router.navigateByUrl(next, { replaceUrl: true }))) {
       return;
     }
 
-    this.workspaceStore.setWorkspaces(list);
+    this.workspaceStore.setWorkspacePage(result);
     if (this.workspaceStore.hasWorkspace()) {
       await this.router.navigateByUrl('/', { replaceUrl: true });
     }

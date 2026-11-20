@@ -101,11 +101,11 @@ export class NoWorkspaceComponent {
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (list) => {
+        next: (page) => {
           this.checking.set(false);
-          this.workspaceStore.setWorkspaces(list);
+          this.workspaceStore.setWorkspacePage(page);
 
-          if (list.length === 0) {
+          if (page.pagination.total === 0) {
             this.toast.info('auth.noWorkspace.stillNone');
             return;
           }

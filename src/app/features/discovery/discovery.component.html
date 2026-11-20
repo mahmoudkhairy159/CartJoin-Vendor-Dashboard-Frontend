@@ -57,9 +57,12 @@
     </button>
   </form></mat-card
 >
-<mat-card class="mb-25 discovery-card"
+<mat-card class="mb-25 discovery-card" [attr.aria-busy]="loading() ? 'true' : null"
   ><h3>{{ t('Offers selected by this store', 'العروض التي اختارها هذا المتجر') }}</h3>
-  @for (offer of workspace()?.offers ?? []; track offer.product_id) {
+  @if (loading() && !workspace()) {
+    <app-loading-block [label]="t('Loading offers', 'جارٍ تحميل العروض')" [repeat]="4" />
+  }
+  @for (offer of offersPage()?.items ?? []; track offer.product_id) {
     <article>
       <h4>{{ name(offer.name) }}</h4>
       <p>{{ offer.opted_in ? status(offer.status) : t('Withdrawn by store', 'سحبها المتجر') }}</p>
@@ -78,28 +81,17 @@
       }
     </article>
   } @empty {
-    <p>
-      {{ t('The store has not selected any of your offers yet.', 'لم يحدد المتجر عروضًا لك بعد.') }}
-    </p>
-  }
-  @if (workspace(); as state) {
-    @if (state.pagination.last_page > 1) {
-      <nav class="actions">
-        <button
-          mat-button
-          [disabled]="loading() || state.pagination.current_page <= 1"
-          (click)="load(state.pagination.current_page - 1)"
-        >
-          {{ t('Previous', 'السابق') }}</button
-        ><span>{{ state.pagination.current_page }} / {{ state.pagination.last_page }}</span
-        ><button
-          mat-button
-          [disabled]="loading() || state.pagination.current_page >= state.pagination.last_page"
-          (click)="load(state.pagination.current_page + 1)"
-        >
-          {{ t('Next', 'التالي') }}
-        </button>
-      </nav>
+    @if (workspace()) {
+      <p>
+        {{ t('The store has not selected any of your offers yet.', 'لم يحدد المتجر عروضًا لك بعد.') }}
+      </p>
     }
+  }
+  @if (offersPage(); as page) {
+    <app-paginator
+      [data]="page"
+      [attr.inert]="loading() || busy() ? '' : null"
+      (pageChange)="load($event.page, $event.per_page)"
+    />
   }
 </mat-card>

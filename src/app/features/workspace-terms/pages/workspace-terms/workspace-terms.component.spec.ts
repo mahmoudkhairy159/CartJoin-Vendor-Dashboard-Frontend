@@ -54,7 +54,7 @@ describe('WorkspaceTermsComponent', () => {
           provideNoopAnimations(),
           provideTranslateStub(),
           { provide: WorkspaceTermsApiService, useValue: api },
-          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map([[5, 'EGP']])) } },
+          { provide: CurrencyLookupService, useValue: { code: (id: number) => of(id === 5 ? 'EGP' : null) } },
         ],
       })
       .compileComponents();

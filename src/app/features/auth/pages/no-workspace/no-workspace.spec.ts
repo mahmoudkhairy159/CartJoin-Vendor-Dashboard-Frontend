@@ -1,10 +1,11 @@
+import { workspacePage } from '../../../../../testing/workspace-page.stub';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { AuthService } from '@core/auth/auth.service';
-import { Workspace, WorkspaceStore } from '@core/auth/workspace.store';
+import { WorkspaceStore } from '@core/auth/workspace.store';
 import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { ToastService } from '@core/notifications/toast.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -12,12 +13,12 @@ import { NoWorkspaceComponent } from './no-workspace.component';
 
 describe('NoWorkspaceComponent', () => {
   let fixture: ComponentFixture<NoWorkspaceComponent>;
-  let list: () => Observable<Workspace[]>;
+  let list: () => Observable<ReturnType<typeof workspacePage>>;
   let logout: () => Observable<void | undefined>;
   const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
 
   beforeEach(async () => {
-    list = () => of([]);
+    list = () => of(workspacePage([]));
     logout = () => of(undefined);
     toast.info.mockClear();
     toast.error.mockClear();
@@ -54,7 +55,7 @@ describe('NoWorkspaceComponent', () => {
   });
 
   it('shows a skeleton, not a spinner, while re-checking', () => {
-    list = () => new Subject<Workspace[]>().asObservable();
+    list = () => new Subject<ReturnType<typeof workspacePage>>().asObservable();
 
     checkAgain().click();
     fixture.detectChanges();
@@ -72,7 +73,7 @@ describe('NoWorkspaceComponent', () => {
   });
 
   it('moves on as soon as an approval exists', () => {
-    list = () => of([{ tenantId: 7, name: 'Souq One', logoUrl: null }]);
+    list = () => of(workspacePage([{ tenantId: 7, name: 'Souq One', logoUrl: null }]));
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     checkAgain().click();
@@ -84,10 +85,10 @@ describe('NoWorkspaceComponent', () => {
 
   it('routes to the picker when more than one approval came back', () => {
     list = () =>
-      of([
+      of(workspacePage([
         { tenantId: 7, name: 'Souq One', logoUrl: null },
         { tenantId: 8, name: 'Souq Two', logoUrl: null },
-      ]);
+      ]));
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     checkAgain().click();

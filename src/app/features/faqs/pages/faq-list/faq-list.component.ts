@@ -1,15 +1,21 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { MAX_PAGE_SIZE, offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, of, Subscription } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { FilterBarComponent, FilterBarQuery, FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { ListStatus } from '@shared/utils/list-page';
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 import { Faq, FaqCategory } from '../../models/faq.model';
@@ -35,9 +41,6 @@ export interface FaqCategoryGroup {
   name: string | null;
   faqs: Faq[];
 }
-
-/** A page-worth of `per_page`, large enough that "browse all FAQs" needs no pager (a help page, not an admin list). */
-const FAQ_PAGE_SIZE = 200;
 
 /** `track` key for the one bucket that genuinely has no category id. */
 const UNCATEGORIZED_KEY = 'uncategorized';
@@ -83,7 +86,9 @@ function buildGroup(
     MatExpansionModule,
     AlertComponent,
     EntityCardComponent,
+    FilterBarComponent,
     ListPageComponent,
+    PaginatorComponent,
   ],
   templateUrl: './faq-list.component.html',
   styleUrl: './faq-list.component.scss',
@@ -94,13 +99,34 @@ export class FaqListComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly session = inject(SessionStore);
   private readonly permissions = inject(PermissionService);
+  private readonly i18n = inject(I18nService);
+  private readonly mayViewCategories = computed(() =>
+    this.permissions.has(this.session.vendorAdmin()?.role, FAQ_PERMISSIONS.categoriesShow),
+  );
+  private activeLoad?: Subscription;
+  private loadedCategories = false;
 
   readonly status = signal<ListStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   /** A failed category lookup leaves the FAQ rows and their embedded category names available. */
   readonly categoriesFailed = signal(false);
-  private readonly faqs = signal<Faq[]>([]);
+  readonly page = signal<Paginated<Faq> | null>(null);
   private readonly categories = signal<FaqCategory[]>([]);
+  readonly query = signal<FilterBarQuery>({});
+  readonly isFiltered = computed(() => Object.keys(this.query()).length > 0);
+  readonly categorySource: EntitySelectSource = ({ search, per_page }) =>
+    this.categoriesApi.list({ ...offsetPageParams(1, per_page), search });
+  readonly filters = computed<readonly FilterDefinition[]>(() => {
+    this.i18n.catalogueVersion();
+    return this.mayViewCategories()
+      ? [{
+          kind: 'entity',
+          key: 'faqCategoryId',
+          label: this.i18n.instant('nav.faqCategories'),
+          source: this.categorySource,
+        }]
+      : [];
+  });
 
   /**
    * Whether a load has ever completed. `app-list-page` keys "keep the stale
@@ -108,22 +134,13 @@ export class FaqListComponent {
    */
   readonly loaded = signal(false);
 
-  readonly totalCount = computed(() => this.faqs().length);
-
-  /** What the server says exists, which can exceed the one page fetched. */
-  readonly totalAvailable = signal(0);
-
-  /**
-   * There is no pager on this screen, so anything past `FAQ_PAGE_SIZE` is
-   * simply not rendered. Tell the reader instead of losing it silently.
-   */
-  readonly capped = computed(() => this.totalAvailable() > this.totalCount());
+  readonly totalCount = computed(() => this.page()?.pagination.total ?? 0);
 
   readonly groups = computed<FaqCategoryGroup[]>(() => {
     const categoriesById = new Map(this.categories().map((category) => [category.id, category]));
     const byCategory = new Map<number | null, Faq[]>();
 
-    this.faqs().forEach((faq) => {
+    (this.page()?.items ?? []).forEach((faq) => {
       const key = faq.faq_category_id ?? null;
       const bucket = byCategory.get(key) ?? [];
       bucket.push(faq);
@@ -180,21 +197,46 @@ export class FaqListComponent {
   );
 
   constructor() {
-    this.load();
+    this.retry();
   }
 
   retry(): void {
-    this.load();
+    const current = this.page()?.pagination;
+    this.load(current?.current_page, current?.per_page, true);
   }
 
-  private load(): void {
-    this.status.set('loading');
-    this.categoriesFailed.set(false);
+  changePage({ page, per_page }: PaginatorPageEvent): void {
+    if (this.status() !== 'loading') {
+      this.load(page, per_page);
+    }
+  }
 
-    forkJoin({
-      faqs: this.faqsApi.list({ per_page: FAQ_PAGE_SIZE }),
-      categories: this.permissions.has(this.session.vendorAdmin()?.role, FAQ_PERMISSIONS.categoriesShow)
-        ? this.categoriesApi.list({ per_page: FAQ_PAGE_SIZE }).pipe(
+  applyFilters(query: FilterBarQuery): void {
+    const search = typeof query['search'] === 'string' ? query['search'].trim() : '';
+    const category = query['faqCategoryId'];
+    const faqCategoryId = this.mayViewCategories() && typeof category === 'number' ? category : undefined;
+    this.query.set({
+      ...(search ? { search } : {}),
+      ...(faqCategoryId === undefined ? {} : { faqCategoryId }),
+    });
+    this.load(1, this.page()?.pagination.per_page);
+  }
+
+  private load(page: number | undefined, perPage: number | undefined, refreshCategories = false): void {
+    this.activeLoad?.unsubscribe();
+    this.status.set('loading');
+    const loadCategories = refreshCategories || !this.loadedCategories;
+    if (loadCategories) this.categoriesFailed.set(false);
+
+    const { search, faqCategoryId } = this.query();
+    this.activeLoad = forkJoin({
+      faqs: this.faqsApi.list({
+        ...offsetPageParams(page, perPage),
+        search: typeof search === 'string' ? search : undefined,
+        faqCategoryId: typeof faqCategoryId === 'number' ? faqCategoryId : undefined,
+      }),
+      categories: loadCategories && this.mayViewCategories()
+        ? this.categoriesApi.list(offsetPageParams(1, MAX_PAGE_SIZE)).pipe(
             catchError(() => {
               this.categoriesFailed.set(true);
               return of(undefined);
@@ -205,9 +247,11 @@ export class FaqListComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ faqs, categories }) => {
-          this.faqs.set(faqs?.items ?? []);
-          this.totalAvailable.set(faqs?.pagination.total ?? faqs?.items.length ?? 0);
-          this.categories.set(categories?.items ?? []);
+          this.page.set(faqs ?? null);
+          if (loadCategories) {
+            this.categories.set(categories?.items ?? []);
+            this.loadedCategories = true;
+          }
           this.loaded.set(true);
           this.status.set('ready');
         },

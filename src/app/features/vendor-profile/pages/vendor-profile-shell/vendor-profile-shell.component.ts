@@ -73,11 +73,8 @@ const TABS: readonly DetailTabDescriptor[] = [
  * dropped, so the vendor's own profile was the one detail page that never
  * showed whose record it was.
  *
- * The header runs its own `show()` rather than reading the profile tab's copy:
- * the tabs are lazily stamped by `mat-tab-group`, so landing on `?tab=documents`
- * never instantiates the profile tab at all. `(saved)` from that tab refreshes
- * the header after an edit, since `PUT /vendors/me` answers a message-only
- * envelope.
+ * Share the profile with the active form. Its save event refreshes the
+ * snapshot after the message-only `PUT /vendors/me` response.
  */
 @Component({
   selector: 'app-vendor-profile-shell',
@@ -138,10 +135,13 @@ const TABS: readonly DetailTabDescriptor[] = [
 
       <app-detail-tabs [tabs]="tabs" testId="vendor-profile-tabs">
         <ng-template appDetailTabContent="profile">
-          <app-vendor-profile-tab
-            (dirtyChange)="profileDirty.set($event)"
-            (saved)="reload()"
-          />
+          @if (profile(); as store) {
+            <app-vendor-profile-tab
+              [profile]="store"
+              (dirtyChange)="profileDirty.set($event)"
+              (saved)="reload()"
+            />
+          }
         </ng-template>
         <ng-template appDetailTabContent="addresses">
           <app-vendor-addresses-tab />

@@ -9,6 +9,8 @@ import { Faq } from '../models/faq.model';
 export interface FaqListQuery {
   page?: number;
   per_page?: number;
+  search?: string;
+  faqCategoryId?: number;
 }
 
 /**
@@ -27,6 +29,8 @@ export class FaqsApiService {
       params: toQueryParams({
         page: query.page,
         per_page: query.per_page,
+        search: query.search,
+        faqCategoryId: query.faqCategoryId,
       }),
     });
   }

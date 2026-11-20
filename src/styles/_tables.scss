@@ -427,6 +427,7 @@ html[dir='rtl'] .user-info {
 
   .app-detail-header__headline {
     min-width: 0;
+    min-block-size: var(--app-detail-headline-min, 0);
 
     h4 {
       color: var(--appHeadingColor);

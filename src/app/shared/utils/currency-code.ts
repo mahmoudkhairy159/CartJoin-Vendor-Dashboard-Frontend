@@ -22,8 +22,8 @@ export function currencyCodeForRecord(record: () => CurrencyRecord | null): Sign
       switchMap((id) =>
         id === null
           ? of(null)
-          : lookup.codes().pipe(
-              map((codes) => ({ id, code: codes.get(id)?.trim() || null })),
+          : lookup.code(id).pipe(
+              map((code) => ({ id, code: code?.trim() || null })),
               catchError(() => of(null)),
             ),
       ),

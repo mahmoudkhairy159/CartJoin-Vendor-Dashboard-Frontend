@@ -1,13 +1,11 @@
+import type { Paginated } from '@core/models/paginated.model';
 import type { ServiceCaseKind } from '@domain/enums/service-case-kind';
 import type { ServiceCaseStatus } from '@domain/enums/service-case-status';
 import type { ServiceCaseEventKind } from '@domain/enums/service-case-event-kind';
 import type { OperationsActorType } from '@domain/enums/operations-actor-type';
 import type { ProductReviewAction } from '@domain/enums/product-review-action';
 
-export interface OperationsPage<T> {
-  items: T[];
-  pagination: { current_page: number; last_page: number; per_page: number; total: number };
-}
+export type OperationsPage<T> = Paginated<T>;
 
 export interface PolicyCopy {
   title: string;

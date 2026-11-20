@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { RefundStatus } from '@domain/enums/refund-status';
 import { MoneyCurrency } from '@domain/models/currency.model';
 import { Refund } from '../../models/refund.model';
 import { signInAsOwner } from '../../../../../testing/session.stub';
-import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { RefundsApiService } from '../../services/refunds-api.service';
 import { RefundDetailComponent } from './refund-detail.component';
 
@@ -62,7 +62,7 @@ describe('RefundDetailComponent', () => {
             { path: 'products/:id', children: [] },
           ]),
           provideNoopAnimations(),
-          provideTranslateStub(),
+          provideTranslateService({ lang: 'en' }),
           { provide: RefundsApiService, useValue: api },
           { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '12' })) } },
         ],
@@ -70,6 +70,8 @@ describe('RefundDetailComponent', () => {
       .compileComponents();
 
     signInAsOwner();
+    const translations = TestBed.inject(TranslateService);
+    translations.setTranslation('en', { refunds: { detail: { orderTotal: 'Order total {{amount}}' } } });
     const fixture = TestBed.createComponent(RefundDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();

@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -22,7 +23,7 @@ import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subscription, finalize, of, switchMap } from 'rxjs';
+import { Observable, Subscription, finalize } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -40,15 +41,8 @@ export type EntitySelectSource = (
 
 let nextEntitySelectId = 0;
 
-/** First attempt when turning a stored id into a label. */
+/** Maximum fallback lookup for sources without a detail endpoint. */
 const RESOLVE_PAGE_SIZE = 100;
-
-/**
- * Ceiling for the widened second attempt. Reference tables (countries, states)
- * sit well under this; it exists so a picker over a large entity list degrades
- * to an unresolved `#id` rather than downloading the table.
- */
-const RESOLVE_MAX_PAGE_SIZE = 1000;
 
 /** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
 const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
@@ -64,6 +58,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     NgTemplateOutlet,
     MatAutocompleteModule,
     MatFormFieldModule,
@@ -150,7 +145,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
                 @if (optionsHaveMedia()) {
                   <span class="app-media-cell__media" aria-hidden="true">
                     @if (optionImageUrl(option); as imageUrl) {
-                      <img [src]="imageUrl" alt="" loading="lazy" decoding="async"
+                      <img appImage [src]="imageUrl" alt=""
                         (error)="onOptionImageError(option.id)" />
                     } @else {
                       <i class="ri-image-line"></i>
@@ -237,6 +232,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
+  readonly resolveOption = input<((id: number) => Observable<DropdownOption | undefined>)>();
   /** Names already included in the owning record, usable before a lookup finishes. */
   readonly labels = input<Readonly<Record<number, string>>>({});
   readonly optionTemplate = input<TemplateRef<{ $implicit: DropdownOption }> | null>(null);
@@ -333,6 +329,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.destroyRef.onDestroy(() => {
       this.cancelSearchTimer();
       this.requestSubscription?.unsubscribe();
+      this.resolveSubscription?.unsubscribe();
       this.detachOutsideClose?.();
     });
   }
@@ -526,35 +523,27 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       });
   }
 
-  /**
-   * Turns a stored id into its label for display.
-   *
-   * The first page is usually enough, but a stored value can sit outside it —
-   * a country picker holding Egypt against a ~250-row table resolved to a bare
-   * `#65`, because the id was simply not in the first hundred rows. So when the
-   * first page misses and the total says there is more to look at, widen the
-   * request **once** and try again. One extra call, only in the case that would
-   * otherwise render an id to the operator; the page size is capped so a picker
-   * over a large entity list can never pull the whole table down.
-   */
+  /** Resolve saved IDs directly when the resource exposes a detail lookup. */
   private resolveSelectedLabel(id: number): void {
     this.resolveSubscription?.unsubscribe();
     this.loading.set(true);
+    const resolveOption = this.resolveOption();
+    if (resolveOption) {
+      this.resolveSubscription = resolveOption(id).pipe(
+        finalize(() => this.loading.set(false)),
+      ).subscribe({
+        next: (option) => {
+          if (option) this.applyPendingSelection([option]);
+          if (this.pendingResolveId === id) this.searchText.set(this.labels()[id] ?? `#${id}`);
+        },
+        error: () => {
+          if (this.pendingResolveId === id) this.searchText.set(this.labels()[id] ?? `#${id}`);
+        },
+      });
+      return;
+    }
     this.resolveSubscription = this.source()({ per_page: RESOLVE_PAGE_SIZE })
       .pipe(
-        switchMap((page) => {
-          const items = page?.items ?? [];
-          if (items.some((item) => item.id === id)) {
-            return of(page);
-          }
-
-          const total = page?.pagination.total ?? 0;
-          if (total <= RESOLVE_PAGE_SIZE) {
-            return of(page);
-          }
-
-          return this.source()({ per_page: Math.min(total, RESOLVE_MAX_PAGE_SIZE) });
-        }),
         finalize(() => this.loading.set(false)),
       )
       .subscribe({

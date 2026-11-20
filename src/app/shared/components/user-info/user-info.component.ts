@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 import { personInitials } from '@shared/utils/person-initials';
@@ -21,6 +22,7 @@ export type MediaCellShape = 'circle' | 'rounded';
 @Component({
   selector: 'app-user-info',
   standalone: true,
+  imports: [AppImageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
@@ -33,7 +35,7 @@ export type MediaCellShape = 'circle' | 'rounded';
     <div class="user-info app-media-cell" [class.app-media-cell--rounded]="shape() === 'rounded'">
       <span class="app-media-cell__media" aria-hidden="true">
         @if (resolvedImageUrl(); as url) {
-          <img [src]="url" alt="" loading="lazy" decoding="async" (error)="onImageError(url)" />
+          <img appImage [src]="url" alt="" (error)="onImageError(url)" />
         } @else if (fallbackIcon(); as icon) {
           <i [class]="icon"></i>
         } @else {

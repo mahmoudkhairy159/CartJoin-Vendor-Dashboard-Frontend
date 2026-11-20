@@ -1,72 +1,20 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { SkeletonComponent as SharedSkeletonComponent, type SkeletonKind } from '@cartjoin/dashboard-core/skeleton';
 import { TranslatePipe } from '@ngx-translate/core';
 
-/**
- * Loading placeholder shimmer. Tagus ships no skeleton widget, so this is
- * composed from the neutral surface ramp, with a small radius for lines.
- */
 @Component({
   selector: 'app-skeleton',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, SharedSkeletonComponent],
   template: `
-    <div
-      class="skeleton"
-      role="status"
-      [attr.aria-label]="'loading.skeleton' | translate"
-      [class.skeleton--circle]="shape() === 'circle'"
-    >
-      @for (_ of rows(); track $index) {
-        <span aria-hidden="true"></span>
-      }
-    </div>
-  `,
-  styles: `
-    .skeleton {
-      display: grid;
-      gap: 12px;
-    }
-
-    span {
-      display: block;
-      height: 1rem;
-      border-radius: var(--appRadiusBadge);
-      background: linear-gradient(
-        90deg,
-        var(--appMutedSurfaceColor),
-        var(--appBorderColor),
-        var(--appMutedSurfaceColor)
-      );
-      background-size: 200% 100%;
-      animation: app-skeleton 1.4s ease-in-out infinite;
-    }
-
-    .skeleton--circle span {
-      width: 3rem;
-      height: 3rem;
-      border-radius: 50%;
-    }
-
-    @keyframes app-skeleton {
-      to {
-        background-position-x: -200%;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      span {
-        animation: none;
-        background: var(--appMutedFillColor);
-      }
-    }
+    <cj-skeleton [kind]="kind() ?? (shape() === 'circle' ? 'avatar' : 'text')"
+      [repeat]="repeat()" [columns]="columns()" [label]="'loading.skeleton' | translate" />
   `,
 })
 export class SkeletonComponent {
   readonly repeat = input(3);
   readonly shape = input<'line' | 'circle'>('line');
-
-  rows(): readonly number[] {
-    return Array.from({ length: this.repeat() }, (_, index) => index);
-  }
+  readonly kind = input<SkeletonKind>();
+  readonly columns = input(4);
 }

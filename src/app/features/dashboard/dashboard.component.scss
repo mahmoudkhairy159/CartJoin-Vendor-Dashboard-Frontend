@@ -9,6 +9,10 @@
   gap: var(--appSpace4);
 }
 
+.dashboard-header__copy {
+  min-block-size: 1lh;
+}
+
 .dashboard-header__controls {
   display: flex;
   flex-wrap: wrap;

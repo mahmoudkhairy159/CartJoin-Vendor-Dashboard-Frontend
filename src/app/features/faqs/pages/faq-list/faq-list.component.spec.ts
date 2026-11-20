@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { Faq, FaqCategory } from '../../models/faq.model';
@@ -14,15 +14,15 @@ describe('FaqListComponent', () => {
   const faqsApi = { list: vi.fn() };
   const categoriesApi = { list: vi.fn() };
 
-  const page = <T>(items: T[], total = items.length): Paginated<T> => ({
+  const page = <T>(items: T[], total = items.length, current_page = 1, per_page = 20): Paginated<T> => ({
     items,
     pagination: {
       total,
-      per_page: 200,
-      current_page: 1,
-      last_page: 1,
-      from: items.length ? 1 : null,
-      to: items.length || null,
+      per_page,
+      current_page,
+      last_page: Math.max(1, Math.ceil(total / per_page)),
+      from: items.length ? (current_page - 1) * per_page + 1 : null,
+      to: items.length ? (current_page - 1) * per_page + items.length : null,
     },
   });
 
@@ -132,30 +132,45 @@ describe('FaqListComponent', () => {
     ).not.toBeNull();
   });
 
-  // One fixed page of 200 with no pager: question 201 used to be invisible
-  // with nothing on screen saying so.
-  it('warns when the tenant has more FAQs than the single page it fetched', async () => {
-    faqsApi.list.mockReturnValue(of(page([faq(1, 7)], 260)));
+  it('loads the next page and keeps the current questions visible while it is pending', async () => {
+    const pending = new Subject<Paginated<Faq>>();
+    faqsApi.list.mockReturnValueOnce(of(page([faq(1, 7)], 21))).mockReturnValueOnce(pending);
     categoriesApi.list.mockReturnValue(of(page([category(7, 'Shipping')])));
 
     const fixture = await build();
 
-    expect(fixture.componentInstance.capped()).toBe(true);
-    expect(fixture.nativeElement.querySelector('[data-testid="faq-capped"]')).not.toBeNull();
+    const host: HTMLElement = fixture.nativeElement;
+    const categoryLookups = categoriesApi.list.mock.calls.length;
+    host.querySelector<HTMLButtonElement>('.mat-mdc-paginator-navigation-next')?.click();
+    fixture.detectChanges();
+    expect(faqsApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, per_page: 20 }));
+    expect(host.querySelector('[data-testid="faq-1"]')).not.toBeNull();
+    expect(host.querySelector('.app-list-page__body')?.getAttribute('aria-busy')).toBe('true');
+
+    pending.next(page([faq(21, 7)], 21, 2));
+    pending.complete();
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="faq-21"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="faq-1"]')).toBeNull();
+    expect(categoriesApi.list).toHaveBeenCalledTimes(categoryLookups);
   });
 
-  it('stays quiet when the whole FAQ set fits on the page it fetched', async () => {
-    faqsApi.list.mockReturnValue(of(page([faq(1, 7)])));
+  it('searches FAQs and their authorized categories and resets to page one', async () => {
+    faqsApi.list.mockReturnValue(of(page([faq(26, 7)], 26, 2, 25)));
     categoriesApi.list.mockReturnValue(of(page([category(7, 'Shipping')])));
 
     const fixture = await build();
 
-    expect(fixture.componentInstance.capped()).toBe(false);
-    expect(fixture.nativeElement.querySelector('[data-testid="faq-capped"]')).toBeNull();
+    const component = fixture.componentInstance;
+    component.applyFilters({ search: '  tracking  ', faqCategoryId: 7 });
+    expect(faqsApi.list).toHaveBeenLastCalledWith({
+      page: 1, per_page: 25, search: 'tracking', faqCategoryId: 7,
+    });
+    component.categorySource({ search: 'ship', per_page: 100 }).subscribe();
+    expect(categoriesApi.list).toHaveBeenLastCalledWith({ page: 1, per_page: 100, search: 'ship' });
   });
 
-  // No search, no filters: an empty catalogue is always the true-empty state.
-  it('shows the true-empty state and never the filtered-empty one', async () => {
+  it('distinguishes an empty catalogue from an empty filtered result', async () => {
     faqsApi.list.mockReturnValue(of(page<Faq>([])));
     categoriesApi.list.mockReturnValue(of(page<FaqCategory>([])));
 
@@ -164,6 +179,10 @@ describe('FaqListComponent', () => {
 
     expect(host.querySelector('[data-testid="faqs-empty"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="faqs-filtered-empty"]')).toBeNull();
+
+    fixture.componentInstance.applyFilters({ search: 'unknown' });
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="faqs-filtered-empty"]')).not.toBeNull();
   });
 
   it('marks user-authored question and answer text as dir="auto"', async () => {

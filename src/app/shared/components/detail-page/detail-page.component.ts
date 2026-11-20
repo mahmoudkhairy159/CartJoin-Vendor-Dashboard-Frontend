@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { MatCardModule } from '@angular/material/card';
 
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { PageStatus } from '@shared/utils/page-status';
 
@@ -16,12 +16,12 @@ import { PageStatus } from '@shared/utils/page-status';
   selector: 'app-detail-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, ErrorStateComponent, LoadingBlockComponent, NotFoundStateComponent],
+  imports: [MatCardModule, ErrorStateComponent, NotFoundStateComponent, SkeletonComponent],
   template: `
     <section
       class="app-detail-page"
       [class.is-refreshing]="isRefreshing()"
-      [attr.aria-busy]="isRefreshing()"
+      [attr.aria-busy]="status() === 'loading' || isRefreshing()"
     >
       <ng-content select="[detailPageHeader]" />
 
@@ -29,7 +29,11 @@ import { PageStatus } from '@shared/utils/page-status';
         @case ('loading') {
           <mat-card class="mb-25 tagus-card app-detail-page__state">
             <mat-card-content>
-              <app-loading-block [label]="loadingLabel()" />
+              <div class="detail-skeleton-header">
+                <cj-skeleton kind="avatar" />
+                <cj-skeleton kind="text" [repeat]="2" [label]="loadingLabel()" />
+              </div>
+              <cj-skeleton kind="form" [repeat]="2" [columns]="3" />
             </mat-card-content>
           </mat-card>
         }
@@ -64,6 +68,15 @@ import { PageStatus } from '@shared/utils/page-status';
         }
       }
     </section>
+  `,
+  styles: `
+    .detail-skeleton-header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 18rem);
+      align-items: center;
+      gap: 1rem;
+      margin-block-end: 1.5rem;
+    }
   `,
 })
 export class DetailPageComponent {

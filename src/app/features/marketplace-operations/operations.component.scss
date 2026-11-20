@@ -37,6 +37,7 @@
   gap: 24px;
 }
 .operations-metrics mat-card {
+  min-block-size: 7rem;
   padding: 24px;
   gap: 12px;
 }
@@ -72,6 +73,8 @@
 }
 .operations-case-list {
   display: grid;
+  align-content: start;
+  min-block-size: 6rem;
 }
 .operations-case {
   display: grid;

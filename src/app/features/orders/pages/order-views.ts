@@ -10,14 +10,12 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
 /**
- * Σ(quantity) over the vendor-scoped `items`, i.e. how many units of THIS
- * vendor's goods the order carries — not how many order lines it has.
- *
- * `null` when `items` was not loaded: the field is `whenLoaded`, so absent
- * means "not sent", never zero, and a zero would understate the order.
+ * Total units in the vendor-scoped list summary or detail lines.
  */
 export function orderUnitCount(order: Order): number | null {
-  return order.items ? order.items.reduce((total, item) => total + (item.quantity ?? 0), 0) : null;
+  return order.item_quantity
+    ?? order.items?.reduce((total, item) => total + (item.quantity ?? 0), 0)
+    ?? null;
 }
 
 /**
@@ -29,8 +27,7 @@ export function orderUnitCount(order: Order): number | null {
  * vendor's own lines and `grand_total` is what the buyer paid for the whole
  * (possibly multi-vendor) order. Showing only the latter is the single most
  * misleading thing this list could do, so both are labelled and shown side by
- * side. `vendor_total` is `whenLoaded('items')` — a dash, never a zero, when
- * the backend did not compute it.
+ * side. Show a dash when the backend did not compute it.
  *
  * Every money and numeric cell is `align: 'end'` and rendered through its own
  * template so the value can be wrapped in `<bdi dir="ltr">`.

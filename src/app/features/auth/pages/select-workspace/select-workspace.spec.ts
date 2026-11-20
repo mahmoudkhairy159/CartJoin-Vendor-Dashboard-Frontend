@@ -1,3 +1,4 @@
+import { workspacePage } from '../../../../../testing/workspace-page.stub';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router, provideRouter } from '@angular/router';
@@ -16,11 +17,11 @@ const WORKSPACES: readonly Workspace[] = [
 
 describe('SelectWorkspaceComponent', () => {
   let fixture: ComponentFixture<SelectWorkspaceComponent>;
-  let list: () => Observable<Workspace[]>;
+  let list: () => Observable<ReturnType<typeof workspacePage>>;
   let logout: () => Observable<void | undefined>;
 
   beforeEach(async () => {
-    list = () => of([]);
+    list = () => of(workspacePage([]));
     logout = () => of(undefined);
 
     await TestBed.configureTestingModule({
@@ -48,11 +49,13 @@ describe('SelectWorkspaceComponent', () => {
   it('shows the skeleton, not a spinner, while the list is being fetched', () => {
     // A direct hit on this URL after the boot fetch failed: the store is
     // empty, so the screen fetches for itself.
-    list = () => new Subject<Workspace[]>().asObservable();
+    list = () => new Subject<ReturnType<typeof workspacePage>>().asObservable();
     render([]);
 
     expect(host().querySelector('app-loading-block')).not.toBeNull();
-    expect(host().querySelector('.app-loading-block')?.getAttribute('role')).toBe('status');
+    expect(host().querySelector('app-loading-block [role="status"]')?.textContent).toContain(
+      'auth.selectWorkspace.loading',
+    );
     expect(host().querySelector('mat-spinner')).toBeNull();
     expect(host().querySelector('app-empty-state')).toBeNull();
   });

@@ -5,17 +5,19 @@ import {
   computed,
   inject,
   signal,
+  WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, catchError, forkJoin, of } from 'rxjs';
+import { Observable, catchError, finalize, forkJoin, of } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { ReferenceSurfacePermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { AlertComponent } from '@shared/components/alert/alert.component';
+import { Paginated } from '@core/models/paginated.model';
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailTabDescriptor } from '@shared/components/detail-tabs/detail-tabs.component';
@@ -24,6 +26,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { ListStatus } from '@shared/utils/list-page';
 import { CORE_CONFIG_PERMISSIONS } from '../../core-config.permissions';
 import { Color } from '../../models/color.model';
@@ -40,8 +43,6 @@ export interface ConfigRow {
   label: string;
   value: string;
 }
-
-const REFERENCE_PAGE_SIZE = 200;
 
 /**
  * Read-only "Store Configuration" reference page for
@@ -71,7 +72,6 @@ const REFERENCE_PAGE_SIZE = 200;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
-    AlertComponent,
     DataTableComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
@@ -101,10 +101,14 @@ export class CoreConfigComponent {
   readonly configsFailed = signal(false);
   readonly colorsFailed = signal(false);
   readonly tagsFailed = signal(false);
+  readonly colorsLoading = signal(false);
+  readonly tagsLoading = signal(false);
 
   private readonly configs = signal<CoreConfigMap>({});
-  private readonly colors = signal<Color[]>([]);
-  private readonly tags = signal<Tag[]>([]);
+  readonly colorPage = signal<Paginated<Color> | null>(null);
+  readonly tagPage = signal<Paginated<Tag> | null>(null);
+  readonly colorsTotal = computed(() => this.colorPage()?.pagination.total ?? 0);
+  readonly tagsTotal = computed(() => this.tagPage()?.pagination.total ?? 0);
 
   /** One tab per group; the shared tabs component filters by permission. */
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
@@ -119,14 +123,14 @@ export class CoreConfigComponent {
       id: 'colors',
       labelKey: 'coreConfig.colors.title',
       icon: 'ri-palette-line',
-      count: this.colorItems().length,
+      count: this.colorsTotal(),
       permission: this.permissionsMap.colorsShow,
     },
     {
       id: 'tags',
       labelKey: 'coreConfig.tags.title',
       icon: 'ri-price-tag-3-line',
-      count: this.tagItems().length,
+      count: this.tagsTotal(),
       permission: this.permissionsMap.tagsShow,
     },
   ]);
@@ -143,19 +147,6 @@ export class CoreConfigComponent {
       value: formatConfigValue(entry?.value),
     }));
   });
-
-  readonly colorItems = computed(() => this.colors());
-  readonly tagItems = computed(() => this.tags());
-
-  /**
-   * What the server says exists. These sections fetch one fixed page and
-   * render no pager, so anything past {@link REFERENCE_PAGE_SIZE} would be
-   * invisible — the templates surface a notice instead of dropping it.
-   */
-  readonly colorsTotal = signal(0);
-  readonly tagsTotal = signal(0);
-  readonly colorsCapped = computed(() => this.colorsTotal() > this.colorItems().length);
-  readonly tagsCapped = computed(() => this.tagsTotal() > this.tagItems().length);
 
   readonly colorColumns = translatedComputed<readonly DataTableColumn<Color>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), cell: (row) => String(row.id) },
@@ -191,6 +182,20 @@ export class CoreConfigComponent {
     this.load();
   }
 
+  changeColorPage({ page, per_page }: PaginatorPageEvent): void {
+    this.changeReferencePage(
+      this.permissionsMap.colorsShow, this.colorPage, this.colorsLoading, this.colorsFailed,
+      () => this.colorsApi.list(offsetPageParams(page, per_page)),
+    );
+  }
+
+  changeTagPage({ page, per_page }: PaginatorPageEvent): void {
+    this.changeReferencePage(
+      this.permissionsMap.tagsShow, this.tagPage, this.tagsLoading, this.tagsFailed,
+      () => this.tagsApi.list(offsetPageParams(page, per_page)),
+    );
+  }
+
   /**
    * The localized setting name: the `coreConfig.configs.labels.<key>` map
    * first (real en/ar copy owned here), then the backend's English
@@ -211,6 +216,8 @@ export class CoreConfigComponent {
   }
 
   private load(): void {
+    const colors = this.colorPage()?.pagination;
+    const tags = this.tagPage()?.pagination;
     this.status.set('loading');
     this.configsFailed.set(false);
     this.colorsFailed.set(false);
@@ -224,22 +231,20 @@ export class CoreConfigComponent {
       ),
       colors: this.loadSection(
         this.permissionsMap.colorsShow,
-        () => this.colorsApi.list({ per_page: REFERENCE_PAGE_SIZE }),
+        () => this.colorsApi.list(offsetPageParams(colors?.current_page, colors?.per_page)),
         () => this.colorsFailed.set(true),
       ),
       tags: this.loadSection(
         this.permissionsMap.tagsShow,
-        () => this.tagsApi.list({ per_page: REFERENCE_PAGE_SIZE }),
+        () => this.tagsApi.list(offsetPageParams(tags?.current_page, tags?.per_page)),
         () => this.tagsFailed.set(true),
       ),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ configs, colors, tags }) => {
         this.configs.set(configs ?? {});
-        this.colors.set(colors?.items ?? []);
-        this.colorsTotal.set(colors?.pagination.total ?? colors?.items.length ?? 0);
-        this.tags.set(tags?.items ?? []);
-        this.tagsTotal.set(tags?.pagination.total ?? tags?.items.length ?? 0);
+        this.colorPage.set(colors ?? null);
+        this.tagPage.set(tags ?? null);
 
         if (this.configsFailed() && this.colorsFailed() && this.tagsFailed()) {
           this.errorMessage.set('errors.generic');
@@ -247,6 +252,24 @@ export class CoreConfigComponent {
         } else {
           this.status.set('ready');
         }
+      });
+  }
+
+  private changeReferencePage<T>(
+    permission: ReferenceSurfacePermissionKey,
+    page: WritableSignal<Paginated<T> | null>,
+    loading: WritableSignal<boolean>,
+    failed: WritableSignal<boolean>,
+    request: () => Observable<Paginated<T> | undefined>,
+  ): void {
+    if (loading()) return;
+
+    loading.set(true);
+    failed.set(false);
+    this.loadSection(permission, request, () => failed.set(true))
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => loading.set(false)))
+      .subscribe((result) => {
+        if (result) page.set(result);
       });
   }
 

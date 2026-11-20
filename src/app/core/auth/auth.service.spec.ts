@@ -1,3 +1,4 @@
+import { workspacePage } from '../../../testing/workspace-page.stub';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError, Subject } from 'rxjs';
@@ -29,7 +30,7 @@ describe('AuthService', () => {
     localStorage.clear();
     api = { login: vi.fn(), logout: vi.fn(), refreshToken: vi.fn(), getInfo: vi.fn() };
     scheduler = { schedule: vi.fn(), cancel: vi.fn() };
-    workspacesApi = { list: vi.fn().mockReturnValue(of([])) };
+    workspacesApi = { list: vi.fn().mockReturnValue(of(workspacePage([]))) };
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,7 +65,7 @@ describe('AuthService', () => {
       of({ vendor_admin: vendorAdminWithoutRole(), token: 'token', expires_in_minutes: 60 }),
     );
     api.getInfo.mockReturnValue(of(vendorAdminWithPermissions(['dashboard.show'])));
-    workspacesApi.list.mockReturnValue(of([{ tenantId: 7, name: 'Acme Marketplace' }]));
+    workspacesApi.list.mockReturnValue(of(workspacePage([{ tenantId: 7, name: 'Acme Marketplace' }])));
 
     service.login({ identity: 'owner', password: 'secret' }).subscribe();
 
@@ -78,10 +79,10 @@ describe('AuthService', () => {
     );
     api.getInfo.mockReturnValue(of(vendorAdminWithPermissions(['dashboard.show'])));
     workspacesApi.list.mockReturnValue(
-      of([
+      of(workspacePage([
         { tenantId: 7, name: 'Acme Marketplace' },
         { tenantId: 8, name: 'Bravo Marketplace' },
-      ]),
+      ])),
     );
 
     service.login({ identity: 'owner', password: 'secret' }).subscribe();
@@ -100,7 +101,7 @@ describe('AuthService', () => {
     );
     workspacesApi.list.mockImplementation(() => {
       expect(session.vendorAdmin()?.role?.permissions).toEqual(['dashboard.show']);
-      return of([]);
+      return of(workspacePage([]));
     });
 
     service.login({ identity: 'owner', password: 'secret' }).subscribe();

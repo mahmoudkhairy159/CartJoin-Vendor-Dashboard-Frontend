@@ -83,7 +83,7 @@ describe('OrderDetailComponent', () => {
           provideNoopAnimations(),
           provideTranslateStub(),
           { provide: OrdersApiService, useValue: api },
-          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map()) } },
+          { provide: CurrencyLookupService, useValue: { code: () => of(null) } },
           {
             provide: ActivatedRoute,
             useValue: {

@@ -18,24 +18,37 @@
 @if (saved()) {
   <p role="status">{{ 'operations.saved' | translate }}</p>
 }
-@if (summary(); as data) {
-  <div class="operations-metrics">
-    <mat-card
-      ><span>{{ 'operations.open' | translate }}</span
-      ><strong>{{ data.cases.open + data.cases.response_received }}</strong></mat-card
-    ><mat-card
-      ><span>{{ 'operations.warnings' | translate }}</span
-      ><strong>{{ data.cases.warning }}</strong></mat-card
-    ><mat-card
-      ><span>{{ 'operations.overdueCases' | translate }}</span
-      ><strong>{{ data.cases.overdue }}</strong></mat-card
-    >
-  </div>
-  @if (data.pending_order_projections) {
-    <p class="operations-notice">
-      {{ 'operations.projectionPending' | translate: { count: data.pending_order_projections } }}
-    </p>
+<div class="operations-metrics" [attr.aria-busy]="summarySettled() ? null : 'true'">
+  @if (summary(); as data) {
+    <mat-card>
+      <span>{{ 'operations.open' | translate }}</span>
+      <strong>{{ data.cases.open + data.cases.response_received }}</strong>
+    </mat-card>
+    <mat-card>
+      <span>{{ 'operations.warnings' | translate }}</span>
+      <strong>{{ data.cases.warning }}</strong>
+    </mat-card>
+    <mat-card>
+      <span>{{ 'operations.overdueCases' | translate }}</span>
+      <strong>{{ data.cases.overdue }}</strong>
+    </mat-card>
+  } @else {
+    @for (label of ['operations.open', 'operations.warnings', 'operations.overdueCases']; track label) {
+      <mat-card>
+        <span>{{ label | translate }}</span>
+        @if (summarySettled()) {
+          <strong>—</strong>
+        } @else {
+          <app-loading-block [label]="'operations.loading' | translate" [repeat]="1" />
+        }
+      </mat-card>
+    }
   }
+</div>
+@if (summary()?.pending_order_projections; as count) {
+  <p class="operations-notice">
+    {{ 'operations.projectionPending' | translate: { count } }}
+  </p>
 }
 <nav class="operations-tabs" [attr.aria-label]="'operations.sections' | translate">
   @for (section of sections; track section) {
@@ -74,10 +87,10 @@
           {{ 'operations.search' | translate }}
         </button>
       </form>
-      @if (loading()) {
-        <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
+      @if (loading() && !cases()) {
+        <app-loading-block kind="table-row" [label]="'operations.loading' | translate" [repeat]="3" [columns]="3" />
       }
-      <div class="operations-case-list">
+      <div class="operations-case-list" [attr.aria-busy]="loading() ? 'true' : null">
         @for (item of cases()?.items ?? []; track item.id) {
           <button
             class="operations-case"
@@ -96,22 +109,15 @@
         }
       </div>
       @if (cases(); as result) {
-        <div class="operations-actions">
-          <button mat-button [disabled]="page <= 1 || loading()" (click)="loadCases(page - 1)">
-            {{ 'operations.previous' | translate }}</button
-          ><span>{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
-          ><button
-            mat-button
-            [disabled]="page >= result.pagination.last_page || loading()"
-            (click)="loadCases(page + 1)"
-          >
-            {{ 'operations.next' | translate }}
-          </button>
-        </div>
+        <app-paginator
+          [data]="result"
+          [attr.inert]="loading() ? '' : null"
+          (pageChange)="loadCases($event.page, $event.per_page)"
+        />
       }
     </mat-card>
     <mat-card class="operations-card">
-      @if (detailLoading()) {
+      @if (detailLoading() && !selected()) {
         <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
       }
       @if (selected(); as item) {
@@ -324,13 +330,13 @@
     <p>{{ 'operations.queueHelp' | translate }}</p>
     <mat-form-field
       ><mat-label>{{ 'operations.queue' | translate }}</mat-label
-      ><mat-select [(ngModel)]="queueKey" (ngModelChange)="loadQueue()">
+      ><mat-select [ngModel]="queueKey" (ngModelChange)="selectQueue($event)">
         @for (key of queueKeys; track key) {
           <mat-option [value]="key">{{ 'operations.queueLabels.' + key | translate }}</mat-option>
         }
       </mat-select></mat-form-field
     >
-    <div class="operations-table-wrap">
+    <div class="operations-table-wrap" [attr.aria-busy]="queueLoading() ? 'true' : null">
       <table>
         <thead>
           <tr>
@@ -418,7 +424,11 @@
           } @empty {
             <tr>
               <td colspan="4">
-                {{ (loading() ? 'operations.loading' : 'operations.emptyQueue') | translate }}
+                @if (queueLoading()) {
+                  <app-loading-block kind="table-row" [label]="'operations.loading' | translate" [repeat]="3" />
+                } @else {
+                  {{ 'operations.emptyQueue' | translate }}
+                }
               </td>
             </tr>
           }
@@ -426,22 +436,11 @@
       </table>
     </div>
     @if (queue(); as result) {
-      <div class="operations-actions">
-        <button
-          mat-button
-          [disabled]="queuePage <= 1 || loading()"
-          (click)="loadQueue(queuePage - 1)"
-        >
-          {{ 'operations.previous' | translate }}</button
-        ><span>{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
-        ><button
-          mat-button
-          [disabled]="queuePage >= result.pagination.last_page || loading()"
-          (click)="loadQueue(queuePage + 1)"
-        >
-          {{ 'operations.next' | translate }}
-        </button>
-      </div>
+      <app-paginator
+        [data]="result"
+        [attr.inert]="queueLoading() ? '' : null"
+        (pageChange)="loadQueue($event.page, $event.per_page)"
+      />
     }
   </mat-card>
 }

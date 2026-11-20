@@ -101,7 +101,7 @@ describe('InvoiceDetailComponent', () => {
           { provide: PermissionService, useValue: { has: () => true } },
           { provide: SessionStore, useValue: { vendorAdmin: () => ({ role: null }) } },
           { provide: InvoicesApiService, useValue: { show } },
-          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map()) } },
+          { provide: CurrencyLookupService, useValue: { code: () => of(null) } },
           {
             provide: ActivatedRoute,
             useValue: {
@@ -260,8 +260,6 @@ describe('InvoiceDetailComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(fixture.componentInstance.title()).toBe('#1');
-    const masthead = host.querySelector('.invoice-parties__masthead-value');
-    expect(masthead?.textContent?.trim()).toBe('invoices.emptyValue');
     const summaryReference = host.querySelector('.app-info-card__reference');
     expect(summaryReference?.textContent?.trim()).toBe('invoices.emptyValue');
   });

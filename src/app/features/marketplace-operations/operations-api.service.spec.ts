@@ -42,19 +42,20 @@ describe('Vendor marketplace operations contract', () => {
     request.flush({ data: { id: 22 }, success: true, statusCode: 200 });
   });
   it('retains paged queue rows and their decimal currency values', () => {
-    api.queue('payout-exceptions', 2).subscribe((page) => {
+    api.queue('payout-exceptions', 2, 25).subscribe((page) => {
       expect(page?.items[0]?.amount).toBe('25.50');
       expect(page?.pagination.current_page).toBe(2);
     });
     const request = http.expectOne(
       (candidate) =>
         candidate.url === apiUrl('/marketplace-operations/queues/payout-exceptions') &&
-        candidate.params.get('page') === '2',
+        candidate.params.get('page') === '2' &&
+        candidate.params.get('per_page') === '25',
     );
     request.flush({
       data: {
         items: [{ queue_id: 2, amount: '25.50', currency_code: 'EGP' }],
-        pagination: { current_page: 2, last_page: 2, per_page: 15, total: 16 },
+        pagination: { mode: 'offset', current_page: 2, last_page: 2, per_page: 25, total: 26, from: 26, to: 26 },
       },
       success: true,
       statusCode: 200,
