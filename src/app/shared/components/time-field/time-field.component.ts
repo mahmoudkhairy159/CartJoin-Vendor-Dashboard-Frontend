@@ -253,7 +253,7 @@ interface ClockParts {
     .time-field__suffix-icon {
       position: static;
       inset: auto;
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       line-height: 1;
     }
     :host,
@@ -274,7 +274,7 @@ interface ClockParts {
 
     .time-field__error {
       margin: 6px 0 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       color: var(--dangerColor);
     }
 
@@ -312,7 +312,7 @@ interface ClockParts {
     .time-field__column-title {
       margin: 0;
       padding: 14px 14px 10px;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       letter-spacing: 0.04em;
       text-transform: none;
       opacity: 0.6;
@@ -351,7 +351,7 @@ interface ClockParts {
       padding: 10px 12px;
       border: 0;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       background: transparent;
       color: inherit;
       font: inherit;

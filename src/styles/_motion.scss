@@ -94,23 +94,21 @@
 .tagus-mat-table table tbody tr.app-datatable__row--clickable,
 .tagus-table-card.app-datatable__row--clickable {
     cursor: pointer;
-    box-shadow: inset 3px 0 0 transparent;
 }
 
+/* A clickable row says so with the accent-soft tint, not a side stripe; the
+   keyboard ring is drawn inset so the scroll container cannot clip it. */
 .tagus-mat-table table tbody tr.app-datatable__row--clickable:hover,
 .tagus-table-card.app-datatable__row--clickable:hover,
 .tagus-mat-table table tbody tr.app-datatable__row--clickable:focus-visible,
 .tagus-table-card.app-datatable__row--clickable:focus-visible {
     background-color: var(--appPrimarySoftColor);
-    box-shadow: inset 3px 0 0 var(--heraBlueColor);
-    outline: none;
 }
 
-body.rtl-enabled .tagus-mat-table table tbody tr.app-datatable__row--clickable:hover,
-body.rtl-enabled .tagus-table-card.app-datatable__row--clickable:hover,
-body.rtl-enabled .tagus-mat-table table tbody tr.app-datatable__row--clickable:focus-visible,
-body.rtl-enabled .tagus-table-card.app-datatable__row--clickable:focus-visible {
-    box-shadow: inset -3px 0 0 var(--heraBlueColor);
+.tagus-mat-table table tbody tr.app-datatable__row--clickable:focus-visible,
+.tagus-table-card.app-datatable__row--clickable:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: calc(var(--appFocusRingWidth) * -1);
 }
 
 .dot-btn,

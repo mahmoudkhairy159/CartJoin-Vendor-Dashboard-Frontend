@@ -209,7 +209,7 @@ describe('DashboardComponent', () => {
   it('renders each figure exactly once', async () => {
     const fixture = await build();
 
-    expect(values(fixture)).toEqual(['1250.00', '7', '3', '2']);
+    expect(values(fixture)).toEqual(['1,250.00', '7', '3', '2']);
     expect(
       fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-metric-"]'),
     ).toHaveLength(4);
@@ -222,12 +222,33 @@ describe('DashboardComponent', () => {
     ).toBeNull();
   });
 
-  it('does not repeat the page-header title in its own heading', async () => {
+  it('groups the money and counter figures without doing arithmetic on the string', async () => {
+    api.loadOverview.mockReturnValue(
+      of(
+        result({
+          overview: slice({
+            sales: '18420.5',
+            open_orders: 12840,
+            low_stock: 3,
+            product_review: 2,
+          }),
+          sales: slice({ sales: '18420.5' }),
+          openOrders: slice({ open_orders: 12840 }),
+        }),
+      ),
+    );
+
     const fixture = await build();
 
-    expect(text(fixture, '#dashboard-title')).not.toBe('dashboard.title');
-    expect(text(fixture, '#dashboard-title')).toBe('dashboard.header.welcome');
+    expect(values(fixture)).toEqual(['18,420.50', '12,840', '3', '2']);
+  });
+
+  it('leaves the title to the page header: no heading of its own above the KPIs', async () => {
+    const fixture = await build();
+
     expect(fixture.nativeElement.querySelectorAll('h1')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('.dashboard-header h2')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="dashboard-period"]')).not.toBeNull();
   });
 
   it('says when figures were calculated without repeating the workspace switcher', async () => {
@@ -339,8 +360,6 @@ describe('DashboardComponent', () => {
     expect(
       fixture.nativeElement.querySelectorAll('[data-testid^="dashboard-metric-"]'),
     ).toHaveLength(0);
-    // The overview heading still renders: it is the page, not a widget.
-    expect(text(fixture, '#dashboard-title')).toBe('dashboard.header.welcome');
   });
 
   // ------------------------------------------------------- states and retry
@@ -364,7 +383,7 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
 
     expect(api.loadOverview).toHaveBeenCalledTimes(1);
-    expect(values(fixture)).toEqual(['1250.00', '7', '3', '2']);
+    expect(values(fixture)).toEqual(['1,250.00', '7', '3', '2']);
   });
 
   it('says so when permissions or the server leave no visible widget', async () => {
@@ -389,7 +408,7 @@ describe('DashboardComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="dashboard-widget-unavailable-low_stock"]'),
     ).not.toBeNull();
-    expect(values(fixture)).toEqual(['1250.00', '7', '2']);
+    expect(values(fixture)).toEqual(['1,250.00', '7', '2']);
   });
 
   it('renders a skeleton per tile before the first response lands', async () => {
@@ -401,7 +420,7 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
 
     expect(api.loadOverview).toHaveBeenLastCalledWith('today', { background: true });
-    expect(values(fixture)).toEqual(['1250.00', '7', '3', '2']);
+    expect(values(fixture)).toEqual(['1,250.00', '7', '3', '2']);
   });
 
   // ------------------------------------------------- charts, tables, lists
@@ -606,7 +625,7 @@ describe('DashboardComponent', () => {
     ).not.toBeNull();
     expect(host(fixture).querySelector('[data-testid="dashboard-error"]')).toBeNull();
     expect(host(fixture).querySelector('[data-testid="dashboard-no-widgets"]')).toBeNull();
-    expect(values(fixture)).toEqual(['1250.00', '7', '3', '2']);
+    expect(values(fixture)).toEqual(['1,250.00', '7', '3', '2']);
   });
 
   it('says so in each tile when a composite key is served but empty', async () => {

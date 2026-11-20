@@ -52,7 +52,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
         </bdi>
       </div>
       @if (hint()) {
-        <span class="app-stat-card__hint">{{ hint() }}</span>
+        <span class="app-stat-card__hint"><bdi dir="auto">{{ hint() }}</bdi></span>
       }
       <div class="app-stat-card__action"><ng-content /></div>
     </mat-card>

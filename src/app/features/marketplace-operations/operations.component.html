@@ -75,7 +75,7 @@
         </button>
       </form>
       @if (loading()) {
-        <p role="status">{{ 'operations.loading' | translate }}</p>
+        <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
       }
       <div class="operations-case-list">
         @for (item of cases()?.items ?? []; track item.id) {
@@ -112,7 +112,7 @@
     </mat-card>
     <mat-card class="operations-card">
       @if (detailLoading()) {
-        <p role="status">{{ 'operations.loading' | translate }}</p>
+        <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
       }
       @if (selected(); as item) {
         <div class="operations-actions">
@@ -245,7 +245,7 @@
     </div>
     <p>{{ 'operations.acceptanceHelp' | translate }}</p>
     @if (policyLoading()) {
-      <p role="status">{{ 'operations.loading' | translate }}</p>
+      <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
     }
     @if (currentPolicy()?.policy; as policy) {
       <article class="operations-policy">

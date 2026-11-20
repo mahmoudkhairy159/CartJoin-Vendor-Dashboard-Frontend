@@ -359,7 +359,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-field-error {
       margin: 8px 0 0;
       color: var(--dangerColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .app-dialog__template {

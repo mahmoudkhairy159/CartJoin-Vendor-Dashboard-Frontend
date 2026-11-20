@@ -96,7 +96,7 @@
     <p role="alert">{{ 'shoppingFunnel.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <p role="status">{{ 'shoppingFunnel.loading' | translate }}</p>
+    <app-loading-block [label]="'shoppingFunnel.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <p role="alert">{{ 'shoppingFunnel.error' | translate }}</p>
   } @else if (snapshot(); as report) {
@@ -154,7 +154,7 @@
         <h2>{{ 'shoppingFunnel.orderedTitle' | translate }}</h2>
         <p>{{ 'shoppingFunnel.orderedHint' | translate }}</p>
         <div
-          class="matrix-scroll"
+          class="matrix-scroll" appScrollCue
           tabindex="0"
           role="region"
           [attr.aria-label]="'shoppingFunnel.orderedTitle' | translate"
@@ -202,7 +202,7 @@
         <h2>{{ 'shoppingFunnel.rawTitle' | translate }}</h2>
         <p>{{ 'shoppingFunnel.rawHint' | translate }}</p>
         <div
-          class="matrix-scroll"
+          class="matrix-scroll" appScrollCue
           tabindex="0"
           role="region"
           [attr.aria-label]="'shoppingFunnel.rawTitle' | translate"

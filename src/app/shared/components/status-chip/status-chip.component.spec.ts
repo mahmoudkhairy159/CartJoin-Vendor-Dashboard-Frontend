@@ -102,6 +102,9 @@ describe('StatusChipComponent', () => {
 
     fixture = TestBed.createComponent(StatusChipComponent);
     expect(render({ value: 7 }).textContent).toContain('7');
+
+    fixture = TestBed.createComponent(StatusChipComponent);
+    expect(render({ value: 'awaiting_pickup' }).textContent).toContain('Awaiting pickup');
   });
 
   it('marks the optional leading icon decorative', () => {

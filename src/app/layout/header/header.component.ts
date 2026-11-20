@@ -21,7 +21,6 @@ import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ToastService } from '@core/notifications/toast.service';
 import { ThemeService } from '@core/preferences/theme.service';
-import { CustomizerTriggerComponent } from '@layout/customizer/customizer-trigger.component';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { flattenNavLinks } from '@layout/navigation/nav-tree.utils';
@@ -54,19 +53,12 @@ import { personInitials } from '@shared/utils/person-initials';
     LanguageSwitcherComponent,
     NavSearchComponent,
     NotificationBellComponent,
-    CustomizerTriggerComponent,
   ],
   template: `
     <header
       class="header-area bg-white border-bottom-radius box-shadow"
       [class.active]="collapse.collapsed()"
-      [class.right-sidebar]="theme.state().sidebarRight"
-      [class.hide-sidebar]="theme.state().sidebarHidden"
-      [class.dark-header]="theme.state().headerDark"
       [class.component-dark-theme]="theme.state().appearance === 'dark'"
-      [class.card-borderd-theme]="theme.state().cardBorder"
-      [class.card-border-radius]="!theme.state().cardRounded"
-      [class.rtl-enabled]="i18n.direction() === 'rtl'"
     >
       <div class="header-toolbar">
         <div class="header-left-side d-flex align-items-center">
@@ -172,8 +164,6 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
           </li>
 
-          <li><app-customizer-trigger /></li>
-
           @if (activeWorkspace(); as workspace) {
             <li class="header-store-item">
               <!-- Opening the menu refreshes the approved list, even with one known workspace. -->
@@ -187,7 +177,7 @@ import { personInitials } from '@shared/utils/person-initials';
                 (menuOpened)="onWorkspaceMenuOpened()"
               >
                 <i class="ri-store-2-line" aria-hidden="true"></i>
-                <span class="store-chip__label">{{ workspace.name }}</span>
+                <span class="store-chip__label" dir="auto">{{ workspace.name }}</span>
                 <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
               </button>
               <mat-menu #workspaceMenu="matMenu" class="workspace-menu-dropdown" xPosition="before">
@@ -211,7 +201,7 @@ import { personInitials } from '@shared/utils/person-initials';
                         (click)="selectWorkspace(item)"
                       >
                         <i class="ri-store-2-line" aria-hidden="true"></i>
-                        <span>{{ item.name }}</span>
+                        <bdi>{{ item.name }}</bdi>
                         @if (item.tenantId === workspace.tenantId) {
                           <!-- Decorative: the aria-checked above is what a
                                  screen reader reads, so the tick must not be

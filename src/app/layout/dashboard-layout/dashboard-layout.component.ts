@@ -3,9 +3,6 @@ import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { RouteFocusService } from '@core/a11y/route-focus.service';
-import { ThemeService } from '@core/preferences/theme.service';
-import { CustomizerStateService } from '@layout/customizer/customizer-state.service';
-import { CustomizerComponent } from '@layout/customizer/customizer.component';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
@@ -16,28 +13,21 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  providers: [CustomizerStateService],
   imports: [
     RouterOutlet,
     SidebarComponent,
     HeaderComponent,
     FooterComponent,
     PageHeaderComponent,
-    CustomizerComponent,
     TranslatePipe,
   ],
   template: `
     <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
-    <div
-      [class.card-borderd-theme]="theme.state().cardBorder"
-      [class.card-border-radius]="!theme.state().cardRounded"
-    >
+    <div>
       <app-sidebar />
       <div
         class="main-content d-flex flex-column"
         [class.active]="collapse.collapsed()"
-        [class.right-sidebar]="theme.state().sidebarRight"
-        [class.hide-sidebar]="theme.state().sidebarHidden"
       >
         <app-header />
         <main id="app-main-content" tabindex="-1" class="flex-grow-1">
@@ -46,7 +36,6 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         </main>
         <app-footer />
       </div>
-      <app-customizer />
     </div>
     <div class="cdk-visually-hidden" aria-live="polite" aria-atomic="true">
       {{ routeFocus.announcement() }}
@@ -55,187 +44,75 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   styles: `
     /*
      * Ported from Tagus's root app.scss: the shell is a padded content column
-     * beside a fixed sidebar; the burger collapse (".active"), right-sidebar and
-     * hide-sidebar states change its inline padding only. Logical properties
-     * collapse Tagus's mirrored ".rtl-enabled" copy into these single rules.
+     * beside a fixed sidebar; the burger collapse (".active") changes its
+     * inline padding only. The sidebar widths (284 / 264 / 324, rail 84) and
+     * the 1200px off-canvas switch mirror _sidebar.scss and
+     * sidebar.component.ts — the one sanctioned legacy breakpoint.
      */
     .skip-link {
       position: fixed;
       inset-block-start: -100vh;
-      inset-inline-start: 24px;
+      inset-inline-start: var(--cj-space-6);
       z-index: 9999;
-      padding: 10px 20px;
-      color: var(--blackColor);
+      padding: var(--cj-space-3) var(--cj-space-5);
+      color: var(--cj-ink);
       background: var(--cj-surface);
       border-radius: var(--appRadiusControl);
       text-decoration: none;
     }
 
     .skip-link:focus-visible {
-      inset-block-start: 20px;
+      inset-block-start: var(--cj-space-5);
     }
 
     .main-content {
+      --shell-sidebar: 284px;
+      --shell-rail: 84px;
       overflow: hidden;
-      min-height: 100vh;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        box-shadow var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease),
-        opacity var(--app-motion-duration) var(--app-motion-ease);
-      padding: {
-        block-start: 112px;
-        inline-start: 284px;
-        inline-end: 24px;
-      }
+      min-height: 100dvh;
+      padding-block-start: 112px;
+      padding-inline: var(--shell-sidebar) var(--cj-space-6);
 
       &.active {
-        padding-inline-start: 84px;
+        padding-inline-start: var(--shell-rail);
       }
+    }
 
-      &.right-sidebar {
-        padding: {
-          inline-start: 24px;
-          inline-end: 284px;
-        }
-
-        &.active {
-          padding-inline-end: 84px;
-        }
+    @media (min-width: 1200px) and (max-width: 1399.98px) {
+      .main-content {
+        --shell-sidebar: 264px;
       }
+    }
 
-      &.hide-sidebar {
-        padding-inline-start: 84px;
-
-        &.right-sidebar {
-          padding: {
-            inline-start: 24px;
-            inline-end: 84px;
-          }
-        }
+    @media (min-width: 1600px) {
+      .main-content {
+        --shell-sidebar: 324px;
       }
     }
 
     /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
-    @media only screen and (max-width: 1199px) {
-      .main-content {
-        padding: {
-          block-start: 112px;
-          inline: 24px;
-        }
-
-        &.active,
-        &.hide-sidebar {
-          padding-inline: 24px;
-        }
-
-        &.right-sidebar {
-          padding-inline: 24px;
-
-          &.active {
-            padding-inline: 24px;
-          }
-        }
+    @media (max-width: 1199.98px) {
+      .main-content,
+      .main-content.active {
+        padding-inline: var(--cj-space-6);
       }
     }
 
-    @media only screen and (max-width: 991px) {
+    @media (max-width: 991.98px) {
       .main-content {
         padding-block-start: 0;
       }
     }
 
-    @media only screen and (max-width: 767px) {
-      .main-content {
-        padding-inline: 16px;
-
-        &.active,
-        &.hide-sidebar {
-          padding-inline: 16px;
-        }
-
-        &.right-sidebar {
-          padding-inline: 16px;
-
-          &.active {
-            padding-inline: 16px;
-          }
-        }
-      }
-    }
-
-    @media only screen and (min-width: 1200px) and (max-width: 1399px) {
-      .main-content {
-        padding-inline-start: 264px;
-
-        &.active {
-          padding-inline-start: 84px;
-        }
-
-        &.right-sidebar {
-          padding: {
-            inline-start: 24px;
-            inline-end: 264px;
-          }
-
-          &.active {
-            padding-inline-end: 84px;
-          }
-        }
-
-        &.hide-sidebar {
-          padding-inline-start: 84px;
-
-          &.right-sidebar {
-            padding: {
-              inline-start: 24px;
-              inline-end: 84px;
-            }
-          }
-        }
-      }
-    }
-
-    @media only screen and (min-width: 1600px) {
-      .main-content {
-        padding: {
-          inline-start: 324px;
-          inline-end: 24px;
-        }
-
-        &.active {
-          padding-inline-start: 84px;
-        }
-
-        &.right-sidebar {
-          padding: {
-            inline-start: 24px;
-            inline-end: 324px;
-          }
-
-          &.active {
-            padding-inline-end: 84px;
-          }
-        }
-
-        &.hide-sidebar {
-          padding-inline-start: 84px;
-
-          &.right-sidebar {
-            padding: {
-              inline-start: 24px;
-              inline-end: 84px;
-            }
-          }
-        }
+    @media (max-width: 767.98px) {
+      .main-content,
+      .main-content.active {
+        padding-inline: var(--cj-space-4);
       }
     }
   `,
 })
 export class DashboardLayoutComponent {
-  readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
   readonly routeFocus = inject(RouteFocusService);
 

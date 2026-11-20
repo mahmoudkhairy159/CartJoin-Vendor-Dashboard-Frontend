@@ -3,6 +3,8 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
+import { formatCount } from '@shared/utils/format-count';
+
 /**
  * Arabic- and English-aware `MatPaginatorIntl`. Without it every paginator in
  * the app renders Material's hardcoded English ("Items per page:", "1 – 2 of
@@ -63,8 +65,11 @@ export class AppPaginatorIntl extends MatPaginatorIntl implements OnDestroy {
   }
 
   private formatRange(start: number, end: number, total: number): string {
-    const translated = this.translate.instant('paginator.range', { start, end, total });
-    return typeof translated === 'string' ? translated : `${start} – ${end} of ${total}`;
+    const bounds = { start: formatCount(start), end: formatCount(end), total: formatCount(total) };
+    const translated = this.translate.instant('paginator.range', bounds);
+    return typeof translated === 'string'
+      ? translated
+      : `${bounds.start} – ${bounds.end} of ${bounds.total}`;
   }
 
   private text(key: string): string {

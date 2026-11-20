@@ -7,7 +7,7 @@
 .refund-detail__amount-secondary {
   display: block;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--appMutedTextColor);
 }
 

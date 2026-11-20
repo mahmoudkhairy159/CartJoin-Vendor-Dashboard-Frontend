@@ -39,6 +39,8 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatMoney } from '@shared/pipes/money.pipe';
+import { formatCount } from '@shared/utils/format-count';
 
 import {
   DashboardTileComponent,
@@ -505,14 +507,20 @@ export class DashboardComponent {
   // rendering `undefined` for a field an older/newer deployment lacks.
   // ------------------------------------------------------------------
 
-  /** `sales` — a bcmath money string; never parsed. */
+  /**
+   * `sales` — a bcmath money string, never summed or rounded here: the shared
+   * `formatMoney` (MoneyPipe) only adds digit grouping, so `"18420.5"` reads
+   * `18,420.50`. Latin digits, matching the invoice and the API.
+   */
   protected money(value: string | undefined): string {
-    return typeof value === 'string' && value !== '' ? value : this.emptyValue();
+    return formatMoney(value ?? null, this.locale, null, this.emptyValue());
   }
 
-  /** `open_orders` / `low_stock` / `product_review` — integer counts. */
+  /** `open_orders` / `low_stock` / `product_review` — integer counts, grouped. */
   protected counter(value: number | undefined): string {
-    return typeof value === 'number' && Number.isFinite(value) ? String(value) : this.emptyValue();
+    return typeof value === 'number' && Number.isFinite(value)
+      ? formatCount(value)
+      : this.emptyValue();
   }
 
   protected emptyValue(): string {

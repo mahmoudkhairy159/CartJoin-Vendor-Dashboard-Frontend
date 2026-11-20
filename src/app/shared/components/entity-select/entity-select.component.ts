@@ -21,13 +21,13 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, Subscription, finalize, of, switchMap } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { fieldError } from '@shared/forms/form-errors';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 
 export interface EntitySelectQuery {
   search?: string;
@@ -68,7 +68,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
     MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    SkeletonComponent,
     TranslatePipe,
   ],
   template: `
@@ -110,20 +110,16 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           (input)="onSearchInput($event)"
           (blur)="markTouched()"
         />
-        @if (loading()) {
-          <!-- Decorative: the input announces its own busy state, so an
-               unnamed progressbar must not leak into the a11y tree. -->
-          <mat-spinner matSuffix diameter="18" aria-hidden="true" />
-        } @else {
-          <!-- Same caret family as mat-select; toggles the panel closed without a pick. -->
-          <i
-            matSuffix
-            class="ri-arrow-down-s-line entity-select__chevron"
-            aria-hidden="true"
-            (mousedown)="$event.preventDefault()"
-            (click)="togglePanel($event)"
-          ></i>
-        }
+        <!-- Same caret family as mat-select; toggles the panel closed without a pick.
+             Loading shows as skeleton rows inside the panel (the input carries
+             aria-busy), never as a spinner in the field. -->
+        <i
+          matSuffix
+          class="ri-arrow-down-s-line entity-select__chevron"
+          aria-hidden="true"
+          (mousedown)="$event.preventDefault()"
+          (click)="togglePanel($event)"
+        ></i>
 
         <mat-autocomplete
           #autocomplete="matAutocomplete"
@@ -133,7 +129,11 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           (closed)="onAutocompleteClosed()"
           (optionSelected)="selectOption($event.option.value)"
         >
-          @if (!loading() && options().length === 0) {
+          @if (loading() && options().length === 0) {
+            <mat-option disabled class="entity-select__loading">
+              <app-skeleton [repeat]="3" />
+            </mat-option>
+          } @else if (!loading() && options().length === 0) {
             <mat-option disabled>
               {{ 'entitySelect.noMatches' | translate }}
             </mat-option>
@@ -190,7 +190,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
     .entity-select__chevron {
       color: var(--paragraphColor);
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       line-height: 1;
       cursor: pointer;
     }

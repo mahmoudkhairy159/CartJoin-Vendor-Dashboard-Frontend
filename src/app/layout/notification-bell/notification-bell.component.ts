@@ -176,7 +176,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       display: block;
       overflow: hidden;
       color: var(--paragraphColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 1.6;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -190,7 +190,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       border: 0;
       background: transparent;
       color: var(--heraBlueColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       cursor: pointer;
     }

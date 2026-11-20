@@ -27,11 +27,13 @@ import {
   ServiceCase,
   ServicePolicy,
 } from './operations.models';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 @Component({
   selector: 'app-marketplace-operations',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LoadingBlockComponent,
     FormsModule,
     RouterLink,
     MatCardModule,

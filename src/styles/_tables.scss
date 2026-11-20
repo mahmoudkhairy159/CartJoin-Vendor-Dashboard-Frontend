@@ -32,16 +32,24 @@
 
 @media only screen and (max-width: 767px) {
   .tagus-table-cards {
+    /* Rows of a card that is already a card: hairline-separated records,
+       not a second level of shadowed cards nested inside the first. */
     .tagus-table-card {
-      background-color: var(--appSurfaceColor);
-      border-radius: var(--appRadiusCard);
-      box-shadow: var(--appCardShadow);
-      padding: 16px;
-      margin-bottom: 16px;
+      background-color: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      padding: var(--cj-space-4) 0;
+      margin-bottom: 0;
+      border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
       text-align: start;
 
+      &:first-child {
+        padding-block-start: 0;
+      }
+
       &:last-child {
-        margin-bottom: 0;
+        border-block-end: 0;
+        padding-block-end: 0;
       }
 
       // Each field is a `div > span.label + span.value` pair in the markup
@@ -344,7 +352,7 @@ html[dir='rtl'] .user-info {
 /*
  * Shared detail-screen vocabulary, composed from Tagus profile identity,
  * personal-info, stats and ui-kit tabs. Logical properties keep the same
- * rules valid in LTR and `.rtl-enabled` mode.
+ * rules valid in LTR and RTL.
  */
 .app-detail-page.is-refreshing {
   .app-detail-header,
@@ -382,7 +390,7 @@ html[dir='rtl'] .user-info {
     overflow: hidden;
     border-radius: var(--cj-radius-full);
     background-color: var(--appAccentFillColor);
-    color: var(--whiteColor);
+    color: var(--cj-on-accent);
     font-size: var(--cj-text-xl);
     font-weight: 500;
     line-height: 1;
@@ -845,5 +853,44 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
       order: -1;
       margin-inline: 0 var(--appSpace1);
     }
+  }
+}
+
+/*
+ * Horizontal-scroll cue for any `appScrollCue` container (the data-table
+ * chrome, report and packing tables): while content hides past an inline
+ * edge, that edge fades out. ScrollCueDirective sets the classes from the
+ * live scroll position. A mask rather than a shadow, so it reads over sunken
+ * headers and row surfaces alike, in both themes; the gradient only needs an
+ * opaque stop, so it borrows `--cj-ink`.
+ */
+.app-scroll-cue {
+  --scroll-cue-size: var(--cj-space-10);
+  --scroll-cue-start: 0px;
+  --scroll-cue-end: 0px;
+  --scroll-cue-direction: to right;
+  overscroll-behavior-x: contain;
+
+  [dir='rtl'] & {
+    --scroll-cue-direction: to left;
+  }
+
+  &.app-scroll-cue--start {
+    --scroll-cue-start: var(--scroll-cue-size);
+  }
+
+  &.app-scroll-cue--end {
+    --scroll-cue-end: var(--scroll-cue-size);
+  }
+
+  &.app-scroll-cue--start,
+  &.app-scroll-cue--end {
+    mask-image: linear-gradient(
+      var(--scroll-cue-direction),
+      transparent 0,
+      var(--cj-ink) var(--scroll-cue-start),
+      var(--cj-ink) calc(100% - var(--scroll-cue-end)),
+      transparent 100%
+    );
   }
 }
