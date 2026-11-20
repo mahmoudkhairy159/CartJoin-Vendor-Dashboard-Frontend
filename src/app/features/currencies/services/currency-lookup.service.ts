@@ -37,24 +37,14 @@ export class CurrencyLookupService {
     this.cache.invalidate('currencies');
   }
 
-  /**
-   * Cached id → ISO-code map of the active currencies (e.g. for inline money
-   * suffixes).
-   */
-  codes(): Observable<ReadonlyMap<number, string>> {
+  code(id: number): Observable<string | null> {
     return this.cache.read({
       domain: 'currencies',
       scope: this.reference.scope(),
       locale: this.reference.locale(),
-      params: { representation: 'iso-codes' },
-    }, () => this.api.listRecords({ isActive: 1, per_page: 100 })).pipe(
-      map((page) => {
-        const map = new Map<number, string>();
-        for (const item of page?.items ?? []) {
-          map.set(item.id, item.code);
-        }
-        return map as ReadonlyMap<number, string>;
-      }),
+      params: { representation: 'iso-code', id },
+    }, () => this.api.show(id)).pipe(
+      map((currency) => currency?.code ?? null),
     );
   }
 }

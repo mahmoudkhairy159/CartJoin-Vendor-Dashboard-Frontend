@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ReferenceCache } from '@cartjoin/dashboard-core/reference-cache';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ReferenceScope } from '@core/api/reference-scope.service';
 import { Paginated } from '@core/models/paginated.model';
@@ -50,6 +50,16 @@ export class GeoLookupService {
   /** City options, narrowed by `stateId` (preferred) or `countryId`. */
   cities(query: GeoDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
     return this.feed('city', this.citiesApi, query);
+  }
+
+  option(level: 'country' | 'state' | 'city', id: number): Observable<DropdownOption | undefined> {
+    const api = { country: this.countriesApi, state: this.statesApi, city: this.citiesApi }[level];
+    return this.cache.read({
+      domain: 'geography',
+      scope: this.reference.scope(),
+      locale: this.reference.locale(),
+      params: { level, id },
+    }, () => api.show(id)).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
   }
 
   /**

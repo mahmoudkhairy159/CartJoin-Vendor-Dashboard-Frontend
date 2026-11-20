@@ -239,6 +239,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
+  readonly resolveOption = input<((id: number) => Observable<DropdownOption | undefined>)>();
   /** Names already included in the owning record, usable before a lookup finishes. */
   readonly labels = input<Readonly<Record<number, string>>>({});
   readonly optionTemplate = input<TemplateRef<{ $implicit: DropdownOption }> | null>(null);
@@ -542,6 +543,21 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   private resolveSelectedLabel(id: number): void {
     this.resolveSubscription?.unsubscribe();
     this.loading.set(true);
+    const resolveOption = this.resolveOption();
+    if (resolveOption) {
+      this.resolveSubscription = resolveOption(id).pipe(
+        finalize(() => this.loading.set(false)),
+      ).subscribe({
+        next: (option) => {
+          if (option) this.applyPendingSelection([option]);
+          if (this.pendingResolveId === id) this.searchText.set(this.labels()[id] ?? `#${id}`);
+        },
+        error: () => {
+          if (this.pendingResolveId === id) this.searchText.set(this.labels()[id] ?? `#${id}`);
+        },
+      });
+      return;
+    }
     this.resolveSubscription = this.source()({ per_page: RESOLVE_PAGE_SIZE })
       .pipe(
         switchMap((page) => {

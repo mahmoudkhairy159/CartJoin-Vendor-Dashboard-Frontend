@@ -61,6 +61,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
           [label]="labels().country"
           [placeholder]="showPlaceholders() ? labels().countryPlaceholder : ''"
           [source]="countrySource"
+          [resolveOption]="countryOption"
           [required]="required()"
         />
       </div>
@@ -72,6 +73,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
             [label]="labels().state"
             [placeholder]="showPlaceholders() ? labels().statePlaceholder : ''"
             [source]="stateSource"
+            [resolveOption]="stateOption"
             [reloadToken]="countryId()"
             [required]="required()"
           />
@@ -88,6 +90,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
             [label]="labels().city"
             [placeholder]="showPlaceholders() ? labels().cityPlaceholder : ''"
             [source]="citySource"
+            [resolveOption]="cityOption"
             [reloadToken]="cityReloadToken()"
             [required]="required()"
           />
@@ -146,6 +149,9 @@ export class GeoCascadeComponent implements OnInit {
     this.stateControl() ? this.stateValue() : this.countryValue(),
   );
   readonly cityReloadToken = computed(() => this.cityParentId());
+  readonly countryOption = (id: number) => this.lookup.option('country', id);
+  readonly stateOption = (id: number) => this.lookup.option('state', id);
+  readonly cityOption = (id: number) => this.lookup.option('city', id);
 
   readonly countrySource: EntitySelectSource = (query) =>
     this.lookup.countries({ search: query.search, per_page: query.per_page });
