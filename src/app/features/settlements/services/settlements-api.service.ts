@@ -5,7 +5,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { SettlementStatus } from '@domain/enums/settlement-status';
-import { Settlement } from '../models/settlement.model';
+import { Settlement, SettlementLine } from '../models/settlement.model';
 
 export interface SettlementListQuery {
   page?: number;
@@ -34,7 +34,15 @@ export class SettlementsApiService {
   }
 
   show(id: number): Observable<Settlement | undefined> {
-    return this.api.get<Settlement>(`${this.resourcePath}/${id}`);
+    return this.api.get<Settlement>(`${this.resourcePath}/${id}`, {
+      params: toQueryParams({ include_lines: 0 }),
+    });
+  }
+
+  lines(id: number, page: number, perPage: number): Observable<Paginated<SettlementLine> | undefined> {
+    return this.api.get<Paginated<SettlementLine>>(`${this.resourcePath}/${id}/lines`, {
+      params: toQueryParams({page, per_page: perPage}),
+    });
   }
 
 }

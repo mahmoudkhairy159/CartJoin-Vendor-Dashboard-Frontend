@@ -17,7 +17,7 @@ import { PayoutDetailComponent } from './payout-detail.component';
  * page labels the link (and the header subtitle) with the number.
  */
 describe('PayoutDetailComponent', () => {
-  const api = { show: vi.fn() };
+  const api = { show: vi.fn(), balance: () => of(undefined) };
 
   const payout = (overrides: Partial<Payout> = {}): Payout =>
     ({

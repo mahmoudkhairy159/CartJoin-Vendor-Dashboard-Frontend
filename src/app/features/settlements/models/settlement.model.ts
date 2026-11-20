@@ -14,6 +14,7 @@ export interface SettlementLine {
   currency_id: number;
   source_type: string | null;
   source_id: number | null;
+  payout_id?: number | null;
   amount: string;
   line_type: SettlementLineType | null;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */

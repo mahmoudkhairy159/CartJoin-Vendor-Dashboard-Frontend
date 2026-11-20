@@ -52,7 +52,7 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="net_amount" let-row>
-          <bdi dir="ltr" class="app-money">{{ row.net_amount | money }}</bdi>
+          <bdi dir="ltr" class="app-money">{{ row.net_amount | money: row.currency?.code }}</bdi>
         </ng-template>
 
         <ng-template appDataTableCell="period" let-row>

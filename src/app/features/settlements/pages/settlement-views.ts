@@ -88,6 +88,8 @@ export function settlementLineSourceReference(line: SettlementLine): EntityRefer
       return { type: 'commission', id: line.source_id };
     case 'carry_forward':
       return { type: 'settlement', id: line.source_id };
+    case 'payout_return':
+      return line.payout_id ? { type: 'payout', id: line.payout_id } : null;
     default:
       return null;
   }

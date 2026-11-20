@@ -49,7 +49,12 @@ export function payoutFilters(i18n: I18nService): readonly FilterDefinition[] {
 export function payoutStatusVariant(status: PayoutStatus): StatusChipVariant {
   return statusTone(status, {
     positive: [PayoutStatus.PAID],
-    pending: [PayoutStatus.PENDING, PayoutStatus.PROCESSING, PayoutStatus.HELD],
+    pending: [
+      PayoutStatus.PENDING,
+      PayoutStatus.PROCESSING,
+      PayoutStatus.HELD,
+      PayoutStatus.OUTCOME_UNKNOWN,
+    ],
     negative: [PayoutStatus.FAILED, PayoutStatus.CANCELLED],
   });
 }

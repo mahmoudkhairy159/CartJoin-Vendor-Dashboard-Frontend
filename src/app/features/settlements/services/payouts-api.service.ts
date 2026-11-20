@@ -5,7 +5,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { PayoutStatus } from '@domain/enums/payout-status';
-import { Payout } from '../models/payout.model';
+import { Payout, VendorPayoutBalance } from '../models/payout.model';
 
 export interface PayoutListQuery {
   page?: number;
@@ -36,6 +36,10 @@ export class PayoutsApiService {
         settlementId: query.settlementId,
       }),
     });
+  }
+
+  balance(currencyId: number): Observable<VendorPayoutBalance | undefined> {
+    return this.api.get<VendorPayoutBalance>('payout-balances/' + currencyId);
   }
 
   show(id: number): Observable<Payout | undefined> {

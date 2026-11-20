@@ -4,7 +4,7 @@ import AR from '../../../../../../public/i18n/ar.json';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { map, of } from 'rxjs';
 
 import { PayoutStatus } from '@domain/enums/payout-status';
 import { SettlementLineType } from '@domain/enums/settlement-line-type';
@@ -16,7 +16,7 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
 import { SettlementDetailComponent } from './settlement-detail.component';
 
 describe('SettlementDetailComponent', () => {
-  const api = { show: vi.fn() };
+  const api = { show: vi.fn(), lines: vi.fn() };
 
   const line = (overrides: Partial<SettlementLine> = {}): SettlementLine => ({
     id: 31,
@@ -108,6 +108,13 @@ describe('SettlementDetailComponent', () => {
   beforeEach(() => {
     api.show.mockReset();
     api.show.mockReturnValue(of(settlement()));
+    api.lines.mockReset();
+    api.lines.mockImplementation((_id: number, page: number, perPage: number) =>
+      api.show().pipe(map((source: Settlement) => {
+        const items = source.lines ?? [];
+        return { items, pagination: { total: items.length, current_page: page, per_page: perPage, last_page: 1, from: items.length ? 1 : null, to: items.length || null } };
+      })),
+    );
   });
 
   it('renders the lines and payouts through app-data-table, with no raw table left', async () => {
@@ -118,6 +125,16 @@ describe('SettlementDetailComponent', () => {
     expect(host.querySelector('table.settlement-detail__table')).toBeNull();
     expect(host.textContent).toContain('Commission for ORD-1');
     expect(host.textContent).toContain('PO-91');
+  });
+
+  it('loads later pages from the vendor lines endpoint', async () => {
+    const fixture = await build();
+
+    fixture.componentInstance.loadLinePage({ page: 2, per_page: 25 });
+
+    expect(api.lines).toHaveBeenNthCalledWith(1, 5, 1, 10);
+    expect(api.lines).toHaveBeenNthCalledWith(2, 5, 2, 25);
+    expect(fixture.componentInstance.linePage()?.pagination.current_page).toBe(2);
   });
 
   it('gives both embedded tables an accessible name', async () => {
@@ -162,6 +179,14 @@ describe('SettlementDetailComponent', () => {
 
     expect(host.textContent).toContain('Recorded entry #12');
     expect(host.querySelector('app-entity-link a')).toBeNull();
+  });
+
+  it('links a returned credit to the original payout', async () => {
+    api.show.mockReturnValue(of(settlement({ payouts: [], lines: [
+      line({ source_type: 'payout_return', source_id: 12, payout_id: 91, line_type_label: 'Returned payout credit' }),
+    ] })));
+    const fixture = await build();
+    expect(fixture.nativeElement.querySelector('a[href="/payouts/91"]')?.textContent).toContain('Returned payout credit #91');
   });
 
   it('keeps the payout entity link', async () => {

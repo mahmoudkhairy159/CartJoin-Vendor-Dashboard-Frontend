@@ -43,6 +43,17 @@ export interface Payout {
   status: PayoutStatus;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */
   status_label: string | null;
+  available_at?: string | null;
   transferred_at: string | null;
   paid_at: string | null;
+}
+
+export interface VendorPayoutBalance {
+  currency_id: number;
+  payable: string;
+  receivable: string;
+  pending_payouts: string;
+  held_payouts: string;
+  paid_payouts: string;
+  available_to_payout: string;
 }

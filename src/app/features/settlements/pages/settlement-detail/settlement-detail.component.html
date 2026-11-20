@@ -115,16 +115,28 @@
         </dl>
       </app-entity-card>
 
-      <app-entity-card [title]="'settlements.detail.lines' | translate" [count]="lines().length">
-        @if (lines().length === 0) {
-          <app-empty-state
-            icon="ri-file-list-3-line"
-            [title]="'settlements.detail.noLines.title' | translate"
-            [description]="'settlements.detail.noLines.description' | translate"
-          />
-        } @else {
+      <app-entity-card [title]="'settlements.detail.lines' | translate" [count]="linePage()?.pagination.total ?? null">
+        <app-list-page
+          [status]="lineStatus()"
+          [hasData]="!!linePage()"
+          [isFiltered]="false"
+          filteredEmptyTitle=""
+          filteredEmptyDescription=""
+          filteredEmptyActionLabel=""
+          errorMessage=""
+          [hasItems]="(linePage()?.items?.length ?? 0) > 0"
+          [loadingLabel]="'settlements.detail.loading' | translate"
+          [errorTitle]="'errors.generic' | translate"
+          [retryLabel]="'actions.retry' | translate"
+          emptyIcon="ri-file-list-3-line"
+          [emptyTitle]="'settlements.detail.noLines.title' | translate"
+          [emptyDescription]="'settlements.detail.noLines.description' | translate"
+          (retry)="loadLinePage()"
+        >
+          @if (linePage(); as page) {
           <app-data-table
-            [rows]="lines()"
+            [data]="page"
+            (pageChange)="loadLinePage($event)"
             [columns]="lineColumns()"
             [compact]="true"
             [tableLabel]="'settlements.detail.lines' | translate"
@@ -163,7 +175,8 @@
               {{ lineEffectiveAt(line) }}
             </ng-template>
           </app-data-table>
-        }
+          }
+        </app-list-page>
       </app-entity-card>
 
       <app-entity-card

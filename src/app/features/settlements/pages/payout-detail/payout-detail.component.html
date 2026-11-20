@@ -39,12 +39,30 @@
       <app-stat-card
           [money]="true"
         [label]="'settlements.payouts.detail.amount' | translate"
-        [value]="record.amount | money"
+        [value]="record.amount | money: record.currency?.code"
         tone="success"
         icon="ri-bank-card-line"
       />
 
+      @if (balance(); as totals) {
+        <app-entity-card [title]="'settlements.payouts.detail.balances.title' | translate">
+          <dl class="entity-detail__facts">
+            @for (field of balanceFields; track field) {
+              <div class="entity-detail__fact">
+                <dt>{{ ('settlements.payouts.detail.balances.' + field) | translate }}</dt>
+                <dd><bdi dir="ltr" class="app-money">{{ totals[field] | money: record.currency?.code }}</bdi></dd>
+              </div>
+            }
+          </dl>
+        </app-entity-card>
+      }
+
       <app-entity-card [title]="'settlements.payouts.detail.summary' | translate">
+        @if (record.status === unknownOutcomeStatus) {
+          <p class="muted-color">
+            {{ 'settlements.payouts.detail.outcomeUnknownHint' | translate }}
+          </p>
+        }
         <dl class="entity-detail__facts">
           <div class="entity-detail__fact">
             <dt>
@@ -64,6 +82,12 @@
             </dt>
             <dd>{{ record.provider ?? dash() }}</dd>
           </div>
+          @if (record.available_at) {
+            <div class="entity-detail__fact">
+              <dt>{{ 'settlements.payouts.detail.balances.availableAt' | translate }}</dt>
+              <dd>{{ availableAt() }}</dd>
+            </div>
+          }
           <!--
             The reference a vendor matches against the deposit on their bank
             statement. Rendered LTR and monospaced because it is an opaque

@@ -1591,7 +1591,7 @@
           "externalAccountReference": "Account reference",
           "verified": "Verification status"
         },
-        "verifiedHint": "Verification is reviewed and set by the marketplace — it cannot be changed here",
+        "verifiedHint": "The marketplace reviews and verifies this destination. Changes to the destination require a new review.",
         "actions": {
           "save": "Save payout account"
         }
@@ -2561,12 +2561,21 @@
         "3": "Held",
         "4": "Paid",
         "5": "Failed",
-        "6": "Cancelled"
+        "6": "Cancelled",
+        "7": "Transfer outcome unknown"
       },
       "actions": {
         "view": "View"
       },
       "detail": {
+        "balances": {
+          "title": "Seller balance",
+          "pending_payouts": "Pending payouts",
+          "held_payouts": "Held or under review",
+          "available_to_payout": "Available for payout",
+          "paid_payouts": "Paid to date",
+          "availableAt": "Earliest transfer time"
+        },
         "title": "Payout",
         "loading": "Loading payout",
         "notFound": {
@@ -2580,6 +2589,7 @@
         "settlementSubtitle": "Settlement #{{id}}",
         "settlementSubtitleNamed": "Settlement {{settlementNumber}}",
         "amount": "Amount",
+        "outcomeUnknownHint": "Finance is checking the transfer with the bank or payment provider. The payout stays blocked until the result is confirmed.",
         "summary": "Summary",
         "fields": {
           "settlement": "Settlement",

@@ -11,10 +11,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, of, Subject, switchMap, tap } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { Paginated } from '@core/models/paginated.model';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -27,6 +28,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -48,9 +50,6 @@ import {
  * One settlement statement, from this vendor's point of view. Read-only:
  * no action on this page writes anything.
  *
- * `lines`/`payouts` are only populated once the backend's `SettlementResource`
- * fix has landed (it eager-loads both but historically never serialized
- * them) — this page builds against the now-real shape.
  */
 @Component({
   selector: 'app-settlement-detail',
@@ -60,6 +59,7 @@ import {
     TranslatePipe,
     MatCardModule,
     MoneyPipe,
+    ListPageComponent,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -97,7 +97,10 @@ export class SettlementDetailComponent {
   readonly statusVariant = settlementStatusVariant;
   readonly payoutStatusVariant = payoutStatusVariant;
 
-  readonly lines = computed(() => this.settlement()?.lines ?? []);
+  readonly linePage = signal<Paginated<SettlementLine> | null>(null);
+  readonly lineStatus = signal<'loading' | 'ready' | 'error'>('loading');
+  private readonly lineRequests = new Subject<{ id: number; page: number; per_page: number }>();
+  private lastLinePage = { page: 1, per_page: 10 };
   readonly payouts = computed(() => this.settlement()?.payouts ?? []);
 
   readonly lineColumns = translatedComputed(() => settlementLineColumns(this.i18n));
@@ -150,6 +153,10 @@ export class SettlementDetailComponent {
    * dash placeholder rather than a half-formed reference.
    */
   sourceLabel(line: SettlementLine): string {
+    if (line.source_type === 'payout_return' && line.payout_id) {
+      return (line.line_type_label ?? this.dash()) + ' #' + line.payout_id;
+    }
+
     const recognized = [
       'sale',
       'commission',
@@ -183,6 +190,20 @@ export class SettlementDetailComponent {
   }
 
   constructor() {
+    this.lineRequests.pipe(
+      switchMap(({ id, page, per_page }) => this.api.lines(id, page, per_page).pipe(
+        tap((result) => {
+          this.linePage.set(result ?? null);
+          this.lineStatus.set(result ? 'ready' : 'error');
+        }),
+        catchError(() => {
+          this.linePage.set(null);
+          this.lineStatus.set('error');
+          return of(undefined);
+        }),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe();
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.settlementId.set(id);
@@ -190,6 +211,7 @@ export class SettlementDetailComponent {
         this.status.set('not-found');
         return;
       }
+      this.linePage.set(null);
       this.load(id);
     });
   }
@@ -199,6 +221,14 @@ export class SettlementDetailComponent {
     if (id !== null) {
       this.load(id);
     }
+  }
+
+  loadLinePage(event = this.lastLinePage): void {
+    const id = this.settlementId();
+    if (id === null) return;
+    this.lastLinePage = event;
+    this.lineStatus.set('loading');
+    this.lineRequests.next({ id, ...event });
   }
 
   backToList(): void {
@@ -218,6 +248,7 @@ export class SettlementDetailComponent {
           }
           this.settlement.set(found);
           this.status.set('ready');
+          this.loadLinePage({ page: 1, per_page: 10 });
         }),
         catchError((error: ApiError) => {
           if (error.statusCode === 404) {

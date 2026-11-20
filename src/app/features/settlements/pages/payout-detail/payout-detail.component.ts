@@ -16,6 +16,7 @@ import { catchError, of, tap } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { PayoutStatus } from '@domain/enums/payout-status';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -29,7 +30,7 @@ import { EntityReference } from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PAYOUT_PERMISSIONS } from '../../settlements.permissions';
-import { Payout } from '../../models/payout.model';
+import { Payout, VendorPayoutBalance } from '../../models/payout.model';
 import { PayoutsApiService } from '../../services/payouts-api.service';
 import { payoutStatusLabels, payoutStatusVariant } from '../payout-views';
 
@@ -81,12 +82,18 @@ export class PayoutDetailComponent {
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly payout = signal<Payout | null>(null);
+  readonly balance = signal<VendorPayoutBalance | null>(null);
+  readonly balanceFields = ['pending_payouts', 'held_payouts', 'available_to_payout', 'paid_payouts'] as const;
+  readonly availableAt = computed(() =>
+    formatBackendUtcDateTime(this.payout()?.available_at, this.locale, 'medium', this.dash()),
+  );
   readonly payoutId = signal<number | null>(null);
 
   readonly statusLabels = translatedComputed(() => payoutStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('settlements.emptyValue'));
 
   readonly statusVariant = payoutStatusVariant;
+  protected readonly unknownOutcomeStatus = PayoutStatus.OUTCOME_UNKNOWN;
 
   readonly settlementReference = computed<EntityReference>(() => ({
     type: 'settlement',
@@ -175,6 +182,7 @@ export class PayoutDetailComponent {
 
   private load(id: number): void {
     this.status.set('loading');
+    this.balance.set(null);
 
     this.api
       .show(id)
@@ -185,6 +193,12 @@ export class PayoutDetailComponent {
             return;
           }
           this.payout.set(found);
+          this.api.balance(found.currency_id).pipe(
+            catchError(() => of(undefined)),
+            takeUntilDestroyed(this.destroyRef),
+          ).subscribe((balance) => {
+            if (this.payoutId() === id) this.balance.set(balance ?? null);
+          });
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
