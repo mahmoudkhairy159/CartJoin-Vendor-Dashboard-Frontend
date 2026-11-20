@@ -119,9 +119,10 @@ export class ShipmentDetailComponent {
   );
   readonly statusOptions = computed(() => {
     const record = this.shipment();
-    return record && !record.is_voided
-      ? [...new Set([record.status, ...(record.manual_status_options ?? [])])]
-      : [];
+    if (!record || record.is_voided) return [];
+    const next = record.manual_status_options ?? [];
+    const canRepeat = record.status <= ShipmentStatus.PACKED || record.verified_status === record.status;
+    return canRepeat ? [record.status, ...next] : next;
   });
   readonly canAddEvent = computed(() =>
     this.statusOptions().length > 0 &&

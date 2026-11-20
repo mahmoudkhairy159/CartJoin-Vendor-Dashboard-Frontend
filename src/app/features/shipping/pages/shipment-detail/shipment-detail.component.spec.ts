@@ -19,6 +19,7 @@ describe('ShipmentDetailComponent', () => {
     id: 6,
     order_id: 3,
     status: ShipmentStatus.DELIVERED,
+    verified_status: ShipmentStatus.DELIVERED,
     status_label: 'Delivered',
     carrier: 'Aramex',
     tracking_number: 'TRK-1',
@@ -94,7 +95,7 @@ describe('ShipmentDetailComponent', () => {
 
   it('renders the event form s failure as an app-alert', async () => {
     const fixture = await build();
-    fixture.componentInstance.eventForm.controls.status.setValue(ShipmentStatus.IN_TRANSIT);
+    fixture.componentInstance.eventForm.controls.status.setValue(ShipmentStatus.DELIVERED);
     api.addEvent.mockReturnValue(throwError(() => ({ statusCode: 500, message: 'errors.server' })));
 
     fixture.componentInstance.submitEvent();
@@ -123,7 +124,7 @@ describe('ShipmentDetailComponent', () => {
   it('lands a 422 on the event form s own controls', async () => {
     const fixture = await build();
     const component = fixture.componentInstance;
-    component.eventForm.controls.status.setValue(ShipmentStatus.IN_TRANSIT);
+    component.eventForm.controls.status.setValue(ShipmentStatus.DELIVERED);
     api.addEvent.mockReturnValue(
       throwError(() => ({
         statusCode: 422,
