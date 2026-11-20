@@ -1,11 +1,10 @@
 # CODING-STANDARDS.md — Vendor Dashboard Frontend
 
 The binding conventions of this repository, distilled from what is actually
-enforced in code (audited 2026-09-15; re-audited 2026-09-20). This repo has no
-`CLAUDE.md` or `AGENTS.md` — this file is the single binding convention
-document, and `README.md` covers the architecture and the backend contract.
+enforced in code (audited 2026-09-15; re-audited 2026-09-20). See `AGENTS.md`
+for repository guidance and `README.md` for architecture and API context.
 
-The backend is the sibling checkout `../Laravel-Multitenancy-Ecommerce-Single-DB`
+The backend is the sibling checkout `../CartJoin-Backend`
 on the `vendor-api` guard (`/api/vendor/v1`). Workspace-scoped requests
 carry an `X-Tenant-ID` header for the selected workspace. Authentication,
 account management, invite acceptance, and workspace discovery work without
