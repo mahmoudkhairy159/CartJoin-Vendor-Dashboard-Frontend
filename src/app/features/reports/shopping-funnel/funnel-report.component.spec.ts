@@ -140,6 +140,23 @@ describe('Retained shopping funnel workflows', () => {
     expect(component.rangeError()).toBe(false);
     expect(api.read).toHaveBeenLastCalledWith({ from: component.maxDay, to: component.maxDay });
   });
+  it('keeps the loaded report visible while refreshing the same date range', () => {
+    const { fixture, component, api } = setup();
+    const pending = new Subject<FunnelSnapshot>();
+    api.read.mockReturnValueOnce(pending);
+    component.load();
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('app-entity-card');
+    expect(card.getAttribute('aria-busy')).toBe('true');
+    expect(fixture.nativeElement.textContent).toContain('shoppingFunnel.rawTitle');
+    expect(fixture.nativeElement.querySelector('app-loading-block')).toBeNull();
+
+    pending.next(snapshot());
+    pending.complete();
+    fixture.detectChanges();
+    expect(card.getAttribute('aria-busy')).toBe('false');
+  });
   it('blocks dirty or invalid/future date commands', () => {
     const { component, api } = setup();
     component.fromDay.set('2026-02-30');
