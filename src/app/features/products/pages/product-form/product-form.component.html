@@ -28,9 +28,6 @@
   </mat-card>
 } @else {
   <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom">
-      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
-    </mat-card-header>
     <mat-card-content>
       <form class="app-aligned-form product-form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
