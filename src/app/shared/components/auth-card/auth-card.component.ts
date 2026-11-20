@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,11 +25,12 @@ import { I18nService } from '@core/i18n/i18n.service';
 @Component({
   selector: 'app-auth-card',
   standalone: true,
+  imports: [AppImageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tagus-form">
       <div class="auth-card__brand">
-        <img class="auth-card__mark" src="cartjoin-mark.svg" width="44" height="44" alt="" />
+        <img appImage [appImagePriority]="true" [appImagePlaceholder]="true" class="auth-card__mark" src="cartjoin-mark.svg" width="44" height="44" alt="" />
         <span class="auth-card__wordmark">{{ brand() }}</span>
       </div>
 

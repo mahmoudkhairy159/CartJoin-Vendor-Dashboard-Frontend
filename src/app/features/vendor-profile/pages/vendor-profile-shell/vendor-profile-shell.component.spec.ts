@@ -64,6 +64,7 @@ describe('VendorProfileShellComponent', () => {
 
     const logo = header?.querySelector('img');
     expect(logo?.getAttribute('src')).toBe('https://cdn.test/logo.png');
+    expect(api.show).toHaveBeenCalledTimes(1);
   });
 
   it('shows the active flag as a status chip rather than dropping it', async () => {
@@ -93,12 +94,9 @@ describe('VendorProfileShellComponent', () => {
     expect(component.errorMessage()).toBe('Boom');
     expect(root().querySelector('[data-testid="vendor-profile-header"]')).toBeNull();
 
-    // Projected content is created by the parent view even while `detail-page`
-    // is showing its error state, so the profile tab has already issued its own
-    // `show()` — the assertion is relative rather than absolute.
-    const before = api.show.mock.calls.length;
+    expect(api.show).toHaveBeenCalledTimes(1);
     component.reload();
-    expect(api.show.mock.calls.length).toBe(before + 1);
+    expect(api.show).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the unsaved-changes guard wired to the profile tab', async () => {

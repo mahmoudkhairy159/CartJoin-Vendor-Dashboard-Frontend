@@ -12,6 +12,7 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 /**
@@ -42,6 +43,7 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
     EmptyStateComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    PaginatorComponent,
     UserInfoComponent,
   ],
   template: `
@@ -50,8 +52,8 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
       [subtitle]="'auth.selectWorkspace.subtitle' | translate"
     >
       <div class="workspace-picker" [attr.aria-busy]="loading()">
-        @if (loading()) {
-          <app-loading-block [label]="'auth.selectWorkspace.loading' | translate" [repeat]="3" />
+        @if (loading() && workspaces().length === 0) {
+          <app-loading-block kind="table-row" [columns]="2" [label]="'auth.selectWorkspace.loading' | translate" [repeat]="3" />
         } @else if (errorMessage(); as message) {
           <app-error-state
             [title]="'auth.selectWorkspace.errorTitle' | translate"
@@ -82,6 +84,7 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
                     'auth.selectWorkspace.chooseAria' | translate: { name: workspace.name }
                   "
                   (click)="select(workspace)"
+                  [disabled]="loading()"
                 >
                   <app-user-info
                     class="workspace-option__identity"
@@ -95,6 +98,11 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
               </li>
             }
           </ul>
+          @if (workspaceStore.workspacePage(); as page) {
+            @if (page.pagination.last_page > 1) {
+              <app-paginator [data]="page" [pageSizeOptions]="[20, 50, 100]" (pageChange)="load($event)" />
+            }
+          }
         }
       </div>
 
@@ -118,7 +126,7 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
   styleUrl: './select-workspace.component.scss',
 })
 export class SelectWorkspaceComponent {
-  private readonly workspaceStore = inject(WorkspaceStore);
+  readonly workspaceStore = inject(WorkspaceStore);
   private readonly workspacesApi = inject(WorkspacesApiService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -140,18 +148,24 @@ export class SelectWorkspaceComponent {
 
 
   reload(): void {
+    this.load({ page: 1, per_page: 20 });
+  }
+
+  load({ page, per_page }: PaginatorPageEvent): void {
+    if (this.loading()) return;
     this.loading.set(true);
     this.errorMessage.set(null);
     this.workspacesApi
-      .list()
+      .list(page, per_page, this.workspaceStore.preferredTenantId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (list) => {
-          this.workspaceStore.setWorkspaces(list);
+        next: (result) => {
           this.loading.set(false);
-          // `setWorkspaces` auto-selects when exactly one workspace came back
-          // (or when the persisted choice is still valid); in that case this
-          // screen has nothing left to ask and the shell is reachable.
+          if (result.pagination.total > 0 && page > result.pagination.last_page) {
+            this.load({ page: result.pagination.last_page, per_page });
+            return;
+          }
+          this.workspaceStore.setWorkspacePage(result);
           if (this.workspaceStore.activeTenantId() !== null) {
             void this.router.navigateByUrl('/');
           }

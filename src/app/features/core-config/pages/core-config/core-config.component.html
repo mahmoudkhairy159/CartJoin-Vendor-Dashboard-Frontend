@@ -1,6 +1,6 @@
 @if (status() === 'loading') {
   <app-entity-card [title]="'coreConfig.title' | translate">
-    <app-loading-block [label]="'coreConfig.loading' | translate" />
+    <app-loading-block kind="form" [label]="'coreConfig.loading' | translate" />
   </app-entity-card>
 } @else if (status() === 'error') {
   <app-entity-card [title]="'coreConfig.title' | translate">

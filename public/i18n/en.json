@@ -376,6 +376,8 @@
     "toggleSidebar": "Toggle sidebar",
     "workspaceSwitcher": {
       "loading": "Refreshing marketplaces",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
       "error": "Could not refresh the list",
       "empty": "No approved marketplaces",
       "switched": "Now working in {{name}}"

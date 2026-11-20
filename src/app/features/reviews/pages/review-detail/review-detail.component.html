@@ -85,7 +85,7 @@
         @if (images().length > 0) {
           <div class="review-detail__images mt-15" data-testid="review-images">
             @for (image of images(); track image.id) {
-              <img class="review-detail__image" [src]="image.path" alt="" />
+              <img appImage [appImagePlaceholder]="true" class="review-detail__image" [src]="image.path" alt="" />
             }
           </div>
         }

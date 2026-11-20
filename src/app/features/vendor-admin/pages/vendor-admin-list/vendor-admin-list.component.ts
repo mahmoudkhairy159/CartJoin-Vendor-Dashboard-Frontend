@@ -140,7 +140,7 @@ import {
       </div>
 
       @if (status() === 'loading' && !page()) {
-        <app-loading-block [label]="'vendorStaff.list.loading' | translate" />
+        <app-loading-block kind="table-row" [label]="'vendorStaff.list.loading' | translate" />
       } @else if (status() === 'error' && !page()) {
         <app-error-state
           [title]="'vendorStaff.list.error.title' | translate"

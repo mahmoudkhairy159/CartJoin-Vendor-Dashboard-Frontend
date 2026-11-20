@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
+import { Paginated, offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
-import { Workspace } from './workspace.store';
+import { Workspace, WorkspacePage } from './workspace.store';
 
 /**
  * The shape backing `GET /vendor/tenant-workspaces`, no `X-Tenant-ID`
@@ -10,7 +11,7 @@ import { Workspace } from './workspace.store';
  *
  * Confirmed against the finished backend: the endpoint only ever returns the
  * vendor admin's *approved* `tenant_vendors` rows — a vendor with zero
- * approved workspaces gets `data: []`, not an error, and pending/rejected
+ * approved workspaces gets an empty page and pending/rejected
  * relationships are never included. So no client-side status filtering is
  * needed here; `status` is only kept on the resource type for completeness
  * (it arrives as the raw `TenantVendorStatus` int enum, not a string).
@@ -34,19 +35,31 @@ export interface TenantWorkspaceResource {
 export class WorkspacesApiService {
   private readonly api = inject(ApiClient);
 
-  list(): Observable<Workspace[]> {
-    return this.api.get<TenantWorkspaceResource[]>('/tenant-workspaces').pipe(
-      map((rows) =>
-        // No `status` filter: the endpoint itself never returns anything but
-        // approved rows (confirmed against the backend), so filtering here
-        // would be dead code, not defense in depth.
-        (rows ?? []).map((row): Workspace => ({
-          tenantId: row.tenant.id,
-          name: row.tenant.name,
-          code: row.tenant.code ?? undefined,
-          logoUrl: row.tenant.logo_url ?? null,
-        })),
-      ),
-    );
+  list(page = 1, perPage = 20, selectedTenantId: number | null = null): Observable<WorkspacePage> {
+    type Response = Paginated<TenantWorkspaceResource> & { selected_workspace?: TenantWorkspaceResource };
+    const params = offsetPageParams(page, perPage);
+    return this.api
+      .get<Response>('/tenant-workspaces', {
+        params: selectedTenantId === null ? params : { ...params, selected_tenant_id: selectedTenantId },
+      })
+      .pipe(
+        map((result) => {
+          if (!result) throw new Error('Missing workspace page');
+          return {
+            items: result.items.map(toWorkspace),
+            pagination: result.pagination,
+            selectedWorkspace: result.selected_workspace ? toWorkspace(result.selected_workspace) : null,
+          };
+        }),
+      );
   }
+}
+
+function toWorkspace(row: TenantWorkspaceResource): Workspace {
+  return {
+    tenantId: row.tenant.id,
+    name: row.tenant.name,
+    code: row.tenant.code ?? undefined,
+    logoUrl: row.tenant.logo_url ?? null,
+  };
 }

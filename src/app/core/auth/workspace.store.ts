@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Paginated, Pagination } from '@core/models/paginated.model';
 
 import { SessionStore } from './session.store';
 
@@ -7,6 +8,10 @@ export interface Workspace {
   name: string;
   code?: string;
   logoUrl?: string | null;
+}
+
+export interface WorkspacePage extends Paginated<Workspace> {
+  selectedWorkspace: Workspace | null;
 }
 
 const WORKSPACE_STORAGE_PREFIX = 'vendor.auth.workspace.';
@@ -31,13 +36,21 @@ export class WorkspaceStore {
 
   private readonly activeTenantIdSignal = signal<number | null>(null);
   private readonly workspacesSignal = signal<ReadonlyArray<Workspace>>([]);
+  private readonly selectedWorkspace = signal<Workspace | null>(null);
+  private readonly pagination = signal<Pagination | null>(null);
 
   readonly activeTenantId = this.activeTenantIdSignal.asReadonly();
   readonly availableWorkspaces = this.workspacesSignal.asReadonly();
+  readonly workspacePage = computed(() => {
+    const pagination = this.pagination();
+    return pagination ? { items: [...this.availableWorkspaces()], pagination } : null;
+  });
   readonly hasWorkspace = computed(() => this.activeTenantIdSignal() !== null);
   readonly activeWorkspace = computed(() => {
     const id = this.activeTenantIdSignal();
-    return id === null ? null : (this.workspacesSignal().find((w) => w.tenantId === id) ?? null);
+    const selected = this.selectedWorkspace();
+    return this.workspacesSignal().find((w) => w.tenantId === id)
+      ?? (selected?.tenantId === id ? selected : null);
   });
 
   /**
@@ -47,15 +60,30 @@ export class WorkspaceStore {
    * unless a previously persisted selection is still present in the list.
    */
   setWorkspaces(list: ReadonlyArray<Workspace>): void {
-    this.workspacesSignal.set(list);
+    this.pagination.set(null);
+    this.applyWorkspaces(list, list.length, null);
+  }
 
-    const selected = this.activeTenantIdSignal() ?? this.readPersisted();
-    if (selected !== null && list.some((w) => w.tenantId === selected)) {
+  setWorkspacePage(page: WorkspacePage): void {
+    this.pagination.set(page.pagination);
+    this.applyWorkspaces(page.items, page.pagination.total, page.selectedWorkspace);
+  }
+
+  preferredTenantId(): number | null {
+    return this.activeTenantIdSignal() ?? this.readPersisted();
+  }
+
+  private applyWorkspaces(list: ReadonlyArray<Workspace>, total: number, selectedWorkspace: Workspace | null): void {
+    this.workspacesSignal.set(list);
+    this.selectedWorkspace.set(selectedWorkspace);
+
+    const selected = this.preferredTenantId();
+    if (selected !== null && (selectedWorkspace?.tenantId === selected || list.some((w) => w.tenantId === selected))) {
       this.activeTenantIdSignal.set(selected);
       return;
     }
 
-    const only = list.length === 1 ? list[0] : undefined;
+    const only = total === 1 ? list[0] : undefined;
     if (only) {
       this.selectWorkspace(only.tenantId);
       return;
@@ -77,6 +105,8 @@ export class WorkspaceStore {
   clear(): void {
     this.activeTenantIdSignal.set(null);
     this.workspacesSignal.set([]);
+    this.selectedWorkspace.set(null);
+    this.pagination.set(null);
   }
 
   private storageKey(): string | null {

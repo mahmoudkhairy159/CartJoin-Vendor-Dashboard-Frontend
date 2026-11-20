@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -71,6 +72,7 @@ const ACCESS_ERROR: ReplyAccess = { state: 'error', message: 'reviews.respond.ac
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatCardModule,

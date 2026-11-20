@@ -1,3 +1,4 @@
+import { AppImageComponent, type ImageSource } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,7 +29,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-file-drop-zone',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [AppImageComponent, TranslatePipe],
   templateUrl: './file-drop-zone.component.html',
   styleUrl: './file-drop-zone.component.scss',
 })
@@ -50,7 +51,7 @@ export class FileDropZoneComponent {
   readonly inputDescribedBy = input<string | null>(null);
 
   /** Image previews (object URLs) rendered inside the zone; empty = none. */
-  readonly previews = input<readonly { url: string; name: string }[]>([]);
+  readonly previews = input<readonly { url: string; name: string; sources?: readonly ImageSource[] }[]>([]);
 
   /** Bumped by the parent to clear the native input (e.g. after remove-all). */
   readonly clearToken = input<number>(0);

@@ -1,3 +1,4 @@
+import { workspacePage } from '../../../testing/workspace-page.stub';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuTrigger } from '@angular/material/menu';
@@ -7,7 +8,7 @@ import { Router, provideRouter } from '@angular/router';
 
 import { Observable, Subject, of, throwError } from 'rxjs';
 
-import { Workspace, WorkspaceStore } from '@core/auth/workspace.store';
+import { Workspace, WorkspacePage, WorkspaceStore } from '@core/auth/workspace.store';
 import { WorkspacesApiService } from '@core/auth/workspaces-api.service';
 import { ToastService } from '@core/notifications/toast.service';
 import { MyNotification } from '@features/notifications/models/notification.model';
@@ -21,11 +22,11 @@ import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
-  let workspaceList: () => Observable<Workspace[]>;
+  let workspaceList: () => Observable<WorkspacePage>;
   const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
 
   beforeEach(async () => {
-    workspaceList = () => of([]);
+    workspaceList = () => of(workspacePage([]));
     toast.success.mockClear();
     document.documentElement.style.removeProperty('--workspace-menu-width');
 
@@ -146,7 +147,7 @@ describe('HeaderComponent', () => {
     beforeEach(() => {
       signInAsOwner();
       // The switcher refreshes the list whenever it opens.
-      workspaceList = () => of([...WORKSPACES]);
+      workspaceList = () => of(workspacePage([...WORKSPACES]));
       TestBed.inject(WorkspaceStore).setWorkspaces(WORKSPACES);
       TestBed.inject(WorkspaceStore).selectWorkspace(1);
     });
@@ -201,7 +202,7 @@ describe('HeaderComponent', () => {
     });
 
     it('blocks picking from a list that is mid-refresh', async () => {
-      workspaceList = () => new Subject<Workspace[]>().asObservable();
+      workspaceList = () => new Subject<WorkspacePage>().asObservable();
       render();
       await openSwitcher();
 
@@ -221,7 +222,7 @@ describe('HeaderComponent', () => {
     });
 
     it('shows a live-region loading row while the list refreshes on open', async () => {
-      workspaceList = () => new Subject<Workspace[]>().asObservable();
+      workspaceList = () => new Subject<WorkspacePage>().asObservable();
       render();
       await openSwitcher();
 
@@ -240,7 +241,7 @@ describe('HeaderComponent', () => {
       expect(error!.getAttribute('role')).toBe('alert');
       expect(rows().length).toBe(2);
 
-      workspaceList = () => of([...WORKSPACES]);
+      workspaceList = () => of(workspacePage([...WORKSPACES]));
       document.querySelector<HTMLButtonElement>('[data-testid="workspace-menu-retry"]')!.click();
       fixture.detectChanges();
 
@@ -248,7 +249,7 @@ describe('HeaderComponent', () => {
     });
 
     it('leaves the dashboard when the active workspace is no longer approved', async () => {
-      workspaceList = () => of([]);
+      workspaceList = () => of(workspacePage([]));
       const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
       render();
       await openSwitcher();

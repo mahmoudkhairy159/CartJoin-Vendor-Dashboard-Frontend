@@ -26,7 +26,8 @@
       @for (entry of previews(); track entry.url; let i = $index) {
         <figure class="file-drop-zone__preview">
           @if (isImageAccept()) {
-            <img [src]="entry.url" alt="" />
+            <img appImage [appImagePlaceholder]="true" [src]="entry.url" [appImageSources]="entry.sources"
+              appImageSizes="96px" alt="" />
           } @else {
             <i class="ri-file-line" aria-hidden="true"></i>
             <span class="file-drop-zone__preview-name">{{ entry.name }}</span>

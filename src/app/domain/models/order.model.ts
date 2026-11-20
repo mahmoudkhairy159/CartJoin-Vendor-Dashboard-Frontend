@@ -107,6 +107,8 @@ export interface Order {
   shipping_total: string;
   /** The whole order's total, not just this vendor's line items. */
   grand_total: string;
+  /** Total units belonging to the current vendor in a list response. */
+  item_quantity?: number | null;
 
   // Order-level tender + refund figures (plain `orders` columns). One order =
   // one vendor, so `refunded_total` is this vendor's refunds. `payable_total`
