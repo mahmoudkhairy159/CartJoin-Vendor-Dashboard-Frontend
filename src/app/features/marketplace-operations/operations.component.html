@@ -18,24 +18,37 @@
 @if (saved()) {
   <p role="status">{{ 'operations.saved' | translate }}</p>
 }
-@if (summary(); as data) {
-  <div class="operations-metrics">
-    <mat-card
-      ><span>{{ 'operations.open' | translate }}</span
-      ><strong>{{ data.cases.open + data.cases.response_received }}</strong></mat-card
-    ><mat-card
-      ><span>{{ 'operations.warnings' | translate }}</span
-      ><strong>{{ data.cases.warning }}</strong></mat-card
-    ><mat-card
-      ><span>{{ 'operations.overdueCases' | translate }}</span
-      ><strong>{{ data.cases.overdue }}</strong></mat-card
-    >
-  </div>
-  @if (data.pending_order_projections) {
-    <p class="operations-notice">
-      {{ 'operations.projectionPending' | translate: { count: data.pending_order_projections } }}
-    </p>
+<div class="operations-metrics" [attr.aria-busy]="summarySettled() ? null : 'true'">
+  @if (summary(); as data) {
+    <mat-card>
+      <span>{{ 'operations.open' | translate }}</span>
+      <strong>{{ data.cases.open + data.cases.response_received }}</strong>
+    </mat-card>
+    <mat-card>
+      <span>{{ 'operations.warnings' | translate }}</span>
+      <strong>{{ data.cases.warning }}</strong>
+    </mat-card>
+    <mat-card>
+      <span>{{ 'operations.overdueCases' | translate }}</span>
+      <strong>{{ data.cases.overdue }}</strong>
+    </mat-card>
+  } @else {
+    @for (label of ['operations.open', 'operations.warnings', 'operations.overdueCases']; track label) {
+      <mat-card>
+        <span>{{ label | translate }}</span>
+        @if (summarySettled()) {
+          <strong>—</strong>
+        } @else {
+          <app-loading-block [label]="'operations.loading' | translate" [repeat]="1" />
+        }
+      </mat-card>
+    }
   }
+</div>
+@if (summary()?.pending_order_projections; as count) {
+  <p class="operations-notice">
+    {{ 'operations.projectionPending' | translate: { count } }}
+  </p>
 }
 <nav class="operations-tabs" [attr.aria-label]="'operations.sections' | translate">
   @for (section of sections; track section) {
@@ -104,7 +117,7 @@
       }
     </mat-card>
     <mat-card class="operations-card">
-      @if (detailLoading()) {
+      @if (detailLoading() && !selected()) {
         <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
       }
       @if (selected(); as item) {

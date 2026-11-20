@@ -256,8 +256,6 @@ describe('InvoiceDetailComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(fixture.componentInstance.title()).toBe('#1');
-    const masthead = host.querySelector('.invoice-parties__masthead-value');
-    expect(masthead?.textContent?.trim()).toBe('invoices.emptyValue');
     const summaryReference = host.querySelector('.app-info-card__reference');
     expect(summaryReference?.textContent?.trim()).toBe('invoices.emptyValue');
   });

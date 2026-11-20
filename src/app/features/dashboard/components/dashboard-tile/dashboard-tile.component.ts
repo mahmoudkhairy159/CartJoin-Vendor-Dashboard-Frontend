@@ -132,11 +132,17 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
     }
 
     .dashboard-tile--flush-content {
+      min-block-size: 12rem;
       padding: 0 !important;
     }
 
     .dashboard-tile--flush-content mat-card-content {
       padding: 0;
+    }
+
+    .dashboard-tile--flush-content app-skeleton {
+      display: block;
+      padding: var(--appSpace5);
     }
 
     .dashboard-tile__subtitle {

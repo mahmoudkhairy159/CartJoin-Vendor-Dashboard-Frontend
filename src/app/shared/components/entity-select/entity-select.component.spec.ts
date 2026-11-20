@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -25,6 +25,7 @@ import {
       placeholder="Search roles"
       [formControl]="control"
       [source]="source"
+      [resolveOption]="resolveOption()"
     />
   `,
 })
@@ -53,6 +54,8 @@ class EntitySelectHostComponent {
       },
     });
   };
+
+  readonly resolveOption = signal<((id: number) => Observable<DropdownOption | undefined>) | undefined>(undefined);
 
   source: EntitySelectSource = (query: EntitySelectQuery) => this.sourceImpl(query);
 }
@@ -252,35 +255,19 @@ describe('EntitySelectComponent', () => {
       expect(entitySelect().loading()).toBe(false);
     });
 
-    it('widens the request once when a stored id sits past the first page', () => {
-      // Regression: a country picker holding Egypt (id 65) against a ~250-row
-      // table rendered a bare `#65`, because the id was simply not in the
-      // first hundred rows and the component gave up after one request.
-      const seen: EntitySelectQuery[] = [];
-      host.sourceImpl = (query) => {
-        seen.push(query);
-        const found = query.per_page > 100;
-        return of({
-          items: found ? [{ id: 65, name: 'Egypt' }] : [{ id: 3, name: 'Catalog Manager' }],
-          pagination: {
-            total: 250,
-            per_page: query.per_page,
-            current_page: 1,
-            last_page: found ? 1 : 3,
-            from: 1,
-            to: 1,
-          },
-        });
-      };
-
+    it('resolves a saved option by ID without widening the list page', () => {
+      const resolve = vi.fn().mockReturnValue(of({ id: 65, name: 'Egypt' }));
+      host.resolveOption.set(resolve);
+      fixture.detectChanges();
       entitySelect().writeValue(65);
       fixture.detectChanges();
 
-      expect(seen.map((query) => query.per_page)).toEqual([100, 250]);
+      expect(resolve).toHaveBeenCalledWith(65);
+      expect(host.requests).toEqual([{ per_page: 100 }]);
       expect(inputValue()).toBe('Egypt');
     });
 
-    it('stops at one widened attempt and shows the raw id when it still misses', () => {
+    it('keeps a single bounded page when there is no exact resolver', () => {
       const seen: EntitySelectQuery[] = [];
       host.sourceImpl = (query) => {
         seen.push(query);
@@ -300,8 +287,7 @@ describe('EntitySelectComponent', () => {
       entitySelect().writeValue(99999);
       fixture.detectChanges();
 
-      // Two calls, never a third — an unresolvable id must not loop.
-      expect(seen).toHaveLength(2);
+      expect(seen).toEqual([{ per_page: 100 }]);
       expect(inputValue()).toBe('#99999');
     });
 

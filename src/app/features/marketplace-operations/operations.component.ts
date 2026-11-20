@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -57,6 +57,7 @@ export class OperationsComponent {
   private readonly destroy = inject(DestroyRef);
   readonly i18n = inject(I18nService);
   readonly summary = signal<OperationsSummary | null>(null);
+  readonly summarySettled = signal(false);
   readonly cases = signal<OperationsPage<ServiceCase> | null>(null);
   readonly selected = signal<ServiceCase | null>(null);
   readonly currentPolicy = signal<CurrentPolicy | null>(null);
@@ -112,7 +113,7 @@ export class OperationsComponent {
   loadSummary(): void {
     this.api
       .summary()
-      .pipe(takeUntilDestroyed(this.destroy))
+      .pipe(finalize(() => this.summarySettled.set(true)), takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (data) => this.summary.set(data ?? null),
         error: (error: ApiError) => this.fail(error),

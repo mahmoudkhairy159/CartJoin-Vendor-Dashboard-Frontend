@@ -220,6 +220,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
+  readonly resolveBrand = (id: number) => this.brandsApi.show(id);
   readonly brandLabels = signal<Readonly<Record<number, string>>>({});
   readonly brandSource: EntitySelectSource = (query) => this.brandsApi.list(query);
   readonly categoryLabels = signal<Readonly<Record<number, string>>>({});

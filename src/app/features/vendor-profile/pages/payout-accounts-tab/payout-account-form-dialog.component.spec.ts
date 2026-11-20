@@ -179,6 +179,8 @@ describe('PayoutAccountFormDialogComponent', () => {
     fixture.detectChanges();
 
     expect(api.update).toHaveBeenCalledWith(7, { provider: 'Paymob' });
-    expect(overlay().querySelector('.mat-mdc-dialog-actions')).toBeNull();
+    expect(
+      document.body.querySelector('.cdk-overlay-container .mat-mdc-dialog-actions'),
+    ).toBeNull();
   });
 });

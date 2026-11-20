@@ -29,7 +29,7 @@ const EMPTY_PAGE = {
  */
 function provideReferenceDataStubs(): Provider[] {
   return [
-    { provide: BrandsReferenceApiService, useValue: { list: () => of(EMPTY_PAGE) } },
+    { provide: BrandsReferenceApiService, useValue: { list: () => of(EMPTY_PAGE), show: () => of(undefined) } },
     { provide: CategoriesReferenceApiService, useValue: { list: () => of(EMPTY_PAGE) } },
   ];
 }

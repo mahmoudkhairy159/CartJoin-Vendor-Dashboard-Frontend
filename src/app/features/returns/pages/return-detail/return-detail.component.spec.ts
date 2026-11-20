@@ -419,9 +419,8 @@ describe('ReturnDetailComponent', () => {
     // A second submit attempt while in flight must not re-open the dialog.
     component.submitInspection();
     fixture.detectChanges();
-    expect(
-      document.body.querySelectorAll('.cdk-overlay-container .mat-mdc-dialog-actions'),
-    ).toHaveLength(1);
+    expect(openConfirmDialog()).toBeNull();
+    expect(api.inspect).toHaveBeenCalledTimes(1);
 
     inFlight.next(undefined);
     inFlight.complete();
