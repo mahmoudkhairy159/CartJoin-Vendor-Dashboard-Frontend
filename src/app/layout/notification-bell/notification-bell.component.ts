@@ -85,7 +85,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
             class="position-relative notification-bell__loading"
             data-testid="notification-bell-loading"
           >
-            <app-skeleton [repeat]="3" />
+            <app-skeleton kind="table-row" [columns]="2" [repeat]="3" />
           </li>
         } @else {
           @for (row of rows(); track row.id) {

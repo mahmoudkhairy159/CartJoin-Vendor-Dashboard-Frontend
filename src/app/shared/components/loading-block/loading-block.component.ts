@@ -1,23 +1,28 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { SkeletonComponent, type SkeletonKind } from '@cartjoin/dashboard-core/skeleton';
 
-import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
-
-/** List/form loading placeholder: Tagus muted status copy plus token skeleton. */
 @Component({
   selector: 'app-loading-block',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [SkeletonComponent],
   template: `
-    <div class="app-loading-block" role="status">
-      <cj-page-loader aria-hidden="true"></cj-page-loader>
-      <p class="muted-color mb-15 text-center">{{ label() }}</p>
-      <app-skeleton [repeat]="repeat()" />
+    <div class="app-loading-block">
+      <cj-skeleton [kind]="kind()" [repeat]="repeat() ?? defaultRepeat()" [columns]="columns()" [label]="label()" />
     </div>
   `,
 })
 export class LoadingBlockComponent {
   readonly label = input.required<string>();
-  readonly repeat = input(5);
+  readonly repeat = input<number>();
+  readonly kind = input<SkeletonKind>('text');
+  readonly columns = input(4);
+
+  protected defaultRepeat(): number {
+    switch (this.kind()) {
+      case 'chart': return 1;
+      case 'form': return 2;
+      default: return 5;
+    }
+  }
 }

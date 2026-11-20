@@ -60,7 +60,9 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'error';
           @case ('loading') {
             <app-skeleton
               [attr.data-testid]="'dashboard-widget-skeleton-' + widgetKey()"
-              [repeat]="skeletonRows()"
+              [kind]="widgetKey() === 'sales_trend' ? 'chart' : skeletonKind()"
+              [repeat]="widgetKey() === 'sales_trend' ? 1 : skeletonRows()"
+              [style.--cj-skeleton-chart-size]="'18rem'"
             />
           }
           @case ('error') {
@@ -169,5 +171,6 @@ export class DashboardTileComponent {
   readonly flushContent = input(false);
   readonly errorMessage = input('errors.generic');
   readonly skeletonRows = input(3);
+  readonly skeletonKind = input<'text' | 'table-row'>('text');
   readonly retry = output<void>();
 }

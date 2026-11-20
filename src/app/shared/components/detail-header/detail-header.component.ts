@@ -1,3 +1,4 @@
+import { AppImageComponent, type ImageSource } from '@cartjoin/dashboard-core/image';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
 import type { MediaCellShape } from '@shared/components/user-info/user-info.component';
@@ -13,7 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, EntityLinkComponent, TranslatePipe],
+  imports: [AppImageComponent, MatCardModule, EntityLinkComponent, TranslatePipe],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -27,7 +28,9 @@ import { TranslatePipe } from '@ngx-translate/core';
                 [class.app-detail-header__avatar--icon]="!resolvedImageUrl() && !initials() && !!icon()"
               >
                 @if (resolvedImageUrl(); as url) {
-                  <img [src]="url" alt="" decoding="async" (error)="onImageError(url)" />
+                  <img appImage [appImagePriority]="true" [src]="url"
+                    [appImageSources]="imageSources()" appImageSizes="64px"
+                    alt="" (appImageFailed)="onImageError(url)" />
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {
@@ -85,6 +88,7 @@ export class DetailHeaderComponent {
   readonly subtitleTitle = input<string | null>(null);
   readonly monoSubtitle = input(false);
   readonly imageUrl = input<string | null>(null);
+  readonly imageSources = input<readonly ImageSource[] | undefined>();
   readonly initials = input<string | null>(null);
   readonly icon = input<string | null>(null);
   /** `circle` for people (default), `rounded` for products, stores and brands. */

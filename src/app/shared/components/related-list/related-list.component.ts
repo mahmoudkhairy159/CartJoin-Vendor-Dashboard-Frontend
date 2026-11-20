@@ -33,7 +33,7 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
           *ngComponentOutlet="loaded; injector: scopedInjector(); inputs: tab().inputs"
         />
       } @else {
-        <app-loading-block [label]="'relationships.loading' | translate" />
+        <app-loading-block kind="table-row" [label]="'relationships.loading' | translate" />
       }
     </div>
   `,

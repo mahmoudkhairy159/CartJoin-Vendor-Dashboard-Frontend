@@ -291,6 +291,7 @@
       <div class="col-lg-8">
         <app-dashboard-tile
           widgetKey="recent_orders"
+          skeletonKind="table-row"
           [status]="recentOrdersStatus()"
           [skeletonRows]="5"
           [flush]="recentOrders().length > 0"
@@ -344,6 +345,7 @@
       <div class="col-lg-4">
         <app-dashboard-tile
           widgetKey="top_products"
+          skeletonKind="table-row"
           [status]="topProductsStatus()"
           [skeletonRows]="5"
           [title]="'dashboard.topProducts.title' | translate"
@@ -408,6 +410,7 @@
       <div class="col-12">
         <app-dashboard-tile
           widgetKey="low_stock_items"
+          skeletonKind="table-row"
           [status]="lowStockItemsStatus()"
           [skeletonRows]="4"
           [title]="'dashboard.lowStockItems.title' | translate"

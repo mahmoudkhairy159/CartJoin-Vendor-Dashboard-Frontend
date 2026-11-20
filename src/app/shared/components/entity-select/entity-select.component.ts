@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -64,6 +65,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     NgTemplateOutlet,
     MatAutocompleteModule,
     MatFormFieldModule,
@@ -150,7 +152,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
                 @if (optionsHaveMedia()) {
                   <span class="app-media-cell__media" aria-hidden="true">
                     @if (optionImageUrl(option); as imageUrl) {
-                      <img [src]="imageUrl" alt="" loading="lazy" decoding="async"
+                      <img appImage [src]="imageUrl" alt=""
                         (error)="onOptionImageError(option.id)" />
                     } @else {
                       <i class="ri-image-line"></i>

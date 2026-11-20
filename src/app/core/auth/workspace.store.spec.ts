@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { SessionStore } from './session.store';
 import { WorkspaceStore } from './workspace.store';
 import { vendorAdminWithPermissions } from '../../../testing/session.stub';
+import { workspacePage } from '../../../testing/workspace-page.stub';
 
 describe('WorkspaceStore', () => {
   let session: SessionStore;
@@ -66,6 +67,24 @@ describe('WorkspaceStore', () => {
     // the interesting assertion is that a *different* previous selection (8)
     // that vanished from the list is never silently kept.
     expect(store.activeTenantId()).toBe(7);
+  });
+
+  it('restores an approved selection beyond the first page without treating its first row as a singleton', () => {
+    const first = { tenantId: 7, name: 'Acme Marketplace' };
+    const second = { tenantId: 8, name: 'Bravo Marketplace' };
+    const page = workspacePage([first]);
+    page.pagination = { ...page.pagination, per_page: 1, total: 2, last_page: 2 };
+
+    store.setWorkspacePage(page);
+    expect(store.activeTenantId()).toBeNull();
+
+    localStorage.setItem('vendor.auth.workspace.1', '8');
+    expect(store.preferredTenantId()).toBe(8);
+    store.setWorkspacePage({ ...page, selectedWorkspace: second });
+
+    expect(store.activeTenantId()).toBe(8);
+    expect(store.activeWorkspace()).toEqual(second);
+    expect(store.availableWorkspaces()).toEqual([first]);
   });
 
   it('keeps the current tab scoped when another tab changes the persisted selection', () => {

@@ -16,6 +16,7 @@ export interface VendorCategoryParent {
 export interface VendorCategory {
   id: number;
   parent_id: number | null;
+  parent_name?: string | null;
   /** Present on the index/show responses; absent from `tree` payloads. */
   parent?: VendorCategoryParent | null;
   name: string;

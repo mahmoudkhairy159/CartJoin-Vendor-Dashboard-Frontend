@@ -54,8 +54,8 @@ export class AuthService {
 
   /** Best effort: an empty/failed fetch just leaves the workspace picker/empty-state to handle it. */
   private loadWorkspaces(): Observable<boolean> {
-    return this.workspacesApi.list().pipe(
-      tap((list) => this.workspaces.setWorkspaces(list)),
+    return this.workspacesApi.list(1, 20, this.workspaces.preferredTenantId()).pipe(
+      tap((page) => this.workspaces.setWorkspacePage(page)),
       map(() => true),
       catchError(() => {
         this.workspaces.clear();

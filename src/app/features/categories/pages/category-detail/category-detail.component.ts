@@ -26,7 +26,6 @@ import {
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { VendorCategory } from '../../models/category.model';
 import { CategoriesApiService } from '../../services/categories-api.service';
-import { CategoryParentNamesService } from '../../services/category-parent-names.service';
 
 /**
  * One category — `GET category/categories/{id}`
@@ -61,14 +60,6 @@ export class CategoryDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly parentNamesLoader = inject(CategoryParentNamesService);
-
-  /**
-   * id → name fallback for payloads without the `parent` object (older
-   * deployed backend builds): the Parent fact renders the resolved name and
-   * degrades to the muted `#id` only when neither source has it.
-   */
-  readonly parentNames = this.parentNamesLoader.parentNames;
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -91,7 +82,6 @@ export class CategoryDetailComponent {
   readonly categoryProductFilterSpec = scopedProductFilterSpec('categoryId');
 
   constructor() {
-    this.parentNamesLoader.load();
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.categoryId.set(id);

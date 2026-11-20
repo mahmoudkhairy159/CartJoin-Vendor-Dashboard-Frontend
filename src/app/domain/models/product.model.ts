@@ -1,3 +1,4 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { TranslationMap } from '@shared/utils/translations';
 import { ProductStatus } from '@domain/enums/product-status';
 import { ProductType } from '@domain/enums/product-type';
@@ -43,6 +44,7 @@ export interface ProductCategorySummary {
 export interface ProductImageSummary {
   id: number;
   url: string;
+  image_variants?: ImageSource[];
   alt_text: string | null;
   is_primary: boolean;
   sort_order: number;
@@ -89,6 +91,7 @@ export interface Product {
   slug: string | null;
   image: string | null;
   image_url: string | null;
+  image_variants?: ImageSource[];
   sort_order: number | null;
   /** Boolean, NOT 0|1 — re-cast by the resource. */
   is_featured: boolean;

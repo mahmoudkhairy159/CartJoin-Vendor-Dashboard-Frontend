@@ -59,7 +59,7 @@
                     <app-entity-link
                       type="category"
                       [id]="parentId"
-                      [name]="record.parent?.name ?? parentNames().get(parentId) ?? null"
+                      [name]="record.parent?.name ?? record.parent_name ?? null"
                     >
                       <bdi dir="ltr" class="app-info-card__reference" [attr.title]="'#' + (parentId)">#{{ parentId }}</bdi>
                     </app-entity-link>

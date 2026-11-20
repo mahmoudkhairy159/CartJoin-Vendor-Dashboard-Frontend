@@ -33,7 +33,7 @@
             <app-entity-link
               type="category"
               [id]="parentId"
-              [name]="row.parent?.name ?? parentNames().get(parentId) ?? null"
+              [name]="row.parent?.name ?? row.parent_name ?? null"
             >
               <bdi dir="ltr">#{{ parentId }}</bdi>
             </app-entity-link>
