@@ -3,9 +3,14 @@ import { LOCALE_ID, Pipe, PipeTransform, inject } from '@angular/core';
 /**
  * Display formatting for backend money strings.
  *
- * Money is a `DECIMAL(10,2)` string end-to-end and is never summed here; this
- * pipe only adds locale digit grouping, pins two decimals, and optionally
- * appends a currency code: `"1234.5"` → `"1,234.50"`, or `"1,234.50 EGP"`.
+ * Money is a `DECIMAL` string end-to-end and is never summed here; this pipe
+ * only adds locale digit grouping and optionally appends a currency code:
+ * `"1234.5"` → `"1,234.50"`, or `"1,234.50 EGP"`.
+ *
+ * The fraction digits follow the CURRENCY, not a hardcoded 2: when a code is
+ * supplied, its ISO defaults apply through `Intl` (JPY → 0, KWD → 3, EGP →
+ * 2). Without a code the previous 2-decimal pin holds, so legacy call sites
+ * and unknown codes keep rendering exactly as before.
  *
  * Digits are always Latin (`numberingSystem: 'latn'`), so an Arabic operator
  * reads the same figures the API, the invoice PDF and the payment gateway
@@ -33,6 +38,8 @@ export class MoneyPipe implements PipeTransform {
 }
 
 const DECIMAL = /^[+-]?\d+(?:\.\d+)?$/;
+/** Fallback scale while the platform's money columns stay DECIMAL(…,2). */
+const FALLBACK_FRACTION_DIGITS = 2;
 
 export function formatMoney(
   value: string | number | null | undefined,
@@ -49,17 +56,36 @@ export function formatMoney(
     return empty;
   }
 
+  const code = currencyCode?.trim();
+  const fractionDigits = code ? currencyFractionDigits(locale, code) : FALLBACK_FRACTION_DIGITS;
+
   let formatted: string;
   try {
     formatted = new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
       numberingSystem: 'latn',
     }).format(Number(raw));
   } catch {
     formatted = raw;
   }
 
-  const code = currencyCode?.trim();
   return code ? `${formatted} ${code}` : formatted;
+}
+
+/**
+ * The currency's own fraction digits, per ISO 4217 via `Intl` — resolved in
+ * the display locale, pinned so min === max. An unknown or invalid code falls
+ * back to the 2-decimal house scale rather than throwing.
+ */
+function currencyFractionDigits(locale: string, code: string): number {
+  try {
+    const resolved = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: code,
+    }).resolvedOptions();
+    return resolved.maximumFractionDigits ?? FALLBACK_FRACTION_DIGITS;
+  } catch {
+    return FALLBACK_FRACTION_DIGITS;
+  }
 }

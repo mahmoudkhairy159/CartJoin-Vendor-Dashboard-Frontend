@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { Color } from '../../models/color.model';
@@ -19,15 +19,15 @@ describe('CoreConfigComponent', () => {
   const tagsApi = { list: vi.fn() };
   let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
-  const page = <T>(items: T[], total = items.length): Paginated<T> => ({
+  const page = <T>(items: T[], total = items.length, current_page = 1): Paginated<T> => ({
     items,
     pagination: {
       total,
-      per_page: 200,
-      current_page: 1,
-      last_page: Math.max(1, Math.ceil(total / 200)),
-      from: items.length ? 1 : null,
-      to: items.length || null,
+      per_page: 20,
+      current_page,
+      last_page: Math.max(1, Math.ceil(total / 20)),
+      from: items.length ? (current_page - 1) * 20 + 1 : null,
+      to: items.length ? (current_page - 1) * 20 + items.length : null,
     },
   });
 
@@ -121,20 +121,26 @@ describe('CoreConfigComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="core-config-colors-error"]')).toBeNull();
   });
 
-  // One fixed page of 200 with no pager: row 201 would otherwise vanish.
-  it('warns when a section holds more rows than the single page it fetched', async () => {
-    colorsApi.list.mockReturnValue(of(page([color(1), color(2)], 412)));
+  it('pages the active section independently and retains its rows during the request', async () => {
+    const pending = new Subject<Paginated<Color>>();
+    colorsApi.list.mockReturnValueOnce(of(page([color(1), color(2)], 21))).mockReturnValueOnce(pending);
     tagsApi.list.mockReturnValue(of(page([tag(1)], 1)));
 
     const fixture = await build(signInAsOwner, 'colors');
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(fixture.componentInstance.colorsCapped()).toBe(true);
-    expect(host.querySelector('[data-testid="core-config-colors-capped"]')).not.toBeNull();
+    host.querySelector<HTMLButtonElement>('.mat-mdc-paginator-navigation-next')?.click();
+    fixture.detectChanges();
+    expect(colorsApi.list).toHaveBeenLastCalledWith({ page: 2, per_page: 20 });
+    expect(fixture.componentInstance.colorPage()?.items[0]?.id).toBe(1);
+    expect(tagsApi.list).toHaveBeenCalledTimes(1);
+    expect(configsApi.index).toHaveBeenCalledTimes(1);
 
-    const tags = await build(signInAsOwner, 'tags');
-    expect(fixture.componentInstance.tagsCapped()).toBe(false);
-    expect(tags.nativeElement.querySelector('[data-testid="core-config-tags-capped"]')).toBeNull();
+    pending.next(page([color(21)], 21, 2));
+    pending.complete();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.colorPage()?.items[0]?.id).toBe(21);
+    expect(fixture.componentInstance.tagPage()?.items[0]?.id).toBe(1);
   });
 
   // REQ: the Setting column is localized copy — the raw key never renders.

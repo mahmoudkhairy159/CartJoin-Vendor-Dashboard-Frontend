@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { InvoiceStatus, InvoiceStatusValues } from '@domain/enums/invoice-status';
-import { Invoice } from '../models/invoice.model';
+import { Invoice, vendorTotalsOf } from '../models/invoice.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -20,6 +20,8 @@ export function invoiceColumns(
       header: i18n.instant('invoices.columns.invoiceNumber'),
       rowLink: true,
       reference: (row) => ({ type: 'invoice', id: row.id }),
+      // Numbered at issuance — a DRAFT row has none and shows the dash.
+      cell: (row) => row.invoice_number ?? dash,
     },
     { key: 'status', header: i18n.instant('invoices.columns.status') },
     {
@@ -33,15 +35,22 @@ export function invoiceColumns(
       cell: (row) => formatBackendUtcDateTime(row.issued_at, locale, 'medium', dash),
     },
     // Rendered by a cell template so the figure carries its currency code.
-    // This is the VENDOR'S share, not the invoice grand total — on a
-    // multi-vendor invoice the two differ, and the column header says so.
+    // The VENDOR'S own payable total (`vendor_totals.grand_total`, legacy
+    // `vendor_line_subtotal` as fallback) — not any whole-invoice figure,
+    // which the payload no longer carries.
     {
-      key: 'vendor_line_subtotal',
+      key: 'vendor_total',
       header: i18n.instant('invoices.columns.yourTotal'),
       align: 'end',
+      cell: (row) => vendorTotalsOf(row)?.grand_total ?? dash,
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
+}
+
+/** The row's vendor total, resolved through `vendor_totals` or the legacy columns. */
+export function invoiceRowTotal(row: Invoice): string | null {
+  return vendorTotalsOf(row)?.grand_total ?? null;
 }
 
 export function invoiceFilters(i18n: I18nService): readonly FilterDefinition[] {

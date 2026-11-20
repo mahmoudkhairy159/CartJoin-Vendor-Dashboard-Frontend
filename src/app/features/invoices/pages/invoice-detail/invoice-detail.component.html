@@ -20,7 +20,8 @@
     >
       <ng-container detailHeaderChips>
         @if (current.status !== null && current.status !== undefined) {
-          <app-status-chip enumName="InvoiceStatus"
+          <app-status-chip
+            enumName="InvoiceStatus"
             [value]="current.status"
             [labelMap]="statusLabels()"
           />
@@ -120,12 +121,12 @@
 
       <!--
         The paper-invoice totals block, right-aligned under the line items.
-        TWO SCOPES, never interchangeable: the build-up rows are this vendor's
-        own lines only (server-side bcmath sums over the vendor-scoped items);
-        the last row is the whole umbrella invoice, labelled as such so the two
-        never read as one figure.
+        ONE SCOPE ONLY: these are this vendor's own totals over their own
+        lines (`vendor_totals`, server-side bcmath). The whole-invoice figures
+        the payload used to carry are gone — other vendors' money is not this
+        page's business.
       -->
-      @if (items().length > 0) {
+      @if (items().length > 0 && vendorTotals(); as totals) {
         <dl
           class="invoice-summary"
           data-testid="invoice-summary"
@@ -135,8 +136,8 @@
             <dt>{{ 'invoices.details.totals.yourSubtotal' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.vendor_subtotal | money: null }}
-                @if ((current.vendor_subtotal | money) !== '—' && currencyCode()) {
+                >{{ totals.subtotal | money: null }}
+                @if ((totals.subtotal | money) !== '—' && currencyCode()) {
                   <span class="app-money__currency"> {{ currencyCode() }}</span>
                 }
               </bdi>
@@ -146,8 +147,8 @@
             <dt>{{ 'invoices.details.totals.yourDiscount' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.vendor_discount_total | money: null }}
-                @if ((current.vendor_discount_total | money) !== '—' && currencyCode()) {
+                >{{ totals.discount_total | money: null }}
+                @if ((totals.discount_total | money) !== '—' && currencyCode()) {
                   <span class="app-money__currency"> {{ currencyCode() }}</span>
                 }
               </bdi>
@@ -157,73 +158,70 @@
             <dt>{{ 'invoices.details.totals.yourTax' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.vendor_tax_total | money: null }}
-                @if ((current.vendor_tax_total | money) !== '—' && currencyCode()) {
+                >{{ totals.tax_total | money: null }}
+                @if ((totals.tax_total | money) !== '—' && currencyCode()) {
                   <span class="app-money__currency"> {{ currencyCode() }}</span>
                 }
               </bdi>
             </dd>
           </div>
+          @if (totals.shipping_total !== null) {
+            <div class="invoice-summary__row">
+              <dt>{{ 'invoices.details.totals.yourShipping' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money"
+                  >{{ totals.shipping_total | money: null }}
+                  @if ((totals.shipping_total | money) !== '—' && currencyCode()) {
+                    <span class="app-money__currency"> {{ currencyCode() }}</span>
+                  }
+                </bdi>
+              </dd>
+            </div>
+          }
           @if (current.vendor_coupon_discount && current.vendor_coupon_discount !== '0.00') {
             <div class="invoice-summary__row">
               <dt>{{ 'invoices.details.totals.includedCouponDiscount' | translate }}</dt>
               <dd>
-                <bdi dir="ltr" class="app-money">{{ current.vendor_coupon_discount | money: currencyCode() }}</bdi>
+                <bdi dir="ltr" class="app-money">{{
+                  current.vendor_coupon_discount | money: currencyCode()
+                }}</bdi>
               </dd>
             </div>
           }
-          @if (current.vendor_coupon_shipping_discount && current.vendor_coupon_shipping_discount !== '0.00') {
+          @if (
+            current.vendor_coupon_shipping_discount &&
+            current.vendor_coupon_shipping_discount !== '0.00'
+          ) {
             <div class="invoice-summary__row">
               <dt>{{ 'invoices.details.totals.shippingCouponDiscount' | translate }}</dt>
               <dd>
-                <bdi dir="ltr" class="app-money">{{ current.vendor_coupon_shipping_discount | money: currencyCode() }}</bdi>
+                <bdi dir="ltr" class="app-money">{{
+                  current.vendor_coupon_shipping_discount | money: currencyCode()
+                }}</bdi>
               </dd>
             </div>
           }
-          @if (current.vendor_tenant_coupon_funding && current.vendor_tenant_coupon_funding !== '0.00') {
+          @if (
+            current.vendor_tenant_coupon_funding && current.vendor_tenant_coupon_funding !== '0.00'
+          ) {
             <div class="invoice-summary__row">
               <dt>{{ 'invoices.details.totals.storeCouponFunding' | translate }}</dt>
               <dd>
-                <bdi dir="ltr" class="app-money">{{ current.vendor_tenant_coupon_funding | money: currencyCode() }}</bdi>
+                <bdi dir="ltr" class="app-money">{{
+                  current.vendor_tenant_coupon_funding | money: currencyCode()
+                }}</bdi>
               </dd>
             </div>
           }
-          <div class="invoice-summary__row invoice-summary__row--total" [class.invoice-summary__row--repeated]="!showHeadlineTotals">
-            <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
+          <div
+            class="invoice-summary__row invoice-summary__row--total"
+            [class.invoice-summary__row--repeated]="!showHeadlineTotals"
+          >
+            <dt>{{ 'invoices.details.totals.yourGrandTotal' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.vendor_line_subtotal | money: null }}
-                @if ((current.vendor_line_subtotal | money) !== '—' && currencyCode()) {
-                  <span class="app-money__currency"> {{ currencyCode() }}</span>
-                }
-              </bdi>
-            </dd>
-          </div>
-          <div class="invoice-summary__row" [class.invoice-summary__row--repeated]="!showHeadlineTotals">
-            <dt>{{ 'invoices.details.invoiceTotal' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr" class="app-money"
-                >{{ current.invoice_grand_total | money: null }}
-                @if ((current.invoice_grand_total | money) !== '—' && currencyCode()) {
-                  <span class="app-money__currency"> {{ currencyCode() }}</span>
-                }
-              </bdi>
-            </dd>
-          </div>
-          <!-- The umbrella invoice settles as a whole — the due figure is
-               invoice-level (no per-vendor paid tracking exists), and the
-               note states it. -->
-          <div class="invoice-summary__due" data-testid="invoice-summary-due">
-            <div class="invoice-summary__due-label">
-              <span>{{ 'invoices.details.totals.dueAmount' | translate }}</span>
-              <span class="invoice-summary__due-note">
-                {{ 'invoices.details.totals.dueNote' | translate }}
-              </span>
-            </div>
-            <dd>
-              <bdi dir="ltr" class="app-money"
-                >{{ dueAmount(current) | money: null }}
-                @if ((dueAmount(current) | money) !== '—' && currencyCode()) {
+                >{{ totals.grand_total | money: null }}
+                @if ((totals.grand_total | money) !== '—' && currencyCode()) {
                   <span class="app-money__currency"> {{ currencyCode() }}</span>
                 }
               </bdi>
@@ -249,7 +247,8 @@
         >
           <ng-template appDataTableCell="status" let-row>
             @if (row.status !== null && row.status !== undefined) {
-              <app-status-chip enumName="OrderStatus"
+              <app-status-chip
+                enumName="OrderStatus"
                 [value]="row.status"
                 [labelMap]="orderStatusLabels()"
               />
@@ -324,9 +323,14 @@
                 <app-info-card [title]="'invoices.details.details' | translate">
                   <ng-container infoCardRow>
                     <div>
-                      <dt>{{ 'invoices.details.customer' | translate }}</dt>
+                      <dt>{{ 'invoices.details.masthead.invoiceNumber' | translate }}</dt>
                       <dd>
-                        <bdi dir="auto">{{ current.buyer.name ?? emptyValue() }}</bdi>
+                        <bdi
+                          dir="ltr"
+                          class="app-info-card__reference"
+                          [attr.title]="current.invoice_number ?? emptyValue()"
+                          >{{ current.invoice_number ?? emptyValue() }}</bdi
+                        >
                       </dd>
                     </div>
                     <div>
@@ -338,9 +342,7 @@
                           {{ currencyCode() ?? emptyValue() }}
                           @if (current.currency?.name?.trim(); as name) {
                             @if (currencyCode() && name !== currencyCode()) {
-                              <span class="invoice-detail__value-meta">
-                                — {{ name }}
-                              </span>
+                              <span class="invoice-detail__value-meta"> — {{ name }} </span>
                             }
                           }
                         </bdi>
@@ -404,8 +406,10 @@
                         <span class="invoice-parties__masthead-label">
                           {{ 'invoices.details.masthead.invoiceNumber' | translate }}
                         </span>
+                        <!-- A DRAFT invoice is not numbered yet — the dash
+                             placeholder stands in until issuance. -->
                         <strong class="invoice-parties__masthead-value">
-                          <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                          <bdi dir="ltr">{{ current.invoice_number ?? emptyValue() }}</bdi>
                         </strong>
                       </div>
                       <div>
@@ -508,7 +512,12 @@
                 <div>
                   <dt>{{ 'invoices.details.masthead.invoiceNumber' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr" class="app-info-card__reference" [attr.title]="current.invoice_number">{{ current.invoice_number }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-info-card__reference"
+                      [attr.title]="current.invoice_number"
+                      >{{ current.invoice_number }}</bdi
+                    >
                   </dd>
                 </div>
                 <div>
@@ -522,9 +531,13 @@
                 <div>
                   <dt>{{ 'invoices.details.pdf' | translate }}</dt>
                   <dd>
-                    <app-status-chip enumName="Readiness"
+                    <app-status-chip
+                      enumName="Readiness"
                       [value]="current.pdf_ready ? 1 : 0"
-                      [displayLabel]="(current.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending') | translate"
+                      [displayLabel]="
+                        (current.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending')
+                          | translate
+                      "
                       data-testid="invoice-pdf-badge"
                     />
                     <span class="invoice-detail__hint invoice-detail__hint--inline">
@@ -540,7 +553,10 @@
 
       <ng-template appDetailTabContent="items">
         <div class="app-detail-tabs__panel">
-          <ng-container [ngTemplateOutlet]="itemsContent" [ngTemplateOutletContext]="{ showHeadlineTotals: true }" />
+          <ng-container
+            [ngTemplateOutlet]="itemsContent"
+            [ngTemplateOutletContext]="{ showHeadlineTotals: true }"
+          />
         </div>
       </ng-template>
 
@@ -605,58 +621,6 @@
               }
             </section>
           </div>
-        </div>
-      </ng-template>
-
-      <ng-template appDetailTabContent="payments">
-        <div class="app-detail-tabs__panel">
-          @if (payments().length > 0) {
-            <!--
-              The umbrella invoice's money trail. Provider, amount and refund
-              figures only — gateway intent / transaction identifiers are
-              redacted server-side and have no column here.
-            -->
-            <app-data-table
-              [rows]="payments()"
-              [columns]="paymentColumns()"
-              [compact]="true"
-              [tableLabel]="'payments.title' | translate"
-            >
-              <ng-template appDataTableCell="amount" let-payment>
-                <bdi dir="ltr" class="app-money"
-                  >{{ payment.amount | money: null }}
-                  @if ((payment.amount | money) !== '—' && currencyCode()) {
-                    <span class="app-money__currency"> {{ currencyCode() }}</span>
-                  }
-                </bdi>
-              </ng-template>
-              <ng-template appDataTableCell="status" let-payment>
-                @if (payment.status) {
-                  <app-status-chip enumName="PaymentPaymentStatus"
-                    [value]="payment.status"
-                    [labelMap]="paymentRowLabels()"
-                  />
-                } @else {
-                  <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                }
-              </ng-template>
-              <ng-template appDataTableCell="refunded_amount" let-payment>
-                <bdi dir="ltr" class="app-money"
-                  >{{ payment.refunded_amount | money: null }}
-                  @if ((payment.refunded_amount | money) !== '—' && currencyCode()) {
-                    <span class="app-money__currency"> {{ currencyCode() }}</span>
-                  }
-                </bdi>
-              </ng-template>
-              <ng-template appDataTableCell="paid_at" let-payment>
-                <bdi dir="ltr">
-                  <app-relative-date [value]="payment.paid_at" [empty]="emptyValue()" />
-                </bdi>
-              </ng-template>
-            </app-data-table>
-          } @else {
-            <p class="invoice-detail__empty">{{ 'payments.list.empty.title' | translate }}</p>
-          }
         </div>
       </ng-template>
     </app-detail-tabs>

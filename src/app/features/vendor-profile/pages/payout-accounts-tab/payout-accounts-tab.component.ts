@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -17,6 +24,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { maskAccountReference } from '@shared/utils/mask-account-reference';
 import { ListStatus } from '@shared/utils/list-page';
 import { VendorPayoutAccount } from '../../models/vendor-payout-account.model';
 import { VendorPayoutAccountsApiService } from '../../services/vendor-payout-accounts-api.service';
@@ -65,6 +73,12 @@ export class PayoutAccountsTabComponent {
     1: this.i18n.instant('vendorProfile.payoutAccounts.verified'),
     0: this.i18n.instant('vendorProfile.payoutAccounts.unverified'),
   }));
+
+  /**
+   * Bound from the cell template (AOT): the full bank/IBAN-style reference is
+   * PII, so every render path shows only its last four characters.
+   */
+  readonly maskReference = maskAccountReference;
 
   readonly columns = translatedComputed(() => [
     { key: 'provider', header: this.i18n.instant('vendorProfile.payoutAccounts.columns.provider') },

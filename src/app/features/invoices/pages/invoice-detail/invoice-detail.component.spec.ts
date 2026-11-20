@@ -8,7 +8,7 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
-import { InvoiceDetail, InvoiceDetailItem } from '../../models/invoice.model';
+import { InvoiceDetail, InvoiceDetailItem, VendorInvoiceTotals } from '../../models/invoice.model';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { InvoiceDetailComponent } from './invoice-detail.component';
 
@@ -32,6 +32,16 @@ describe('InvoiceDetailComponent', () => {
     tax_rate: '0.00',
   });
 
+  const vendorTotals = (overrides: Partial<VendorInvoiceTotals> = {}): VendorInvoiceTotals => ({
+    subtotal: '55.00',
+    discount_total: '0.00',
+    tax_total: '5.00',
+    shipping_total: '2.50',
+    grand_total: '62.50',
+    ...overrides,
+  });
+
+  /** The hardened payload: vendor_totals, no whole-invoice figures, no payments. */
   const invoice = (
     items: InvoiceDetailItem[],
     overrides: Partial<InvoiceDetail> = {},
@@ -46,17 +56,9 @@ describe('InvoiceDetailComponent', () => {
     paid_at: null,
     order_id: null,
     currency_id: null,
-    subtotal: '60.00',
-    discount_total: '0.00',
-    tax_total: '0.00',
-    shipping_total: '0.00',
+    vendor_totals: vendorTotals(),
     tax_rate: '0.00',
     pdf_ready: false,
-    vendor_subtotal: '60.00',
-    vendor_discount_total: '0.00',
-    vendor_tax_total: '0.00',
-    vendor_line_subtotal: '60.00',
-    invoice_grand_total: '100.00',
     buyer: {
       name: 'Buyer',
       address_line_1: null,
@@ -67,7 +69,6 @@ describe('InvoiceDetailComponent', () => {
       postal_code: null,
     },
     items,
-    payments: [],
     orders: [],
     issuer_snapshot: null,
     created_at: null,
@@ -100,7 +101,7 @@ describe('InvoiceDetailComponent', () => {
           { provide: PermissionService, useValue: { has: () => true } },
           { provide: SessionStore, useValue: { vendorAdmin: () => ({ role: null }) } },
           { provide: InvoicesApiService, useValue: { show } },
-          { provide: CurrencyLookupService, useValue: { codes: () => of(new Map()) } },
+          { provide: CurrencyLookupService, useValue: { code: () => of(null) } },
           {
             provide: ActivatedRoute,
             useValue: {
@@ -155,43 +156,110 @@ describe('InvoiceDetailComponent', () => {
     const fixture = await build([]);
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('app-summary-strip app-relative-date')).toBeNull();
-    const labels = Array.from(host.querySelectorAll('app-info-card dt'))
-      .map((element) => element.textContent?.trim());
-    for (const key of ['invoices.details.dueAt', 'invoices.details.createdAt', 'invoices.details.updatedAt']) {
+    const labels = Array.from(host.querySelectorAll('app-info-card dt')).map((element) =>
+      element.textContent?.trim(),
+    );
+    for (const key of [
+      'invoices.details.dueAt',
+      'invoices.details.createdAt',
+      'invoices.details.updatedAt',
+    ]) {
       expect(labels.filter((label) => label === key)).toHaveLength(1);
     }
     expect(labels).not.toContain('invoices.columns.status');
   });
 
-  // The paper-invoice totals block shows the vendor build-up first, then the
-  // whole-umbrella figure under an explicit all-vendors label — the two never
-  // read as one number.
-  it('shows the vendor build-up and the whole-invoice total separately', async () => {
+  // The totals block is the vendor_totals build-up ONLY: this vendor's
+  // subtotal → discounts → tax → shipping → grand total. The whole-invoice
+  // figure the legacy payload carried is gone, and so is the client-computed
+  // "due amount".
+  it('renders the vendor_totals build-up and hides the whole-invoice totals', async () => {
     const fixture = await build([item('SKU-1', '60.00')], {
-      vendor_subtotal: '55.00',
-      vendor_discount_total: '0.00',
-      vendor_tax_total: '5.00',
+      vendor_totals: vendorTotals(),
     });
 
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('invoices.details.totals.yourSubtotal');
-    expect(text).toContain('invoices.details.yourTotal');
-    expect(text).toContain('60.00');
-    expect(text).toContain('invoices.details.invoiceTotal');
-    expect(text).toContain('100.00');
+    expect(text).toContain('invoices.details.totals.yourShipping');
+    expect(text).toContain('invoices.details.totals.yourGrandTotal');
+    expect(text).toContain('62.50');
+    expect(text).toContain('2.50');
+    expect(text).not.toContain('invoices.details.invoiceTotal');
+    expect(text).not.toContain('invoices.details.totals.dueAmount');
+    expect(text).not.toContain('100.00');
   });
 
-  // No amount-paid field exists on the wire, so "due" is binary: settled
-  // invoices show a zeroed string of the same scale, unpaid show the full
-  // invoice total.
-  it('computes the due amount from paid state, zeroed when settled', async () => {
-    const unpaid = await build([item('SKU-1', '60.00')], { status: InvoiceStatus.ISSUED });
-    expect(unpaid.nativeElement.textContent).toContain('100.00');
+  it('shows the shipping row when the totals carry one', async () => {
+    const fixture = await build([item('SKU-1', '60.00')], {
+      vendor_totals: vendorTotals(),
+    });
+    expect(fixture.nativeElement.textContent).toContain('invoices.details.totals.yourShipping');
+  });
 
-    const paid = await build([item('SKU-1', '60.00')], { paid_at: '2026-01-15 00:00:00' });
-    const due = paid.nativeElement.querySelector('[data-testid="invoice-summary-due"]');
-    expect(due?.textContent).toContain('0.00');
-    expect(due?.textContent).not.toContain('100.00');
+  // Fallback while the API rolls out: without `vendor_totals` the flat
+  // legacy `vendor_*` columns stand in (no shipping split — the row hides).
+  it('falls back to the legacy vendor_* columns when vendor_totals is missing', async () => {
+    const fixture = await build([item('SKU-1', '60.00')], {
+      vendor_totals: null,
+      vendor_subtotal: '55.00',
+      vendor_discount_total: '3.00',
+      vendor_tax_total: '5.00',
+      vendor_line_subtotal: '60.00',
+    });
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('55.00');
+    expect(text).toContain('3.00');
+    expect(text).toContain('5.00');
+    expect(text).toContain('60.00');
+    expect(text).not.toContain('invoices.details.totals.yourShipping');
+  });
+
+  // Payment state reads ONLY from the status chip — no payments tab, no
+  // browser-computed due figure, even on a partially paid invoice.
+  it('exposes no payments tab and no due amount for a partially paid invoice', async () => {
+    const fixture = await build([item('SKU-1', '60.00')], {
+      status: InvoiceStatus.PARTIALLY_PAID,
+      payments: [
+        {
+          id: 3,
+          order_id: null,
+          invoice_id: 1,
+          provider: 'paymob',
+          amount: '40.00',
+          currency_id: null,
+          status: 'paid',
+          refunded_amount: '0.00',
+          paid_at: '2026-01-03T00:00:00+00:00',
+          refunded_at: null,
+          created_at: '2026-01-02T00:00:00+00:00',
+        },
+      ],
+    } as Partial<InvoiceDetail>);
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual([
+      'overview',
+      'items',
+      'orders',
+      'snapshots',
+    ]);
+    expect(host.textContent).not.toContain('payments.columns.provider');
+    expect(host.querySelector('[data-testid="invoice-summary-due"]')).toBeNull();
+    expect(host.textContent).toContain('invoices.statuses.4');
+  });
+
+  // A draft invoice is not numbered yet — the number renders as the dash
+  // placeholder, while the page title falls back to #id.
+  it('renders the dash placeholder for a null invoice number', async () => {
+    const fixture = await build([item('SKU-1', '60.00')], { invoice_number: null });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.title()).toBe('#1');
+    const masthead = host.querySelector('.invoice-parties__masthead-value');
+    expect(masthead?.textContent?.trim()).toBe('invoices.emptyValue');
+    const summaryReference = host.querySelector('.app-info-card__reference');
+    expect(summaryReference?.textContent?.trim()).toBe('invoices.emptyValue');
   });
 
   it('appends the currency code to every money figure when the embed is present', async () => {
@@ -202,8 +270,8 @@ describe('InvoiceDetailComponent', () => {
 
     // The currency now has its own muted span; ignore markup whitespace.
     const text = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
-    expect(text).toContain('60.00 EGP');
-    expect(text).toContain('100.00 EGP');
+    expect(text).toContain('62.50 EGP');
+    expect(text).toContain('2.50 EGP');
   });
 
   it('omits the currency code when the embed was not loaded', async () => {
@@ -232,7 +300,8 @@ describe('InvoiceDetailComponent', () => {
       ],
     });
 
-    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[href="/orders/42"]');
+    const link: HTMLAnchorElement | null =
+      fixture.nativeElement.querySelector('a[href="/orders/42"]');
     expect(link).not.toBeNull();
   });
 
@@ -274,56 +343,5 @@ describe('InvoiceDetailComponent', () => {
     expect(parties?.textContent).toContain('Sara Nabil');
     expect(parties?.textContent).toContain('invoices.details.parties.from');
     expect(parties?.textContent).toContain('billing@jumia.test');
-  });
-
-  it('exposes only the tabs the show payload can fill', async () => {
-    const fixture = await build([item('SKU-1', '60.00')]);
-
-    expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual([
-      'overview',
-      'items',
-      'orders',
-      'snapshots',
-      'payments',
-    ]);
-  });
-
-  // The money trail renders from the embedded payments collection.
-  it('renders the payments empty state when none are embedded', async () => {
-    const fixture = await build([item('SKU-1', '60.00')], {}, undefined, 'payments');
-
-    expect(fixture.nativeElement.textContent).toContain('payments.list.empty.title');
-  });
-
-  it('renders embedded payments through app-data-table with no transaction column', async () => {
-    const fixture = await build(
-      [item('SKU-1', '60.00')],
-      {
-        payments: [
-          {
-            id: 3,
-            order_id: null,
-            invoice_id: 1,
-            provider: 'paymob',
-            amount: '100.00',
-            currency_id: null,
-            status: 'paid',
-            refunded_amount: '0.00',
-            paid_at: '2026-01-03T00:00:00+00:00',
-            refunded_at: null,
-            created_at: '2026-01-02T00:00:00+00:00',
-          },
-        ],
-      },
-      undefined,
-      'payments',
-    );
-    const host = fixture.nativeElement;
-    const headers = Array.from(host.querySelectorAll('app-data-table th') as NodeListOf<HTMLElement>).map((cell) => cell.textContent?.trim() ?? '',
-    );
-
-    expect(host.querySelector('app-data-table')).not.toBeNull();
-    expect(host.textContent).toContain('payments.provider.paymob');
-    expect(headers.join(' ')).not.toContain('payments.columns.transaction');
   });
 });

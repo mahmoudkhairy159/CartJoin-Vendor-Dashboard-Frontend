@@ -49,6 +49,61 @@ export interface InvoiceDetailItem extends InvoiceItem {
   tax_rate: string;
 }
 
+/**
+ * The vendor's own totals over their own invoice lines, computed server-side
+ * (`vendor_totals` on the resource): gross subtotal → line discounts → tax →
+ * shipping, landing on `grand_total` — the payable figure this vendor
+ * reconciles against. Every value is a bcmath string; never a float.
+ */
+export interface VendorInvoiceTotals {
+  subtotal: string;
+  discount_total: string;
+  tax_total: string;
+  shipping_total: string;
+  grand_total: string;
+}
+
+/**
+ * `vendor_totals` resolved against the legacy rollout payload, which carried
+ * the vendor build-up as flat `vendor_*` columns and no shipping split.
+ * `shipping_total` is `null` in that fallback — the UI hides the row rather
+ * than showing a fabricated zero.
+ */
+export type ResolvedVendorTotals = Omit<VendorInvoiceTotals, 'shipping_total'> & {
+  shipping_total: string | null;
+};
+
+/**
+ * Reads `vendor_totals`, falling back to the legacy flat `vendor_*` columns
+ * while the API rolls out. Returns `null` when neither shape is present.
+ */
+export function vendorTotalsOf(
+  invoice:
+    | {
+        vendor_totals?: VendorInvoiceTotals | null;
+        vendor_subtotal?: string;
+        vendor_discount_total?: string;
+        vendor_tax_total?: string;
+        vendor_line_subtotal?: string;
+      }
+    | null
+    | undefined,
+): ResolvedVendorTotals | null {
+  if (invoice?.vendor_totals) {
+    return invoice.vendor_totals;
+  }
+  if (!invoice) {
+    return null;
+  }
+  return {
+    subtotal: invoice.vendor_subtotal ?? '0.00',
+    discount_total: invoice.vendor_discount_total ?? '0.00',
+    tax_total: invoice.vendor_tax_total ?? '0.00',
+    shipping_total: null,
+    grand_total: invoice.vendor_line_subtotal ?? '0.00',
+  };
+}
+
 /** This vendor's own child order on the umbrella invoice, on the detail read. */
 export interface InvoiceVendorOrder {
   id: number;
@@ -64,7 +119,11 @@ export interface InvoiceVendorOrder {
 
 export interface Invoice {
   id: number;
-  invoice_number: string;
+  /**
+   * `null` while the status is DRAFT — the invoice is numbered at issuance,
+   * so a draft renders `#id` / the dash placeholder instead.
+   */
+  invoice_number: string | null;
   /** String-backed enum value: `standard` | `credit_note` | `proforma`. */
   series: string | null;
   status: InvoiceStatus;
@@ -84,38 +143,36 @@ export interface Invoice {
   /** `whenLoaded` — absent rather than null when the relation was not loaded. */
   currency?: MoneyCurrency | null;
 
-  // WHOLE-INVOICE HEADER FIGURES (all vendors' lines on the umbrella invoice,
-  // admin's own column names verbatim). Shown only next to explicitly
-  // all-vendors labels — never as the vendor's share.
-  subtotal: string;
-  discount_total: string;
-  tax_total: string;
-  shipping_total: string;
-  tax_rate: string;
+  /**
+   * **This vendor's own totals** over their own lines — the figures the UI
+   * displays. Optional so the model tolerates the legacy rollout payload,
+   * which had no `vendor_totals` block; `vendorTotalsOf()` resolves either
+   * shape.
+   */
+  vendor_totals?: VendorInvoiceTotals | null;
+
+  // LEGACY WHOLE-INVOICE HEADER FIGURES (all vendors' lines on the umbrella
+  // invoice, admin's own column names verbatim). The hardened payload drops
+  // them — a vendor has no business in other vendors' money — so they are
+  // optional here and must never be displayed.
+  subtotal?: string;
+  discount_total?: string;
+  tax_total?: string;
+  shipping_total?: string;
+  tax_rate?: string;
   /** Informational only — there is no vendor PDF route, so never a link. */
   pdf_ready: boolean;
 
-  /**
-   * **This vendor's share**: bcmath sums (scale 2) over this vendor's own
-   * lines, computed server-side (the build-up: gross subtotal → line
-   * discounts → tax, landing on `vendor_line_subtotal`). Never a float,
-   * never another vendor's money.
-   */
-  vendor_subtotal: string;
-  vendor_discount_total: string;
+  // LEGACY vendor build-up columns — superseded by `vendor_totals`, kept so
+  // `vendorTotalsOf()` can fall back while the payload shapes coexist.
+  vendor_subtotal?: string;
+  vendor_discount_total?: string;
   vendor_coupon_discount?: string | null;
   vendor_coupon_shipping_discount?: string | null;
   vendor_tenant_coupon_funding?: string | null;
-  vendor_tax_total: string;
-  /** Σ(line_total) — tax-inclusive, the figure the vendor reconciles against. */
-  vendor_line_subtotal: string;
-  /**
-   * **The whole invoice, every vendor on it.** Named so it can never be
-   * mistaken for `vendor_line_subtotal` — on a multi-vendor checkout the two
-   * legitimately differ, and showing this one as "your total" would overstate
-   * what the vendor is owed.
-   */
-  invoice_grand_total: string;
+  vendor_tax_total?: string;
+  /** Σ(line_total) — tax-inclusive; the legacy stand-in for `grand_total`. */
+  vendor_line_subtotal?: string;
   buyer: InvoiceBuyer;
   items: InvoiceItem[];
 }
@@ -124,8 +181,9 @@ export interface Invoice {
 export interface InvoiceDetail extends Invoice {
   issuer_snapshot: Record<string, unknown> | null;
   /**
-   * The umbrella invoice's money trail (`payments.invoice_id`) — invoice-level
-   * reference data, gateway-identifier-redacted (vendor PaymentResource).
+   * LEGACY: the umbrella invoice's money trail. The hardened payload no
+   * longer carries it — payment state reads from the status chip — kept
+   * optional so the model tolerates both shapes during rollout.
    */
   payments?: VendorPayment[];
   items: InvoiceDetailItem[];

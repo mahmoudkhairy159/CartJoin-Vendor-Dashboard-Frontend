@@ -1,37 +1,33 @@
 @let current = record();
+@let totals = vendorTotals();
 <app-summary-strip [recordId]="record().id" [label]="'detailPresentation.summary' | translate">
   <!--
-    The vendor's own share leads (Σ line_total over this vendor's lines) — the
-    figure the vendor reconciles against. The umbrella total follows with its
-    all-vendors label so the two scopes never read as one figure.
+    The vendor's own total leads — the figure the vendor reconciles against
+    (`vendor_totals.grand_total`, legacy `vendor_line_subtotal` as fallback).
+    There is no all-vendors row: other vendors' money is not this surface's
+    business.
   -->
   <div class="app-summary-strip__fact">
-    <dt>{{ 'invoices.details.yourTotal' | translate }}</dt>
+    <dt>{{ 'invoices.details.totals.yourGrandTotal' | translate }}</dt>
     <dd>
-      <bdi dir="ltr" class="app-money"
-        >{{ current.vendor_line_subtotal | money: null }}
-        @if ((current.vendor_line_subtotal | money) !== '—' && currencyCode()) {
-          <span class="app-money__currency"> {{ currencyCode() }}</span>
-        }
-      </bdi>
-    </dd>
-  </div>
-  <div class="app-summary-strip__fact">
-    <dt>{{ 'invoices.details.invoiceTotal' | translate }}</dt>
-    <dd>
-      <bdi dir="ltr" class="app-money"
-        >{{ current.invoice_grand_total | money: null }}
-        @if ((current.invoice_grand_total | money) !== '—' && currencyCode()) {
-          <span class="app-money__currency"> {{ currencyCode() }}</span>
-        }
-      </bdi>
+      @if (totals; as resolved) {
+        <bdi dir="ltr" class="app-money"
+          >{{ resolved.grand_total | money: null }}
+          @if ((resolved.grand_total | money) !== '—' && currencyCode()) {
+            <span class="app-money__currency"> {{ currencyCode() }}</span>
+          }
+        </bdi>
+      } @else {
+        <bdi dir="ltr">{{ emptyValue() }}</bdi>
+      }
     </dd>
   </div>
   <div class="app-summary-strip__fact">
     <dt>{{ 'invoices.columns.status' | translate }}</dt>
     <dd>
       @if (current.status !== null && current.status !== undefined) {
-        <app-status-chip enumName="InvoiceStatus"
+        <app-status-chip
+          enumName="InvoiceStatus"
           [value]="current.status"
           [labelMap]="statusLabels()"
         />

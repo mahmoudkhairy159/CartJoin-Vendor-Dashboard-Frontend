@@ -76,6 +76,7 @@ export class PackingPageComponent {
   readonly rows = signal<PackingAllocation[]>([]);
   readonly busy = signal(false);
   readonly loading = signal(false);
+  readonly initialLoading = computed(() => this.loading() && !this.state());
   readonly error = signal('');
   readonly validation = signal<string[]>([]);
   readonly conflict = signal(false);

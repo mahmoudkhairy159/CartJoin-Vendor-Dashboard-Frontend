@@ -28,8 +28,13 @@ export interface VendorPayoutAccount {
  * `StoreVendorPayoutAccountRequest` / `UpdateVendorPayoutAccountRequest`
  * rules — only `provider` and `external_account_reference` are writable from
  * the portal; `vendor_id`/`tenant_id`/`is_verified` are never accepted.
+ *
+ * `external_account_reference` is optional here because the portal never
+ * echoes the stored value back: on update the key is sent only when the
+ * vendor re-entered one (`sometimes` on the request), so a provider-only fix
+ * leaves the stored destination untouched.
  */
 export interface VendorPayoutAccountPayload {
   provider: string;
-  external_account_reference: string;
+  external_account_reference?: string;
 }

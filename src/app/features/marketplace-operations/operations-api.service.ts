@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import type { ServiceCaseResponseIntent } from '@domain/enums/service-case-response-intent';
@@ -45,10 +46,10 @@ export class OperationsApiService extends CrudApiService<ServiceCase> {
       policy_hash: policy.policy_hash,
     });
   }
-  cases(page = 1, status?: ServiceCaseStatus, search = '') {
+  cases(page = 1, status?: ServiceCaseStatus, search = '', perPage = 15) {
     return this.api.get<OperationsPage<ServiceCase>>(`${this.base}/cases`, {
       params: {
-        page,
+        ...offsetPageParams(page, perPage),
         ...(status ? { case_status: status } : {}),
         ...(search.trim() ? { search: search.trim() } : {}),
       },
@@ -66,9 +67,9 @@ export class OperationsApiService extends CrudApiService<ServiceCase> {
   respond(id: number, command: CaseCommand & { intent: ServiceCaseResponseIntent }) {
     return this.api.post<ServiceCase>(`${this.base}/cases/${id}/responses`, command);
   }
-  queue(key: QueueKey, page = 1) {
+  queue(key: QueueKey, page = 1, perPage = 15) {
     return this.api.get<OperationsPage<QueueItem>>(`${this.base}/queues/${key}`, {
-      params: { page },
+      params: offsetPageParams(page, perPage),
     });
   }
 }

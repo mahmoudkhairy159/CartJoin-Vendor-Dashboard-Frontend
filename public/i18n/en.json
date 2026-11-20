@@ -1615,6 +1615,7 @@
       },
       "verified": "Verified",
       "unverified": "Not verified",
+      "maskedHint": "Shown masked — only the last four characters are visible",
       "actions": {
         "add": "Add payout account",
         "edit": "Edit",
@@ -1634,6 +1635,12 @@
           "verified": "Verification status"
         },
         "verifiedHint": "The marketplace reviews and verifies this destination. Changes to the destination require a new review.",
+        "reenterHint": "The saved reference is never shown again. Leave this blank to keep it, or type the full reference to replace it.",
+        "unverify": {
+          "title": "Save changes to this account?",
+          "body": "Any change resets verification to “Not verified”. The marketplace must review and re-verify the payout destination before the next payout can be sent to it.",
+          "confirm": "Save and un-verify"
+        },
         "actions": {
           "save": "Save payout account"
         }
@@ -1819,6 +1826,7 @@
       "confirmBody": "We’ll save the item condition, whether it can go back into stock and your recommendation for the store admin. The return status stays the same.",
       "confirm": "Submit inspection",
       "success": "Inspection submitted",
+      "noChanges": "Nothing to submit yet — fill in a condition, a restock answer, a recommendation or notes on at least one line.",
       "fields": {
         "condition": "Condition",
         "restock": "Restockable?",
@@ -1895,8 +1903,13 @@
       "fields": {
         "paymentId": "Payment",
         "createdAt": "Created",
-        "settledAt": "Settled"
-      }
+        "settledAt": "Settled",
+        "settlementReference": "Settlement reference",
+        "verifiedNonExecutionAt": "Non-execution verified",
+        "settlementProof": "Settlement proof"
+      },
+      "settlementProofOnFile": "Proof on file",
+      "settlementProofMissing": "No proof yet"
     },
     "items": {
       "orderItem": "Order item",
@@ -2705,8 +2718,6 @@
         "lineTotal": "Line total"
       },
       "totalsSection": "Totals",
-      "yourTotal": "Your lines",
-      "invoiceTotal": "Invoice total (all vendors)",
       "dueAt": "Due",
       "paidAt": "Paid",
       "viewOrder": "View order",
@@ -2741,15 +2752,15 @@
         "empty": "No order is attached to this invoice"
       },
       "totals": {
-        "title": "Invoice totals",
+        "title": "Your invoice totals",
         "yourSubtotal": "Your subtotal",
         "yourDiscount": "Your line discounts",
         "includedCouponDiscount": "Merchandise coupon included in line discounts",
         "shippingCouponDiscount": "Shipping coupon",
         "storeCouponFunding": "Merchandise coupon funding from the store",
         "yourTax": "Your tax",
-        "dueAmount": "Due amount",
-        "dueNote": "For the whole invoice, all vendors"
+        "yourShipping": "Your shipping",
+        "yourGrandTotal": "Your total"
       },
       "snapshots": {
         "billing": "Bill to (buyer)",
@@ -3380,7 +3391,8 @@
       "paid": "Paid",
       "failed": "Failed",
       "refunded": "Refunded",
-      "partialRefund": "Partly refunded"
+      "partialRefund": "Partly refunded",
+      "expired": "Expired"
     },
     "provider": {
       "cod": "Cash on delivery",

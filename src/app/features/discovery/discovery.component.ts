@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   signal,
@@ -14,11 +15,20 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { I18nService } from '@core/i18n/i18n.service';
 import { WorkspaceStore } from '@core/auth/workspace.store';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { DiscoveryApiService, VendorPublicationWorkspace } from './discovery-api.service';
 @Component({
   selector: 'app-discovery',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatCardModule, MatButtonModule, MatCheckboxModule],
+  imports: [
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    LoadingBlockComponent,
+    PaginatorComponent,
+  ],
   templateUrl: './discovery.component.html',
   styleUrl: './discovery.component.scss',
 })
@@ -27,6 +37,10 @@ export class DiscoveryComponent {
   private readonly destroy = inject(DestroyRef);
   readonly i18n = inject(I18nService);
   readonly workspace = signal<VendorPublicationWorkspace | null>(null);
+  readonly offersPage = computed(() => {
+    const workspace = this.workspace();
+    return workspace ? { items: workspace.offers, pagination: workspace.pagination } : null;
+  });
   readonly loading = signal(false);
   readonly busy = signal(false);
   readonly error = signal(false);
@@ -41,6 +55,8 @@ export class DiscoveryComponent {
         this.generation++;
         this.workspace.set(null);
         this.optedIn = false;
+        this.loading.set(false);
+        this.error.set(false);
         this.busy.set(false);
         this.saved.set(false);
         if (id) this.load();
@@ -60,12 +76,13 @@ export class DiscoveryComponent {
         ? this.t('Approved; eligibility checked separately', 'معتمد؛ تُفحص الأهلية بصورة مستقلة')
         : this.t('Rejected', 'مرفوض');
   }
-  load(page = 1) {
+  load(page = this.workspace()?.pagination.current_page, perPage = this.workspace()?.pagination.per_page) {
+    if (this.loading() || this.busy() || !this.stores.activeTenantId()) return;
     const generation = this.generation;
     this.loading.set(true);
     this.error.set(false);
     this.api
-      .workspace(page)
+      .workspace(page, perPage)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (r) => {
@@ -82,7 +99,7 @@ export class DiscoveryComponent {
       });
   }
   save() {
-    if (this.busy() || !this.stores.activeTenantId()) return;
+    if (this.busy() || this.loading() || !this.stores.activeTenantId()) return;
     const generation = this.generation;
     this.busy.set(true);
     this.error.set(false);

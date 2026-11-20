@@ -1,3 +1,4 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { ReviewStatus } from '@domain/enums/review-status';
 
 /**
@@ -25,6 +26,8 @@ export interface ReviewResponse {
 export interface ReviewImage {
   id: number;
   path: string;
+  url?: string | null;
+  variants?: ImageSource[];
   sort_order: number;
   created_at: string | null;
 }

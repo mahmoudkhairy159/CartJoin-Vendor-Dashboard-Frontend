@@ -1,11 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatDialog } from '@angular/material/dialog';
@@ -183,6 +177,7 @@ export class OrderDetailComponent {
     [PaymentPaymentStatus.FAILED]: this.i18n.instant('payments.status.failed'),
     [PaymentPaymentStatus.REFUNDED]: this.i18n.instant('payments.status.refunded'),
     [PaymentPaymentStatus.PARTIAL_REFUND]: this.i18n.instant('payments.status.partialRefund'),
+    [PaymentPaymentStatus.EXPIRED]: this.i18n.instant('payments.status.expired'),
   }));
   /** Gateway provider display names (`payments.provider.*`). */
   readonly providerLabels = translatedComputed<Record<string, string>>(() => ({
@@ -283,17 +278,19 @@ export class OrderDetailComponent {
     if (!current || current.settlement_review_at || !this.canUpdateStatus()) {
       return [];
     }
-    return (Object.keys(this.statusLabels()) as OrderStatus[]).filter((target) =>
-      (target !== OrderStatus.CANCELLED || current.can_cancel !== false) && canTransitionOrder(current.status, target),
+    return (Object.keys(this.statusLabels()) as OrderStatus[]).filter(
+      (target) =>
+        (target !== OrderStatus.CANCELLED || current.can_cancel !== false) &&
+        canTransitionOrder(current.status, target),
     );
   });
 
   /**
-     * Counts come from the already-loaded payload, so no tab costs a request to
-     * label itself. `addresses` counts the single embedded shipping address
-     * (0 or 1); there is deliberately no notes tab — order notes are
-     * staff-internal content the vendor guard never receives.
-     */
+   * Counts come from the already-loaded payload, so no tab costs a request to
+   * label itself. `addresses` counts the single embedded shipping address
+   * (0 or 1); there is deliberately no notes tab — order notes are
+   * staff-internal content the vendor guard never receives.
+   */
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'orders.detail.tabs.overview', icon: 'ri-information-line' },
     {

@@ -43,24 +43,29 @@
         (pageChange)="applyPage($event)"
       >
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip enumName="InvoiceStatus"
+          <app-status-chip
+            enumName="InvoiceStatus"
             [value]="row.status"
             [labelMap]="statusLabels()"
           />
         </ng-template>
 
         <!--
-          The VENDOR'S share of the invoice, with its currency code — not
-          the invoice grand total, which on a multi-vendor invoice is
-          larger and is shown separately on the detail page.
+          The VENDOR'S own payable total (`vendor_totals.grand_total`), with
+          its currency code — never a whole-invoice figure; the payload no
+          longer carries other vendors' money.
         -->
-        <ng-template appDataTableCell="vendor_line_subtotal" let-row>
-          <bdi dir="ltr" class="app-money"
-            >{{ row.vendor_line_subtotal | money: null }}
-            @if ((row.vendor_line_subtotal | money) !== '—' && (row.currency?.code ?? null)) {
-              <span class="app-money__currency"> {{ row.currency?.code ?? null }}</span>
-            }
-          </bdi>
+        <ng-template appDataTableCell="vendor_total" let-row>
+          @if (invoiceRowTotal(row); as total) {
+            <bdi dir="ltr" class="app-money"
+              >{{ total | money: null }}
+              @if ((total | money) !== '—' && (row.currency?.code ?? null)) {
+                <span class="app-money__currency"> {{ row.currency?.code ?? null }}</span>
+              }
+            </bdi>
+          } @else {
+            <span class="muted-color">{{ dash() }}</span>
+          }
         </ng-template>
 
         <ng-template appDataTableCell="actions" let-row>

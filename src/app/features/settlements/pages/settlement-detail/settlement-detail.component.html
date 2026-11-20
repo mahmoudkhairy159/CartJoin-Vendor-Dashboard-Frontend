@@ -44,7 +44,7 @@
       <app-entity-card [title]="'settlements.detail.summary' | translate">
         <app-stat-card
           [label]="'settlements.detail.fields.netAmount' | translate"
-          [value]="record.net_amount | money"
+          [value]="record.net_amount | money: record.currency?.code ?? null"
           tone="success"
           icon="ri-wallet-3-line"
         />
@@ -70,7 +70,9 @@
               {{ 'settlements.detail.fields.grossAmount' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr" class="app-money">{{ record.gross_amount | money }}</bdi>
+              <bdi dir="ltr" class="app-money">{{
+                record.gross_amount | money: record.currency?.code ?? null
+              }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -79,7 +81,9 @@
               {{ 'settlements.detail.fields.commissionAmount' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr" class="app-money">{{ record.commission_amount | money }}</bdi>
+              <bdi dir="ltr" class="app-money">{{
+                record.commission_amount | money: record.currency?.code ?? null
+              }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -88,7 +92,9 @@
               {{ 'settlements.detail.fields.carryForwardAmount' | translate }}
             </dt>
             <dd>
-              <bdi dir="ltr" class="app-money">{{ record.carry_forward_amount | money }}</bdi>
+              <bdi dir="ltr" class="app-money">{{
+                record.carry_forward_amount | money: record.currency?.code ?? null
+              }}</bdi>
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -115,7 +121,10 @@
         </dl>
       </app-entity-card>
 
-      <app-entity-card [title]="'settlements.detail.lines' | translate" [count]="linePage()?.pagination.total ?? null">
+      <app-entity-card
+        [title]="'settlements.detail.lines' | translate"
+        [count]="linePage()?.pagination.total ?? null"
+      >
         <app-list-page
           [status]="lineStatus()"
           [hasData]="!!linePage()"
@@ -134,47 +143,47 @@
           (retry)="loadLinePage()"
         >
           @if (linePage(); as page) {
-          <app-data-table
-            [data]="page"
-            (pageChange)="loadLinePage($event)"
-            [columns]="lineColumns()"
-            [compact]="true"
-            [tableLabel]="'settlements.detail.lines' | translate"
-          >
-            <ng-template appDataTableCell="line_type_label" let-line>
-              <span [attr.data-testid]="'settlement-line-' + line.id">
-                <bdi dir="auto">{{ line.line_type_label ?? dash() }}</bdi>
-              </span>
-            </ng-template>
-            <!--
+            <app-data-table
+              [data]="page"
+              (pageChange)="loadLinePage($event)"
+              [columns]="lineColumns()"
+              [compact]="true"
+              [tableLabel]="'settlements.detail.lines' | translate"
+            >
+              <ng-template appDataTableCell="line_type_label" let-line>
+                <span [attr.data-testid]="'settlement-line-' + line.id">
+                  <bdi dir="auto">{{ line.line_type_label ?? dash() }}</bdi>
+                </span>
+              </ng-template>
+              <!--
               `source_type`/`source_id` say WHICH record produced the line —
               the fact that makes a statement auditable. `commission` and
               `carry_forward` have vendor-side detail routes; `adjustment`
               has none, so it renders as plain text rather than a link that
               would 404.
             -->
-            <ng-template appDataTableCell="source" let-line>
-              @if (sourceReference(line); as reference) {
-                <app-entity-link [type]="reference.type" [id]="reference.id">
+              <ng-template appDataTableCell="source" let-line>
+                @if (sourceReference(line); as reference) {
+                  <app-entity-link [type]="reference.type" [id]="reference.id">
+                    <bdi dir="ltr">{{ sourceLabel(line) }}</bdi>
+                  </app-entity-link>
+                } @else {
                   <bdi dir="ltr">{{ sourceLabel(line) }}</bdi>
-                </app-entity-link>
-              } @else {
-                <bdi dir="ltr">{{ sourceLabel(line) }}</bdi>
-              }
-            </ng-template>
-            <ng-template appDataTableCell="description" let-line>
-              <bdi dir="auto">{{ line.description ?? dash() }}</bdi>
-            </ng-template>
-            <ng-template appDataTableCell="amount" let-line>
-              <bdi dir="ltr" class="settlement-detail__numeric app-money">{{
-                line.amount | money: record.currency?.code
-              }}</bdi>
-              <span class="ms-8 muted-color">{{ lineDirection(line) | translate }}</span>
-            </ng-template>
-            <ng-template appDataTableCell="effective_at" let-line>
-              {{ lineEffectiveAt(line) }}
-            </ng-template>
-          </app-data-table>
+                }
+              </ng-template>
+              <ng-template appDataTableCell="description" let-line>
+                <bdi dir="auto">{{ line.description ?? dash() }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="amount" let-line>
+                <bdi dir="ltr" class="settlement-detail__numeric app-money">{{
+                  line.amount | money: record.currency?.code
+                }}</bdi>
+                <span class="ms-8 muted-color">{{ lineDirection(line) | translate }}</span>
+              </ng-template>
+              <ng-template appDataTableCell="effective_at" let-line>
+                {{ lineEffectiveAt(line) }}
+              </ng-template>
+            </app-data-table>
           }
         </app-list-page>
       </app-entity-card>
@@ -210,7 +219,7 @@
             </ng-template>
             <ng-template appDataTableCell="amount" let-payout>
               <bdi dir="ltr" class="settlement-detail__numeric app-money">{{
-                payout.amount | money
+                payout.amount | money: record.currency?.code ?? null
               }}</bdi>
             </ng-template>
             <ng-template appDataTableCell="provider" let-payout>

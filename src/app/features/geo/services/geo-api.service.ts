@@ -20,25 +20,13 @@ export interface GeoDropdownQuery {
  * The half of a geo resource that is identical across countries, states and
  * cities on this guard: the paginated index, and the option feed built from it.
  *
- * **Geography is read-only here.** `Modules/Area/routes/tenant-api.php` exposes
+ * **Geography is read-only here.** `Modules/Area/routes/vendor-api.php` exposes
  * `index`, `show` and the two by-parent lookups — and nothing else. There is no
  * create, update, destroy, toggle, export or `list-dropdown`, so every
  * inherited `CrudApiService` method that addresses one is disabled below rather
  * than left reachable by autocomplete.
- *
- * ⚠️ **Two contract details the tenant guard does not share with the platform
- * admin one this was ported from:**
- *
- * 1. **The parent filters are snake_case.** `StateController::listFilters`
- *    reads `countryId` and `CityController::listFilters` reads `countryId`
- *    and `stateId`, camelCase like every other filter here. A key the
- *    whitelist does not name is not rejected — it is silently
- *    dropped, and the list comes back unfiltered, which is how a state picker
- *    ends up offering every state in the world.
- * 2. **`isActive` is pinned server-side.** `GeoReadController::listFilters`
- *    forces `isActive => 1`, so the client never sends it: this surface can
- *    only ever see active reference data, and `show` applies the same rule
- *    (an inactive record is a 404).
+ * Parent filters on picker requests use snake_case. The server only returns
+ * active reference data on both list and detail requests.
  */
 export abstract class GeoApiService<
   TDetail extends object,
@@ -106,8 +94,8 @@ export abstract class GeoApiService<
         params: toQueryParams({
           search: query.search,
           per_page: query.per_page ?? GEO_DROPDOWN_PAGE_SIZE,
-          countryId: query.countryId,
-          stateId: query.stateId,
+          country_id: query.countryId,
+          state_id: query.stateId,
         }),
       })
       .pipe(

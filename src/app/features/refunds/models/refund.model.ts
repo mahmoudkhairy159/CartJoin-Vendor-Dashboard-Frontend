@@ -1,3 +1,4 @@
+import { MoneyCurrency } from '@domain/models/currency.model';
 import { RefundStatus } from '@domain/enums/refund-status';
 
 /**
@@ -12,6 +13,10 @@ import { RefundStatus } from '@domain/enums/refund-status';
  *
  * **No gateway/dispute internals.** No `reason`, `failure_reason`, or
  * `provider_refund_id` — a structural omission, not conditional redaction.
+ * The settlement BOOKING context (`settlement_reference`,
+ * `verified_non_execution_at`, `has_settlement_proof`) is different: it is
+ * exactly what a vendor needs to reconcile a refund against their
+ * settlement statement, so the hardened payload carries it read-only.
  */
 export interface RefundItem {
   order_item_id: number;
@@ -43,10 +48,25 @@ export interface Refund {
   /** The whole order's refund amount — spans all vendors, never just this one. */
   amount: string;
   currency_id: number | null;
+  /**
+   * Eager-loaded on the vendor list and show — lets every money figure on
+   * this surface render with its code and the currency's own fraction digits
+   * instead of a bare number.
+   */
+  currency?: MoneyCurrency | null;
   status: RefundStatus;
   /** Resolved server-side; the enum's own `label()` returns a translation key. */
   status_label: string | null;
   settled_at: string | null;
+  /**
+   * Settlement reconciliation context (read-only): the settlement reference
+   * this refund was booked under, when non-execution was verified (a failed
+   * refund proven never to have left the platform), and whether settlement
+   * proof evidence is on file.
+   */
+  settlement_reference: string | null;
+  verified_non_execution_at: string | null;
+  has_settlement_proof: boolean;
   /**
    * This vendor's own share of the refund (their lines' `amount + tax_amount`,
    * bcmath-summed server-side). Present only when `items` are loaded — the

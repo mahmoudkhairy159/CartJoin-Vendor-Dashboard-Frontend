@@ -10,7 +10,11 @@ test('a product view restores its filters after navigation and a language switch
     if (path.endsWith('/auth/get-info')) {
       data = { id: 7, tenant_id: 1, vendor_id: 1, name: 'Demo', is_owner: 1, role: { id: 1, permission_type: 1, permissions: null } };
     } else if (path.endsWith('/tenant-workspaces')) {
-      data = [{ tenant: { id: 1, name: 'Demo store' } }];
+      data = {
+        data: [{ tenant: { id: 1, name: 'Demo store' } }],
+        pagination: { total: 1, current_page: 1, per_page: 20, last_page: 1, from: 1, to: 1 },
+        selected_workspace: null,
+      };
     } else if (path.endsWith('/product/products')) {
       data = { data: [{ id: 1, name: 'Sample', sku: 'SKU-1', type: 1, status: 1, status_label: 'Draft' }],
         pagination: { total: 1, current_page: 1, per_page: 15, last_page: 1, from: 1, to: 1 } };

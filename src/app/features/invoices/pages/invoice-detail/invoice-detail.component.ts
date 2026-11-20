@@ -7,10 +7,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '@core/notifications/toast.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { InvoiceStatus } from '@domain/enums/invoice-status';
-import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
-import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
-import { VendorPayment } from '@domain/models/payment.model';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 // The embedded `orders[]` rows render with the Orders feature's own chip maps
 // rather than a second transcription of the same generated enums (CLAUDE.md
@@ -20,10 +16,7 @@ import {
   orderStatusLabels as buildOrderStatusLabels,
   shippingStatusLabels as buildOrderShippingStatusLabels,
 } from '@features/orders/pages/order-views';
-import {
-  orderStatusVariant as resolveOrderStatusVariant,
-  paymentRowStatusVariant,
-} from '@features/orders/order-display.util';
+import { orderStatusVariant as resolveOrderStatusVariant } from '@features/orders/order-display.util';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
   DetailTabContentDirective,
@@ -53,6 +46,8 @@ import {
   InvoiceDetail,
   InvoiceDetailItem,
   InvoiceVendorOrder,
+  ResolvedVendorTotals,
+  vendorTotalsOf,
 } from '../../models/invoice.model';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { InvoiceDetailSummaryComponent } from './invoice-detail-summary.component';
@@ -67,12 +62,14 @@ export interface InvoiceSnapshotEntry {
  * Read-only invoice detail, laid out like the admin dashboard's invoice page:
  * hero header with the status chip and Print/Download actions, a summary
  * strip, then a tabbed card — overview (references & dates, the Bill from /
- * Bill to parties block, Lines + Orders accordions), items, orders, snapshots
- * and payments.
+ * Bill to parties block, Lines + Orders accordions), items, orders and
+ * snapshots.
  *
  * Every tab renders from the **one** show response this page already holds —
- * `items`, `orders` and `payments` are complete embedded collections, not
- * partial API pages.
+ * `items` and `orders` are complete embedded collections, not partial API
+ * pages. Payment state reads ONLY from the status chip: the hardened payload
+ * carries `vendor_totals` (this vendor's own money) and no `payments` trail,
+ * so the old payments tab and the browser-computed "due amount" are gone.
  *
  * **Read-only by contract.** The vendor route file has exactly two GET
  * routes — no cancel, no PDF render. The header actions drive the browser's
@@ -140,35 +137,23 @@ export class InvoiceDetailComponent {
   readonly orderShippingStatusLabels = translatedComputed(() =>
     buildOrderShippingStatusLabels(this.i18n),
   );
-  /** Labels for a payment row's own status (`payments.status.*`). */
-  readonly paymentRowLabels = translatedComputed<Record<string, string>>(() => ({
-    [PaymentPaymentStatus.PENDING]: this.i18n.instant('payments.status.pending'),
-    [PaymentPaymentStatus.AWAITING_CONFIRMATION]: this.i18n.instant(
-      'payments.status.awaitingConfirmation',
-    ),
-    [PaymentPaymentStatus.PENDING_APPROVAL]: this.i18n.instant('payments.status.pendingApproval'),
-    [PaymentPaymentStatus.PAID]: this.i18n.instant('payments.status.paid'),
-    [PaymentPaymentStatus.FAILED]: this.i18n.instant('payments.status.failed'),
-    [PaymentPaymentStatus.REFUNDED]: this.i18n.instant('payments.status.refunded'),
-    [PaymentPaymentStatus.PARTIAL_REFUND]: this.i18n.instant('payments.status.partialRefund'),
-  }));
-  /** Gateway provider display names (`payments.provider.*`). */
-  readonly providerLabels = translatedComputed<Record<string, string>>(() => ({
-    [PaymentGatewayProvider.COD]: this.i18n.instant('payments.provider.cod'),
-    [PaymentGatewayProvider.BANK_TRANSFER]: this.i18n.instant('payments.provider.bankTransfer'),
-    [PaymentGatewayProvider.PAYMOB]: this.i18n.instant('payments.provider.paymob'),
-    [PaymentGatewayProvider.SYSTEM_CREDIT]: this.i18n.instant('payments.provider.systemCredit'),
-  }));
-
   readonly statusVariant = invoiceStatusVariant;
   readonly orderStatusVariant = resolveOrderStatusVariant;
-  readonly paymentRowVariant = paymentRowStatusVariant;
 
   readonly items = computed<readonly InvoiceDetailItem[]>(() => this.record()?.items ?? []);
   readonly orders = computed<readonly InvoiceVendorOrder[]>(() => this.record()?.orders ?? []);
-  readonly payments = computed<readonly VendorPayment[]>(() => this.record()?.payments ?? []);
 
   readonly currencyCode = currencyCodeForRecord(this.record);
+
+  /**
+   * This vendor's own totals, read off `vendor_totals` (legacy flat
+   * `vendor_*` columns as fallback while the payload shapes coexist). The
+   * whole-invoice figures the old payload carried are gone — a vendor's
+   * invoice page shows only their own money.
+   */
+  readonly vendorTotals = computed<ResolvedVendorTotals | null>(() =>
+    vendorTotalsOf(this.record()),
+  );
 
   readonly title = computed(() => {
     const current = this.record();
@@ -191,11 +176,27 @@ export class InvoiceDetailComponent {
       rowLink: true,
     },
     { key: 'name', header: this.i18n.instant('invoices.details.columns.name') },
-    { key: 'quantity', header: this.i18n.instant('invoices.details.columns.quantity'), align: 'end' },
-    { key: 'unit_price', header: this.i18n.instant('invoices.details.columns.unitPrice'), align: 'end' },
-    { key: 'discount_amount', header: this.i18n.instant('invoices.details.items.discount'), align: 'end' },
+    {
+      key: 'quantity',
+      header: this.i18n.instant('invoices.details.columns.quantity'),
+      align: 'end',
+    },
+    {
+      key: 'unit_price',
+      header: this.i18n.instant('invoices.details.columns.unitPrice'),
+      align: 'end',
+    },
+    {
+      key: 'discount_amount',
+      header: this.i18n.instant('invoices.details.items.discount'),
+      align: 'end',
+    },
     { key: 'tax_amount', header: this.i18n.instant('invoices.details.items.tax'), align: 'end' },
-    { key: 'line_total', header: this.i18n.instant('invoices.details.columns.lineTotal'), align: 'end' },
+    {
+      key: 'line_total',
+      header: this.i18n.instant('invoices.details.columns.lineTotal'),
+      align: 'end',
+    },
   ]);
 
   readonly orderColumns = translatedComputed<readonly DataTableColumn<InvoiceVendorOrder>[]>(() => [
@@ -208,7 +209,11 @@ export class InvoiceDetailComponent {
     },
     { key: 'status', header: this.i18n.instant('invoices.details.orders.status') },
     { key: 'shipping_status', header: this.i18n.instant('invoices.details.orders.shippingStatus') },
-    { key: 'subtotal', header: this.i18n.instant('invoices.details.orders.subtotal'), align: 'end' },
+    {
+      key: 'subtotal',
+      header: this.i18n.instant('invoices.details.orders.subtotal'),
+      align: 'end',
+    },
     { key: 'tax_total', header: this.i18n.instant('invoices.details.orders.tax'), align: 'end' },
     {
       key: 'shipping_total',
@@ -222,24 +227,11 @@ export class InvoiceDetailComponent {
     },
   ]);
 
-  /** Embedded money trail — gateway transaction identifiers stay redacted server-side. */
-  readonly paymentColumns = translatedComputed<readonly DataTableColumn<VendorPayment>[]>(() => [
-    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
-    {
-      key: 'provider',
-      header: this.i18n.instant('payments.columns.provider'),
-      cell: (payment) => this.providerLabel(payment.provider),
-    },
-    { key: 'amount', header: this.i18n.instant('payments.columns.amount'), align: 'end' },
-    { key: 'status', header: this.i18n.instant('payments.columns.status') },
-    {
-      key: 'refunded_amount',
-      header: this.i18n.instant('payments.columns.refundedAmount'),
-      align: 'end',
-    },
-    { key: 'paid_at', header: this.i18n.instant('payments.columns.paidAt'), align: 'end' },
-  ]);
-
+  /**
+   * Payment state is carried ONLY by the invoice status chip (draft, issued,
+   * partially paid, paid, credited…) — the old embedded payments trail and the
+   * browser-computed "due" figure are gone with the hardened payload.
+   */
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
     {
@@ -258,12 +250,6 @@ export class InvoiceDetailComponent {
       id: 'snapshots',
       labelKey: 'invoices.details.tabs.snapshots',
       icon: 'ri-camera-lens-line',
-    },
-    {
-      id: 'payments',
-      labelKey: 'payments.title',
-      icon: 'ri-bank-card-line',
-      count: this.payments().length,
     },
   ]);
 
@@ -291,28 +277,10 @@ export class InvoiceDetailComponent {
     void this.router.navigate(['/invoices']);
   }
 
-  /** Provider display name for the embedded payments tab. */
-  providerLabel(provider: string | null): string {
-    return provider ? (this.providerLabels()[provider] ?? provider) : this.emptyValue();
-  }
-
   seriesLabel(current: InvoiceDetail): string {
     return current.series
       ? (this.seriesLabels()[current.series] ?? current.series)
       : this.emptyValue();
-  }
-
-  /**
-   * Amount still owed on the umbrella invoice. No `amount_paid` exists on the
-   * wire, so the available signal is binary: `paid_at` set / status `paid`
-   * means fully settled, anything else is the full invoice total outstanding
-   * — an all-vendors figure, and the label says so. The DECIMAL string is
-   * echoed verbatim — never arithmetic.
-   */
-  dueAmount(current: InvoiceDetail): string {
-    return current.paid_at || current.status === InvoiceStatus.PAID
-      ? zeroOf(current.invoice_grand_total)
-      : current.invoice_grand_total;
   }
 
   /** A raw snapshot field by key; `null` when absent or blank. */
@@ -429,7 +397,15 @@ export class InvoiceDetailComponent {
       return [];
     }
     const entries: InvoiceSnapshotEntry[] = [];
-    for (const key of ['name', 'address_line_1', 'address_line_2', 'city', 'state', 'country', 'postal_code'] as const) {
+    for (const key of [
+      'name',
+      'address_line_1',
+      'address_line_2',
+      'city',
+      'state',
+      'country',
+      'postal_code',
+    ] as const) {
       const value = buyer[key];
       if (value !== null && value !== '') {
         entries.push({ key, value });
@@ -472,10 +448,4 @@ export class InvoiceDetailComponent {
       return this.emptyValue();
     }
   }
-}
-
-/** `DECIMAL(x,2)` string → zeroed string of the same scale (`0.00`). */
-function zeroOf(value: string): string {
-  const dot = value.indexOf('.');
-  return dot === -1 ? '0' : `0.${'0'.repeat(value.length - dot - 1)}`;
 }

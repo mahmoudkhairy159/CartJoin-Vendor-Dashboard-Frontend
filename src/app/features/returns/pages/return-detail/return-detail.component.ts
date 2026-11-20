@@ -22,7 +22,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, map } from 'rxjs';
+import { EMPTY, finalize, map } from 'rxjs';
 
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
@@ -32,6 +32,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { EntityReference } from '@shared/utils/entity-destinations';
 import { ReturnItemCondition } from '@domain/enums/return-item-condition';
+import { ReturnStatus } from '@domain/enums/return-status';
 import { VendorReturnRecommendation } from '@domain/enums/vendor-return-recommendation';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -43,7 +44,11 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LaravelValidationErrors, clearApiErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
+import {
+  LaravelValidationErrors,
+  clearApiErrors,
+  mapLaravelErrorsToForm,
+} from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -130,7 +135,9 @@ export class ReturnDetailComponent {
     const returnId = this.returnId();
     const tenantId = this.workspace.activeTenantId();
     const actor = this.session.vendorAdmin();
-    return returnId && tenantId && actor?.vendor_id &&
+    return returnId &&
+      tenantId &&
+      actor?.vendor_id &&
       this.permissions.has(actor.role, RETURN_PERMISSIONS.show)
       ? { returnId, tenantId, vendorId: actor.vendor_id, actorId: actor.id }
       : null;
@@ -145,7 +152,9 @@ export class ReturnDetailComponent {
     const loaded = this.loaded();
     return loaded?.scope === this.activeScope() ? (loaded?.record ?? null) : null;
   });
-  readonly returnId = toSignal(this.route.paramMap.pipe(map((params) => numericRouteId(params.get('id')))));
+  readonly returnId = toSignal(
+    this.route.paramMap.pipe(map((params) => numericRouteId(params.get('id')))),
+  );
 
   readonly statusLabels = translatedComputed(() => returnStatusLabels(this.i18n));
   readonly conditionLabels = translatedComputed(() => returnConditionLabels(this.i18n));
@@ -212,18 +221,51 @@ export class ReturnDetailComponent {
   });
 
   readonly createdAt = computed(() =>
-    formatBackendUtcDateTime(this.orderReturn()?.created_at ?? null, this.locale, 'long', this.dash()),
+    formatBackendUtcDateTime(
+      this.orderReturn()?.created_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
   readonly approvedAt = computed(() =>
-    formatBackendUtcDateTime(this.orderReturn()?.approved_at ?? null, this.locale, 'medium', this.dash()),
+    formatBackendUtcDateTime(
+      this.orderReturn()?.approved_at ?? null,
+      this.locale,
+      'medium',
+      this.dash(),
+    ),
   );
   readonly receivedAt = computed(() =>
-    formatBackendUtcDateTime(this.orderReturn()?.received_at ?? null, this.locale, 'medium', this.dash()),
+    formatBackendUtcDateTime(
+      this.orderReturn()?.received_at ?? null,
+      this.locale,
+      'medium',
+      this.dash(),
+    ),
   );
 
-  readonly canInspect = computed(() =>
-    this.permissions.has(this.session.vendorAdmin()?.role, RETURN_PERMISSIONS.inspect),
-  );
+  /**
+   * Inspection is offered only when the backend would accept it: the
+   * permission AND a return status of PENDING or APPROVED
+   * (`ReturnService::recordVendorInspection` rejects everything else — a
+   * REFUNDED/EXPIRED/CANCELLED return renders the read-only line table
+   * instead of a form that can only end in a 422).
+   */
+  readonly canInspect = computed(() => {
+    const status = this.orderReturn()?.status;
+    return (
+      this.permissions.has(this.session.vendorAdmin()?.role, RETURN_PERMISSIONS.inspect) &&
+      (status === ReturnStatus.PENDING || status === ReturnStatus.APPROVED)
+    );
+  });
+
+  /**
+   * True while the inspect POST is in flight — the submit button spins and
+   * locks so a double click cannot open a second confirm (or second POST)
+   * while the first request is still running.
+   */
+  readonly submitting = signal(false);
 
   readonly inspectForm = this.fb.group({
     items: this.fb.array<FormGroup<InspectItemControls>>([]),
@@ -328,6 +370,11 @@ export class ReturnDetailComponent {
     if (!scope || !this.orderReturn() || !this.canInspect()) {
       return;
     }
+    // One POST at a time: the confirm dialog of a previous submit may still
+    // have its request in flight.
+    if (this.submitting()) {
+      return;
+    }
 
     this.inspectForm.markAllAsTouched();
     clearApiErrors(this.inspectForm);
@@ -337,19 +384,28 @@ export class ReturnDetailComponent {
       return;
     }
 
-    const payload = {
-      items: this.itemForms.controls.map((group): InspectReturnItemPayload => {
-        const value = group.getRawValue();
-        return {
-          return_item_id: value.return_item_id,
-          condition: value.condition === '' ? null : value.condition,
-          restock: value.restock === '' ? null : value.restock === 'true',
-          vendor_recommendation:
-            value.vendor_recommendation === '' ? null : value.vendor_recommendation,
-          inspection_notes: value.inspection_notes.trim() || null,
-        };
-      }),
-    };
+    const initialById = new Map(this.items().map((item) => [item.id, item]));
+    const changed = this.itemForms.controls
+      .map((group) => ({
+        value: group.getRawValue(),
+        initial: initialById.get(group.getRawValue().return_item_id),
+      }))
+      .filter(
+        (
+          entry,
+        ): entry is {
+          value: ReturnType<FormGroup<InspectItemControls>['getRawValue']>;
+          initial: ReturnItem;
+        } => entry.initial !== undefined && this.isLineChanged(entry.value, entry.initial),
+      )
+      .map(({ value }): InspectReturnItemPayload => this.buildLinePayload(value));
+
+    if (changed.length === 0) {
+      // Nothing actually inspected or amended — sending an empty `items`
+      // array would only stamp `inspected_at` for no reason.
+      this.inspectError.set('returns.inspect.noChanges');
+      return;
+    }
 
     this.confirm.run(
       {
@@ -358,10 +414,15 @@ export class ReturnDetailComponent {
         confirmLabel: 'returns.inspect.confirm',
         destructive: false,
       },
-      () =>
-        scope === this.activeScope()
-          ? this.api.inspect(scope.returnId, payload, formWriteOptions())
-          : EMPTY,
+      () => {
+        if (scope !== this.activeScope()) {
+          return EMPTY;
+        }
+        this.submitting.set(true);
+        return this.api
+          .inspect(scope.returnId, { items: changed }, formWriteOptions())
+          .pipe(finalize(() => this.submitting.set(false)));
+      },
       {
         success: 'returns.inspect.success',
         onSuccess: () => {
@@ -370,6 +431,49 @@ export class ReturnDetailComponent {
         onError: (error) => scope !== this.activeScope() || this.handleInspectError(error),
       },
     );
+  }
+
+  /**
+   * A line is submitted only when the vendor actually inspected or changed
+   * it — untouched lines are never sent, so the backend cannot stamp
+   * `inspected_at` (or persist a coerced `restock=false`) for a line nobody
+   * looked at.
+   */
+  private isLineChanged(
+    value: ReturnType<FormGroup<InspectItemControls>['getRawValue']>,
+    initial: ReturnItem,
+  ): boolean {
+    return (
+      (value.condition ?? '') !== (initial.condition ?? '') ||
+      (value.restock ?? '') !== this.toTriState(initial.restock) ||
+      (value.vendor_recommendation ?? '') !== (initial.vendor_recommendation ?? '') ||
+      value.inspection_notes.trim() !== (initial.inspection_notes ?? '')
+    );
+  }
+
+  /**
+   * One changed line's payload. Fields the vendor left at "Not set" are
+   * OMITTED — never sent as `null` — because the backend treats a present
+   * `restock` key as authoritative and would coerce `null` to `false`.
+   */
+  private buildLinePayload(
+    value: ReturnType<FormGroup<InspectItemControls>['getRawValue']>,
+  ): InspectReturnItemPayload {
+    const line: InspectReturnItemPayload = { return_item_id: value.return_item_id };
+    if (value.condition !== '') {
+      line.condition = value.condition;
+    }
+    if (value.restock !== '') {
+      line.restock = value.restock === 'true';
+    }
+    if (value.vendor_recommendation !== '') {
+      line.vendor_recommendation = value.vendor_recommendation;
+    }
+    const notes = value.inspection_notes.trim();
+    if (notes) {
+      line.inspection_notes = notes;
+    }
+    return line;
   }
 
   /**

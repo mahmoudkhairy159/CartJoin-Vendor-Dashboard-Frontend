@@ -32,6 +32,7 @@ import { InvoicesApiService } from '../../services/invoices-api.service';
 import {
   invoiceColumns,
   invoiceFilters,
+  invoiceRowTotal,
   invoiceStatusLabels,
   invoiceStatusVariant,
 } from '../invoice-views';
@@ -87,8 +88,12 @@ export class InvoiceListComponent implements OnInit {
   readonly columns = translatedComputed(() => invoiceColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => invoiceFilters(this.i18n));
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
+  readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
 
   readonly statusVariant = invoiceStatusVariant;
+
+  /** Bound from the cell template; AOT requires a class member. */
+  readonly invoiceRowTotal = invoiceRowTotal;
 
   ngOnInit(): void {
     this.list = new ListPageController<Invoice, InvoiceFilters>(

@@ -45,7 +45,7 @@ function policy(id = 1): ServicePolicy {
   };
 }
 describe('Vendor service response and policy safeguards', () => {
-  const page = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } };
+  const page = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15, from: null, to: null } };
   let api: {
     summary: ReturnType<typeof vi.fn>;
     cases: ReturnType<typeof vi.fn>;
@@ -78,6 +78,21 @@ describe('Vendor service response and policy safeguards', () => {
     });
     component = TestBed.runInInjectionContext(() => new OperationsComponent());
     component.selected.set(serviceCase());
+  });
+
+  it('keeps the queue page during pagination and clears it when the queue changes', () => {
+    component.loadQueue();
+    const pending = new Subject<typeof page>();
+    api.queue.mockReturnValue(pending);
+
+    component.loadQueue(2, 25);
+    expect(api.queue).toHaveBeenLastCalledWith('late-dispatch', 2, 25);
+    expect(component.queue()).toBe(page);
+    expect(component.queueLoading()).toBe(true);
+
+    component.selectQueue('payout-exceptions');
+    expect(api.queue).toHaveBeenLastCalledWith('payout-exceptions', 1, 15);
+    expect(component.queue()).toBeNull();
   });
   it('does not accept a policy simply because the page was viewed', () => {
     component.loadPolicy();

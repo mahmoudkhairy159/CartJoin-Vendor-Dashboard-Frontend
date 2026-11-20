@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
@@ -6,14 +6,14 @@ import {
   StatusChipVariant,
 } from '@shared/components/status-chip/status-chip.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { Invoice } from '../../models/invoice.model';
+import { Invoice, ResolvedVendorTotals, vendorTotalsOf } from '../../models/invoice.model';
 
 /**
  * Presentational summary strip, mirroring the admin dashboard's invoice
- * detail, with the vendor's two-scope honesty: the vendor's own share leads,
- * and the whole-umbrella total is present but explicitly all-vendors labelled.
- * All values are supplied by the existing detail view model; money is a
- * DECIMAL string formatted by the shared pipe — never parsed.
+ * detail, scoped to the vendor's own money: `vendor_totals` (legacy flat
+ * `vendor_*` columns as fallback) is the only figure here — the whole-invoice
+ * totals the old payload carried are no longer displayed. Money is a DECIMAL
+ * string formatted by the shared pipe — never parsed.
  */
 @Component({
   selector: 'app-invoice-detail-summary',
@@ -29,4 +29,8 @@ export class InvoiceDetailSummaryComponent {
   readonly emptyValue = input.required<string>();
   /** Order currency for the money pipe; `null` renders the figures bare. */
   readonly currencyCode = input<string | null>(null);
+
+  readonly vendorTotals = computed<ResolvedVendorTotals | null>(() =>
+    vendorTotalsOf(this.record()),
+  );
 }
