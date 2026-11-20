@@ -140,8 +140,13 @@ describe('Retained shopping funnel workflows', () => {
     expect(component.rangeError()).toBe(false);
     expect(api.read).toHaveBeenLastCalledWith({ from: component.maxDay, to: component.maxDay });
   });
-  it('keeps the loaded report visible while refreshing the same date range', () => {
+  it('keeps the loaded report visible and export disabled during pending or failed refreshes', () => {
     const { fixture, component, api } = setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const exportButton = () =>
+      [...host.querySelectorAll('button')].find((button) =>
+        button.textContent?.includes('shoppingFunnel.export'),
+      );
     const pending = new Subject<FunnelSnapshot>();
     api.read.mockReturnValueOnce(pending);
     component.load();
@@ -151,11 +156,23 @@ describe('Retained shopping funnel workflows', () => {
     expect(card.getAttribute('aria-busy')).toBe('true');
     expect(fixture.nativeElement.textContent).toContain('shoppingFunnel.rawTitle');
     expect(fixture.nativeElement.querySelector('app-loading-block')).toBeNull();
+    expect(exportButton()?.disabled).toBe(true);
+    component.requestExport();
+    expect(api.export).not.toHaveBeenCalled();
 
     pending.next(snapshot());
     pending.complete();
     fixture.detectChanges();
     expect(card.getAttribute('aria-busy')).toBe('false');
+    expect(exportButton()?.disabled).toBe(false);
+
+    api.read.mockReturnValueOnce(throwError(() => new Error('offline')));
+    component.load();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('shoppingFunnel.rawTitle');
+    expect(exportButton()?.disabled).toBe(true);
+    component.requestExport();
+    expect(api.export).not.toHaveBeenCalled();
   });
   it('blocks dirty or invalid/future date commands', () => {
     const { component, api } = setup();
