@@ -4,13 +4,9 @@
 .dashboard-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--appSpace4);
-}
-
-.dashboard-header h2 {
-  font-size: var(--appTextTitle);
 }
 
 .dashboard-header__controls {
@@ -28,15 +24,21 @@
   /* WCAG 2.1 AA touch target floor (CODING-STANDARDS.md: >= 44x44). */
   min-height: var(--appTouchTarget);
   padding: 0 var(--appSpace4);
-  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
-  border-radius: var(--appRadiusButton);
-  color: var(--appHeadingColor);
-  background: var(--appControlSurfaceColor);
+  border: var(--appHairlineWidth) solid var(--cj-border);
+  border-radius: var(--cj-radius-sm);
+  color: var(--cj-ink);
+  background: var(--cj-surface);
+  font-size: var(--cj-text-md);
   font-weight: 500;
   cursor: pointer;
   transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease);
+    color var(--cj-duration-fast) var(--cj-ease-out),
+    border-color var(--cj-duration-fast) var(--cj-ease-out),
+    transform var(--cj-duration-fast) var(--cj-ease-out);
+}
+
+.dashboard-header__refresh:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .dashboard-header__refresh:disabled {
@@ -44,10 +46,8 @@
   opacity: 0.6;
 }
 
-.dashboard-header__refresh:focus-visible,
 .dashboard-header__refresh:hover:not(:disabled) {
-  color: var(--heraBlueColor);
-  border-color: var(--heraBlueColor);
+  border-color: var(--cj-control);
 }
 
 /* ---- KPI row ---------------------------------------------------------

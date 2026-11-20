@@ -199,9 +199,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly categoriesTouched = signal(false);
 
   readonly isCreateMode = computed(() => this.productId() === null);
-  readonly titleKey = computed(() =>
-    this.isCreateMode() ? 'products.form.createTitle' : 'products.form.editTitle',
-  );
 
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
   readonly weightUnitOptions = translatedComputed(() => weightUnitOptions(this.i18n));

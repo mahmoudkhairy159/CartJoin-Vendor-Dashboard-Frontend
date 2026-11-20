@@ -49,8 +49,8 @@ interface Crumb {
   imports: [RouterLink, TranslatePipe],
   template: `
     <div class="breadcrumb-card mb-25 page-header">
-      <!-- The page's one h1, kept at Tagus's h5 size through the .h5 scale class. -->
-      <h1 class="h5 mb-0 page-header__title">{{ title() | translate }}</h1>
+      <!-- The page's one h1: 24px / 600 Plex Sans (DESIGN.md §3). -->
+      <h1 class="mb-0 page-header__title">{{ title() | translate }}</h1>
       @if (hasCrumbs()) {
         <nav [attr.aria-label]="'nav.breadcrumb' | translate">
           <ol class="breadcrumb mb-0 ps-0">
@@ -78,8 +78,20 @@ interface Crumb {
   styles: `
     .page-header {
       display: grid;
-      gap: var(--appSpace2);
+      gap: var(--cj-space-1);
       min-inline-size: 0;
+    }
+    .page-header__title {
+      color: var(--cj-ink);
+      font-family: var(--cj-font-sans);
+      font-size: var(--cj-text-2xl);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .breadcrumb-card .breadcrumb {
+      font-size: var(--cj-text-sm);
+      color: var(--cj-muted);
     }
     .breadcrumb-card .breadcrumb {
       display: flex;

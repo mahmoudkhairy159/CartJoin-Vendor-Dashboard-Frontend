@@ -41,11 +41,15 @@ import {
   PackingState,
   allocationProblem,
 } from './packing.model';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ScrollCueDirective } from '@shared/components/data-table/scroll-cue.directive';
 
 @Component({
   selector: 'app-packing-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollCueDirective,
+    LoadingBlockComponent,
     FormsModule,
     RouterLink,
     MatButtonModule,

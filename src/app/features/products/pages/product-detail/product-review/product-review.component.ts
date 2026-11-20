@@ -28,12 +28,16 @@ import {
   ProductReviewState,
   ReviewContent,
 } from '../../../models/product-review.model';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ScrollCueDirective } from '@shared/components/data-table/scroll-cue.directive';
 
 @Component({
   selector: 'app-product-review',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollCueDirective,
+    LoadingBlockComponent,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,

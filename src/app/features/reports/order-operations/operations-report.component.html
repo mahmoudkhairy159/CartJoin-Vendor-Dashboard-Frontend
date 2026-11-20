@@ -96,7 +96,7 @@
     <p role="alert">{{ 'orderOperations.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <p role="status">{{ 'orderOperations.loading' | translate }}</p>
+    <app-loading-block [label]="'orderOperations.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <p role="alert">{{ 'orderOperations.error' | translate }}</p>
   } @else if (snapshot(); as report) {
@@ -222,7 +222,7 @@
           @if (section.samples.length) {
             <p>{{ 'orderOperations.latencyMethod' | translate }}</p>
             <div
-              class="matrix-scroll"
+              class="matrix-scroll" appScrollCue
               tabindex="0"
               role="region"
               [attr.aria-label]="'orderOperations.latencyTitle' | translate"

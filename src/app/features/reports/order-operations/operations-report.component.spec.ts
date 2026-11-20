@@ -193,8 +193,8 @@ describe('Recorded order operations workflows', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain(
         locale === 'en'
-          ? 'Unable to read a supported order-operations snapshot. Check the selected reporting days and your access.'
-          : 'تعذرت قراءة لقطة مدعومة لعمليات الطلبات. راجع أيام التقرير المختارة وصلاحيات الوصول.',
+          ? 'Couldn’t load this report. Check the selected days and your access, then refresh.'
+          : 'تعذّر تحميل هذا التقرير. راجع الأيام المختارة وصلاحيات الوصول، ثم حدّث الصفحة.',
       );
       expect(fixture.nativeElement.textContent).not.toMatch(otherSubject);
       expect(fixture.nativeElement.textContent).not.toContain('orderOperations.error');

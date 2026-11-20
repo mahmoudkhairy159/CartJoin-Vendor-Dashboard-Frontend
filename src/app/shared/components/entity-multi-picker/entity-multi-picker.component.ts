@@ -99,7 +99,7 @@ let nextEntityMultiPickerId = 0;
 
     .entity-multi-picker__error {
       margin: 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       color: var(--dangerColor);
     }
 

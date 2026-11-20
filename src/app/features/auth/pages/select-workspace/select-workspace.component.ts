@@ -12,7 +12,7 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import { personInitials } from '@shared/utils/person-initials';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 /**
  * Shown after login when a vendor admin is approved on more than one tenant
@@ -42,6 +42,7 @@ import { personInitials } from '@shared/utils/person-initials';
     EmptyStateComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    UserInfoComponent,
   ],
   template: `
     <app-auth-card
@@ -82,19 +83,13 @@ import { personInitials } from '@shared/utils/person-initials';
                   "
                   (click)="select(workspace)"
                 >
-                  <span class="workspace-option__avatar" aria-hidden="true">
-                    @if (logoUrl(workspace); as url) {
-                      <img [src]="url" alt="" (error)="onLogoError(workspace.tenantId)" />
-                    } @else {
-                      {{ initials(workspace.name) }}
-                    }
-                  </span>
-                  <span class="workspace-option__text">
-                    <bdi class="workspace-option__name">{{ workspace.name }}</bdi>
-                    @if (workspace.code) {
-                      <bdi class="workspace-option__code" dir="ltr">{{ workspace.code }}</bdi>
-                    }
-                  </span>
+                  <app-user-info
+                    class="workspace-option__identity"
+                    shape="rounded"
+                    [name]="workspace.name"
+                    [subtitle]="workspace.code"
+                    [imageUrl]="workspace.logoUrl"
+                  />
                   <i class="ri-arrow-right-s-line workspace-option__chevron" aria-hidden="true"></i>
                 </button>
               </li>
@@ -134,9 +129,6 @@ export class SelectWorkspaceComponent {
   readonly errorMessage = signal<string | null>(null);
   readonly signingOut = signal(false);
 
-  /** Tenant ids whose `logoUrl` 404'd, so the row falls back to initials. */
-  private readonly brokenLogos = signal<ReadonlySet<number>>(new Set());
-
   constructor() {
     // Only when the boot fetch left nothing behind: an already-populated list
     // must not be refetched, or every arrival here would flash a skeleton over
@@ -146,17 +138,6 @@ export class SelectWorkspaceComponent {
     }
   }
 
-  initials(name: string): string {
-    return personInitials(name);
-  }
-
-  logoUrl(workspace: Workspace): string | null {
-    return this.brokenLogos().has(workspace.tenantId) ? null : (workspace.logoUrl ?? null);
-  }
-
-  onLogoError(tenantId: number): void {
-    this.brokenLogos.update((broken) => new Set(broken).add(tenantId));
-  }
 
   reload(): void {
     this.loading.set(true);

@@ -11,7 +11,8 @@ import { DetailHeaderComponent } from './detail-header.component';
       title="Support Agent"
       subtitle="support@example.com"
       [initials]="initials()"
-      imageUrl=""
+      [imageUrl]="imageUrl()"
+      [imageShape]="imageShape()"
       icon="ri-user-star-line"
     >
       <span detailHeaderChips data-testid="header-chip">Active</span>
@@ -21,6 +22,8 @@ import { DetailHeaderComponent } from './detail-header.component';
 })
 class DetailHeaderHostComponent {
   readonly initials = signal<string | null>('SA');
+  readonly imageUrl = signal<string | null>(null);
+  readonly imageShape = signal<'circle' | 'rounded'>('circle');
 }
 
 describe('DetailHeaderComponent', () => {
@@ -47,6 +50,27 @@ describe('DetailHeaderComponent', () => {
     fixture.detectChanges();
 
     expect(query('.app-detail-header__avatar--icon .ri-user-star-line')).not.toBeNull();
+  });
+
+  it('renders the media before the headline and rounds product imagery', () => {
+    fixture.componentInstance.imageUrl.set('https://cdn.example/p.png');
+    fixture.componentInstance.imageShape.set('rounded');
+    fixture.detectChanges();
+
+    const person = query('.app-detail-header__person')!;
+    expect(person.firstElementChild?.classList).toContain('app-detail-header__avatar');
+    expect(query('.app-detail-header__avatar--rounded img')?.getAttribute('alt')).toBe('');
+  });
+
+  it('falls back to initials when the image fails to load', () => {
+    fixture.componentInstance.imageUrl.set('https://cdn.example/broken.png');
+    fixture.detectChanges();
+
+    query('.app-detail-header__avatar img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(query('.app-detail-header__avatar img')).toBeNull();
+    expect(query('.app-detail-header__avatar')?.textContent?.trim()).toBe('SA');
   });
 
   function query(selector: string): HTMLElement | null {

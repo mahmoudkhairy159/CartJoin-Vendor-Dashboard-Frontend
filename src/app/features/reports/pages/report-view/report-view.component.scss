@@ -35,7 +35,7 @@ mat-card-header {
   margin: 0;
 
   dd {
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
     font-variant-numeric: tabular-nums;
   }
 }

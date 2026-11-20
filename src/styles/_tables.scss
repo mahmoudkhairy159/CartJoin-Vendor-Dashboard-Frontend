@@ -32,16 +32,24 @@
 
 @media only screen and (max-width: 767px) {
   .tagus-table-cards {
+    /* Rows of a card that is already a card: hairline-separated records,
+       not a second level of shadowed cards nested inside the first. */
     .tagus-table-card {
-      background-color: var(--appSurfaceColor);
-      border-radius: var(--appRadiusCard);
-      box-shadow: var(--appCardShadow);
-      padding: 15px;
-      margin-bottom: 15px;
+      background-color: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      padding: var(--cj-space-4) 0;
+      margin-bottom: 0;
+      border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
       text-align: start;
 
+      &:first-child {
+        padding-block-start: 0;
+      }
+
       &:last-child {
-        margin-bottom: 0;
+        border-block-end: 0;
+        padding-block-end: 0;
       }
 
       // Each field is a `div > span.label + span.value` pair in the markup
@@ -61,7 +69,7 @@
 
       .tagus-table-card-label {
         flex: 0 0 auto;
-        font-size: 13px;
+        font-size: var(--cj-text-sm);
         color: var(--paragraphColor);
       }
       .tagus-table-card-value {
@@ -80,45 +88,95 @@ body.dark-theme {
 }
 
 /*
- * products-customers identity cell, lifted out of Tagus's nested table
- * selectors so list/detail screens can share the same chrome.
+ * Shared media cell — image/avatar + name (+ subtitle). Rendered by
+ * `app-user-info`; hand-rolled rows may reuse the same classes.
+ *
+ * The media slot is first in the DOM, so a flex row puts it at the
+ * inline-start in both directions; it is always rendered at a fixed size so
+ * rows without an image keep their names on the same start edge. Size it
+ * per surface with `--app-media-cell-size` (default 40px) on any ancestor.
  */
-.user-info {
-  gap: 12px;
-  padding-inline-end: 15px;
+.app-media-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace3);
   min-width: 0;
-  color: var(--blackColor);
-  font: {
-    size: 16px;
-    weight: 500;
-    family: var(--headingFontFamily);
-  }
+  max-width: 100%;
+  text-align: start;
+}
 
-  img,
-  .user-info__initials {
-    width: 47px;
-    height: 47px;
-    flex: 0 0 auto;
-    border-radius: 50%;
+/* Defensive: a stray `dir="auto"` ancestor must never flip a media row to LTR
+   because the name happens to be Latin. */
+html[dir='rtl'] .app-media-cell,
+html[dir='rtl'] .user-info {
+  direction: rtl;
+}
+
+.app-media-cell__media {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: var(--app-media-cell-size, 40px);
+  block-size: var(--app-media-cell-size, 40px);
+  overflow: hidden;
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--cj-radius-full);
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-weight: 500;
+  line-height: 1;
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
   }
 
-  .user-info__initials {
-    display: grid;
-    place-items: center;
-    color: var(--whiteColor);
-    background: var(--appAccentFillColor);
-    font-weight: 500;
+  i {
+    font-size: var(--appIconSize);
+    line-height: 1;
   }
+}
 
-  .title h5 {
-    font-size: 16px;
-  }
+.app-media-cell--rounded .app-media-cell__media {
+  border-radius: var(--appRadiusControl);
+}
 
-  .title span {
-    font-size: 14px;
-    font-family: var(--fontFamily);
-  }
+/* Block spans inherit the page direction, so `start` is the same edge on every
+   row; the `<bdi>` inside isolates mixed-script names without re-aligning. */
+.app-media-cell__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.app-media-cell__name,
+.app-media-cell__subtitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.app-media-cell__name {
+  -webkit-line-clamp: 2;
+  color: var(--appHeadingColor);
+  font-family: var(--fontFamily);
+  font-size: var(--appTextBody);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.app-media-cell__subtitle {
+  -webkit-line-clamp: 1;
+  color: var(--appMutedTextColor);
+  font-family: var(--fontFamily);
+  font-size: var(--appTextSmall);
+  line-height: 1.4;
 }
 
 /*
@@ -144,8 +202,8 @@ body.dark-theme {
   align-items: center;
   justify-content: center;
   color: var(--blackColor);
-  font-size: 18px !important;
-  border-radius: 8px !important;
+  font-size: var(--cj-text-lg) !important;
+  border-radius: var(--cj-radius-sm) !important;
   border: 1px solid transparent !important;
   background-color: var(--appMutedFillColor) !important;
 
@@ -179,116 +237,87 @@ body.dark-theme {
 
 .tagus-card-header-actions {
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--cj-space-2);
 }
 
 /*
- * Shared toolbar action buttons (`app-action-button`). Primary = Create
- * (Tagus `.default-btn.tagus.small`); secondary = Export / Import gray pills.
- * Angular Material M3 paints from `--mat-button-filled-*` (not only the
- * legacy `--mdc-filled-button-*` tokens Tagus mapped), so both are set.
+ * Shared toolbar action buttons (`app-action-button`), Noir & Ivory:
+ * primary = gold fill, secondary = hairline on surface, danger = soft clay.
+ * 40px controls, radius sm; the 44px touch floor comes from the hit area
+ * (block padding) on coarse pointers only. Press scale lives in `_motion.scss`
+ * (`app-pressable`); the focus ring is the global one.
  */
 .action-button.mat-mdc-unelevated-button {
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--cj-space-2);
+  min-block-size: var(--cj-size-control) !important;
+  block-size: var(--cj-size-control) !important;
+  padding-inline: var(--cj-space-4) !important;
+  border-radius: var(--cj-radius-sm) !important;
+  border: 1px solid transparent;
+  font-size: var(--cj-text-md);
+  font-weight: 500 !important;
+  transition:
+    background-color var(--cj-duration-fast) var(--cj-ease-out),
+    border-color var(--cj-duration-fast) var(--cj-ease-out),
+    color var(--cj-duration-fast) var(--cj-ease-out),
+    transform var(--cj-duration-fast) var(--cj-ease-out);
+
+  i {
+    position: static;
+    transform: none;
+    margin: 0;
+    margin-inline-end: var(--cj-space-2);
+    font-size: var(--appIconSmall);
+    line-height: 1;
+  }
+
+  @media (pointer: coarse) {
+    min-block-size: var(--cj-size-touch) !important;
+    block-size: var(--cj-size-touch) !important;
+  }
+
   &.action-button--secondary,
   &.gray.small {
-    --mdc-filled-button-container-color: var(--appMutedFillColor);
-    --mdc-filled-button-label-text-color: var(--appHeadingColor);
-    --mat-button-filled-container-color: var(--appMutedFillColor);
-    --mat-button-filled-label-text-color: var(--appHeadingColor);
-    min-block-size: var(--appTouchTarget) !important;
-    block-size: var(--appTouchTarget) !important;
-    padding-inline: var(--appSpace4) !important;
-    border-radius: var(--appRadiusButton) !important;
-    font-weight: 500 !important;
-    border: 1px solid var(--appControlBorderColor);
-
-    i {
-      font-size: var(--appIconSmall);
-      line-height: 1;
-      margin-inline-end: var(--appSpace2);
-      vertical-align: -2px;
-    }
+    --mat-button-filled-container-color: var(--cj-surface);
+    --mat-button-filled-label-text-color: var(--cj-ink);
+    border-color: var(--cj-border);
 
     &:hover:not(:disabled) {
-      --mdc-filled-button-label-text-color: var(--heraBlueColor);
-      --mat-button-filled-label-text-color: var(--heraBlueColor);
-      border-color: var(--heraBlueColor);
+      border-color: var(--cj-control);
     }
   }
 
   &.action-button--primary,
   &.default-btn.tagus.small {
-    --mdc-filled-button-container-color: var(--appAccentFillColor);
-    --mdc-filled-button-label-text-color: var(--whiteColor);
-    --mat-button-filled-container-color: var(--appAccentFillColor);
-    --mat-button-filled-label-text-color: var(--whiteColor);
-    display: inline-flex !important;
-    align-items: center;
-    min-block-size: var(--appTouchTarget) !important;
-    block-size: var(--appTouchTarget) !important;
-    padding-inline: var(--appSpace4) !important;
-    border-radius: var(--appRadiusButton) !important;
-    font-weight: 500 !important;
-
-    i {
-      position: static;
-      transform: none;
-      margin-top: 0;
-      margin-inline-end: var(--appSpace2);
-      font-size: var(--appIconSmall);
-      line-height: 1;
-      vertical-align: -2px;
-    }
+    --mat-button-filled-container-color: var(--cj-accent);
+    --mat-button-filled-label-text-color: var(--cj-on-accent);
 
     &:hover:not(:disabled) {
-      --mdc-filled-button-container-color: var(--aareRiverColor);
-      --mat-button-filled-container-color: var(--aareRiverColor);
+      --mat-button-filled-container-color: var(--cj-accent-hover);
     }
   }
 
   &.action-button--danger {
-    --mdc-filled-button-container-color: transparent;
-    --mdc-filled-button-label-text-color: var(--appNegativeColor);
-    --mat-button-filled-container-color: transparent;
-    --mat-button-filled-label-text-color: var(--appNegativeColor);
-    display: inline-flex !important;
-    align-items: center;
-    min-block-size: var(--appTouchTarget) !important;
-    block-size: var(--appTouchTarget) !important;
-    padding-inline: var(--appSpace4) !important;
-    border-radius: var(--appRadiusButton) !important;
-    font-weight: 500 !important;
-    border: 1px solid var(--appNegativeColor);
-    background-color: transparent !important;
-
-    i {
-      position: static;
-      transform: none;
-      margin-top: 0;
-      margin-inline-end: var(--appSpace2);
-      font-size: var(--appIconSmall);
-      line-height: 1;
-      vertical-align: -2px;
-      color: var(--appNegativeColor);
-    }
+    --mat-button-filled-container-color: var(--cj-danger-soft);
+    --mat-button-filled-label-text-color: var(--cj-danger);
 
     &:hover:not(:disabled) {
-      --mdc-filled-button-container-color: var(--appNegativeSoftColor);
-      --mat-button-filled-container-color: var(--appNegativeSoftColor);
-      background-color: var(--appNegativeSoftColor) !important;
+      border-color: var(--cj-danger);
     }
   }
 }
 
 .app-loading-block {
-  padding: 25px;
+  padding: var(--cj-space-6);
 }
 
 .app-inline-state {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 25px;
+  padding: 24px;
 
   /* Tagus blank-page / not-found composition: the glyph sits in a soft
      tinted well so the placeholder has a focal point without an
@@ -298,7 +327,7 @@ body.dark-theme {
     place-items: center;
     width: 64px;
     height: 64px;
-    border-radius: 50%;
+    border-radius: var(--cj-radius-full);
     background-color: var(--appNeutralSoftColor);
     color: var(--heraBlueColor);
     font-size: 1.75rem;
@@ -323,7 +352,7 @@ body.dark-theme {
 /*
  * Shared detail-screen vocabulary, composed from Tagus profile identity,
  * personal-info, stats and ui-kit tabs. Logical properties keep the same
- * rules valid in LTR and `.rtl-enabled` mode.
+ * rules valid in LTR and RTL.
  */
 .app-detail-page.is-refreshing {
   .app-detail-header,
@@ -359,10 +388,10 @@ body.dark-theme {
     width: 64px;
     height: 64px;
     overflow: hidden;
-    border-radius: 50%;
+    border-radius: var(--cj-radius-full);
     background-color: var(--appAccentFillColor);
-    color: var(--whiteColor);
-    font-size: 22px;
+    color: var(--cj-on-accent);
+    font-size: var(--cj-text-xl);
     font-weight: 500;
     line-height: 1;
     text-transform: none;
@@ -371,6 +400,15 @@ body.dark-theme {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    /* Product/store imagery: rounded square on a neutral tile with a hairline,
+       so transparent PNGs read as intentional rather than floating on amber. */
+    &.app-detail-header__avatar--rounded {
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusCard);
+      background-color: var(--appMutedSurfaceColor);
+      color: var(--appMutedTextColor);
     }
 
     &.app-detail-header__avatar--icon {
@@ -400,8 +438,8 @@ body.dark-theme {
   }
 
   .app-detail-header__subtitle {
-    margin-block: 5px 10px;
-    font-size: 13.5px;
+    margin-block: 4px 8px;
+    font-size: var(--cj-text-md);
     overflow-wrap: anywhere;
   }
 
@@ -422,17 +460,17 @@ body.dark-theme {
 .app-detail-header__meta-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   padding: 4px 11px;
   border-radius: var(--appRadiusBadge);
   background-color: var(--appMutedFillColor);
   color: var(--appTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
   line-height: 20px;
 
   i {
-    font-size: 15px;
+    font-size: var(--cj-text-md);
     line-height: 1;
   }
 }
@@ -440,14 +478,14 @@ body.dark-theme {
 .app-detail-header__status {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 38px;
   padding-inline-end: 14px;
   border-inline-end: 1px solid var(--appBorderColor);
 
   .app-detail-header__status-label {
     color: var(--appTextColor);
-    font-size: 13.5px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -461,7 +499,7 @@ body.dark-theme {
 
   .app-detail-tabs__icon {
     margin-inline-end: 8px;
-    font-size: 16px;
+    font-size: var(--cj-text-base);
     line-height: 1;
   }
 
@@ -471,14 +509,14 @@ body.dark-theme {
     border-radius: var(--appRadiusPill);
     background-color: var(--appNeutralSoftColor);
     color: var(--heraBlueColor);
-    font-size: 12px;
+    font-size: var(--cj-text-xs);
     font-weight: 500;
     line-height: 18px;
   }
 }
 
 .app-detail-tabs__panel {
-  padding-block-start: 25px;
+  padding-block-start: 24px;
 }
 
 /* pages/profile/stats — shared by detail pages with record metrics. */
@@ -489,7 +527,7 @@ body.dark-theme {
 
     h3 {
       margin-block: 6px 0;
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       font-family: var(--fontFamily) !important;
       overflow-wrap: anywhere;
     }
@@ -505,7 +543,7 @@ body.dark-theme {
     border-radius: var(--appRadiusCard);
     background: var(--appNeutralSoftColor);
     color: var(--heraBlueColor);
-    font-size: 35px;
+    font-size: var(--cj-text-3xl);
 
     i {
       line-height: 1;
@@ -533,7 +571,7 @@ body.dark-theme {
 
 .app-detail-stat-note {
   margin-block-start: 2px;
-  font-size: 12.5px;
+  font-size: var(--cj-text-sm);
 }
 
 /*
@@ -554,7 +592,7 @@ body.dark-theme {
     column-gap: var(--appSpace4);
     padding-block: var(--appSpace3);
     border-block-end: 1px solid var(--appHairlineColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
 
     &:first-child {
       padding-block-start: 0;
@@ -623,11 +661,9 @@ body.dark-theme {
 
   .action-button.mat-mdc-unelevated-button.action-button--secondary,
   .action-button.mat-mdc-unelevated-button.gray.small {
-    --mdc-filled-button-label-text-color: var(--appTextColor);
     --mat-button-filled-label-text-color: var(--appTextColor);
 
     &:hover:not(:disabled) {
-      --mdc-filled-button-label-text-color: var(--heraBlueColor);
       --mat-button-filled-label-text-color: var(--heraBlueColor);
     }
   }
@@ -669,7 +705,7 @@ body.dark-theme {
     .app-detail-header__avatar {
       width: 54px;
       height: 54px;
-      font-size: 19px;
+      font-size: var(--cj-text-lg);
 
       &.app-detail-header__avatar--icon {
         width: var(--appIconSize);
@@ -678,7 +714,7 @@ body.dark-theme {
     }
 
     .app-detail-header__headline h4 {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
     }
   }
 
@@ -690,15 +726,15 @@ body.dark-theme {
     .icon {
       width: 50px;
       height: 50px;
-      border-radius: 5px;
-      font-size: 25px;
+      border-radius: var(--cj-radius-sm);
+      font-size: var(--cj-text-2xl);
     }
 
     .title {
-      margin-inline-start: 15px;
+      margin-inline-start: 16px;
 
       h3 {
-        font-size: 17px;
+        font-size: var(--cj-text-base);
       }
     }
   }
@@ -709,7 +745,7 @@ body.dark-theme {
 .seo-meta__lookup {
   display: flex;
   align-items: flex-end;
-  gap: 15px;
+  gap: 16px;
   flex-wrap: wrap;
 
   .seo-meta__lookup-field {
@@ -771,10 +807,13 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
     font-variant-numeric: tabular-nums;
   }
   .mat-mdc-header-cell {
+    font-size: var(--cj-text-xs) !important;
     font-weight: 500 !important;
-    color: var(--appMutedTextColor) !important;
-    background: var(--appRaisedSurfaceColor);
+    color: var(--cj-muted) !important;
+    background: var(--cj-sunken);
+    border-block-end: 1px solid var(--cj-hairline) !important;
     border-inline: none !important;
+    white-space: nowrap;
 
     &::before,
     &::after {
@@ -783,6 +822,15 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
   }
   .mat-mdc-row {
     height: var(--appTableRowHeight);
+    transition: background-color var(--cj-duration-fast) var(--cj-ease-out);
+
+    &:hover {
+      background: var(--appHoverSurfaceColor);
+    }
+  }
+  .mat-mdc-cell {
+    color: var(--cj-text);
+    border-block-end-color: var(--cj-hairline) !important;
   }
   .mat-mdc-header-row {
     height: var(--appTouchTarget);
@@ -805,5 +853,44 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
       order: -1;
       margin-inline: 0 var(--appSpace1);
     }
+  }
+}
+
+/*
+ * Horizontal-scroll cue for any `appScrollCue` container (the data-table
+ * chrome, report and packing tables): while content hides past an inline
+ * edge, that edge fades out. ScrollCueDirective sets the classes from the
+ * live scroll position. A mask rather than a shadow, so it reads over sunken
+ * headers and row surfaces alike, in both themes; the gradient only needs an
+ * opaque stop, so it borrows `--cj-ink`.
+ */
+.app-scroll-cue {
+  --scroll-cue-size: var(--cj-space-10);
+  --scroll-cue-start: 0px;
+  --scroll-cue-end: 0px;
+  --scroll-cue-direction: to right;
+  overscroll-behavior-x: contain;
+
+  [dir='rtl'] & {
+    --scroll-cue-direction: to left;
+  }
+
+  &.app-scroll-cue--start {
+    --scroll-cue-start: var(--scroll-cue-size);
+  }
+
+  &.app-scroll-cue--end {
+    --scroll-cue-end: var(--scroll-cue-size);
+  }
+
+  &.app-scroll-cue--start,
+  &.app-scroll-cue--end {
+    mask-image: linear-gradient(
+      var(--scroll-cue-direction),
+      transparent 0,
+      var(--cj-ink) var(--scroll-cue-start),
+      var(--cj-ink) calc(100% - var(--scroll-cue-end)),
+      transparent 100%
+    );
   }
 }

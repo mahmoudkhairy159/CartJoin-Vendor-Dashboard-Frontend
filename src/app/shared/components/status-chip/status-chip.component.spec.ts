@@ -22,33 +22,25 @@ describe('StatusChipComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  // Enums with more states than the eight-ink palette (ReturnStatus has
-  // nine) overflow into the neutral grey rather than distinct inks — and
-  // they used to throw at module load, so this pins the graceful fallback.
-  it('assigns a distinct palette ink per value, falling back to grey past eight', () => {
+  it('maps every registered enum value onto one of the five semantic tones', () => {
     for (const [name, definition] of Object.entries(ENUM_DEFINITIONS)) {
       const colors = Object.values(ENUM_COLORS[name as keyof typeof ENUM_COLORS]);
-      expect(colors, name).toHaveLength(Object.keys(definition).length);
-      const paletteInks = colors.filter((color) => ENUM_PALETTE.includes(color));
-      expect(new Set(paletteInks).size, name).toBe(paletteInks.length);
-      for (const color of colors) {
-        expect(ENUM_PALETTE.includes(color) || color === 'grey', `${name}: ${color}`).toBe(true);
-      }
+      expect(colors).toHaveLength(new Set(Object.values(definition).map(String)).size);
+      expect(colors.every((color) => ENUM_PALETTE.includes(color)), name).toBe(true);
     }
-    // The nine-state return enum is the real-world overflow case.
-    expect(Object.keys(ENUM_DEFINITIONS.ReturnStatus)).toHaveLength(9);
-    expect(
-      Object.values(ENUM_COLORS.ReturnStatus).filter((color) => color === 'grey').length,
-    ).toBeGreaterThan(0);
   });
 
-  it('preserves primary semantic meanings and keeps product types distinct', () => {
-    expect(enumColor('ProductStatus', 2)).toBe('green');
-    expect(enumColor('ProductStatus', 1)).toBe('grey');
-    expect(enumColor('OrderStatus', 'pending')).toBe('amber');
-    expect(enumColor('OrderStatus', 'cancelled')).toBe('rose');
-    expect(enumColor('Boolean', 0)).toBe('grey');
-    expect(enumColor('ProductType', 1)).not.toBe(enumColor('ProductType', 2));
+  it('keeps one meaning per tone and renders unmapped values neutral', () => {
+    expect(enumColor('ProductStatus', 2)).toBe('success');
+    expect(enumColor('ProductStatus', 1)).toBe('neutral');
+    expect(enumColor('ProductStatus', 3)).toBe('neutral');
+    expect(enumColor('ProductStatus', 5)).toBe('warning');
+    expect(enumColor('OrderStatus', 'pending')).toBe('warning');
+    expect(enumColor('OrderStatus', 'shipped')).toBe('info');
+    expect(enumColor('OrderStatus', 'delivered')).toBe('success');
+    expect(enumColor('OrderStatus', 'cancelled')).toBe('danger');
+    expect(enumColor('Boolean', 0)).toBe('neutral');
+    expect(enumColor('InviteStatus', 'expired')).toBe('neutral');
     expect(enumColor('TenantVendorStatus', 'approved')).toBe(enumColor('TenantVendorStatus', 2));
   });
 
@@ -63,7 +55,7 @@ describe('StatusChipComponent', () => {
     fixture.componentRef.setInput('labelMap', { 2: '\u0646\u0634\u0637' });
     fixture.detectChanges();
     expect(host.style.getPropertyValue('--chip-ink')).toBe(ink);
-    expect(host.classList).toContain('app-status-chip--green');
+    expect(host.classList).toContain('app-status-chip--success');
     expect(host.textContent).toContain('\u0646\u0634\u0637');
   });
 
@@ -87,7 +79,7 @@ describe('StatusChipComponent', () => {
       const host = render({ value: 'stage', variant });
 
       expect(host.classList).toContain(`app-status-chip--${variant}`);
-      // They are their own hues, not aliases of the boolean pair.
+      // The modifier class is kept; the ink collapses onto the semantic tones.
       expect(host.querySelector('.app-status-chip__badge')!.classList).not.toContain('delivered');
       expect(host.querySelector('.app-status-chip__badge')!.classList).not.toContain('outOfStock');
     },
@@ -110,6 +102,9 @@ describe('StatusChipComponent', () => {
 
     fixture = TestBed.createComponent(StatusChipComponent);
     expect(render({ value: 7 }).textContent).toContain('7');
+
+    fixture = TestBed.createComponent(StatusChipComponent);
+    expect(render({ value: 'awaiting_pickup' }).textContent).toContain('Awaiting pickup');
   });
 
   it('marks the optional leading icon decorative', () => {

@@ -7,7 +7,7 @@
   margin: 0 0 12px;
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily);
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -52,64 +52,24 @@
   opacity: 0.6;
 }
 
-/* The slot is reserved whether or not a logo exists, so a logo-less row lines
-   up with its neighbours instead of sliding its name left. */
-.workspace-option__avatar {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  border-radius: var(--appRadiusControl);
-  background-color: var(--appMutedSurfaceColor);
-  color: var(--appMutedTextColor);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-}
-
-.workspace-option__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* `min-width: 0` is what actually lets the ellipsis happen inside a flex row:
-   without it a long tenant name keeps its intrinsic width and overflows the
-   320px card. */
-.workspace-option__text {
-  display: grid;
-  gap: 2px;
+/* Shared media cell (`app-user-info`, styles/_tables.scss): the logo slot is
+   always reserved, so a logo-less row keeps its name on the same start edge.
+   `min-width: 0` lets long tenant names truncate inside the 320px card. */
+.workspace-option__identity {
+  --app-media-cell-size: 40px;
+  flex: 1 1 auto;
   min-width: 0;
-}
-
-.workspace-option__name {
-  overflow: hidden;
-  color: var(--appHeadingColor);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.workspace-option__code {
-  overflow: hidden;
-  color: var(--appMutedTextColor);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .workspace-option__chevron {
   flex-shrink: 0;
   margin-inline-start: auto;
   color: var(--appMutedColor);
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
 }
 
-:host-context(body.rtl-enabled) .workspace-option__chevron {
-  transform: scaleX(-1);
-}
+/* No RTL transform here: styles/_rtl.scss already swaps this glyph under
+   [dir='rtl']; a scaleX(-1) on top flipped it back to pointing right. */
 
 /* Sign-out is the quiet escape from this screen, not a second primary action:
    a text button, centred under the list, visually below the rows in weight. */
@@ -125,10 +85,8 @@
     padding: 10px;
   }
 
-  .workspace-option__avatar {
-    width: 34px;
-    height: 34px;
-    font-size: 13px;
+  .workspace-option__identity {
+    --app-media-cell-size: 34px;
   }
 }
 

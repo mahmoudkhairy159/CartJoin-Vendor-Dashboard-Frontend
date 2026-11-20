@@ -95,7 +95,7 @@
     <p role="alert">{{ 'cohortReports.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <p role="status">{{ 'cohortReports.loading' | translate }}</p>
+    <app-loading-block [label]="'cohortReports.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <p role="alert">{{ 'cohortReports.error' | translate }}</p>
   } @else if (snapshot(); as report) {
@@ -177,7 +177,7 @@
         <p>{{ 'cohortReports.knownHistory' | translate }}</p>
         <p class="hint">{{ 'cohortReports.maturityHint' | translate }}</p>
         <div
-          class="matrix-scroll"
+          class="matrix-scroll" appScrollCue
           tabindex="0"
           role="region"
           [attr.aria-label]="'cohortReports.matrixTitle' | translate"

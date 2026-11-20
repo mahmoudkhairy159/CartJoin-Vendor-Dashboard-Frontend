@@ -416,6 +416,12 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     /* Participate in the parent list toolbar flex so chips can sit on a
        full-width row under Filters/Search + Export/Create (see _list-toolbar.scss). */
     :host {
+      /* One motion recipe for every control in the bar. */
+      --filter-bar-transition:
+        color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        transform var(--app-motion-duration) var(--app-motion-ease);
       display: contents;
     }
 
@@ -453,19 +459,15 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       line-height: 1;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__pill i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 
@@ -485,18 +487,14 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border-radius: var(--appRadiusBadge);
       background-color: var(--heraBlueColor);
       color: var(--whiteColor);
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
     }
 
     .filter-bar__chevron {
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       margin-inline-end: -4px;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__pill.is-open .filter-bar__chevron {
@@ -542,22 +540,14 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appHeadingColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       outline: 0;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__search-input::placeholder {
       color: var(--appMutedTextColor);
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__search-input:focus-visible {
@@ -576,14 +566,10 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border: 0;
       background-color: transparent;
       color: var(--appMutedTextColor);
-      font-size: 17px;
+      font-size: var(--cj-text-lg);
       line-height: 1;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__search-icon:hover {
@@ -602,14 +588,10 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       height: 18px;
       border-radius: 50%;
       color: var(--appMutedTextColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       line-height: 1;
       cursor: help;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__search-hint-icon:hover {
@@ -640,14 +622,10 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border-radius: var(--appRadiusControl);
       background-color: var(--appControlSurfaceColor);
       color: var(--appTextColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       line-height: 1.2;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__chip span {
@@ -693,13 +671,13 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       align-items: center;
       column-gap: 8px;
       color: var(--appHeadingColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       line-height: 1;
     }
 
     .filter-bar__header-title i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       color: var(--heraBlueColor);
     }
 
@@ -713,7 +691,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border-radius: var(--appRadiusBadge);
       background-color: var(--heraBlueColor);
       color: var(--whiteColor);
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
     }
 
@@ -739,7 +717,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__label {
       margin: 0;
       color: var(--appHeadingColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       font-weight: 500;
       line-height: 1.2;
     }
@@ -774,18 +752,14 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--filter-bar-transition);
     }
 
     .filter-bar__clear i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 

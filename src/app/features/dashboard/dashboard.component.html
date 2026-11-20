@@ -7,15 +7,11 @@
     orders      — the eight most recent, and the five best-selling products
     low stock   — the named rows behind the low-stock counter
 
-  The page's `<h1>` is the shared `app-page-header`'s; this `<h2>` never
-  repeats it.
+  The page's only title is the shared `app-page-header`'s `<h1>`; the header
+  row here carries the freshness line and the period controls, no heading.
 -->
 <header class="dashboard-header mb-25">
   <div class="dashboard-header__copy">
-    <h2 class="mb-0" id="dashboard-title">
-      {{ 'dashboard.header.welcome' | translate }}
-    </h2>
-
     <!-- Cached figures: say when they were computed rather than implying "live". -->
     @if (generatedAt(); as timestamp) {
       <p class="gray-color mb-0" data-testid="dashboard-generated">
@@ -365,7 +361,9 @@
               @for (product of topProducts(); track $index) {
                 <li class="dashboard-ranking__row">
                   <div class="dashboard-ranking__head">
-                    <span class="dashboard-ranking__name">{{ productLabel(product) }}</span>
+                    <span class="dashboard-ranking__name" dir="auto" [attr.title]="productLabel(product)">{{
+                      productLabel(product)
+                    }}</span>
                     <bdi dir="ltr" class="dashboard-ranking__value app-money">
                       {{ money(product.revenue) }}
                     </bdi>
@@ -383,7 +381,7 @@
                     ></span>
                   </div>
                   <span class="dashboard-ranking__meta gray-color">
-                    {{ 'dashboard.topProducts.sold' | translate: { count: product.quantity ?? 0 } }}
+                    {{ 'dashboard.topProducts.sold' | translate: { count: counter(product.quantity ?? 0) } }}
                     @if (product.sku) {
                       · <bdi dir="ltr">{{ product.sku }}</bdi>
                     }
@@ -434,7 +432,9 @@
                   <div class="dashboard-stock__identity">
                     <span class="dashboard-stock__name">{{ stockLabel(item) }}</span>
                     @if (item.sku) {
-                      <bdi dir="ltr" class="dashboard-stock__sku gray-color">{{ item.sku }}</bdi>
+                      <!-- Block span keeps the page direction (start-aligned under
+                           the name in RTL); only the SKU text is isolated LTR. -->
+                      <span class="dashboard-stock__sku gray-color"><bdi dir="ltr">{{ item.sku }}</bdi></span>
                     }
                   </div>
                   <div class="dashboard-stock__figures">

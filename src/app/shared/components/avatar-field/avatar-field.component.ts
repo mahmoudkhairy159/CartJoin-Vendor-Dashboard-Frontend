@@ -231,7 +231,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .app-field-error {
       margin: 0;
       color: var(--dangerColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     :host-context(body.dark-theme) {

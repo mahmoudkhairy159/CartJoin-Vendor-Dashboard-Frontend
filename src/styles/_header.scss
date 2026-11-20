@@ -1,3 +1,5 @@
+@use 'cartjoin-tokens' as cj;
+
 /* A bounded search region and non-overlapping action boxes at every width. */
 .header-area {
   --header-sidebar-offset: 284px;
@@ -10,26 +12,11 @@
   padding: var(--appSpace4) var(--appSpace5);
   color: var(--appHeadingColor);
   border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
-  &.rtl-enabled {
-    direction: rtl;
-  }
-  &.active,
-  &.hide-sidebar {
+  &.active {
     --header-sidebar-offset: 84px;
   }
-  &.right-sidebar {
-    inset-inline-start: var(--header-edge);
-    inset-inline-end: var(--header-sidebar-offset);
-  }
-  &.hide-sidebar .burger-menu {
-    display: none;
-  }
-  &.dark-header,
   &.component-dark-theme {
     background: var(--appSurfaceColor) !important;
-  }
-  &.card-border-radius {
-    border-radius: 0 !important;
   }
 
   .header-toolbar,
@@ -45,7 +32,7 @@
     flex: 1 1 0;
   }
   .header-right-side {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -61,15 +48,13 @@
     }
   }
   app-language-switcher,
-  app-notification-bell,
-  app-customizer-trigger {
+  app-notification-bell {
     display: flex;
     flex: none;
   }
   .burger-menu,
   .menu-btn,
   .header-right-side .btn {
-    --mdc-icon-button-state-layer-size: var(--appTouchTarget);
     --mat-icon-button-touch-target-size: var(--appTouchTarget);
     display: inline-flex;
     align-items: center;
@@ -112,7 +97,7 @@
   }
   app-nav-search {
     flex: 1 1 var(--appHeaderSearchWidth);
-    min-inline-size: 120px;
+    min-inline-size: 160px;
     max-inline-size: var(--appHeaderSearchWidth);
   }
   .search-box {
@@ -178,7 +163,9 @@
     color: var(--appHeadingColor) !important;
     border-radius: var(--appRadiusControl);
     font-weight: 400;
-    min-inline-size: 0;
+    /* Shrinks before anything else collapses; never below 140px. */
+    flex: 0 1 var(--appHeaderStoreWidth);
+    min-inline-size: 140px;
     inline-size: var(--appHeaderStoreWidth);
     max-inline-size: var(--appHeaderStoreWidth);
     block-size: var(--appTouchTarget);
@@ -220,11 +207,12 @@
       display: grid;
       place-items: center;
       flex: none;
-      inline-size: var(--appNavRowHeight);
-      block-size: var(--appNavRowHeight);
+      inline-size: var(--cj-avatar-md);
+      block-size: var(--cj-avatar-md);
       overflow: hidden;
-      background: var(--appRaisedSurfaceColor);
-      color: var(--appHeadingColor);
+      border-radius: var(--cj-radius-full);
+      background: var(--cj-accent-soft);
+      color: var(--cj-accent-text);
       font-size: var(--appTextSmall);
       font-weight: 500;
       img {
@@ -263,24 +251,45 @@
     }
   }
 }
-@media (min-width: 1200px) and (max-width: 1399px) {
-  .header-area:not(.active):not(.hide-sidebar) {
+/* Header offsets track the sidebar's own widths in `_sidebar.scss` (the
+   sidebar goes off-canvas below 1200px, mirrored in sidebar.component.ts). */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .header-area:not(.active) {
     --header-sidebar-offset: 264px;
   }
 }
 @media (min-width: 1600px) {
-  .header-area:not(.active):not(.hide-sidebar) {
+  .header-area:not(.active) {
     --header-sidebar-offset: 324px;
   }
 }
-@media (max-width: 1535px) {
+@media (max-width: 1199.98px) {
+  .header-area {
+    &,
+    &.active {
+      --header-sidebar-offset: var(--header-edge);
+    }
+  }
+}
+@include cj.cj-down(2xl) {
   .header-area {
     .menu-btn {
       display: none;
     }
   }
 }
-@media (max-width: 1399px) {
+/* 1280–1535: keep the search field readable (≥160px) and give the space to
+   it by dropping the user's name/role beside the 40px avatar — the menu
+   still names them. Fixes the crushed "Jun… pa" search at 1440. */
+@media (min-width: 1280px) and (max-width: 1535.98px), (max-width: 1279.98px) and (min-width: 1024px) {
+  .header-area .profile-btn {
+    .profile-copy,
+    .profile-chevron {
+      display: none;
+    }
+  }
+}
+@include cj.cj-down(xl) {
   .header-area {
     app-nav-search {
       flex: none;
@@ -310,19 +319,7 @@
     }
   }
 }
-@media (max-width: 1199px) {
-  .header-area {
-    &,
-    &.active,
-    &.hide-sidebar {
-      --header-sidebar-offset: var(--header-edge);
-    }
-    &.hide-sidebar .burger-menu {
-      display: inline-flex;
-    }
-  }
-}
-@media (max-width: 991px) {
+@include cj.cj-down(lg) {
   .header-area {
     position: relative;
     inset: auto;
@@ -337,7 +334,7 @@
     display: none;
   }
 }
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .header-area {
     padding: var(--appSpace2) var(--appSpace2) calc(var(--appTouchTarget) + var(--appSpace6));
     .header-toolbar {

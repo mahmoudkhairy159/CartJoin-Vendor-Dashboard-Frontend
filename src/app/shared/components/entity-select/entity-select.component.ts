@@ -7,6 +7,7 @@ import {
   ElementRef,
   OnInit,
   TemplateRef,
+  computed,
   effect,
   inject,
   input,
@@ -20,13 +21,13 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, Subscription, finalize, of, switchMap } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { fieldError } from '@shared/forms/form-errors';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 
 export interface EntitySelectQuery {
   search?: string;
@@ -67,7 +68,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
     MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    SkeletonComponent,
     TranslatePipe,
   ],
   template: `
@@ -109,20 +110,16 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           (input)="onSearchInput($event)"
           (blur)="markTouched()"
         />
-        @if (loading()) {
-          <!-- Decorative: the input announces its own busy state, so an
-               unnamed progressbar must not leak into the a11y tree. -->
-          <mat-spinner matSuffix diameter="18" aria-hidden="true" />
-        } @else {
-          <!-- Same caret family as mat-select; toggles the panel closed without a pick. -->
-          <i
-            matSuffix
-            class="ri-arrow-down-s-line entity-select__chevron"
-            aria-hidden="true"
-            (mousedown)="$event.preventDefault()"
-            (click)="togglePanel($event)"
-          ></i>
-        }
+        <!-- Same caret family as mat-select; toggles the panel closed without a pick.
+             Loading shows as skeleton rows inside the panel (the input carries
+             aria-busy), never as a spinner in the field. -->
+        <i
+          matSuffix
+          class="ri-arrow-down-s-line entity-select__chevron"
+          aria-hidden="true"
+          (mousedown)="$event.preventDefault()"
+          (click)="togglePanel($event)"
+        ></i>
 
         <mat-autocomplete
           #autocomplete="matAutocomplete"
@@ -132,7 +129,11 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           (closed)="onAutocompleteClosed()"
           (optionSelected)="selectOption($event.option.value)"
         >
-          @if (!loading() && options().length === 0) {
+          @if (loading() && options().length === 0) {
+            <mat-option disabled class="entity-select__loading">
+              <app-skeleton [repeat]="3" />
+            </mat-option>
+          } @else if (!loading() && options().length === 0) {
             <mat-option disabled>
               {{ 'entitySelect.noMatches' | translate }}
             </mat-option>
@@ -142,11 +143,21 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
               @if (optionTemplate(); as template) {
                 <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: option }" />
               } @else {
-              <span class="entity-select__option">
-                @if (option.image_url; as imageUrl) {
-                  <img [src]="imageUrl" alt="" />
+              <!-- Shared media cell: when any option carries an image every
+                   option reserves the slot (neutral icon fallback), so names
+                   share one inline-start edge in LTR and RTL. -->
+              <span class="entity-select__option app-media-cell app-media-cell--rounded">
+                @if (optionsHaveMedia()) {
+                  <span class="app-media-cell__media" aria-hidden="true">
+                    @if (optionImageUrl(option); as imageUrl) {
+                      <img [src]="imageUrl" alt="" loading="lazy" decoding="async"
+                        (error)="onOptionImageError(option.id)" />
+                    } @else {
+                      <i class="ri-image-line"></i>
+                    }
+                  </span>
                 }
-                <span>{{ option.name }}</span>
+                <span class="app-media-cell__name"><bdi>{{ option.name }}</bdi></span>
               </span>
               }
             </mat-option>
@@ -169,23 +180,17 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
     }
 
     .entity-select__option {
-      display: inline-flex;
-      align-items: center;
-      min-width: 0;
-      gap: 8px;
+      --app-media-cell-size: 28px;
+      gap: var(--appSpace2);
     }
 
-    .entity-select__option img {
-      width: 24px;
-      height: 24px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      object-fit: cover;
+    .entity-select__option .app-media-cell__name {
+      font-weight: 400;
     }
 
     .entity-select__chevron {
       color: var(--paragraphColor);
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       line-height: 1;
       cursor: pointer;
     }
@@ -271,6 +276,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly selectedOptionChange = output<DropdownOption | null>();
 
   readonly options = signal<readonly DropdownOption[]>([]);
+  /** Option ids whose image failed to load; they fall back to the icon. */
+  private readonly brokenOptionImages = signal<ReadonlySet<number>>(new Set());
+  /** Reserve the media slot on every option once any option has an image. */
+  readonly optionsHaveMedia = computed(() => this.options().some((option) => !!option.image_url));
+  readonly optionImageUrl = (option: DropdownOption): string | null =>
+    option.image_url && !this.brokenOptionImages().has(option.id) ? option.image_url : null;
+  readonly onOptionImageError = (id: number): void =>
+    this.brokenOptionImages.update((broken) => new Set(broken).add(id));
   readonly loading = signal(false);
   readonly selectedId = signal<number | null>(null);
   readonly searchText = signal('');

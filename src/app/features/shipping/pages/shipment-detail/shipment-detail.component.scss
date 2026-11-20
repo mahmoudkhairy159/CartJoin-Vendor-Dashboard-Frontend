@@ -85,7 +85,7 @@
 
 .shipment-detail__timeline-time {
   color: var(--appMutedColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   white-space: nowrap;
 }
 
@@ -93,5 +93,5 @@
 .shipment-detail__timeline-comment {
   margin-top: 6px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }

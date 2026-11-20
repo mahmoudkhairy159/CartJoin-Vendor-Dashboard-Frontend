@@ -16,13 +16,13 @@ import {
 } from '@angular/material/dialog';
 import { DecimalPipe } from '@angular/common';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { GoogleMap, MapMarker } from '@angular/google-maps';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { GeocodedAddresses, GeocodingService, LatLng } from '@core/maps/geocoding.service';
 import { GoogleMapsLoader } from '@core/maps/google-maps-loader.service';
 import { PlaceSuggestion, PlacesSearchService } from '@core/maps/places-search.service';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 
 export interface LocationPickerDialogData {
   /** Where to open the map; omitted for a branch with no coordinates yet. */
@@ -66,7 +66,7 @@ const PICKED_ZOOM = 15;
     GoogleMap,
     MapMarker,
     MatAutocompleteModule,
-    MatProgressSpinnerModule,
+    SkeletonComponent,
     MatButtonModule,
     MatDialogTitle,
     MatDialogContent,
@@ -104,21 +104,19 @@ const PICKED_ZOOM = 15;
               [matAutocomplete]="placesAuto"
               (input)="onSearchInput($event)"
             />
-            @if (searching()) {
-              <!-- Decorative: the search input announces its own busy state. -->
-              <mat-spinner
-                class="location-picker-dialog__search-spinner"
-                diameter="18"
-                aria-hidden="true"
-              />
-            }
-
+            <!-- Searching shows as skeleton rows in the suggestion panel; the
+                 input announces its own busy state. -->
             <mat-autocomplete
               #placesAuto="matAutocomplete"
+              class="app-entity-options"
               [displayWith]="suggestionLabel"
               (optionSelected)="selectSuggestion($event.option.value)"
             >
-              @if (!searching() && searchText().trim() && suggestions().length === 0) {
+              @if (searching() && suggestions().length === 0) {
+                <mat-option disabled class="location-picker-dialog__loading">
+                  <app-skeleton [repeat]="3" />
+                </mat-option>
+              } @else if (!searching() && searchText().trim() && suggestions().length === 0) {
                 <mat-option disabled>{{ 'locationPicker.noMatches' | translate }}</mat-option>
               }
               @for (suggestion of suggestions(); track suggestion.placeId) {
@@ -249,7 +247,7 @@ const PICKED_ZOOM = 15;
       inset-inline-start: 13px;
       transform: translateY(-50%);
       color: var(--appMutedTextColor);
-      font-size: 17px;
+      font-size: var(--cj-text-lg);
       line-height: 1;
     }
 
@@ -257,11 +255,11 @@ const PICKED_ZOOM = 15;
       width: 100%;
       height: 41px;
       padding-inline: 38px 14px;
-      background-color: var(--whiteColor);
+      background-color: var(--cj-surface);
       border: 1px solid var(--appControlBorderColor);
       border-radius: 8px;
       color: var(--blackColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       outline: 0;
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
@@ -276,13 +274,6 @@ const PICKED_ZOOM = 15;
       border-color: var(--heraBlueColor);
     }
 
-    .location-picker-dialog__search-spinner {
-      position: absolute;
-      top: 50%;
-      inset-inline-end: 13px;
-      transform: translateY(-50%);
-    }
-
     .location-picker-dialog__manual {
       margin-top: 4px;
     }
@@ -291,18 +282,18 @@ const PICKED_ZOOM = 15;
       display: block;
       margin-bottom: 6px;
       color: var(--paragraphColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
     }
 
     .location-picker-dialog__manual-input {
       width: 100%;
       height: 41px;
       padding-inline: 12px;
-      background-color: var(--whiteColor);
+      background-color: var(--cj-surface);
       border: 1px solid var(--appControlBorderColor);
       border-radius: 8px;
       color: var(--blackColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       outline: 0;
     }
 
@@ -316,7 +307,7 @@ const PICKED_ZOOM = 15;
     .location-picker-dialog__state {
       margin: 12px 0 0;
       color: var(--paragraphColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .location-picker-dialog__address {
@@ -331,12 +322,12 @@ const PICKED_ZOOM = 15;
     .location-picker-dialog__address i {
       flex: 0 0 auto;
       color: var(--dangerColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
     }
 
     .location-picker-dialog__coords {
       margin: 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       opacity: 0.75;
     }
 

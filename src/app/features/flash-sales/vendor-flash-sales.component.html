@@ -1,0 +1,301 @@
+@if (successMessage(); as success) {
+  <app-alert tone="success">{{ success | translate }}</app-alert>
+}
+@if (campaigns() && errorMessage(); as error) {
+  <app-alert tone="danger" [focusTrigger]="error">{{ error | translate }}</app-alert>
+}
+
+<app-entity-card
+  [title]="'vendorFlash.campaigns' | translate"
+  [count]="campaigns()?.pagination?.total ?? null"
+>
+  <app-list-page
+    [status]="campaignsStatus()"
+    [hasData]="!!campaigns()"
+    [hasItems]="(campaigns()?.items?.length ?? 0) > 0"
+    [isFiltered]="false"
+    [loadingLabel]="'vendorFlash.loading' | translate"
+    [errorTitle]="'vendorFlash.error.title' | translate"
+    [errorMessage]="(errorMessage() ?? 'errors.generic') | translate"
+    [retryLabel]="'actions.retry' | translate"
+    [filteredEmptyTitle]="'vendorFlash.empty' | translate"
+    [filteredEmptyDescription]="''"
+    [filteredEmptyActionLabel]="''"
+    emptyIcon="ri-flashlight-line"
+    emptyTestId="vendor-flash-sales-empty"
+    [emptyTitle]="'vendorFlash.empty' | translate"
+    [emptyDescription]="'vendorFlash.emptyDescription' | translate"
+    (retry)="loadCampaigns(1)"
+  >
+    @if (campaigns(); as campaignPage) {
+      <app-data-table
+        [columns]="campaignColumns()"
+        [data]="campaignPage"
+        [pageSizeOptions]="pageSizeOptions"
+        [tableLabel]="'vendorFlash.campaigns' | translate"
+        (pageChange)="onCampaignPage($event)"
+      >
+        <ng-template appDataTableCell="name" let-campaign>
+          <bdi class="fw-medium">{{ campaign.name }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="phase" let-campaign>
+          <app-status-chip
+            [value]="campaign.phase"
+            [variant]="phaseVariant(campaign.phase)"
+            [displayLabel]="('vendorFlash.phases.' + campaign.phase) | translate"
+          />
+        </ng-template>
+
+        <ng-template appDataTableCell="starts_at" let-campaign>
+          {{ campaign.starts_at | localDateTime: 'medium' }}
+        </ng-template>
+
+        <ng-template appDataTableCell="ends_at" let-campaign>
+          {{ campaign.ends_at | localDateTime: 'medium' }}
+        </ng-template>
+
+        <ng-template appDataTableCell="actions" let-campaign>
+          <app-action-button
+            [variant]="selected()?.id === campaign.id ? 'primary' : 'secondary'"
+            icon="ri-eye-line"
+            [disabled]="busy()"
+            [ariaLabel]="('vendorFlash.viewProposals' | translate) + ' — ' + campaign.name"
+            (clicked)="select(campaign)"
+          >{{ 'vendorFlash.viewProposals' | translate }}</app-action-button>
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
+</app-entity-card>
+
+@if (selected(); as campaign) {
+  <app-entity-card [title]="campaign.name">
+    <h3 class="h5 mb-15">{{ 'vendorFlash.proposals' | translate }}</h3>
+    <app-list-page
+      [status]="proposalsStatus()"
+      [hasData]="!!proposals()"
+      [hasItems]="(proposals()?.items?.length ?? 0) > 0"
+      [isFiltered]="false"
+      [loadingLabel]="'vendorFlash.proposalsLoading' | translate"
+      [errorTitle]="'vendorFlash.error.title' | translate"
+      [errorMessage]="(errorMessage() ?? 'errors.generic') | translate"
+      [retryLabel]="'actions.retry' | translate"
+      [filteredEmptyTitle]="'vendorFlash.noProposals.title' | translate"
+      [filteredEmptyDescription]="''"
+      [filteredEmptyActionLabel]="''"
+      emptyIcon="ri-file-list-3-line"
+      emptyTestId="vendor-flash-sales-proposals-empty"
+      [emptyTitle]="'vendorFlash.noProposals.title' | translate"
+      [emptyDescription]="'vendorFlash.noProposals.description' | translate"
+      (retry)="loadProposals(1)"
+    >
+      @if (proposals(); as proposalPage) {
+        <app-data-table
+          [columns]="proposalColumns()"
+          [data]="proposalPage"
+          [pageSizeOptions]="pageSizeOptions"
+          [tableLabel]="'vendorFlash.proposals' | translate"
+          (pageChange)="onProposalPage($event)"
+        >
+          <ng-template appDataTableCell="variant_id" let-row>
+            <bdi dir="ltr" class="vendor-flash-sales__ref">#{{ row.variant_id }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip [value]="row.status" [variant]="proposalVariant(row.status)" [displayLabel]="row.status_label" />
+          </ng-template>
+
+          <ng-template appDataTableCell="sale_price" let-row>
+            <bdi dir="ltr">{{ row.sale_price | money }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="max_markdown_per_unit" let-row>
+            <bdi dir="ltr">{{ row.max_markdown_per_unit | money }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <ng-container *appHasPermission="proposePermission">
+              @if (row.status === 1 || row.status === 2) {
+                <span class="vendor-flash-sales__actions">
+                  @if (campaign.accepts_vendor_proposals) {
+                    <app-action-button icon="ri-edit-line" [disabled]="busy()" (clicked)="revise(row)">
+                      {{ 'vendorFlash.revise' | translate }}
+                    </app-action-button>
+                  }
+                  <app-action-button variant="danger" icon="ri-arrow-go-back-line" [disabled]="busy()" (clicked)="withdraw(campaign, row)">
+                    {{ 'vendorFlash.withdraw' | translate }}
+                  </app-action-button>
+                </span>
+              }
+            </ng-container>
+          </ng-template>
+        </app-data-table>
+      }
+    </app-list-page>
+
+    @if (campaign.accepts_vendor_proposals) {
+      <form
+        *appHasPermission="proposePermission"
+        class="vendor-flash-sales__form"
+        [formGroup]="form"
+        (ngSubmit)="submit(campaign)"
+        novalidate
+      >
+        <h3 class="h5 mb-0">{{ (replacement() ? 'vendorFlash.revise' : 'vendorFlash.propose') | translate }}</h3>
+        <p class="muted-color mb-0">{{ 'vendorFlash.funding' | translate }}</p>
+
+        <div class="vendor-flash-sales__fields">
+          <div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'vendorFlash.variant' | translate }}</mat-label>
+              <input
+                id="flash-proposal-variant"
+                matInput
+                type="number"
+                min="1"
+                dir="ltr"
+                formControlName="variant_id"
+                required
+                [attr.aria-invalid]="!!fieldError('variant_id')"
+                [attr.aria-describedby]="fieldError('variant_id') ? 'flash-proposal-variant-error' : null"
+              />
+            </mat-form-field>
+            @if (fieldError('variant_id'); as failure) {
+              <p class="app-field-error" id="flash-proposal-variant-error" role="alert">{{ failure | translate }}</p>
+            }
+          </div>
+
+          <div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'vendorFlash.price' | translate }}</mat-label>
+              <input
+                id="flash-proposal-price"
+                matInput
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                formControlName="sale_price"
+                required
+                [attr.aria-invalid]="!!fieldError('sale_price')"
+                [attr.aria-describedby]="fieldError('sale_price') ? 'flash-proposal-price-error' : null"
+              />
+            </mat-form-field>
+            @if (fieldError('sale_price'); as failure) {
+              <p class="app-field-error" id="flash-proposal-price-error" role="alert">{{ failure | translate }}</p>
+            }
+          </div>
+
+          <div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'vendorFlash.stock' | translate }}</mat-label>
+              <input
+                id="flash-proposal-stock"
+                matInput
+                type="number"
+                min="1"
+                dir="ltr"
+                formControlName="stock_limit"
+                required
+                [attr.aria-invalid]="!!fieldError('stock_limit')"
+                [attr.aria-describedby]="fieldError('stock_limit') ? 'flash-proposal-stock-error' : null"
+              />
+            </mat-form-field>
+            @if (fieldError('stock_limit'); as failure) {
+              <p class="app-field-error" id="flash-proposal-stock-error" role="alert">{{ failure | translate }}</p>
+            }
+          </div>
+
+          <div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'vendorFlash.buyerLimit' | translate }}</mat-label>
+              <input
+                id="flash-proposal-buyer-limit"
+                matInput
+                type="number"
+                min="1"
+                dir="ltr"
+                formControlName="per_buyer_limit"
+                [attr.aria-invalid]="!!fieldError('per_buyer_limit')"
+                [attr.aria-describedby]="fieldError('per_buyer_limit') ? 'flash-proposal-buyer-limit-error' : null"
+              />
+            </mat-form-field>
+            @if (fieldError('per_buyer_limit'); as failure) {
+              <p class="app-field-error" id="flash-proposal-buyer-limit-error" role="alert">{{ failure | translate }}</p>
+            }
+          </div>
+
+          <div>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'vendorFlash.markdown' | translate }}</mat-label>
+              <input
+                id="flash-proposal-markdown"
+                matInput
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                formControlName="max_markdown_per_unit"
+                required
+                [attr.aria-invalid]="!!fieldError('max_markdown_per_unit')"
+                [attr.aria-describedby]="fieldError('max_markdown_per_unit') ? 'flash-proposal-markdown-error' : null"
+              />
+            </mat-form-field>
+            @if (fieldError('max_markdown_per_unit'); as failure) {
+              <p class="app-field-error" id="flash-proposal-markdown-error" role="alert">{{ failure | translate }}</p>
+            }
+          </div>
+
+          <div class="vendor-flash-sales__checkbox">
+            <mat-checkbox formControlName="allow_stacking">{{ 'vendorFlash.stacking' | translate }}</mat-checkbox>
+          </div>
+        </div>
+
+        <div class="vendor-flash-sales__actions">
+          <app-action-button variant="primary" type="submit" icon="ri-send-plane-line" [disabled]="form.invalid || busy()">
+            {{ 'vendorFlash.submit' | translate }}
+          </app-action-button>
+          @if (replacement()) {
+            <app-action-button icon="ri-eraser-line" (clicked)="resetForm()">{{ 'vendorFlash.clear' | translate }}</app-action-button>
+          }
+        </div>
+      </form>
+    }
+  </app-entity-card>
+
+  <ng-container *appHasPermission="reportPermission">
+    <app-entity-card [title]="'vendorFlash.results' | translate">
+      <div entityCardActions>
+        <app-action-button icon="ri-bar-chart-2-line" [disabled]="busy()" (clicked)="loadReport(campaign)">
+          {{ 'vendorFlash.report' | translate }}
+        </app-action-button>
+      </div>
+      @if (report(); as data) {
+        <app-data-table
+          [columns]="reportItemColumns()"
+          [rows]="data.items"
+          [tableLabel]="'vendorFlash.results' | translate"
+        >
+          <ng-template appDataTableCell="variant_id" let-item>
+            <bdi dir="ltr" class="vendor-flash-sales__ref">#{{ item.variant_id }}</bdi>
+          </ng-template>
+        </app-data-table>
+        <app-data-table
+          class="vendor-flash-sales__totals"
+          [columns]="reportTotalColumns()"
+          [rows]="data.totals"
+          [tableLabel]="'vendorFlash.reportColumns.totals' | translate"
+        >
+          <ng-template appDataTableCell="currency_id" let-total>
+            <bdi dir="ltr" class="vendor-flash-sales__ref">#{{ total.currency_id }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="promo_sales" let-total>
+            <bdi dir="ltr">{{ total.promo_sales | money }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="discount_cost" let-total>
+            <bdi dir="ltr">{{ total.discount_cost | money }}</bdi>
+          </ng-template>
+        </app-data-table>
+      }
+    </app-entity-card>
+  </ng-container>
+}
