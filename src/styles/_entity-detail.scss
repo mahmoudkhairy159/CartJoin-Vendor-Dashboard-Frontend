@@ -18,13 +18,13 @@
 /* Tagus profile statistics and invoice definition rows. Projected content is
  * styled here because Angular's emulated boundary belongs to its consumer. */
 .app-detail-header__title {
-  font-size: 24px;
+  font-size: var(--cj-text-2xl);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .app-detail-section-heading {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   line-height: 1.5;
   font-weight: 500;
 }
@@ -39,14 +39,14 @@
   dt {
     margin-block-end: 8px;
     color: var(--appTextColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
   }
 
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     overflow-wrap: normal;
@@ -103,7 +103,7 @@
 
 .app-money-summary__total,
 .app-money-summary > [class*='--strong'] {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   font-weight: 500;
 }
 
@@ -134,10 +134,10 @@
 }
 
 .app-detail-layout h2 {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 .app-detail-layout h3 {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 
 .app-technical-details bdi[dir='ltr'] {
@@ -193,7 +193,7 @@
   }
   dt {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     color: var(--appMutedTextColor);
     font-weight: 400;
   }
@@ -244,11 +244,11 @@
     position: absolute;
     inset-inline: 12px auto;
     inset-block-end: 12px;
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: var(--appRadiusPill);
     background: var(--appElevatedSurfaceColor);
     color: var(--appTextColor);
-    font-size: 12px;
+    font-size: var(--cj-text-xs);
     font-weight: 500;
     box-shadow: var(--appCardShadow);
   }
@@ -312,7 +312,7 @@
     margin: 0;
     min-inline-size: 0;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 400;
     line-height: 1.5;
     overflow-wrap: break-word;
@@ -349,7 +349,7 @@
   h6 {
     margin: 0 0 3px;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
   }
 
@@ -370,7 +370,7 @@
   border-radius: var(--appRadiusCard);
   background-color: var(--appRaisedSurfaceColor);
   color: var(--appTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -398,7 +398,7 @@
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

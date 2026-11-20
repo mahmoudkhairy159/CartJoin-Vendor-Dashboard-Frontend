@@ -79,8 +79,8 @@ describe('Merchant lifecycle staff workflow', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.textContent).toContain(
         locale === 'en'
-          ? 'Unable to read a supported merchant-progress snapshot. Check the selected months and your access.'
-          : 'تعذرت قراءة لقطة مدعومة لتقدّم التجار. راجع الأشهر المختارة وصلاحيات الوصول.',
+          ? 'Couldn’t load this report. Check the selected months and your access, then refresh.'
+          : 'تعذّر تحميل هذا التقرير. راجع الأشهر المختارة وصلاحيات الوصول، ثم حدّث الصفحة.',
       );
       expect(catalog.merchantLifecycle.activationLimits).toContain(
         locale === 'en'

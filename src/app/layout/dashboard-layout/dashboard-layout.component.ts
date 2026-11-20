@@ -66,7 +66,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       z-index: 9999;
       padding: 10px 20px;
       color: var(--blackColor);
-      background: var(--whiteColor);
+      background: var(--cj-surface);
       border-radius: var(--appRadiusControl);
       text-decoration: none;
     }

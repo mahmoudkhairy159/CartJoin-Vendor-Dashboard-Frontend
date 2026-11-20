@@ -1,44 +1,124 @@
-<h1>{{ 'priceListAgreements.title' | translate }}</h1>
-@if (message(); as error) { <p role="alert">{{ error | translate }}</p> }
-@if (pending()) { <p role="status">{{ 'vendorFlash.loading' | translate }}</p> }
-@for (row of page()?.items; track row.id) {
-  <section class="card p-20 mb-20">
-    <h2>{{ 'priceListAgreements.variant' | translate }} <bdi>#{{ row.variant_id }}</bdi></h2>
-    <p>{{ ('priceListAgreements.state.' + row.state) | translate }}</p>
-    <dl>
-      <dt>{{ 'priceListAgreements.floor' | translate }}</dt><dd><bdi>{{ row.unit_floor }} {{ row.terms.currency_code }}</bdi></dd>
-      <dt>{{ 'priceListAgreements.funding' | translate }}</dt><dd>{{ ('priceListAgreements.owner.' + row.funding_owner) | translate }}</dd>
-      @if (row.funding_owner === 2) {
-        <dt>{{ 'priceListAgreements.contribution' | translate }}</dt><dd><bdi>{{ row.tenant_funding_per_unit }} {{ row.terms.currency_code }}</bdi></dd>
-      }
-      <dt>{{ 'priceListAgreements.stacking' | translate }}</dt><dd>{{ (row.allow_stacking ? 'priceListAgreements.allowed' : 'priceListAgreements.excluded') | translate }}</dd>
-      @if (row.terms.company_id) { <dt>{{ 'priceListAgreements.company' | translate }}</dt><dd>#{{ row.terms.company_id }}</dd> }
-      @if (row.terms.location_id) { <dt>{{ 'priceListAgreements.location' | translate }}</dt><dd>#{{ row.terms.location_id }}</dd> }
-      @if (row.terms.channel_id) { <dt>{{ 'priceListAgreements.channel' | translate }}</dt><dd>#{{ row.terms.channel_id }}</dd> }
-      @if (row.terms.user_group_id) { <dt>{{ 'priceListAgreements.group' | translate }}</dt><dd>#{{ row.terms.user_group_id }}</dd> }
-      @if (row.terms.valid_from) { <dt>{{ 'priceListAgreements.start' | translate }}</dt><dd>{{ row.terms.valid_from }}</dd> }
-      @if (row.terms.valid_to) { <dt>{{ 'priceListAgreements.end' | translate }}</dt><dd>{{ row.terms.valid_to }}</dd> }
-    </dl>
-    <ul>
-      @for (tier of row.terms.tiers; track tier.min_quantity) {
-        <li>{{ 'priceListAgreements.break' | translate: { quantity: tier.min_quantity, price: tier.price, currency: row.terms.currency_code } }}</li>
-      }
-    </ul>
-    <ng-container *appHasPermission="permission">
-      @if (row.state === 1) {
-        <button class="btn btn-primary" type="button" [disabled]="pending()" (click)="decide(row, 'approve')">{{ 'priceListAgreements.approve' | translate }}</button>
-        <button class="btn" type="button" [disabled]="pending()" (click)="decide(row, 'decline')">{{ 'priceListAgreements.decline' | translate }}</button>
-      }
-    </ng-container>
-  </section>
-} @empty {
-  @if (!pending() && !message()) { <p>{{ 'priceListAgreements.empty' | translate }}</p> }
-}
-@if (page()?.pagination; as pagination) {
-  @if (pagination.current_page > 1) {
-    <button class="btn" type="button" [disabled]="pending()" (click)="load(pagination.current_page - 1)">{{ 'vendorFlash.previous' | translate }}</button>
+<app-entity-card
+  [title]="'priceListAgreements.title' | translate"
+  [count]="page()?.pagination?.total ?? null"
+>
+  @if (page() && message(); as error) {
+    <app-alert tone="danger" [focusTrigger]="error">{{ error | translate }}</app-alert>
   }
-  @if (pagination.current_page < pagination.last_page) {
-    <button class="btn" type="button" [disabled]="pending()" (click)="load(pagination.current_page + 1)">{{ 'vendorFlash.next' | translate }}</button>
-  }
-}
+
+  <app-list-page
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="(page()?.items?.length ?? 0) > 0"
+    [isFiltered]="false"
+    [loadingLabel]="'priceListAgreements.loading' | translate"
+    [errorTitle]="'priceListAgreements.error.title' | translate"
+    [errorMessage]="(message() ?? 'errors.generic') | translate"
+    [retryLabel]="'actions.retry' | translate"
+    [filteredEmptyTitle]="'priceListAgreements.empty' | translate"
+    [filteredEmptyDescription]="''"
+    [filteredEmptyActionLabel]="''"
+    emptyIcon="ri-price-tag-3-line"
+    emptyTestId="price-list-agreements-empty"
+    [emptyTitle]="'priceListAgreements.empty' | translate"
+    [emptyDescription]="'priceListAgreements.emptyDescription' | translate"
+    (retry)="load(1)"
+  >
+    @if (page(); as agreements) {
+      <app-data-table
+        [columns]="columns()"
+        [data]="agreements"
+        [pageSizeOptions]="pageSizeOptions"
+        [tableLabel]="'priceListAgreements.title' | translate"
+        (pageChange)="onPage($event)"
+      >
+        <ng-template appDataTableCell="variant_id" let-row>
+          <bdi dir="ltr" class="price-list-agreements__ref">#{{ row.variant_id }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="state" let-row>
+          <app-status-chip
+            [value]="row.state"
+            [variant]="stateVariant(row.state)"
+            [displayLabel]="('priceListAgreements.state.' + row.state) | translate"
+          />
+        </ng-template>
+
+        <ng-template appDataTableCell="unit_floor" let-row>
+          <bdi dir="ltr">{{ row.unit_floor | money: row.terms.currency_code }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="funding_owner" let-row>
+          <span class="d-block">{{ ('priceListAgreements.owner.' + row.funding_owner) | translate }}</span>
+          @if (row.funding_owner === 2) {
+            <small class="d-block muted-color">
+              {{ 'priceListAgreements.contribution' | translate }}:
+              <bdi dir="ltr">{{ row.tenant_funding_per_unit | money: row.terms.currency_code }}</bdi>
+            </small>
+          }
+        </ng-template>
+
+        <ng-template appDataTableCell="allow_stacking" let-row>
+          <app-status-chip
+            [value]="row.allow_stacking ? 1 : 0"
+            [variant]="row.allow_stacking ? 'info' : 'neutral'"
+            [displayLabel]="(row.allow_stacking ? 'priceListAgreements.allowed' : 'priceListAgreements.excluded') | translate"
+          />
+        </ng-template>
+
+        <ng-template appDataTableCell="scope" let-row>
+          @if (row.terms.company_id || row.terms.location_id || row.terms.channel_id || row.terms.user_group_id) {
+            @if (row.terms.company_id) {
+              <span class="d-block">{{ 'priceListAgreements.company' | translate }} <bdi dir="ltr" class="price-list-agreements__ref">#{{ row.terms.company_id }}</bdi></span>
+            }
+            @if (row.terms.location_id) {
+              <span class="d-block">{{ 'priceListAgreements.location' | translate }} <bdi dir="ltr" class="price-list-agreements__ref">#{{ row.terms.location_id }}</bdi></span>
+            }
+            @if (row.terms.channel_id) {
+              <span class="d-block">{{ 'priceListAgreements.channel' | translate }} <bdi dir="ltr" class="price-list-agreements__ref">#{{ row.terms.channel_id }}</bdi></span>
+            }
+            @if (row.terms.user_group_id) {
+              <span class="d-block">{{ 'priceListAgreements.group' | translate }} <bdi dir="ltr" class="price-list-agreements__ref">#{{ row.terms.user_group_id }}</bdi></span>
+            }
+          } @else {
+            <span class="muted-color">{{ 'priceListAgreements.columns.anyScope' | translate }}</span>
+          }
+        </ng-template>
+
+        <ng-template appDataTableCell="validity" let-row>
+          <span class="d-block">{{ 'priceListAgreements.start' | translate }}: {{ row.terms.valid_from | localDateTime: 'mediumDate' }}</span>
+          <span class="d-block">{{ 'priceListAgreements.end' | translate }}: {{ row.terms.valid_to | localDateTime: 'mediumDate' }}</span>
+        </ng-template>
+
+        <ng-template appDataTableCell="tiers" let-row>
+          @for (tier of row.terms.tiers; track tier.min_quantity) {
+            <span class="d-block">{{ 'priceListAgreements.break' | translate: { quantity: tier.min_quantity, price: (tier.price | money), currency: row.terms.currency_code } }}</span>
+          } @empty {
+            <span class="muted-color">—</span>
+          }
+        </ng-template>
+
+        <ng-template appDataTableCell="actions" let-row>
+          <ng-container *appHasPermission="permission">
+            @if (row.state === 1) {
+              <span class="price-list-agreements__actions">
+                <app-action-button
+                  variant="primary"
+                  icon="ri-check-line"
+                  [disabled]="pending()"
+                  (clicked)="decide(row, 'approve')"
+                >{{ 'priceListAgreements.approve' | translate }}</app-action-button>
+                <app-action-button
+                  variant="secondary"
+                  icon="ri-close-line"
+                  [disabled]="pending()"
+                  (clicked)="decide(row, 'decline')"
+                >{{ 'priceListAgreements.decline' | translate }}</app-action-button>
+              </span>
+            }
+          </ng-container>
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
+</app-entity-card>

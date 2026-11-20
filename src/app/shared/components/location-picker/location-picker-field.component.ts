@@ -113,7 +113,7 @@ let nextLocationPickerId = 0;
       width: 100%;
       min-height: 48px;
       padding-inline: 16px;
-      background-color: var(--whiteColor);
+      background-color: var(--cj-surface);
       border: 1px solid var(--appControlBorderColor);
       border-radius: 8px;
       color: var(--blackColor);

@@ -132,7 +132,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
       color: var(--appWarningColor);
     }
     .app-alert--info .app-alert__icon {
-      color: var(--appEnumBlue);
+      color: var(--cj-info);
     }
   `,
 })

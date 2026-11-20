@@ -1,99 +1,63 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { SessionStore } from '@core/auth/session.store';
 import { WorkspaceStore } from '@core/auth/workspace.store';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { Paginated } from '@core/models/paginated.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent, DataTablePageEvent } from '@shared/components/data-table/data-table.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { StatusChipComponent, StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { ListStatus } from '@shared/utils/list-page';
+import { statusTone } from '@shared/utils/status-tone';
 import { VendorCampaign, VendorCampaignReport, VendorFlashSalesApi, VendorProposal } from './vendor-flash-sales.api';
 
 import { VENDOR_FLASH_SALES_PROPOSE, VENDOR_FLASH_SALES_SHOW } from './vendor-flash-sales.permissions';
 
+type ReportItem = VendorCampaignReport['items'][number];
+type ReportTotal = VendorCampaignReport['totals'][number];
+type ProposalField = 'variant_id' | 'sale_price' | 'stock_limit' | 'per_buyer_limit' | 'max_markdown_per_unit';
+
+/** Page size is server-fixed; the paginator only pages, it never resizes. */
+const NO_PAGE_SIZE_OPTIONS: readonly number[] = [];
+const MONEY_FIELDS: ReadonlySet<ProposalField> = new Set<ProposalField>(['sale_price', 'max_markdown_per_unit']);
+const SAVED_MESSAGE = 'vendorFlash.saved';
+
 @Component({
   selector: 'app-vendor-flash-sales',
-  imports: [DatePipe, HasPermissionDirective, ReactiveFormsModule, TranslatePipe],
-  template: `
-    <h1>{{ 'nav.flashSales' | translate }}</h1>
-    <div class="card p-20 mb-20">
-      @if (loading()) { <p role="status">{{ 'vendorFlash.loading' | translate }}</p> }
-      @for (campaign of campaigns()?.items; track campaign.id) {
-        <div class="mb-15">
-          <button class="btn" type="button" [disabled]="busy()" (click)="select(campaign)">{{ campaign.name }}</button>
-          <span>{{ ('vendorFlash.phases.' + campaign.phase) | translate }} · {{ campaign.starts_at | date: 'medium' }} – {{ campaign.ends_at | date: 'medium' }}</span>
-        </div>
-      } @empty {
-        @if (!loading() && !message()) { <p>{{ 'vendorFlash.empty' | translate }}</p> }
-      }
-      @if (campaigns()?.pagination; as pagination) {
-        @if (pagination.current_page > 1) {
-          <button class="btn" type="button" (click)="loadCampaigns(pagination.current_page - 1)">{{ 'vendorFlash.previous' | translate }}</button>
-        }
-        @if (pagination.current_page < pagination.last_page) {
-          <button class="btn" type="button" (click)="loadCampaigns(pagination.current_page + 1)">{{ 'vendorFlash.next' | translate }}</button>
-        }
-      }
-    </div>
-    @if (selected(); as campaign) {
-      <section class="card p-20 mb-20">
-        <h2>{{ campaign.name }}</h2>
-        @for (row of proposals()?.items; track row.id) {
-          <div class="mb-15">
-            <strong>#{{ row.variant_id }} · {{ row.status_label }}</strong>
-            <p>{{ 'vendorFlash.terms' | translate: { price: row.sale_price, stock: row.stock_limit, markdown: row.max_markdown_per_unit } }}</p>
-            @if (row.reason) { <p>{{ row.reason }}</p> }
-            <ng-container *appHasPermission="proposePermission">
-              @if (row.status === 1 || row.status === 2) {
-                <button class="btn" type="button" [disabled]="busy()" (click)="withdraw(campaign, row)">{{ 'vendorFlash.withdraw' | translate }}</button>
-              }
-              @if (campaign.accepts_vendor_proposals && (row.status === 1 || row.status === 2)) {
-                <button class="btn" type="button" [disabled]="busy()" (click)="revise(row)">{{ 'vendorFlash.revise' | translate }}</button>
-              }
-            </ng-container>
-          </div>
-        }
-        @if (proposals()?.pagination; as pagination) {
-          @if (pagination.current_page > 1) {
-            <button class="btn" type="button" [disabled]="busy()" (click)="loadProposals(pagination.current_page - 1)">{{ 'vendorFlash.previous' | translate }}</button>
-          }
-          @if (pagination.current_page < pagination.last_page) {
-            <button class="btn" type="button" [disabled]="busy()" (click)="loadProposals(pagination.current_page + 1)">{{ 'vendorFlash.next' | translate }}</button>
-          }
-        }
-        @if (campaign.accepts_vendor_proposals) {
-          <form *appHasPermission="proposePermission" [formGroup]="form" (ngSubmit)="submit(campaign)">
-            <h3>{{ (replacement() ? 'vendorFlash.revise' : 'vendorFlash.propose') | translate }}</h3>
-            <p>{{ 'vendorFlash.funding' | translate }}</p>
-            <div class="row">
-              <label class="col-md-4 mb-15">{{ 'vendorFlash.variant' | translate }}<input class="input-control" type="number" formControlName="variant_id" min="1" required /></label>
-              <label class="col-md-4 mb-15">{{ 'vendorFlash.price' | translate }}<input class="input-control" inputmode="decimal" formControlName="sale_price" required /></label>
-              <label class="col-md-4 mb-15">{{ 'vendorFlash.stock' | translate }}<input class="input-control" type="number" formControlName="stock_limit" min="1" required /></label>
-              <label class="col-md-4 mb-15">{{ 'vendorFlash.buyerLimit' | translate }}<input class="input-control" type="number" formControlName="per_buyer_limit" min="1" /></label>
-              <label class="col-md-4 mb-15">{{ 'vendorFlash.markdown' | translate }}<input class="input-control" inputmode="decimal" formControlName="max_markdown_per_unit" required /></label>
-              <label class="col-md-4 mb-15"><input type="checkbox" formControlName="allow_stacking" /> {{ 'vendorFlash.stacking' | translate }}</label>
-            </div>
-            <button class="btn btn-primary" type="submit" [disabled]="form.invalid || busy()">{{ 'vendorFlash.submit' | translate }}</button>
-            @if (replacement()) { <button class="btn" type="button" (click)="resetForm()">{{ 'vendorFlash.clear' | translate }}</button> }
-          </form>
-        }
-      </section>
-      <section class="card p-20" *appHasPermission="reportPermission">
-        <button class="btn" type="button" [disabled]="busy()" (click)="loadReport(campaign)">{{ 'vendorFlash.report' | translate }}</button>
-        @if (report(); as data) {
-          @for (item of data.items; track item.variant_id) {
-            <p>{{ 'vendorFlash.reportRow' | translate: { variant: item.variant_id, held: item.held_units, paid: item.paid_units, cod: item.cod_accepted_units, available: item.available_units ?? '—' } }}</p>
-          }
-          @for (total of data.totals; track total.currency_id) {
-            <p>{{ 'vendorFlash.reportTotal' | translate: { currency: total.currency_id, sales: total.promo_sales, cost: total.discount_cost } }}</p>
-          }
-        }
-      </section>
-    }
-    @if (message(); as messageKey) { <p role="status">{{ messageKey | translate }}</p> }
-  `,
+  imports: [
+    HasPermissionDirective,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ActionButtonComponent,
+    AlertComponent,
+    DataTableCellDirective,
+    DataTableComponent,
+    EntityCardComponent,
+    ListPageComponent,
+    LocalDateTimePipe,
+    MoneyPipe,
+    StatusChipComponent,
+  ],
+  templateUrl: './vendor-flash-sales.component.html',
+  styleUrl: './vendor-flash-sales.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VendorFlashSalesComponent {
@@ -125,6 +89,81 @@ export class VendorFlashSalesComponent {
     max_markdown_per_unit: ['', [Validators.required, Validators.pattern(/^\d{1,8}(?:\.\d{1,2})?$/)]],
     allow_stacking: false,
   });
+
+  private readonly i18n = inject(I18nService);
+  readonly pageSizeOptions = NO_PAGE_SIZE_OPTIONS;
+
+  /** `message` carries both the success confirmation and error keys; split them for presentation. */
+  readonly successMessage = computed(() => (this.message() === SAVED_MESSAGE ? SAVED_MESSAGE : null));
+  readonly errorMessage = computed(() => {
+    const message = this.message();
+    return message && message !== SAVED_MESSAGE ? message : null;
+  });
+
+  readonly campaignsStatus = computed<ListStatus>(() => {
+    if (this.loading()) return 'loading';
+    if (this.errorMessage() && !this.campaigns()) return 'error';
+    return 'ready';
+  });
+  readonly proposalsStatus = computed<ListStatus>(() => (this.busy() && !this.proposals() ? 'loading' : 'ready'));
+
+  readonly campaignColumns = translatedComputed((): readonly DataTableColumn<VendorCampaign>[] => [
+    { key: 'name', header: this.i18n.instant('vendorFlash.columns.campaign') },
+    { key: 'phase', header: this.i18n.instant('vendorFlash.columns.phase') },
+    { key: 'starts_at', header: this.i18n.instant('vendorFlash.columns.startsAt') },
+    { key: 'ends_at', header: this.i18n.instant('vendorFlash.columns.endsAt') },
+    { key: 'actions', header: this.i18n.instant('table.columns.actions') },
+  ]);
+
+  readonly proposalColumns = translatedComputed((): readonly DataTableColumn<VendorProposal>[] => [
+    { key: 'variant_id', header: this.i18n.instant('vendorFlash.variant') },
+    { key: 'status', header: this.i18n.instant('vendorFlash.columns.status') },
+    { key: 'sale_price', header: this.i18n.instant('vendorFlash.price'), align: 'end' },
+    { key: 'stock_limit', header: this.i18n.instant('vendorFlash.stock'), align: 'end' },
+    { key: 'max_markdown_per_unit', header: this.i18n.instant('vendorFlash.markdown'), align: 'end' },
+    { key: 'reason', header: this.i18n.instant('vendorFlash.columns.reason'), cell: (row) => row.reason ?? '—' },
+    { key: 'actions', header: this.i18n.instant('table.columns.actions') },
+  ]);
+
+  readonly reportItemColumns = translatedComputed((): readonly DataTableColumn<ReportItem>[] => [
+    { key: 'variant_id', header: this.i18n.instant('vendorFlash.reportColumns.variant') },
+    { key: 'held_units', header: this.i18n.instant('vendorFlash.reportColumns.held'), align: 'end' },
+    { key: 'paid_units', header: this.i18n.instant('vendorFlash.reportColumns.paid'), align: 'end' },
+    { key: 'cod_accepted_units', header: this.i18n.instant('vendorFlash.reportColumns.cod'), align: 'end' },
+    { key: 'available_units', header: this.i18n.instant('vendorFlash.reportColumns.available'), align: 'end', cell: (row) => row.available_units ?? '—' },
+  ]);
+
+  readonly reportTotalColumns = translatedComputed((): readonly DataTableColumn<ReportTotal>[] => [
+    { key: 'currency_id', header: this.i18n.instant('vendorFlash.reportColumns.currency') },
+    { key: 'promo_sales', header: this.i18n.instant('vendorFlash.reportColumns.sales'), align: 'end' },
+    { key: 'discount_cost', header: this.i18n.instant('vendorFlash.reportColumns.cost'), align: 'end' },
+  ]);
+
+  /** Campaign phase to chip tone; unknown phases stay neutral. */
+  readonly phaseVariant = (phase: string): StatusChipVariant =>
+    phase === 'scheduled'
+      ? 'info'
+      : statusTone(phase, { positive: ['active'], inactive: ['ended', 'cancelled', 'archived'] });
+
+  /** FlashSaleProposalStatus: 1 pending, 2 approved, 3 rejected, 4 withdrawn, 5 superseded. */
+  readonly proposalVariant = (status: number): StatusChipVariant =>
+    statusTone(status, { pending: [1], positive: [2], negative: [3], inactive: [4, 5] });
+
+  /** Translation key of the first failing validator, once the field was touched. */
+  readonly fieldError = (field: ProposalField): string | null => {
+    const control = this.form.controls[field];
+    if (!control.touched || !control.errors) return null;
+    if (control.errors['required']) return 'validation.required';
+    return MONEY_FIELDS.has(field) ? 'validation.moneyFormat' : 'validation.pattern';
+  };
+
+  onCampaignPage(event: DataTablePageEvent): void {
+    this.loadCampaigns(event.page);
+  }
+
+  onProposalPage(event: DataTablePageEvent): void {
+    this.loadProposals(event.page);
+  }
 
   constructor() {
     effect(() => {

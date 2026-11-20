@@ -19,17 +19,11 @@ import { VendorDocumentStatus } from '@domain/enums/vendor-document-status';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 
-/** The eight categorical inks are theme tokens; labels never determine color. */
-export const ENUM_PALETTE = [
-  'blue',
-  'teal',
-  'violet',
-  'clay',
-  'grey',
-  'green',
-  'rose',
-  'amber',
-] as const;
+/**
+ * Status chips speak five semantic tones (Noir & Ivory §2): one meaning per
+ * tone, never a rotating hue. Anything not named below renders neutral.
+ */
+export const ENUM_PALETTE = ['success', 'warning', 'danger', 'info', 'neutral'] as const;
 export type EnumColor = (typeof ENUM_PALETTE)[number];
 
 /** Register each enum rendered as a chip once, including non-generated API unions. */
@@ -70,66 +64,29 @@ export const ENUM_DEFINITIONS = {
 } as const;
 export type EnumName = keyof typeof ENUM_DEFINITIONS;
 
-const SEMANTIC_COLORS: Readonly<Record<string, EnumColor>> = {
-  SUCCESS: 'green',
-  SUCCEEDED: 'green',
-  PAID: 'green',
-  ACTIVE: 'green',
-  ENABLED: 'green',
-  DELIVERED: 'green',
-  APPROVED: 'green',
-  ACCEPTED: 'green',
-  VERIFIED: 'green',
-  ANSWERED: 'green',
-  READY: 'green',
-  SENT: 'green',
-  AVAILABLE: 'green',
-  SETTLED: 'green',
-  FAILED: 'rose',
-  CANCELLED: 'rose',
-  REJECTED: 'rose',
-  DISPUTED: 'rose',
-  REVOKED: 'rose',
-  REVERSED: 'rose',
-  RETURNED: 'rose',
-  LOW: 'rose',
-  PENDING: 'amber',
-  AWAITING: 'amber',
-  AWAITING_CONFIRMATION: 'amber',
-  PENDING_APPROVAL: 'amber',
-  MANUAL_PENDING: 'amber',
-  PAYOUT_PENDING: 'amber',
-  UNDER_REVIEW: 'amber',
-  DRAFT: 'grey',
-  DISABLED: 'grey',
-  INACTIVE: 'grey',
-  HIDDEN: 'grey',
-  UNVERIFIED: 'grey',
-  READ: 'grey',
-};
+const TONE_KEYWORDS: ReadonlyArray<readonly [RegExp, EnumColor]> = [
+  // Whole `_`-delimited words only (so INACTIVE is not ACTIVE and ALLOWED is
+  // not LOW). Order matters: the first match wins.
+  [/^PARTIALLY_|^(REFUND|RETURN)_REQUESTED$/, 'warning'],
+  [/(^|_)(FAILED|CANCELLED|CANCELED|REJECTED|DISPUTED|REVOKED|REVERSED|DECLINED|LOW|OUT_OF_STOCK|SUSPENDED|BLOCKED|LOST|DAMAGED|CHARGEBACK)(_|$)/, 'danger'],
+  [/(^|_)(PENDING|AWAITING|UNDER_REVIEW|IN_REVIEW|REQUESTED|ON_HOLD|UNPAID|DUE|OVERDUE)(_|$)/, 'warning'],
+  [/(^|_)(SHIPPED|IN_TRANSIT|OUT_FOR_DELIVERY|PROCESSING|CONFIRMED|PACKED|READY_TO_SHIP|PICKED|SCHEDULED|SUBMITTED|ISSUED|PARTIAL)(_|$)/, 'info'],
+  [/(^|_)(SUCCESS|SUCCEEDED|PAID|ACTIVE|ENABLED|DELIVERED|APPROVED|ACCEPTED|VERIFIED|ANSWERED|READY|SENT|AVAILABLE|SETTLED|PUBLISHED|COMPLETED|RESOLVED|REFUNDED)(_|$)/, 'success'],
+];
+
+function toneFor(key: string): EnumColor {
+  for (const [pattern, tone] of TONE_KEYWORDS) {
+    if (pattern.test(key)) return tone;
+  }
+  return 'neutral';
+}
 
 function mapEnum(
   definition: Readonly<Record<string, string | number>>,
 ): Readonly<Record<string, EnumColor>> {
-  const entries = Object.entries(definition);
-  const used = new Set<EnumColor>();
   const colors: Record<string, EnumColor> = {};
-  // Reserve the first semantic match before assigning other values. When an
-  // enum has two pending/negative/inactive states, the later one gets an unused
-  // categorical ink so the values remain distinguishable within that enum.
-  for (const [key, value] of entries) {
-    const semantic = SEMANTIC_COLORS[key];
-    if (semantic && !used.has(semantic)) {
-      colors[String(value)] = semantic;
-      used.add(semantic);
-    }
-  }
-  for (const [key, value] of entries) {
-    if (colors[String(value)]) continue;
-    const color = ENUM_PALETTE.find((candidate) => !used.has(candidate));
-    if (!color) throw new Error(`Enum palette exhausted at ${key}`);
-    colors[String(value)] = color;
-    used.add(color);
+  for (const [key, value] of Object.entries(definition)) {
+    colors[String(value)] = toneFor(key);
   }
   return Object.freeze(colors);
 }
@@ -142,17 +99,17 @@ export function enumColor(name: EnumName, value: string | number): EnumColor {
   const definition: Readonly<Record<string, string | number>> = ENUM_DEFINITIONS[name];
   // A few resource serializers expose the symbolic name instead of the backing int.
   const normalized = definition[String(value).toUpperCase()] ?? value;
-  return ENUM_COLORS[name][String(normalized)] ?? 'grey';
+  return ENUM_COLORS[name][String(normalized)] ?? 'neutral';
 }
 
-/** Compatibility for non-enum metadata; actual enums always use enumColor. */
+/** Non-enum variants collapse onto the same five tones. */
 export const VARIANT_COLORS = {
-  success: 'green',
-  danger: 'rose',
-  warning: 'amber',
-  neutral: 'grey',
-  muted: 'grey',
-  info: 'blue',
-  progress: 'teal',
-  caution: 'clay',
+  success: 'success',
+  danger: 'danger',
+  warning: 'warning',
+  neutral: 'neutral',
+  muted: 'neutral',
+  info: 'info',
+  progress: 'info',
+  caution: 'warning',
 } as const satisfies Record<string, EnumColor>;

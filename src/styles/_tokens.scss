@@ -1,175 +1,153 @@
 /*
- * Extension tokens on top of the ported Tagus theme (plan §8.1: "extend, don't
- * replace"). Every value here is either a Tagus literal lifted out of
- * `styles.scss` (hera blue, aare river, the table-badge pink, the card
- * hairline, the control border, the dark card surfaces) or an rgba tint of
- * one, so feature SCSS can stop repeating hex literals and dark-theme blocks.
+ * App tokens = aliases of the CartJoin "Noir & Ivory" design system.
  *
- * Naming: `--app<Role><Kind>Color`. Roles are semantic (Heading, Text, Border,
- * Surface, Positive, Negative, Warning, Neutral, Muted), never a colour name.
- * Dark values live in `body.dark-theme` below so a consumer never needs its
- * own `:host-context(body.dark-theme)` block for these roles.
+ * Source of truth: `_cartjoin-tokens.scss` (generated from
+ * design-unification/tokens — do not edit that file). This file keeps the
+ * legacy `--app*` / Tagus alias names so existing consumers restyle with zero
+ * template edits, but every alias now points at a `--cj-*` role. No hex lives
+ * here except the paper-locked print sheet, which reads fixed stone steps.
+ *
+ * Why the aliases are declared on `:root, body`: a `var()` resolves on the
+ * element that declares it. `body.dark-theme` re-points the `--cj-*` roles on
+ * <body>, so the aliases must be re-declared there too or they would keep the
+ * light values computed on <html>.
  */
+@use 'cartjoin-tokens' as cj;
+
 :root {
-  /* CartJoin colors from the storefront Noir and Ivory themes. */
-  --appBrand200: #d8b978;
-  --appBrand800: #735724;
-  --appCanvasColor: #f3f0ed;
-  --heraBlueColor: var(--appBrand800);
-  --aareRiverColor: #3e6b4a;
-  --blackColor: #181615;
-  --paragraphColor: #5a5652;
-  --appMaterialOnPrimaryColor: #faf8f6;
-  /* ---- Status palette (still
-            Bootstrap-shaped roles, kept for validation copy and Tagus ui-kit
-            badges/alerts) ----------------------------------------------- */
-  --successColor: #3e6b4a;
-  --warningColor: #b45309;
-  --dangerColor: #be123c;
-  --infoColor: var(--appMutedTextColor);
-  --secondaryColor: var(--appMutedTextColor);
+  @include cj.cj-foundation;
+  @include cj.cj-light-roles;
+}
 
-  /* ---- Tagus data-status triad (styles.scss table badges) -----------
-            Every status chip, badge, count pill, negative action button and
-            destructive confirm shares these — never `--dangerColor` for a
-            status or a button, which is the Bootstrap alert red. */
-  /* Each of these is a *label* colour as often as a fill, and a status chip
-            sets it against a 10–16% tint of itself. Verified by computing
-            WCAG contrast directly rather than eyeballing: 4.52:1 (green),
-            6.42:1 (rose), 5.67:1 (amber) against their own tint — and, as a
-            fill under white text, they improve further. The dark theme keeps
-            brighter values below, where the tint sits on a near-black card
-            and the requirement runs the other way. */
-  --appEnumGrey: #625f5b;
-  --appEnumGreen: #3e6b4a;
-  --appEnumRose: #9d3556;
-  --appEnumAmber: #865a24;
-  --appEnumBlue: #42658b;
-  --appEnumTeal: #32696b;
-  --appEnumViolet: #71568d;
-  --appEnumClay: #91503b;
-  --appPositiveColor: #3e6b4a;
-  --appNegativeColor: #9d174d;
-  --appNeutralColor: var(--appMutedTextColor);
-  --appWarningColor: #92400e;
-  --appMutedColor: var(--paragraphColor);
+body.dark-theme {
+  @include cj.cj-dark-roles;
+}
 
-  /* Legacy lifecycle names alias the four semantic roles. */
-  --appInfoColor: var(--appMutedTextColor);
-  --appProgressColor: var(--appWarningColor);
-  --appCautionColor: var(--appWarningColor);
+html[lang='ar'],
+[dir='rtl'] {
+  @include cj.cj-arabic;
+}
 
-  /* ---- Print (the invoice detail sheet) -----------------------------
-     Paper-locked values: a printed sheet is always white stock, so these
-     deliberately have no dark-theme override — the @media print block in
-     styles.scss lays the invoice out black-on-white whatever the dashboard
-     theme is. (Same values as the admin dashboard's print sheet.) */
-  --appPrintSurfaceColor: #ffffff;
-  --appPrintTextColor: #111111;
-  --appPrintMutedColor: #555555;
-  --appPrintBorderColor: #e2e2e2;
-  --appPrintInsetColor: #f2f2f2;
+:root,
+body {
+  /* ---- Brand / accent ------------------------------------------------ */
+  --appBrand200: var(--cj-gold-300);
+  --appBrand800: var(--cj-gold-700);
+  --heraBlueColor: var(--cj-accent);
+  --aareRiverColor: var(--cj-accent-hover);
+  --appAccentFillColor: var(--cj-accent);
+  --appAccentHoverColor: var(--cj-accent-hover);
+  --appAccentSoftColor: var(--cj-accent-soft);
+  --appAccentTextColor: var(--cj-accent-text);
+  --appOnAccentColor: var(--cj-on-accent);
+  --appMaterialOnPrimaryColor: var(--cj-on-accent);
 
-  --appPositiveSoftColor: rgba(62, 107, 74, 0.1);
-  --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
-  --appNeutralSoftColor: var(--appMutedSoftColor);
-  /* Resting hover tint for table rows and other non-primary surfaces. */
-  --appHoverSurfaceColor: rgba(24, 22, 21, 0.04);
-  --appWarningSoftColor: rgba(180, 83, 9, 0.06);
-  --appMutedSoftColor: rgba(24, 22, 21, 0.06);
-  --appInfoSoftColor: var(--appMutedSoftColor);
-  --appProgressSoftColor: var(--appWarningSoftColor);
-  --appCautionSoftColor: var(--appWarningSoftColor);
+  /* ---- Canvas / text ------------------------------------------------- */
+  --appCanvasColor: var(--cj-canvas);
+  --blackColor: var(--cj-ink);
+  --paragraphColor: var(--cj-text);
+  --appHeadingColor: var(--cj-ink);
+  --appTextColor: var(--cj-text);
+  --appMutedTextColor: var(--cj-muted);
+  --appInactiveIconColor: var(--cj-control);
 
-  /* ---- Washes: quieter than the *Soft fills, for a whole table row, a
-            hover state or an inset note rather than a chip ------------- */
-  --appNeutralTintColor: rgba(24, 22, 21, 0.03);
-  --appNegativeTintColor: rgba(190, 18, 60, 0.04);
-  --appWarningTintColor: rgba(180, 83, 9, 0.1);
+  /* ---- Status (one role each; no rotating hues) ---------------------- */
+  --successColor: var(--cj-success);
+  --warningColor: var(--cj-warning);
+  --dangerColor: var(--cj-danger);
+  --infoColor: var(--cj-info);
+  --secondaryColor: var(--cj-muted);
+  --appPositiveColor: var(--cj-success);
+  --appNegativeColor: var(--cj-danger);
+  --appWarningColor: var(--cj-warning);
+  --appInfoColor: var(--cj-info);
+  --appNeutralColor: var(--cj-muted);
+  --appMutedColor: var(--cj-text);
+  --appProgressColor: var(--cj-warning);
+  --appCautionColor: var(--cj-warning);
+  --appRequiredMarkerColor: var(--cj-danger);
 
-  /* Legacy aliases retained for existing consumers. */
-  --appPrimarySoftColor: var(--appNeutralSoftColor);
-  --appSuccessSoftColor: rgba(62, 107, 74, 0.12);
+  /* Legacy categorical inks collapse onto the five semantic tones. */
+  --appEnumGrey: var(--cj-muted);
+  --appEnumGreen: var(--cj-success);
+  --appEnumRose: var(--cj-danger);
+  --appEnumAmber: var(--cj-warning);
+  --appEnumBlue: var(--cj-info);
+  --appEnumTeal: var(--cj-info);
+  --appEnumViolet: var(--cj-muted);
+  --appEnumClay: var(--cj-danger);
 
-  /* ---- Text --------------------------------------------------------- */
-  --appHeadingColor: var(--blackColor);
-  --appTextColor: var(--paragraphColor);
-  /* 5.13:1 on white and 4.82:1 on the muted surface. The Tagus original
-            (#a9a9c8) measured 2.28:1 — legible enough to look deliberate, and
-            well below AA, so every hint in the application failed it. */
-  --appMutedTextColor: #716b65;
-  --appOnAccentColor: var(--whiteColor);
-  /* An unfilled rating star or other glyph that must stay legible as a
-            placeholder: the control border in light, a stronger white wash
-            in dark where the control border reads as nothing. */
-  --appInactiveIconColor: var(--appControlBorderColor);
+  /* ---- Soft fills and washes ----------------------------------------- */
+  --appPositiveSoftColor: var(--cj-success-soft);
+  --appSuccessSoftColor: var(--cj-success-soft);
+  --appNegativeSoftColor: var(--cj-danger-soft);
+  --appWarningSoftColor: var(--cj-warning-soft);
+  --appInfoSoftColor: var(--cj-info-soft);
+  --appProgressSoftColor: var(--cj-warning-soft);
+  --appCautionSoftColor: var(--cj-warning-soft);
+  --appMutedSoftColor: var(--cj-sunken);
+  --appNeutralSoftColor: var(--cj-sunken);
+  --appPrimarySoftColor: var(--cj-accent-soft);
+  --appHoverSurfaceColor: color-mix(in oklab, var(--cj-sunken) 60%, transparent);
+  --appNeutralTintColor: color-mix(in oklab, var(--cj-sunken) 40%, transparent);
+  --appNegativeTintColor: color-mix(in oklab, var(--cj-danger-soft) 60%, transparent);
+  --appWarningTintColor: var(--cj-warning-soft);
 
-  /* Deep gold keeps primary button labels legible on Ivory. */
-  --appAccentFillColor: var(--appBrand800);
+  /* ---- Print sheet: paper-locked, deliberately not themed ------------ */
+  --appPrintSurfaceColor: var(--cj-stone-0);
+  --appPrintTextColor: var(--cj-stone-900);
+  --appPrintMutedColor: var(--cj-stone-600);
+  --appPrintBorderColor: var(--cj-stone-200);
+  --appPrintInsetColor: var(--cj-stone-100);
 
-  /* The required marker on a form label, re-hued to a rose that still reads
-            as "attention" alongside the gold brand. Themed per side
-            (7.88:1 here, 9.50:1 in `body.dark-theme`) since no single value
-            clears AA on both a white card and a near-black one. */
-  --appRequiredMarkerColor: #9d174d;
+  /* ---- Surfaces ------------------------------------------------------ */
+  --appSurfaceColor: var(--cj-surface);
+  --appElevatedSurfaceColor: var(--cj-elevated);
+  --appControlSurfaceColor: var(--cj-surface);
+  --appMutedSurfaceColor: var(--cj-sunken);
+  --appMutedFillColor: var(--cj-sunken);
+  --appTintSurfaceColor: var(--cj-sunken);
+  --appTintFillColor: var(--cj-surface);
+  --appRaisedSurfaceColor: var(--cj-sunken);
 
-  /* ---- Surfaces ----------------------------------------------------- */
-  --appSurfaceColor: #faf8f6;
-  --appElevatedSurfaceColor: #faf8f6;
-  --appControlSurfaceColor: #faf8f6;
-  --appMutedSurfaceColor: #f3f0ed;
-  --appMutedFillColor: #e9e5e0;
-  --appTintSurfaceColor: #f3f0ed;
-  --appTintFillColor: #faf8f6;
-  /* A row or panel header that steps up from its tint surface: the tint in
-            light, the card-elevated surface in dark (where tint and card
-            converge and the step would otherwise vanish). */
-  --appRaisedSurfaceColor: var(--appTintSurfaceColor);
+  /* ---- Borders ------------------------------------------------------- */
+  --appBorderColor: var(--cj-border);
+  --appHairlineColor: var(--cj-hairline);
+  --appControlBorderColor: var(--cj-control);
+  --appSubtleBorderColor: var(--cj-border);
+  --appActionBarBorderColor: var(--cj-border);
 
-  /* ---- Borders ------------------------------------------------------ */
-  --appBorderColor: #ded8d1;
-  --appHairlineColor: #e9e5e0;
-  --appControlBorderColor: #84796b;
-  --appSubtleBorderColor: rgba(24, 22, 21, 0.1);
-  /* Sticky action bars: the card hairline in light, the stronger control
-            border in dark where a hairline disappears against the card. */
-  --appActionBarBorderColor: var(--appBorderColor);
+  /* ---- Typography ---------------------------------------------------- */
+  --appFontMono: var(--cj-font-mono);
+  --appTextMinimum: var(--cj-text-xs);
+  --appTextMeta: var(--cj-text-xs);
+  --appTextSmall: var(--cj-text-sm);
+  --appTextBody: var(--cj-text-md);
+  --appTextTitle: var(--cj-text-2xl);
+  --appStatSize: var(--cj-text-3xl);
+  --appSalesSize: var(--cj-text-3xl);
 
-  /* ---- Typography ---------------------------------------------------
-            A machine identifier — a slug, a webhook event, a config path, an
-            import filename — reads as data rather than prose and must not
-            re-order under RTL. Declared once here so no feature spells its
-            own stack. */
-  --appFontMono: var(--fontFamilyMono);
-
-  /* Shared layout and type values for the polished shell and dashboard. */
-  --appSpace1: 4px;
-  --appSpace2: 8px;
-  --appSpace3: 12px;
-  --appSpace4: 16px;
-  --appSpace5: 20px;
-  --appSpace6: 24px;
-  --appSpace8: 32px;
+  /* ---- Space and sizes (4px grid) ------------------------------------ */
+  --appSpace1: var(--cj-space-1);
+  --appSpace2: var(--cj-space-2);
+  --appSpace3: var(--cj-space-3);
+  --appSpace4: var(--cj-space-4);
+  --appSpace5: var(--cj-space-5);
+  --appSpace6: var(--cj-space-6);
+  --appSpace8: var(--cj-space-8);
   --appMenuMinWidth: 260px;
   --appLauncherWidth: 360px;
   --appMenuMaxHeight: 480px;
-  --appMenuRowHeight: 40px;
+  --appMenuRowHeight: var(--cj-size-control);
   --appIconSmall: 16px;
   --appImagePreviewSize: 96px;
   --appHairlineWidth: 1px;
   --appIconSize: 18px;
   --appUnreadDotSize: 6px;
-  --appTouchTarget: 44px;
-  --appNavRowHeight: 36px;
+  --appTouchTarget: var(--cj-size-touch);
+  --appNavRowHeight: var(--cj-size-touch);
   --appTableRowHeight: 56px;
-  --appTextSmall: 13px;
-  --appTextMinimum: 11px;
-  --appTextMeta: 12px;
-  --appTextBody: 14px;
-  --appTextTitle: 28px;
-  --appStatSize: 32px;
-  --appSalesSize: 36px;
-  --appStatMinHeight: 196px;
+  --appStatMinHeight: 0px;
   --appDrawerWidth: 300px;
   --appSwitchWidth: 56px;
   --appSwitchHeight: 32px;
@@ -179,140 +157,31 @@
   --appSummaryColumn: 180px;
   --appSummaryCompactColumn: 140px;
 
-  /* ---- Radii (Tagus: 10px cards, 8px controls, 5px buttons, 4px badges,
-            30px pills) ------------------------------------------------- */
-  --appRadiusCard: 12px;
-  --appRadiusControl: 8px;
-  --appRadiusButton: 8px;
-  --appRadiusBadge: 4px;
-  --appRadiusPill: var(--appRadiusControl);
+  /* ---- Radii: xs 4 · sm 8 · md 12 · lg 20 · full --------------------- */
+  --appRadiusCard: var(--cj-radius-md);
+  --appRadiusControl: var(--cj-radius-sm);
+  --appRadiusButton: var(--cj-radius-sm);
+  --appRadiusBadge: var(--cj-radius-xs);
+  --appRadiusDialog: var(--cj-radius-lg);
+  --appRadiusPill: var(--cj-radius-full);
 
-  /* ---- Shadows and gradients --------------------------------------- */
-  --appCardShadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --appHoverShadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  /* ---- Elevation ----------------------------------------------------- */
+  --appCardShadow: var(--cj-elevation-1), var(--cj-inset-highlight);
+  --appHoverShadow: var(--cj-elevation-2);
   --appAccentShadow: none;
-  --appOverlayShadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  /* Backdrop behind off-canvas drawers (mobile sidebar). */
-  --appScrimColor: rgba(20, 23, 28, 0.45);
-  --appHeroGradient: var(--appCanvasColor);
+  --appOverlayShadow: var(--cj-elevation-2);
+  --appDialogShadow: var(--cj-elevation-3);
+  --appScrimColor: color-mix(in oklab, var(--cj-stone-1000) 45%, transparent);
+  --appHeroGradient: var(--cj-canvas);
 
-  /* ---- Focus ring — the single visible-focus treatment for the app; see
-          `_motion.scss` `:focus-visible` rule. Never removed per-component. */
-  --appFocusRingColor: var(--heraBlueColor);
+  /* ---- Focus: 2px accent + 2px offset (see `_motion.scss`) ----------- */
+  --appFocusRingColor: var(--cj-focus);
   --appFocusRingWidth: 2px;
 
-  /* ---- Breakpoints (values already in production use across _tables.scss,
-            _header.scss, _sidebar.scss, data-table.component.ts and ~15
-            feature files — named here so a future change is a one-line edit
-            instead of a repo-wide grep). CSS custom properties can't drive
-            @media directly; the SCSS-side mirror below is what components
-            actually consume. --------------------------------------------- */
+  /* ---- Breakpoints: 480 · 768 · 1024 · 1280 · 1536 ------------------- */
   --app-bp-xs: 480px;
-  --app-bp-sm: 575px;
-  --app-bp-md: 767px;
-  --app-bp-lg: 991px;
-  --app-bp-xl: 1199px;
-  --app-bp-xxl: 1399px;
-  --app-bp-wide: 1600px;
-}
-
-// SCSS-side mirror of the breakpoints above, for @media (which cannot read
-// custom properties). Values only — nothing here changes existing behavior.
-$app-bp-xs: 480px;
-$app-bp-sm: 575px;
-$app-bp-md: 767px;
-$app-bp-lg: 991px;
-$app-bp-xl: 1199px;
-$app-bp-xxl: 1399px;
-$app-bp-wide: 1600px;
-
-body.dark-theme {
-  --appCanvasColor: #0b0b0c;
-  --blackColor: #f2efe9;
-  --appMaterialOnPrimaryColor: #0b0b0c;
-  --appEnumGrey: #b9b4aa;
-  --appEnumGreen: #8fb89a;
-  --appEnumRose: #d993a8;
-  --appEnumAmber: #d3b078;
-  --appEnumBlue: #92b4d4;
-  --appEnumTeal: #83bdb8;
-  --appEnumViolet: #b3a0ce;
-  --appEnumClay: #d3a08b;
-  --appPositiveColor: #8fb89a;
-  /* Rose reads better lightened against the near-black card and its own
-            tint (6.67:1 verified) than the light-theme rose would (which
-            targets the white card instead). Fills that use it as a
-            background keep white text, which improves further with it. */
-  --appNegativeColor: #fb7185;
-  --appNeutralColor: var(--appMutedTextColor);
-  --appRequiredMarkerColor: #fda4af;
-  --heraBlueColor: var(--appBrand200);
-
-  --appWarningColor: #fbbf24;
-
-  /* Keep lifecycle aliases in the same four-role palette. */
-  --appInfoColor: var(--appMutedTextColor);
-  --appProgressColor: var(--appWarningColor);
-  --appCautionColor: var(--appWarningColor);
-  /* The Bootstrap-shaped info role had no dark value, so anything reading
-     it painted the light-theme sky on a dark canvas. */
-  --infoColor: var(--appMutedTextColor);
-
-  /* Same defect, rest of the legacy Tagus semantic set: these were declared
-     light-only, so danger/success/warning/secondary text and icons rendered
-     the light-theme tones on near-black surfaces (2.2–2.8:1 — the
-     selected-category chip on the product form is the visible case). Aliased
-     to the app's dark-tuned equivalents, which carry verified contrast
-     (negative 6.67:1, positive 7.66:1, caution 6.11:1, muted text 8.2:1). */
-  --dangerColor: var(--appNegativeColor);
-  --successColor: var(--appPositiveColor);
-  --warningColor: var(--appCautionColor);
-  --secondaryColor: var(--appMutedTextColor);
-
-  --appMutedColor: #b9b4aa;
-
-  --paragraphColor: #b9b4aa;
-
-  --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
-  --appNeutralSoftColor: var(--appMutedSoftColor);
-  --appHoverSurfaceColor: rgba(255, 255, 255, 0.04);
-  --appPositiveSoftColor: rgba(143, 184, 154, 0.14);
-  --appWarningSoftColor: rgba(251, 191, 36, 0.06);
-  --appMutedSoftColor: rgba(255, 255, 255, 0.08);
-  --appInfoSoftColor: var(--appMutedSoftColor);
-  --appProgressSoftColor: var(--appWarningSoftColor);
-  --appCautionSoftColor: var(--appWarningSoftColor);
-  --appSuccessSoftColor: rgba(143, 184, 154, 0.14);
-  --appNeutralTintColor: rgba(255, 255, 255, 0.03);
-  --appNegativeTintColor: rgba(251, 113, 133, 0.16);
-  --appWarningTintColor: rgba(251, 191, 36, 0.18);
-
-  --appHeadingColor: #f2efe9;
-  --appTextColor: #b9b4aa;
-  --appMutedTextColor: #96928b;
-  --appInactiveIconColor: rgba(255, 255, 255, 0.25);
-
-  --appSurfaceColor: #151517;
-  --appElevatedSurfaceColor: #1b1b1e;
-  --appControlSurfaceColor: #1b1b1e;
-  --appMutedSurfaceColor: #1b1b1e;
-  --appMutedFillColor: #1b1b1e;
-  --appTintSurfaceColor: #151517;
-  --appTintFillColor: #1b1b1e;
-  --appRaisedSurfaceColor: var(--appElevatedSurfaceColor);
-
-  --appBorderColor: rgba(242, 239, 233, 0.12);
-  --appHairlineColor: rgba(255, 255, 255, 0.06);
-  --appControlBorderColor: #7c7870;
-  --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
-  --appActionBarBorderColor: var(--appControlBorderColor);
-
-  --appCardShadow: none;
-  --appHoverShadow: none;
-  --appAccentShadow: none;
-  --appOverlayShadow: none;
-  --appScrimColor: rgba(0, 0, 0, 0.6);
-  --appHeroGradient: var(--appCanvasColor);
-
-  --appFocusRingColor: var(--heraBlueColor);
+  --app-bp-md: 768px;
+  --app-bp-lg: 1024px;
+  --app-bp-xl: 1280px;
+  --app-bp-wide: 1536px;
 }

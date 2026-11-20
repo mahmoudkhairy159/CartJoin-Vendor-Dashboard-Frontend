@@ -90,7 +90,7 @@
         "invalid": "The sign-in details or password are incorrect.",
         "blocked": "This account is blocked. Ask your vendor account owner to restore access.",
         "inactive": "This account is inactive. Contact your vendor account owner.",
-        "throttled": "Too many attempts. Try again after the timer ends."
+        "throttled": "Too many attempts. Try again when the timer ends."
       }
     },
     "recovery": {
@@ -229,15 +229,15 @@
       "title": "Not permitted",
       "toast": "You don’t have permission to do this."
     },
-    "generic": "Something went wrong",
+    "generic": "Something went wrong. Try again in a moment.",
     "notFound": {
-      "message": "The page or record could not be found",
+      "message": "This page doesn’t exist, or it’s no longer available.",
       "title": "Not found"
     },
     "offline": "Can’t connect. Check your internet connection and try again.",
-    "server": "The server could not complete the request. Try again shortly.",
+    "server": "Something went wrong and this couldn’t be completed. Try again in a moment.",
     "backToDashboard": "Back to dashboard",
-    "throttled": "Too many attempts. Please try again in a moment."
+    "throttled": "Too many attempts. Wait a moment, then try again."
   },
   "export": {
     "actions": {
@@ -300,14 +300,14 @@
         "timeout": "This validation is taking longer than expected. Check its status in a moment."
       },
       "preview": {
-        "empty": "The preview returned no details",
+        "empty": "The preview has nothing to show for this file",
         "title": "Dry-run preview"
       },
       "template": {
         "action": "Download template",
         "downloading": "Preparing",
         "hint": "New to this import? Start from the spreadsheet template",
-        "missing": "The template file is not available on the server. Ask an operator to publish it."
+        "missing": "The import template isn’t available yet. Contact the marketplace to get it."
       },
       "title": "Import staff"
     },
@@ -343,7 +343,7 @@
     "confirm": "Confirm location",
     "empty": "Select location",
     "keyMissing": "Map preview is off until a Google Maps key is configured — you can still set the coordinates",
-    "keyMissingLong": "No Google Maps key is configured, so the map cannot be shown. Enter the coordinates below, or add googleMapsApiKey to the environment file to enable the map.",
+    "keyMissingLong": "The map isn’t available here. Enter the coordinates below instead.",
     "latitude": "Latitude",
     "loading": "Loading map",
     "longitude": "Longitude",
@@ -352,7 +352,7 @@
     "searchLabel": "Search for a place",
     "searchPlaceholder": "Search for a place",
     "title": "Select location",
-    "unavailable": "The map could not be loaded. Enter the coordinates manually, or check the Google Maps key."
+    "unavailable": "The map couldn’t load. Enter the coordinates below instead."
   },
   "morphActor": {
     "chooseTypeFirst": "Choose a type first"
@@ -522,7 +522,7 @@
       },
       "empty": {
         "title": "No notifications yet",
-        "description": "Notifications appear here once the platform sends or queues one"
+        "description": "Notifications appear here as soon as one is sent to you"
       },
       "filteredEmpty": {
         "title": "No notifications match these filters",
@@ -580,10 +580,10 @@
       },
       "translations": {
         "locale": "Language",
-        "empty": "No translations were stored for this notification"
+        "empty": "This notification has no translations"
       },
       "recipients": {
-        "empty": "No recipient records were returned for this broadcast"
+        "empty": "No recipients are listed for this broadcast"
       },
       "message": "Message",
       "backToInbox": "Back to my notifications"
@@ -593,7 +593,7 @@
       "loading": "Loading your notifications",
       "markAllAsRead": "Mark all as read",
       "allMarkedAsRead": "All your notifications are marked as read",
-      "payload": "Payload",
+      "payload": "Attached details",
       "viewAll": "View all",
       "error": {
         "title": "Your notifications could not be loaded"
@@ -770,7 +770,7 @@
       "loading": "Loading product options",
       "none": "This product has no product options",
       "pickProduct": "Pick a product to choose one of its product options",
-      "unresolved": "Currently variant #{{id}}. Pick a product to change it"
+      "unresolved": "Current product option: #{{id}}. Pick a product to change it"
     }
   },
   "profile": {
@@ -847,7 +847,7 @@
     "overview": "Overview",
     "children": "Child categories",
     "loading": "Loading related records",
-    "empty": "No related records",
+    "empty": "Nothing linked yet",
     "variant": "Product option ID",
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
@@ -881,7 +881,7 @@
     "inactive": "Inactive"
   },
   "table": {
-    "empty": "No data",
+    "empty": "Nothing to show yet",
     "columns": {
       "id": "ID",
       "actions": "Actions",
@@ -890,7 +890,7 @@
   },
   "uploads": {
     "errors": {
-      "model": "This record type does not support direct file uploads",
+      "model": "Files can’t be uploaded to this item",
       "empty": "Choose at least one file to upload",
       "batchSize": "You can upload at most 10 files at a time",
       "fileName": "The file name must be 255 characters or fewer",
@@ -898,7 +898,7 @@
       "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB",
       "expired": "The upload link expired before the file finished. Retry to get a new one.",
       "cancelled": "Upload cancelled",
-      "storage": "The file could not be sent to storage. Please try again."
+      "storage": "The file couldn’t be uploaded. Check your connection and try again."
     },
     "phases": {
       "idle": "Waiting",
@@ -1761,15 +1761,15 @@
       "searchHint": "Matches the return number only"
     },
     "statuses": {
-      "8": "Return cancelled",
-      "9": "Return expired",
       "1": "Pending",
       "2": "Approved",
       "3": "Rejected",
       "4": "Received",
       "5": "Restocked",
       "6": "Refunded",
-      "7": "Exchanged"
+      "7": "Exchanged",
+      "8": "Return cancelled",
+      "9": "Return expired"
     },
     "actions": {
       "view": "View"
@@ -2500,7 +2500,7 @@
     },
     "export": {
       "requestedScope": "Last request · Currency #{{currency}} · {{from}} to {{to}} UTC",
-      "incompleteLedger": "The statement has incomplete financial evidence. Review the source records and request a new export.",
+      "incompleteLedger": "Some financial details on this statement are incomplete. Review the statement lines, then request a new export.",
       "action": "Export statement",
       "title": "Export statement",
       "description": "Choose one currency. The UTC range includes the start date and excludes the end date. Download the CSV when it is ready.",
@@ -2964,7 +2964,7 @@
   "reports": {
     "title": "Reports",
     "loading": "Loading report",
-    "periodHint": "The period must match a generated snapshot exactly",
+    "periodHint": "Choose a period that exactly matches an available report",
     "emptyValue": "—",
     "coverage": "Coverage:",
     "emptySection": "No rows in this section",
@@ -3006,7 +3006,7 @@
       "action": "Export",
       "timeout": "The export is taking longer than expected. Try again in a few minutes.",
       "ready": "Your export is ready to download",
-      "failed": "The export failed. Please try again.",
+      "failed": "The export didn’t finish. Try again.",
       "reason": {
         "access_revoked": "Access to this export was revoked. Start a new one",
         "definition_changed": "The profit calculation changed, so this export was discarded. Start a new one",
@@ -3165,7 +3165,7 @@
   "coreConfig": {
     "title": "Store configuration",
     "loading": "Loading store configuration",
-    "sectionErrorDescription": "This section could not be loaded. It may need a permission you don't have, or the request failed.",
+    "sectionErrorDescription": "This section couldn’t load. You may not have permission to view it, or try again in a moment.",
     "capped": "Showing the first {{shown}} of {{total}} entries",
     "error": {
       "title": "Store configuration unavailable"
@@ -3286,7 +3286,7 @@
       "loading": "Loading brands",
       "empty": {
         "title": "No brands",
-        "description": "No brands are available in this tenant yet"
+        "description": "No brands are available in this store yet"
       },
       "error": {
         "title": "Could not load brands"
@@ -3328,7 +3328,7 @@
       "loading": "Loading categories",
       "empty": {
         "title": "No categories",
-        "description": "No categories are available in this tenant yet"
+        "description": "No categories are available in this store yet"
       },
       "error": {
         "title": "Could not load categories"
@@ -3418,7 +3418,7 @@
     "refresh": "Refresh overview",
     "error": "The information could not be loaded. Try again.",
     "conflict": "Your explanation is preserved. Refresh the case and read its latest history before submitting again.",
-    "saved": "Saved successfully.",
+    "saved": "Saved.",
     "open": "Awaiting review",
     "warnings": "Warnings under review",
     "overdueCases": "Past case due date",
@@ -3455,7 +3455,7 @@
     "assignment": "Change reviewer or due date",
     "saveAssignment": "Save assignment with explanation",
     "selectCase": "Choose a case to read its history and review the latest response.",
-    "queueHelp": "These queues show producer records that need attention. Read the source evidence before opening a case; a queue entry alone does not prove vendor fault.",
+    "queueHelp": "These queues show items that need attention. Read the details before opening a case; appearing here doesn’t mean the vendor is at fault.",
     "queue": "Work queue",
     "reference": "Source reference",
     "evidence": "Evidence summary",
@@ -3463,7 +3463,7 @@
     "actions": "Actions",
     "currencyReference": "Currency ID",
     "openConcern": "Review a concern",
-    "emptyQueue": "No matching records in this queue.",
+    "emptyQueue": "Nothing in this queue matches.",
     "newPolicy": "Publish a new version",
     "policyHelp": "Published versions are retained. Vendors accept the exact version. New terms do not rewrite earlier order targets or automatically change approval, commission or payouts.",
     "policyTitle": "Policy title",
@@ -3542,7 +3542,7 @@
     "draftHelp": "Finish or discard your reply before choosing another case. Refreshing this case preserves your explanation.",
     "readOnlyCase": "This case is closed and has no available appeal. Its recorded history remains visible.",
     "myDocuments": "Review my documents",
-    "sourceRecord": "Open source record",
+    "sourceRecord": "Open the original",
     "noPolicyVendor": "This store has not published a service policy. No policy acceptance is requested.",
     "policyError": "Refresh the policy to read its latest version before accepting."
   },
@@ -3598,7 +3598,7 @@
   "packing": {
     "title": "Packing and parcels",
     "back": "Back to order",
-    "refresh": "Refresh from server",
+    "refresh": "Refresh",
     "intro": "Assign each remaining item to a parcel, save your draft, then confirm complete packing. Packing confirmation does not dispatch an order or record a payment.",
     "loading": "Loading packing…",
     "notFound": "This order is unavailable in your workspace.",
@@ -3650,7 +3650,7 @@
     "receipt": "View recorded quantities",
     "noHistory": "No packing actions have been recorded.",
     "refreshTitle": "Replace unsaved quantities?",
-    "refreshBody": "Refresh replaces your draft quantities with the server record. Your explanation is kept so you can review and try again.",
+    "refreshBody": "Refreshing replaces your draft quantities with the latest saved packing. Your explanation is kept so you can review and try again.",
     "voidTitle": "Void this unused parcel?",
     "voidBody": "This keeps an audit record and removes its current item allocations. It cannot cancel a carrier booking. Enter an explanation before confirming.",
     "eventSaved": "Draft saved",
@@ -3667,7 +3667,7 @@
     "createParcelTitle": "Add a parcel to this order?",
     "createParcelBody": "This creates an empty parcel only. It does not book a carrier, assign items, dispatch the order or collect payment. Save or discard your draft first.",
     "retryCreateParcel": "Retry parcel creation",
-    "createUncertain": "The parcel creation could not be confirmed. Retry to recover the same request.",
+    "createUncertain": "We couldn’t confirm the new parcel. Try again; this won’t create a second parcel.",
     "store": "Store",
     "seller": "Seller",
     "storeOwned": "Store-owned order",
@@ -3698,28 +3698,28 @@
     "download": "Download private JSON",
     "recheckExport": "Recheck export",
     "generation": {
-      "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
-      "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
-      "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
-      "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
+      "queued": "Your report is waiting to be prepared. This can take a while.",
+      "processing": "Your report is being prepared. The current report, if any, stays on screen with its own date.",
+      "ready": "Your report is ready. Check its date and coverage below.",
+      "failed": "This report couldn’t be prepared after several tries and needs a manual check. Requesting it again won’t restart it; a request on a later day starts fresh."
     },
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Couldn’t request this report or check its status. Refresh the status and make sure you have access to reports.",
     "exportState": {
-      "queued": "Private snapshot export is queued.",
-      "processing": "Private snapshot export is processing.",
-      "ready": "The private export is ready for an authorized download.",
-      "failed": "Export generation failed. Check current snapshot availability before requesting another export."
+      "queued": "Your export is waiting to start.",
+      "processing": "Preparing your export…",
+      "ready": "Your export is ready to download.",
+      "failed": "The export couldn’t be created. Make sure the report is still available, then try again."
     },
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+    "exportError": "Couldn’t start or download this export. Your access may have changed. Refresh and try again.",
     "loading": "Loading the retained cohort snapshot…",
-    "error": "Unable to read a supported cohort snapshot. Refresh after checking the selected months and access.",
+    "error": "Couldn’t load this report. Check the selected months and your access, then refresh.",
     "missing": "No snapshot is available for this exact monthly window yet. Missing does not mean zero customers or purchases.",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This report is out of date. Its figures reflect the date shown below. Request a new report if you have access.",
     "cutoff": "Observations strictly before",
     "utcExclusive": "UTC (exclusive cutoff)",
     "generated": "Snapshot generated",
-    "expectedCutoff": "Server's expected cutoff",
+    "expectedCutoff": "Latest data cutoff",
     "acquisition": "Registration origin and store relationships",
     "acquisitionHint": "These retained event counts are separate populations. Do not add them together to calculate unique customers.",
     "registrations": {
@@ -3741,7 +3741,7 @@
     "soFar": "so far",
     "ratePending": "Rate pending completion",
     "cellBuyers": "{{count}} repeat buyers",
-    "empty": "No cohort rows were returned for this window.",
+    "empty": "No buyer groups to show for these months.",
     "coverageTitle": "Coverage and excluded history",
     "coverageHint": "Unknown counts identify gaps in retained evidence. Zero retained registration or relationship observations does not prove there were no historic accounts or relationships.",
     "vendorCoverageHint": "These gaps concern only your vendor's retained purchase evidence in this workspace. They do not describe store-wide acquisition or other sellers.",
@@ -3765,22 +3765,22 @@
     "download": "Download private JSON",
     "recheckExport": "Recheck export",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Couldn’t request this report or check its status. Refresh the status and make sure you have access to reports.",
     "exportState": {
-      "queued": "Private snapshot export is queued.",
-      "processing": "Private snapshot export is processing.",
-      "ready": "The private export is ready for an authorized download.",
-      "failed": "Export generation failed. Check current snapshot availability before requesting another export."
+      "queued": "Your export is waiting to start.",
+      "processing": "Preparing your export…",
+      "ready": "Your export is ready to download.",
+      "failed": "The export couldn’t be created. Make sure the report is still available, then try again."
     },
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+    "exportError": "Couldn’t start or download this export. Your access may have changed. Refresh and try again.",
     "loading": "Loading the retained shopping-funnel snapshot…",
-    "error": "Unable to read a supported shopping-funnel snapshot. Check the selected entry days and access.",
+    "error": "Couldn’t load this report. Check the selected days and your access, then refresh.",
     "missing": "No snapshot is available for this exact journey-entry window yet. Missing does not mean zero shopping.",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This report is out of date. Its figures reflect the date shown below. Request a new report if you have access.",
     "cutoff": "Observations strictly before",
     "utcExclusive": "UTC (exclusive cutoff)",
     "generated": "Snapshot generated",
-    "expectedCutoff": "Server's expected cutoff",
+    "expectedCutoff": "Latest data cutoff",
     "notAvailable": "Not available",
     "window": "Retained snapshot window",
     "title": "Retained shopping funnel",
@@ -3795,7 +3795,7 @@
     "provisionalHint": "This population is still provisional or coverage is incomplete. Final conversion rates are unavailable; missing evidence does not mean abandonment.",
     "orderedTitle": "Ordered measured stages",
     "orderedHint": "Each later stage requires its own observed, causally linked earlier stages within the same 24-hour journey window. Zero or unknown denominators have no final rate.",
-    "matrixCaption": "Recorded journey counts and server-defined conversion rates. No rate is calculated from raw stage totals.",
+    "matrixCaption": "Recorded journey counts and their conversion rates. No rate is calculated from raw stage totals.",
     "stageLabel": "Recorded stage",
     "orderedCount": "Ordered journeys",
     "fromView": "Rate from recorded view",
@@ -3841,10 +3841,10 @@
       "event_limit_reached": "A retained event limit ended collection for some journeys. Final rates are unavailable."
     },
     "generation": {
-      "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
-      "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
-      "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
-      "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
+      "queued": "Your report is waiting to be prepared. This can take a while.",
+      "processing": "Your report is being prepared. The current report, if any, stays on screen with its own date.",
+      "ready": "Your report is ready. Check its date and coverage below.",
+      "failed": "This report couldn’t be prepared after several tries and needs a manual check. Requesting it again won’t restart it; a request on a later day starts fresh."
     },
     "collectionEnabled": "This store’s availability at the snapshot cutoff",
     "enabledAtCutoff": "Enabled (does not imply all traffic was measured)",
@@ -3855,32 +3855,32 @@
     "applyFirst": "Apply the selected days before generating or exporting.",
     "cutoff": "Observations strictly before",
     "download": "Download private JSON",
-    "error": "Unable to read a supported order-operations snapshot. Check the selected reporting days and your access.",
-    "expectedCutoff": "Server's expected cutoff",
+    "error": "Couldn’t load this report. Check the selected days and your access, then refresh.",
+    "expectedCutoff": "Latest data cutoff",
     "export": "Export this snapshot",
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+    "exportError": "Couldn’t start or download this export. Your access may have changed. Refresh and try again.",
     "exportState": {
-      "queued": "Private snapshot export is queued.",
-      "processing": "Private snapshot export is processing.",
-      "ready": "The private export is ready for an authorized download.",
-      "failed": "Export generation failed. Check current snapshot availability before requesting another export."
+      "queued": "Your export is waiting to start.",
+      "processing": "Preparing your export…",
+      "ready": "Your export is ready to download.",
+      "failed": "The export couldn’t be created. Make sure the report is still available, then try again."
     },
     "generate": "Request generation",
     "generated": "Snapshot generated",
     "generation": {
-      "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
-      "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
-      "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
-      "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
+      "queued": "Your report is waiting to be prepared. This can take a while.",
+      "processing": "Your report is being prepared. The current report, if any, stays on screen with its own date.",
+      "ready": "Your report is ready. Check its date and coverage below.",
+      "failed": "This report couldn’t be prepared after several tries and needs a manual check. Requesting it again won’t restart it; a request on a later day starts fresh."
     },
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Couldn’t request this report or check its status. Refresh the status and make sure you have access to reports.",
     "loading": "Loading the saved order-operations snapshot…",
     "missing": "No saved snapshot is available for these exact operational days yet. Missing does not mean zero orders or cancellations.",
     "notAvailable": "Not available",
     "rangeError": "Choose 1–93 consecutive valid calendar days ending no later than the last closed UTC day.",
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This report is out of date. Its figures reflect the date shown below. Request a new report if you have access.",
     "utcExclusive": "UTC (exclusive cutoff)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
@@ -3999,28 +3999,28 @@
     "applyFirst": "Apply the selected days before generating or exporting.",
     "cutoff": "Observations strictly before",
     "download": "Download private JSON",
-    "expectedCutoff": "Server's expected cutoff",
+    "expectedCutoff": "Latest data cutoff",
     "export": "Export this snapshot",
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+    "exportError": "Couldn’t start or download this export. Your access may have changed. Refresh and try again.",
     "exportState": {
-      "queued": "Private snapshot export is queued.",
-      "processing": "Private snapshot export is processing.",
-      "ready": "The private export is ready for an authorized download.",
-      "failed": "Export generation failed. Check current snapshot availability before requesting another export."
+      "queued": "Your export is waiting to start.",
+      "processing": "Preparing your export…",
+      "ready": "Your export is ready to download.",
+      "failed": "The export couldn’t be created. Make sure the report is still available, then try again."
     },
     "generate": "Request generation",
     "generated": "Snapshot generated",
     "generation": {
-      "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
-      "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
-      "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
-      "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
+      "queued": "Your report is waiting to be prepared. This can take a while.",
+      "processing": "Your report is being prepared. The current report, if any, stays on screen with its own date.",
+      "ready": "Your report is ready. Check its date and coverage below.",
+      "failed": "This report couldn’t be prepared after several tries and needs a manual check. Requesting it again won’t restart it; a request on a later day starts fresh."
     },
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Couldn’t request this report or check its status. Refresh the status and make sure you have access to reports.",
     "notAvailable": "Not available",
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This report is out of date. Its figures reflect the date shown below. Request a new report if you have access.",
     "utcExclusive": "UTC (exclusive cutoff)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
@@ -4033,7 +4033,7 @@
     "windowHint": "Choose up to 12 inclusive UTC months, including the current partial month. Default: the last 12 months including this month. Later achievements remain observed through the saved exclusive cutoff.",
     "rangeError": "Choose 1–12 consecutive valid months, ending no later than the current UTC month.",
     "loading": "Loading the saved merchant-progress snapshot…",
-    "error": "Unable to read a supported merchant-progress snapshot. Check the selected months and your access.",
+    "error": "Couldn’t load this report. Check the selected months and your access, then refresh.",
     "missing": "No saved merchant-progress snapshot exists for these exact months yet. Missing does not mean zero businesses or activity.",
     "jump": "Jump to a report section",
     "notApplicable": "Not applicable to this scope. No zero population or missing achievement is implied.",
@@ -4059,7 +4059,7 @@
     "repeat": "Month-zero repeat retention",
     "activityDefinition": "Activity share uses all known inception members as its denominator. First activity in a later month can count here. Only qualifying funded commerce counts, not login, account status or subscription payment.",
     "repeatDefinition": "Repeat retention uses only members commercially active in month zero. A member first active in month three does not enter this baseline. Partial, future and incomplete observations have no final rate.",
-    "retentionCaption": "Known counts and server-defined rates, with both denominators shown. Current/future/incomplete cells are not final and do not prove inactivity or churn.",
+    "retentionCaption": "Known counts and calculated rates, with both denominators shown. Current, future and incomplete cells are not final and do not prove inactivity or churn.",
     "inceptionBaseline": "Known inception members",
     "monthZeroBaseline": "Active in month zero",
     "offset": "M",
@@ -4188,6 +4188,38 @@
       "ended": "Ended",
       "cancelled": "Cancelled",
       "archived": "Archived"
+    },
+    "campaigns": "Campaigns",
+    "emptyDescription": "Flash sale campaigns from this store appear here.",
+    "viewProposals": "View proposals",
+    "proposals": "Your proposals",
+    "proposalsLoading": "Loading proposals…",
+    "results": "Campaign results",
+    "error": {
+      "title": "Couldn't load campaigns"
+    },
+    "noProposals": {
+      "title": "No proposals yet",
+      "description": "Offers you submit for this campaign appear here."
+    },
+    "columns": {
+      "campaign": "Campaign",
+      "phase": "Phase",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "status": "Status",
+      "reason": "Reason"
+    },
+    "reportColumns": {
+      "variant": "Product option",
+      "held": "Held",
+      "paid": "Paid",
+      "cod": "Cash on delivery accepted",
+      "available": "Available",
+      "currency": "Currency",
+      "sales": "Offer revenue",
+      "cost": "Discount cost",
+      "totals": "Campaign totals"
     }
   },
   "priceListAgreements": {
@@ -4217,6 +4249,18 @@
     "owner": {
       "1": "Vendor",
       "2": "Store"
+    },
+    "loading": "Loading price list agreements…",
+    "emptyDescription": "Price terms a store sends you for approval appear here.",
+    "error": {
+      "title": "Couldn't load price list agreements"
+    },
+    "columns": {
+      "status": "Status",
+      "scope": "Applies to",
+      "anyScope": "All customers",
+      "validity": "Validity",
+      "tiers": "Quantity pricing"
     }
   }
 }

@@ -158,13 +158,13 @@ describe('PageHeaderComponent breadcrumbs', () => {
   });
 
   describe('landmarks', () => {
-    it('renders the title as the page h1 on the h5 type scale', async () => {
+    it('renders the title as the page h1 at the page-title size', async () => {
       const fixture = await renderAt('/orders/new');
       const host = fixture.nativeElement as HTMLElement;
       const heading = host.querySelector('h1');
 
       expect(heading).not.toBeNull();
-      expect(heading?.classList.contains('h5')).toBe(true);
+      expect(heading?.classList.contains('page-header__title')).toBe(true);
       expect(heading?.textContent?.trim()).toBe('orders.form.createTitle');
       expect(host.querySelector('h5')).toBeNull();
     });

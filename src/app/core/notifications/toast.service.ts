@@ -38,7 +38,8 @@ export class ToastService {
         kind,
         message: translatedMessage,
       },
-      duration: 5000,
+      // Errors stay until dismissed (DESIGN.md §6); confirmations fade.
+      duration: kind === 'error' ? undefined : 5000,
       direction: this.direction.isRtl() ? 'rtl' : 'ltr',
       horizontalPosition: 'end',
       verticalPosition: 'bottom',

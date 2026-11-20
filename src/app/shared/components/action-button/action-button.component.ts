@@ -77,7 +77,6 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
       display: inline-block;
       margin-inline-end: 8px;
       vertical-align: middle;
-      --mdc-circular-progress-active-indicator-color: currentColor;
     }
 
     :host a.action-button.is-disabled,

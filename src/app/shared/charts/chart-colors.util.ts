@@ -21,9 +21,9 @@ export interface ChartColors extends Record<ChartColorRole, string> {
   readonly negative: string;
   readonly warning: string;
   readonly info: string;
-  /** Violet — actively-being-worked lifecycle stages (mirrors the `progress` chip). */
+  /** Info (slate) — actively-being-worked lifecycle stages (mirrors the `progress` chip). */
   readonly progress: string;
-  /** Orange — reversals and holds (mirrors the `caution` chip). */
+  /** Warning (amber) — reversals and holds (mirrors the `caution` chip). */
   readonly caution: string;
   readonly muted: string;
   /** Grid rules and axis borders. */
@@ -34,18 +34,19 @@ export interface ChartColors extends Record<ChartColorRole, string> {
   readonly surface: string;
 }
 
+// Light-theme `--cj-*` role values (Noir & Ivory), used only before styles load.
 const CHART_FALLBACKS: ChartColors = {
-  primary: '#735724',
-  positive: '#3e6b4a',
-  negative: '#9d174d',
-  warning: '#92400e',
-  info: '#716b65',
-  progress: '#92400e',
-  caution: '#92400e',
-  muted: '#716b65',
-  grid: '#e9e5e0',
-  text: '#5a5652',
-  surface: '#faf8f6',
+  primary: '#755825',
+  positive: '#1f542e',
+  negative: '#6e342b',
+  warning: '#6a3a01',
+  info: '#174b72',
+  progress: '#174b72',
+  caution: '#6a3a01',
+  muted: '#5f5a54',
+  grid: '#eae6e1',
+  text: '#46423d',
+  surface: '#fdfcfb',
 };
 
 /** The custom property each entry resolves from. */

@@ -6,14 +6,21 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 @use 'sass:meta';
+@use './styles/cartjoin-material-palettes' as cjm;
 
 html {
     @include mat.theme((
         color: (
-            primary: mat.$yellow-palette,
-            tertiary: mat.$green-palette,
+            primary: cjm.$cj-primary-palette,
+            tertiary: cjm.$cj-tertiary-palette,
         ),
-        typography: 'Public Sans',
+        typography: (
+            plain-family: var(--cj-font-sans),
+            brand-family: var(--cj-font-sans),
+            bold-weight: 600,
+            medium-weight: 500,
+            regular-weight: 400,
+        ),
         density: 0,
     ));
 
@@ -27,34 +34,22 @@ html {
 
 /* You can add global styles to this file, and also import other style files */
 :root {
-    /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
-       `build.options.styles`), shared verbatim with the Admin/Tenant
-       dashboards as part of the unified "refined editorial console"
-       redesign: Public Sans for body/UI, Fraunces for display/headings — see
-       Admin's `styles.scss` for the full rationale.
-
-       Arabic (body, UI *and* headings): IBM Plex Sans Arabic — a humanist
-       Naskh-flavoured sans that stays crisp at 13-15px, ships its own Latin
-       subset (so a SKU or email inside an Arabic sentence matches), and has
-       lining tabular-friendly figures. Fraunces has no Arabic glyphs, so the
-       display face is switched off entirely under RTL rather than letting a
-       heading fall back to whatever serif the OS picks.
-
-       `--fontFamilyDisplay` / `--appFontArabic` are the raw stacks;
-       `--fontFamily` / `--headingFontFamily` are the *active* stacks every
-       Tagus rule, Material token (`_ui-kit.scss`) and chart
-       (`fontFamily: 'inherit'`) reads. RTL switching re-points only the
-       active pair — see `html[lang='ar']` below. */
-    --fontFamily: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --fontFamilyDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
-    --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --appFontArabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Tajawal', 'Segoe UI', system-ui, sans-serif;
-    --headingFontFamily: var(--fontFamilyDisplay);
-    --whiteColor: #ffffff;
-    --fontSize: 15px;
+    /* Noir & Ivory type: IBM Plex Sans (+ Plex Sans Arabic, same superfamily)
+       for every UI word, IBM Plex Mono for IDs/SKUs/refs, Fraunces only for
+       the brand lockup. Self-hosted via `@fontsource/*` (angular.json). The
+       stacks come from the `--cj-font-*` tokens, which `cj-arabic` re-points
+       under `html[lang='ar']`. Titles, buttons and user names never use the
+       display face. */
+    --fontFamily: var(--cj-font-sans);
+    --fontFamilyDisplay: var(--cj-font-display);
+    --fontFamilyMono: var(--cj-font-mono);
+    --appFontArabic: var(--cj-font-arabic);
+    --headingFontFamily: var(--cj-font-sans);
+    --whiteColor: var(--cj-on-accent);
+    --fontSize: var(--cj-text-md);
     --transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
-    --borderBoxShadow: rgba(0, 0, 0, 0.05) 0px 6px 24px 0px, rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;
-    --borderWhiteBoxShadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+    --borderBoxShadow: var(--cj-elevation-1), 0 0 0 1px var(--cj-hairline);
+    --borderWhiteBoxShadow: var(--cj-elevation-1), 0 0 0 1px var(--cj-hairline);
 }
 *, ::after, ::before {
     box-sizing: border-box;
@@ -67,8 +62,10 @@ body {
        horizontal scrollbar without creating one. Tables keep their own
        in-card horizontal scroll. */
     overflow-x: clip;
-    color: var(--blackColor);
+    color: var(--paragraphColor);
     background-color: var(--appCanvasColor);
+    line-height: var(--cj-leading-normal);
+    -webkit-font-smoothing: antialiased;
     font: {
         size: var(--fontSize);
         family: var(--fontFamily) !important;
@@ -77,34 +74,35 @@ body {
 .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
     color: var(--blackColor);
     font: {
-        weight: 500;
+        weight: 600;
         family: var(--headingFontFamily) !important;
     };
+    line-height: var(--cj-leading-snug);
     margin: {
         top: 0;
-        bottom: 15px;
+        bottom: var(--cj-space-4);
     };
     &:last-child {
         margin-bottom: 0;
     }
 }
 .h1, h1 {
-    font-size: 38px;
+    font-size: var(--cj-text-2xl);
 }
 .h2, h2 {
-    font-size: 30px;
+    font-size: var(--cj-text-xl);
 }
 .h3, h3 {
-    font-size: 26px;
+    font-size: var(--cj-text-lg);
 }
 .h4, h4 {
-    font-size: 22px;
+    font-size: var(--cj-text-base);
 }
 .h5, h5 {
-    font-size: 18px;
+    font-size: var(--cj-text-md);
 }
 .h6, h6 {
-    font-size: 14px;
+    font-size: var(--cj-text-sm);
 }
 a {
     transition: var(--transition);
@@ -132,10 +130,10 @@ img {
 p {
     color: var(--paragraphColor);
     font-size: var(--fontSize);
-    line-height: 1.8;
+    line-height: var(--cj-leading-normal);
     margin: {
         top: 0;
-        bottom: 15px;
+        bottom: var(--cj-space-4);
     };
     &:last-child {
         margin-bottom: 0;
@@ -152,8 +150,8 @@ p {
    supported by every browser in Angular's default target set. */
 html[lang='ar'],
 html:has(body.rtl-enabled) {
-    --fontFamily: var(--appFontArabic);
-    --headingFontFamily: var(--appFontArabic);
+    --fontFamily: var(--cj-font-arabic);
+    --headingFontFamily: var(--cj-font-arabic);
 }
 /* Metrics that belong on the text itself rather than the stack:
    - Headings drop the Fraunces serif: Arabic headings are the same face as
@@ -168,7 +166,7 @@ html:has(body.rtl-enabled) {
      is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
 body.rtl-enabled,
 html[lang='ar'] body {
-    line-height: 1.7;
+    line-height: var(--cj-leading-relaxed);
 
     &, * {
         letter-spacing: 0 !important;
@@ -210,10 +208,11 @@ button {
 // Default BTN
 .default-btn {
     border: 0;
-    font-size: 13.5px;
-    border-radius: 5px;
+    font-size: var(--cj-text-md);
+    border-radius: var(--cj-radius-sm);
     color: var(--whiteColor);
-    padding: 11px 31px 11px 15px;
+    padding-block: 11px;
+    padding-inline: 16px 31px;
     transition: var(--transition);
     background-color: var(--appAccentFillColor);
 
@@ -222,7 +221,7 @@ button {
         position: absolute;
         margin-top: 2px;
         line-height: 1;
-        right: 15px;
+        inset-inline-end: 15px;
         top: 50%;
     }
     &:hover {
@@ -262,7 +261,7 @@ button {
       width: 330px;
       min-width: unset;
       max-width: unset;
-      border-radius: 5px;
+      border-radius: var(--cj-radius-sm);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -271,24 +270,24 @@ button {
 
       .menu-header {
         background-color: var(--appAccentFillColor);
-        border-radius: 5px 5px 0 0;
-        padding: 15px;
+        border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
+        padding: 16px;
 
         h5 {
           color: var(--whiteColor);
-          font-size: 18px;
+          font-size: var(--cj-text-lg);
         }
 
         button {
           color: var(--whiteColor);
           cursor: pointer;
-          font-size: 14px;
+          font-size: var(--cj-text-md);
         }
       }
 
       .menu-body {
         list-style-type: none;
-        padding-left: 0;
+        padding-inline-start: 0;
         margin: {
           top: 0;
           bottom: 0;
@@ -297,32 +296,33 @@ button {
         li {
           border-bottom: 1px solid var(--appBorderColor);
           transition: var(--transition);
-          padding: 15px 35px 15px 15px;
+          padding-block: 16px;
+          padding-inline: 16px 32px;
 
           img {
             width: 50px;
-            border-radius: 50%;
+            border-radius: var(--cj-radius-full);
           }
 
           .title {
-            margin-left: 14px;
+            margin-inline-start: 14px;
 
             h6 {
               margin: 0 0 4px;
               font: {
-                size: 15px;
+                size: var(--cj-text-md);
                 weight: 500;
               }
             }
 
             span {
-              font-size: 13px;
+              font-size: var(--cj-text-sm);
               position: relative;
-              padding-left: 18px;
+              padding-inline-start: 18px;
               color: var(--paragraphColor);
 
               i {
-                left: 0;
+                inset-inline-start: 0;
                 top: 50%;
                 line-height: 1;
                 margin-top: 0.7px;
@@ -338,7 +338,7 @@ button {
             transform: translateY(-50%);
             position: absolute;
             cursor: pointer;
-            right: 15px;
+            inset-inline-end: 15px;
             z-index: 2;
             top: 50%;
 
@@ -349,7 +349,7 @@ button {
 
           .icon {
             position: relative;
-            font-size: 30px;
+            font-size: var(--cj-text-3xl);
             top: 2px;
           }
 
@@ -375,12 +375,12 @@ button {
 
           span {
             margin-top: 4px;
-            font-size: 14px;
+            font-size: var(--cj-text-md);
           }
 
           i {
             display: block;
-            font-size: 28px;
+            font-size: var(--cj-text-3xl);
             line-height: 1;
             color: var(--heraBlueColor);
           }
@@ -406,13 +406,13 @@ button {
         }
 
         a {
-          font-size: 14px;
-          padding-right: 18px;
+          font-size: var(--cj-text-md);
+          padding-inline-end: 18px;
           color: var(--heraBlueColor);
 
           i {
             top: 50%;
-            right: 0;
+            inset-inline-end: 0;
             line-height: 1;
             margin-top: 1px;
             position: absolute;
@@ -442,37 +442,38 @@ button {
             max-width: unset;
             min-height: auto;
             border-radius: var(--appRadiusControl);
-            box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+            box-shadow: var(--appOverlayShadow);
             overflow: {
                 y: auto;
                 x: hidden;
             };
             ul {
-                padding-left: 0;
+                padding-inline-start: 0;
                 list-style-type: none;
 
                 li {
                     a {
                         display: block;
-                        font-size: 15px;
+                        font-size: var(--cj-text-md);
                         position: relative;
-                        padding: 7px 13px 7px 37px;
+                        padding-block: 7px;
+                        padding-inline: 37px 13px;
                         color: var(--paragraphColor);
 
                         i {
                             top: 50%;
-                            left: 15px;
+                            inset-inline-start: 15px;
                             position: absolute;
                             transform: translateY(-50%);
                         }
                         &:hover {
-                            background-color: #f8fafc;
+                            background-color: var(--cj-sunken);
                         }
                     }
                 }
             }
             .mat-mdc-menu-content {
-                padding: 10px 0;
+                padding: 8px 0;
             }
         }
     }
@@ -485,13 +486,13 @@ button {
             max-width: unset;
             min-height: auto;
             border-radius: var(--appRadiusControl);
-            box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+            box-shadow: var(--appOverlayShadow);
             overflow: {
                 y: auto;
                 x: hidden;
             };
             ul {
-                padding-left: 0;
+                padding-inline-start: 0;
                 list-style-type: none;
 
                 li {
@@ -502,12 +503,13 @@ button {
                         display: block;
                         cursor: pointer;
                         text-align: start;
-                        padding: 9px 13px 9px 42px;
+                        padding-block: 9px;
+                        padding-inline: 42px 13px;
                         color: var(--paragraphColor);
                         transition: var(--transition);
                         background-color: transparent;
                         font: {
-                            size: 15px;
+                            size: var(--cj-text-md);
                             weight: 500;
                             family: var(--headingFontFamily);
                         };
@@ -515,17 +517,17 @@ button {
                             transform: translateY(-50%);
                             position: absolute;
                             width: 20px;
-                            left: 13px;
+                            inset-inline-start: 13px;
                             top: 50%;
                         }
                         &:hover {
-                            background-color: #f8fafc;
+                            background-color: var(--cj-sunken);
                         }
                     }
                 }
             }
             .mat-mdc-menu-content {
-                padding: 10px 0;
+                padding: 8px 0;
             }
         }
     }
@@ -538,9 +540,9 @@ button {
             max-width: unset;
             min-height: auto;
             border-radius: var(--appRadiusControl);
-            border: 1px solid #eef0f7;
-            background-color: var(--whiteColor);
-            box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+            border: 1px solid var(--cj-hairline);
+            background-color: var(--cj-surface);
+            box-shadow: var(--appOverlayShadow);
             overflow: {
                 y: auto;
                 x: hidden;
@@ -556,7 +558,7 @@ button {
                     height: auto;
                     line-height: 1.3;
                     padding: 8px 18px;
-                    font-size: 14px;
+                    font-size: var(--cj-text-md);
                     color: var(--paragraphColor);
                     background-color: transparent;
                     border: none;
@@ -569,7 +571,7 @@ button {
 
                     i {
                         color: var(--appMutedTextColor);
-                        font-size: 16px;
+                        font-size: var(--cj-text-base);
                         line-height: 1;
                         transition: var(--transition);
                     }
@@ -591,12 +593,12 @@ button {
                 .mat-mdc-menu-content {
                     a,
                     button {
-                        padding-left: 40px;
-                        padding-right: 18px;
+                        padding-inline-start: 40px;
+                        padding-inline-end: 18px;
 
                         i {
                             top: 50%;
-                            left: 15px;
+                            inset-inline-start: 15px;
                             position: absolute;
                             transform: translateY(-50%);
                         }
@@ -604,21 +606,21 @@ button {
 
                     .mat-divider {
                         margin: 6px 12px;
-                        border-top-color: #eef0f7;
+                        border-top-color: var(--cj-hairline);
                         border-top-width: 1px;
                     }
 
                     .menu-item--danger {
                         i {
-                            color: #ee368c;
+                            color: var(--cj-danger);
                         }
 
                         &:hover {
-                            background-color: rgba(238, 54, 140, 0.08);
+                            background-color: var(--cj-danger-soft);
 
                             .mdc-list-item__primary-text,
                             i {
-                                color: #ee368c;
+                                color: var(--cj-danger);
                             }
                         }
                     }
@@ -642,10 +644,10 @@ button {
             max-width: calc(100vw - 32px);
             min-height: auto;
             border-radius: var(--appRadiusControl);
-            border: 1px solid #eef0f7;
-            box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+            border: 1px solid var(--cj-hairline);
+            box-shadow: var(--appOverlayShadow);
             overflow: hidden;
-            background-color: var(--whiteColor);
+            background-color: var(--cj-surface);
 
             .mat-mdc-menu-content {
                 padding: 0;
@@ -657,12 +659,12 @@ button {
 .filter-bar-select-panel {
     &.mat-mdc-select-panel {
         border-radius: var(--appRadiusControl);
-        box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
-        border: 1px solid #eef0f7;
+        box-shadow: var(--appOverlayShadow);
+        border: 1px solid var(--cj-hairline);
 
         .mat-mdc-option {
             min-height: 40px;
-            font-size: 14px;
+            font-size: var(--cj-text-md);
 
             &:hover:not(.mdc-list-item--disabled),
             &.mat-mdc-option-active {
@@ -680,12 +682,12 @@ button {
 // Mat Card CSS
 .mat-mdc-card {
     &.tagus-card {
-        box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
-        background-color: var(--whiteColor) !important;
+        box-shadow: var(--appCardShadow);
+        background-color: var(--cj-surface) !important;
         border-radius: var(--appRadiusCard) !important;
         display: block !important;
-        border: none !important;
-        padding: 25px;
+        border: 1px solid var(--cj-hairline) !important;
+        padding: var(--cj-space-5);
 
         .mat-mdc-card-header {
             padding: 0;
@@ -702,11 +704,12 @@ button {
                 height: auto !important;
                 min-width: unset !important;
                 color: var(--paragraphColor);
-                padding: 0 0 2px 23px !important;
+                padding-block: 0 2px !important;
+                padding-inline: 23px 0 !important;
                 font-size: var(--fontSize) !important;
 
                 &::before {
-                    left: 0;
+                    inset-inline-start: 0;
                     top: 50%;
                     content: "\EA6E"; // ri-arrow-right-s-line
                     position: absolute;
@@ -715,7 +718,7 @@ button {
                     font: {
                         family: remixicon;
                         weight: normal;
-                        size: 14px;
+                        size: var(--cj-text-md);
                     };
                 }
                 .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-ripple {
@@ -732,7 +735,7 @@ button {
                 max-height: unset;
                 padding: 0 !important;
                 height: auto !important;
-                font-size: 25px !important;
+                font-size: var(--cj-text-2xl) !important;
                 min-width: unset !important;
                 color: var(--paragraphColor);
                 transition: var(--transition);
@@ -748,10 +751,11 @@ button {
                 color: var(--paragraphColor);
             }
             .default-btn {
-                padding: 14px 25px 14px 46px !important;
+                padding-block: 14px !important;
+                padding-inline: 46px 24px !important;
                 font: {
                     weight: 500 !important;
-                    size: 14px !important;
+                    size: var(--cj-text-md) !important;
                 };
                 .mdc-button__label {
                     display: block;
@@ -759,20 +763,21 @@ button {
                 }
                 i {
                     top: 50%;
-                    left: 22px;
-                    right: auto;
+                    inset-inline-start: 22px;
+                    inset-inline-end: auto;
                     margin-top: 0;
                     line-height: 1;
-                    font-size: 18px;
+                    font-size: var(--cj-text-lg);
                     position: absolute;
                     transform: translateY(-50%);
                 }
                 &.small {
-                    padding: 11px 20px 11px 39px !important;
+                    padding-block: 11px !important;
+                    padding-inline: 39px 20px !important;
 
                     i {
-                        left: 18px;
-                        font-size: 16px;
+                        inset-inline-start: 18px;
+                        font-size: var(--cj-text-base);
                     }
                 }
             }
@@ -780,10 +785,10 @@ button {
                 width: 280px;
 
                 .input-search {
-                    background-color: #f5F7fa;
-                    padding: 0 15px 2px 15px;
+                    background-color: var(--cj-sunken);
+                    padding: 0 16px 2px 16px;
                     color: var(--blackColor);
-                    border-radius: 5px;
+                    border-radius: var(--cj-radius-sm);
                     height: 41px;
                     width: 100%;
                     border: 0;
@@ -801,12 +806,12 @@ button {
                 button {
                     top: 50%;
                     padding: 0;
-                    right: 20px;
+                    inset-inline-end: 20px;
                     border: none;
                     line-height: 1;
                     cursor: pointer;
                     position: absolute;
-                    font-size: 22px !important;
+                    font-size: var(--cj-text-xl) !important;
                     transform: translateY(-50%);
                     color: var(--heraBlueColor);
                     background-color: transparent;
@@ -819,13 +824,13 @@ button {
             }
             &.border-bottom {
                 padding-bottom: 20px;
-                border-bottom: 1px solid #eef0f7;
+                border-bottom: 1px solid var(--cj-hairline);
             }
             .mat-mdc-card-header-text {
                 display: none;
             }
             .filter-bar {
-                gap: 10px;
+                gap: 8px;
 
                 .tagus-form-group {
                     margin-bottom: 0;
@@ -834,7 +839,7 @@ button {
             .info-list {
                 .mat-mdc-icon-button {
                     .mat-mdc-button-persistent-ripple {
-                        border-radius: 4px;
+                        border-radius: var(--cj-radius-xs);
                     }
                 }
             }
@@ -856,7 +861,7 @@ button {
                             };
                             .mat-mdc-checkbox {
                                 .mdc-checkbox {
-                                    margin-left: -10px;
+                                    margin-inline-start: -8px;
     
                                     .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
                                         border-color: var(--appMutedTextColor);
@@ -869,11 +874,11 @@ button {
                         .mdc-data-table__row {
                             .mdc-data-table__cell {
                                 overflow: unset;
-                                padding: 15px 20px;
+                                padding: 16px 20px;
                                 text-align: center;
                                 white-space: nowrap;
                                 color: var(--paragraphColor);
-                                border-bottom-color: #f7faff;
+                                border-bottom-color: var(--cj-hairline);
 
                                 .product-info {
                                     color: var(--paragraphColor);
@@ -883,7 +888,7 @@ button {
                                     };
                                     img {
                                         width: 48px;
-                                        margin-right: 12px;
+                                        margin-inline-end: 12px;
                                         border-radius: var(--appRadiusBadge);
                                     }
                                     &:hover {
@@ -908,13 +913,13 @@ button {
                                  * right.
                                  */
                                 .badge {
-                                    font-size: 14px;
-                                    border-radius: 4px;
-                                    padding: 4px 13px 5px;
+                                    font-size: var(--cj-text-md);
+                                    border-radius: var(--cj-radius-xs);
+                                    padding: 4px 13px 4px;
                                 }
                                 .mat-mdc-checkbox {
                                     .mdc-checkbox {
-                                        margin-left: -10px;
+                                        margin-inline-start: -8px;
         
                                         .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
                                             border-color: var(--appMutedTextColor);
@@ -927,19 +932,19 @@ button {
                                     padding: 0 !important;
                                     height: var(--appRowActionSize, 30px) !important;
                                     color: var(--blackColor);
-                                    font-size: 18px !important;
+                                    font-size: var(--cj-text-lg) !important;
                                     min-width: var(--appRowActionSize, unset) !important;
-                                    border-radius: 4px !important;
+                                    border-radius: var(--cj-radius-xs) !important;
                                     display: inline-block !important;
-                                    background-color: #F3F6F9 !important;
+                                    background-color: var(--cj-sunken) !important;
                                 }
                                 .rating {
                                     i {
                                         line-height: 1;
-                                        color: #FFBC2B;
+                                        color: var(--cj-gold-400);
                                         margin: {
-                                            left: 2px;
-                                            right: 2px;
+                                            inline-start: 2px;
+                                            inline-end: 2px;
                                         };
                                     }
                                 }
@@ -948,13 +953,13 @@ button {
                                         width: 10px;
                                         height: 10px;
                                         font-size: 0;
-                                        border-radius: 50%;
+                                        border-radius: var(--cj-radius-full);
                                         display: inline-block;
-                                        border: 1px solid #eeeeee;
-                                        background-color: var(--whiteColor);
+                                        border: 1px solid var(--cj-hairline);
+                                        background-color: var(--cj-surface);
                                         margin: {
-                                            left: 2px;
-                                            right: 2px;
+                                            inline-start: 2px;
+                                            inline-end: 2px;
                                         };
                                         &.red {
                                             background-color: red;
@@ -1001,17 +1006,17 @@ button {
                                             border-color: violet;
                                         }
                                         &:first-child {
-                                            margin-left: 0;
+                                            margin-inline-start: 0;
                                         }
                                         &:last-child {
-                                            margin-right: 0;
+                                            margin-inline-end: 0;
                                         }
                                     }
                                 }
                             }
                             &:last-child {
                                 .mdc-data-table__cell {
-                                    border-bottom: 1px solid #f7faff;
+                                    border-bottom: 1px solid var(--cj-hairline);
                                 }
                             }
                         }
@@ -1045,8 +1050,8 @@ button {
                         .mdc-data-table__header-row {
                             .mdc-data-table__header-cell {
                                 padding: {
-                                    left: 25px;
-                                    right: 25px;
+                                    inline-start: 25px;
+                                    inline-end: 25px;
                                 };
                                 &:first-child {
                                     color: var(--heraBlueColor);
@@ -1057,8 +1062,8 @@ button {
                             .mdc-data-table__row {
                                 .mdc-data-table__cell {
                                     padding: {
-                                        left: 25px;
-                                        right: 25px;
+                                        inline-start: 25px;
+                                        inline-end: 25px;
                                     };
                                     a {
                                         color: var(--paragraphColor);
@@ -1068,27 +1073,27 @@ button {
                                         }
                                     }
                                     .mdc-checkbox {
-                                        margin-right: 5px;
+                                        margin-inline-end: 4px;
                                     }
                                     .role-info {
                                         display: inline-block;
-                                        padding-left: 28px;
+                                        padding-inline-start: 28px;
 
                                         i, img {
-                                            left: 0;
+                                            inset-inline-start: 0;
                                             top: 50%;
                                             line-height: 1;
-                                            font-size: 17px;
+                                            font-size: var(--cj-text-base);
                                             position: absolute;
                                             transform: translateY(-50%);
                                             color: var(--heraBlueColor);
                                         }
                                     }
                                     .user-info {
-                                        margin-inline-end: 25px;
+                                        margin-inline-end: 24px;
                                         color: var(--blackColor);
                                         font: {
-                                            size: 16px;
+                                            size: var(--cj-text-base);
                                             weight: 500;
                                             family: var(--headingFontFamily);
                                         };
@@ -1098,18 +1103,18 @@ button {
                                         span {
                                             margin-top: 4px;
                                             font: {
-                                                size: 15px;
+                                                size: var(--cj-text-md);
                                                 family: var(--fontFamily);
                                             };
                                         }
                                     }
                                     .badge {
-                                        background: rgba(0, 182, 155, 0.1);
+                                        background: var(--cj-success-soft);
                                         color: var(--appPositiveColor);
         
                                         &.inactive {
-                                            color: #ee368c;
-                                            background: rgba(238, 54, 140, 0.1);
+                                            color: var(--cj-danger);
+                                            background: var(--cj-danger-soft);
                                         }
                                     }
                                 }
@@ -1144,8 +1149,8 @@ button {
                                     background: var(--appPositiveSoftColor);
 
                                     &.pending {
-                                        color: #EE368C;
-                                        background: rgba(238, 54, 140, 0.1);
+                                        color: var(--cj-danger);
+                                        background: var(--cj-danger-soft);
                                     }
                                     &.completed {
                                         color: var(--heraBlueColor);
@@ -1154,7 +1159,7 @@ button {
                                 }
                                 .name-info {
                                     font: {
-                                        size: 16px;
+                                        size: var(--cj-text-base);
                                         weight: 500;
                                         family: var(--headingFontFamily);
                                     };
@@ -1183,20 +1188,20 @@ button {
                                             margin-inline-start: 12px;
 
                                             h5 {
-                                                font-size: 16px;
+                                                font-size: var(--cj-text-base);
                                             }
                                             span {
-                                                margin-top: 5px;
+                                                margin-top: 4px;
                                             }
                                         }
                                     }
                                     .badge {
-                                        background: rgba(0, 182, 155, 0.1);
+                                        background: var(--cj-success-soft);
                                         color: var(--appPositiveColor);
         
                                         &.pending {
-                                            color: #ee368c;
-                                            background: rgba(238, 54, 140, 0.1);
+                                            color: var(--cj-danger);
+                                            background: var(--cj-danger-soft);
                                         }
                                     }
                                 }
@@ -1217,11 +1222,11 @@ button {
                 &::-webkit-scrollbar-thumb {
                     border-radius: var(--appRadiusBadge);
                     border: 2px solid var(--whiteColor);
-                    background-color: rgba(0, 0, 0, .2);
+                    background-color: var(--appScrimColor);
                 }
                 &::-webkit-scrollbar-track {
                     border-radius: var(--appRadiusBadge);
-                    background-color: var(--whiteColor);
+                    background-color: var(--cj-surface);
                 }
             }
             .kanban-item {
@@ -1240,11 +1245,11 @@ button {
             .product-tabs {
                 &.mat-mdc-tab-group {
                     display: block;
-                    margin-top: 25px;
+                    margin-top: 24px;
 
                     .mat-mdc-tab-header {
                         margin-bottom: 20px;
-                        border-bottom: 1px solid #F7FAFF;
+                        border-bottom: 1px solid var(--cj-hairline);
         
                         .mat-mdc-tab-label-container {
                             .mat-mdc-tab-list {
@@ -1253,13 +1258,13 @@ button {
                                         height: auto;
                                         display: block;
                                         min-width: auto;
-                                        margin-right: 15px;
-                                        padding: 15px 30px;
-                                        border-radius: 5px;
-                                        background-color: #F5F7FA;
+                                        margin-inline-end: 16px;
+                                        padding: 16px 32px;
+                                        border-radius: var(--cj-radius-sm);
+                                        background-color: var(--cj-sunken);
                                         transition: var(--transition);
                                         font: {
-                                            size: 18px;
+                                            size: var(--cj-text-lg);
                                             weight: 500;
                                             family: var(--headingFontFamily);
                                         };
@@ -1271,7 +1276,7 @@ button {
                                             display: none;
                                         }
                                         &:last-child {
-                                            margin-right: 0;
+                                            margin-inline-end: 0;
                                         }
                                         &.mdc-tab--active {
                                             background-color: var(--appAccentFillColor);
@@ -1319,18 +1324,20 @@ button {
                 }
                 .mat-mdc-text-field-wrapper {
                     border-radius: var(--appRadiusControl);
-                    padding: 0 15px 0 60px;
-                    border: 1px solid #E7EBF5;
+                    padding-block: 0;
+                    padding-inline: 60px 16px;
+                    border: 1px solid var(--cj-hairline);
                 }
                 .date-input {
                     .mat-mdc-text-field-wrapper {
-                        padding: 0 15px 0 20px;
+                        padding-block: 0;
+                        padding-inline: 20px 16px;
                     }
                 }
                 .mat-mdc-icon-button {
                     &.mat-mdc-button-base {
                         padding: 12px 0 12px 0;
-                        margin-right: -15px;
+                        margin-inline-end: -16px;
                     }
                 }
                 .mdc-line-ripple {
@@ -1345,19 +1352,19 @@ button {
                 }
                 i {
                     top: 15.5px;
-                    left: -38px;
+                    inset-inline-start: -38px;
                     line-height: 1;
                     color: var(--appMutedTextColor);
                     position: absolute;
                     font: {
-                        size: 25px;
+                        size: var(--cj-text-2xl);
                         weight: normal;
                     };
                 }
                 input[type="file"] {
-                    border: 1px solid #B1B5C3;
+                    border: 1px solid var(--cj-control);
                     border-radius: var(--appRadiusControl);
-                    padding: 15px 25px;
+                    padding: 16px 24px;
                     cursor: pointer;
                     display: block;
                     width: 100%;
@@ -1375,7 +1382,7 @@ button {
                     font: {
                         family: var(--headingFontFamily) !important;
                         weight: 500 !important;
-                        size: 17px !important;
+                        size: var(--cj-text-base) !important;
                     };
                     .mdc-button__label {
                         display: block;
@@ -1407,7 +1414,7 @@ button {
         &.enrolled-created-box {
             .mat-mdc-tab-group {
                 .mat-mdc-tab-header {
-                    margin-bottom: 15px;
+                    margin-bottom: 16px;
 
                     .mat-mdc-tab-label-container {
                         border-bottom-width: 0;
@@ -1418,13 +1425,13 @@ button {
                                     height: auto;
                                     display: block;
                                     min-width: auto;
-                                    margin-right: 15px;
-                                    padding: 16px 35px;
-                                    border-radius: 5px;
-                                    background-color: #F5F7FA;
+                                    margin-inline-end: 16px;
+                                    padding: 16px 32px;
+                                    border-radius: var(--cj-radius-sm);
+                                    background-color: var(--cj-sunken);
                                     transition: var(--transition);
                                     font: {
-                                        size: 18px;
+                                        size: var(--cj-text-lg);
                                         weight: 500;
                                         family: var(--headingFontFamily);
                                     };
@@ -1436,7 +1443,7 @@ button {
                                         display: none;
                                     }
                                     &:last-child {
-                                        margin-right: 0;
+                                        margin-inline-end: 0;
                                     }
                                     &.mdc-tab--active {
                                         background-color: var(--appAccentFillColor);
@@ -1474,16 +1481,16 @@ button {
                                         .mdc-data-table__row {
                                             .mdc-data-table__cell {
                                                 .course-info {
-                                                    margin-right: -45px;
+                                                    margin-inline-end: -45px;
                                                     text-align: start;
                                                     font: {
-                                                        size: 16px;
+                                                        size: var(--cj-text-base);
                                                         weight: 500;
                                                         family: var(--headingFontFamily);
                                                     };
                                                     img {
                                                         width: 75px;
-                                                        margin-right: 18px;
+                                                        margin-inline-end: 18px;
                                                     }
                                                     a {
                                                         max-width: 275px;
@@ -1492,24 +1499,24 @@ button {
                                                     }
                                                 }
                                                 span {
-                                                    margin-bottom: 5px;
+                                                    margin-bottom: 4px;
                                                     font: {
                                                         weight: normal;
-                                                        size: 14px;
+                                                        size: var(--cj-text-md);
                                                     };
                                                     &:last-child {
                                                         margin-bottom: 0;
                                                     }
                                                 }
                                                 .badge {
-                                                    border-radius: 4px;
-                                                    padding: 4px 20px 5px;
+                                                    border-radius: var(--cj-radius-xs);
+                                                    padding: 4px 20px 4px;
                                                     color: var(--heraBlueColor);
                                                     background: var(--appNeutralSoftColor);
                     
                                                     &.failed {
-                                                        color: #ee368c;
-                                                        background: rgba(238, 54, 140, 0.1);
+                                                        color: var(--cj-danger);
+                                                        background: var(--cj-danger-soft);
                                                     }
                                                     &.passed {
                                                         color: var(--appPositiveColor);
@@ -1551,19 +1558,21 @@ button {
                     }
                 }
                 .mat-mdc-text-field-wrapper {
-                    border: 1px solid #B1B5C3;
+                    border: 1px solid var(--cj-control);
                     border-radius: var(--appRadiusControl);
-                    padding: 0 15px 0 60px;
+                    padding-block: 0;
+                    padding-inline: 60px 16px;
                 }
                 .date-input {
                     .mat-mdc-text-field-wrapper {
-                        padding: 0 15px 0 20px;
+                        padding-block: 0;
+                        padding-inline: 20px 16px;
                     }
                 }
                 .mat-mdc-icon-button {
                     &.mat-mdc-button-base {
                         padding: 8px 0 12px 0;
-                        margin-right: -10px;
+                        margin-inline-end: -8px;
                     }
                 }
                 .mdc-line-ripple {
@@ -1578,19 +1587,19 @@ button {
                 }
                 i {
                     top: 15.5px;
-                    left: -38px;
+                    inset-inline-start: -38px;
                     line-height: 1;
                     color: var(--appMutedTextColor);
                     position: absolute;
                     font: {
-                        size: 25px;
+                        size: var(--cj-text-2xl);
                         weight: normal;
                     };
                 }
                 input[type="file"] {
-                    border: 1px solid #B1B5C3;
+                    border: 1px solid var(--cj-control);
                     border-radius: var(--appRadiusControl);
-                    padding: 15px 25px;
+                    padding: 16px 24px;
                     cursor: pointer;
                     display: block;
                     width: 100%;
@@ -1609,7 +1618,7 @@ button {
                 font: {
                     family: var(--headingFontFamily) !important;
                     weight: 500 !important;
-                    size: 17px !important;
+                    size: var(--cj-text-base) !important;
                 };
                 .mdc-button__label {
                     display: block;
@@ -1624,9 +1633,9 @@ button {
         .course-details-desc {
             .mat-accordion {
                 .mat-expansion-panel {
-                    background: #F7FAFF;
-                    margin-bottom: 15px;
-                    border-radius: 8px;
+                    background: var(--cj-hairline);
+                    margin-bottom: 16px;
+                    border-radius: var(--cj-radius-sm);
                     box-shadow: unset;
         
                     &:last-child {
@@ -1644,10 +1653,10 @@ button {
                 .mat-expansion-panel-header {
                     height: auto;
                     display: block;
-                    padding: 20px 25px;
+                    padding: 20px 24px;
                     position: relative;
                     font: {
-                        size: 16px;
+                        size: var(--cj-text-base);
                         weight: 500;
                     };
                     .mat-content {
@@ -1656,7 +1665,7 @@ button {
                 }
                 .mat-expansion-indicator {
                     position: absolute;
-                    right: 25px;
+                    inset-inline-end: 25px;
                     top: 16px;
 
                     &::after {
@@ -1664,35 +1673,35 @@ button {
                     }
                 }
                 .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
-                    margin-right: 0;
+                    margin-inline-end: 0;
                     display: block;
                 }
                 .mat-expansion-panel-header-title {
                     color: var(--blackColor);
                 }
                 .mat-expansion-panel-body {
-                    padding: 5px 25px 25px;
+                    padding: 4px 24px 24px;
 
                     .content-list {
                         list-style: none;
                         
                         li {
-                            border-bottom: 1px solid #E7EBF5;
+                            border-bottom: 1px solid var(--cj-hairline);
                             padding: {
-                                top: 15px;
-                                bottom: 15px;
+                                top: 16px;
+                                bottom: 16px;
                             };
                             i {
                                 transform: translateY(-50%);
                                 color: var(--heraBlueColor);
                                 position: absolute;
-                                font-size: 20px;
+                                font-size: var(--cj-text-xl);
                                 top: 50%;
-                                left: 0;
+                                inset-inline-start: 0;
                             }
                             span {
                                 &:nth-child(1) {
-                                    padding-left: 25px;
+                                    padding-inline-start: 24px;
                                 }
                             }
                             &:last-child {
@@ -1718,7 +1727,7 @@ quill-editor {
 
     .ql-toolbar {
         &.ql-snow {
-            border-color: #B1B5C3;
+            border-color: var(--cj-control);
             border-radius: var(--appRadiusControl) var(--appRadiusControl) 0 0;
             font-family: var(--fontFamily);
         }
@@ -1729,7 +1738,7 @@ quill-editor {
             size: var(--fontSize);
         };
         &.ql-snow {
-            border-color: #B1B5C3;
+            border-color: var(--cj-control);
             border-radius: 0 0 var(--appRadiusControl) var(--appRadiusControl);
         }
     }
@@ -1751,22 +1760,22 @@ quill-editor {
             display: inline-block;
             position: relative;
             font: {
-                size: 14px;
+                size: var(--cj-text-md);
                 family: var(--headingFontFamily);
             };
             margin: {
-                left: 10px;
-                right: 10px;
+                inline-start: 10px;
+                inline-end: 10px;
             };
             &::before {
                 top: 50%;
                 width: 5px;
                 height: 5px;
-                left: -13px;
+                inset-inline-start: -13px;
                 content: '';
                 position: absolute;
-                border-radius: 50%;
-                background: #A0A0A0;
+                border-radius: var(--cj-radius-full);
+                background: var(--cj-muted);
                 transform: translateY(-50%);
             }
             a {
@@ -1787,26 +1796,26 @@ quill-editor {
                 }
             }
             &:first-child {
-                margin-left: 0;
+                margin-inline-start: 0;
 
                 &::before {
                     display: none;
                 }
                 a {
                     position: relative;
-                    padding-left: 22px;
+                    padding-inline-start: 22px;
 
                     i {
-                        left: 0;
+                        inset-inline-start: 0;
                         top: 50%;
-                        font-size: 16px;
+                        font-size: var(--cj-text-base);
                         position: absolute;
                         transform: translateY(-50%);
                     }
                 }
             }
             &:last-child {
-                margin-right: 0;
+                margin-inline-end: 0;
             }
         }
     }
@@ -1815,12 +1824,12 @@ quill-editor {
 // Create Dialog Box
 .create-dialog-box {
     .title {
-        background: #F7F8F7;
-        padding: 25px;
+        background: var(--cj-sunken);
+        padding: 24px;
 
         .close-btn {
             transition: var(--transition);
-            font-size: 18px !important;
+            font-size: var(--cj-text-lg) !important;
             cursor: pointer;
             line-height: 1;
 
@@ -1830,14 +1839,14 @@ quill-editor {
         }
     }
     form {
-        padding: 25px;
+        padding: 24px;
 
         .form-group {
-            margin-bottom: 25px;
+            margin-bottom: 24px;
 
             label {
                 color: var(--blackColor);
-                margin-bottom: 10px;
+                margin-bottom: 8px;
             }
             .input-control {
                 width: 100%;
@@ -1847,11 +1856,11 @@ quill-editor {
                 border-radius: var(--appRadiusControl);
                 color: var(--blackColor);
                 font-size: var(--fontSize);
-                border: 1px solid #B1B5C3;
+                border: 1px solid var(--cj-control);
                 transition: var(--transition);
                 padding: {
-                    left: 20px;
-                    right: 20px;
+                    inline-start: 20px;
+                    inline-end: 20px;
                 };
                 &::placeholder {
                     color: var(--appMutedTextColor);
@@ -1876,11 +1885,11 @@ quill-editor {
                 border-radius: var(--appRadiusControl);
                 color: var(--blackColor);
                 font-size: var(--fontSize);
-                border: 1px solid #B1B5C3;
+                border: 1px solid var(--cj-control);
                 transition: var(--transition);
                 padding: {
-                    left: 20px;
-                    right: 20px;
+                    inline-start: 20px;
+                    inline-end: 20px;
                 };
                 &::placeholder {
                     color: var(--appMutedTextColor);
@@ -1898,22 +1907,23 @@ quill-editor {
         button {
             background-color: var(--appAccentFillColor);
             transition: var(--transition);
-            padding: 15px 28px 15px 50px;
+            padding-block: 16px;
+            padding-inline: 50px 28px;
             color: var(--whiteColor);
             display: inline-block;
             position: relative;
-            border-radius: 8px;
+            border-radius: var(--cj-radius-sm);
             cursor: pointer;
             border: 0;
             font: {
                 weight: 500;
-                size: 14px !important;
+                size: var(--cj-text-md) !important;
             };
             i {
                 top: 50%;
-                left: 25px;
+                inset-inline-start: 25px;
                 line-height: 1;
-                font-size: 18px;
+                font-size: var(--cj-text-lg);
                 position: absolute;
                 transform: translateY(-50%);
             }
@@ -1922,12 +1932,12 @@ quill-editor {
                 background-color: var(--aareRiverColor);
             }
             &.gray {
-                background-color: #EDEFF5;
+                background-color: var(--cj-sunken);
                 color: var(--blackColor);
-                margin-right: 15px;
+                margin-inline-end: 16px;
 
                 &:hover {
-                    background-color: #EDEFF5;
+                    background-color: var(--cj-sunken);
                     color: var(--blackColor);
                 }
             }
@@ -1938,720 +1948,6 @@ quill-editor {
         width: 100%;
         border: 0;
     }
-}
-
-// Dark Mode
-.dark-theme {
-    background-color: var(--appCanvasColor);
-    color: var(--whiteColor);
-
-    .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
-        color: var(--whiteColor);
-    }
-    p {
-        color: #828690;
-    }
-    input {
-        color: var(--whiteColor);
-        background-color: #181b20;
-
-        &::placeholder {
-            color: rgba(255, 255, 255, 0.5);
-        }
-    }
-    a {
-        color: var(--whiteColor);
-
-        &:hover {
-            color: var(--heraBlueColor);
-        }
-    }
-
-    // Default BTN
-    .default-btn {
-        &:hover {
-            color: var(--whiteColor);
-        }
-    }
-
-    // Mat Card
-    .mat-mdc-card {
-        --mdc-elevated-card-container-color: #151517;
-
-        .mat-mdc-card-subtitle {
-            color: rgba(255, 255, 255, 0.54);
-        }
-        &.tagus-card {
-            box-shadow: unset;
-            background-color: #151517 !important;
-
-            .mat-mdc-card-header {
-                .btn {
-                    color: #828690;
-
-                    &::before {
-                        color: #828690;
-                    }
-                }
-                .dot-btn {
-                    color: #828690;
-                    
-                    &:hover {
-                        color: var(--heraBlueColor);
-                    }
-                }
-                .sub-title {
-                    color: #828690;
-                }
-                .search-box {
-                    .input-search {
-                        background-color: #1b1b1e;
-                        color: var(--whiteColor);
-                        
-                        &::placeholder {
-                            color: #828690;
-                        }
-                        &:focus {
-                            &::placeholder {
-                                color: transparent;
-                            }
-                        }
-                    }
-                    button {
-                        &:hover {
-                            color: var(--whiteColor);
-                        }
-                    }
-                }
-                &.border-bottom {
-                    border-bottom-color: #1f2226;
-                }
-            }
-            .mat-mdc-card-content {
-                .tagus-mat-table {
-                    .mat-mdc-table {
-                        .mdc-data-table__header-row {
-                            .mdc-data-table__header-cell {
-                                .mat-mdc-checkbox {
-                                    .mdc-checkbox {
-                                        .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
-                                            border-color: var(--appMutedTextColor);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .mdc-data-table__content {
-                            .mdc-data-table__row {
-                                .mdc-data-table__cell {
-                                    color: #828690;
-                                    border-bottom-color: #1f2226;
-
-                                    .product-info {
-                                        color: #828690;
-                                        
-                                        &:hover {
-                                            color: var(--heraBlueColor);
-                                        }
-                                    }
-                                    .mat-mdc-checkbox {
-                                        .mdc-checkbox {            
-                                            .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
-                                                border-color: var(--appMutedTextColor);
-                                            }
-                                        }
-                                    }
-                                    .dot-btn {
-                                        color: var(--whiteColor);
-                                        background-color: #1d2024 !important;
-                                    }
-                                }
-                                &:last-child {
-                                    .mdc-data-table__cell {
-                                        border-bottom-color: #1f2226;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    &.recentOrdersTable {
-                        .mat-mdc-table {
-                            .mdc-data-table__header-row {
-                                .mdc-data-table__header-cell {
-                                    &:first-child {
-                                        color: var(--heraBlueColor);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    &.teamMembersListTable {
-                        .mat-mdc-table {
-                            .mdc-data-table__header-row {
-                                .mdc-data-table__header-cell {
-                                    &:first-child {
-                                        color: var(--heraBlueColor);
-                                    }
-                                }
-                            }
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        a {
-                                            color: #828690;
-
-                                            &:hover {
-                                                color: var(--heraBlueColor);
-                                            }
-                                        }
-                                        .user-info {
-                                            color: var(--whiteColor);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    &.myTasksTable {
-                        .mdc-data-table__header-row {
-                            .mdc-data-table__header-cell {
-                                &:first-child {
-                                    color: var(--heraBlueColor);
-                                }
-                            }
-                        }
-                        .mdc-data-table__content {
-                            .mdc-data-table__row {
-                                .mdc-data-table__cell {
-                                    &:first-child {
-                                        color: var(--whiteColor);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    &.invoiceListsTable {
-                        .mat-mdc-table {
-                            .mdc-data-table__header-row {
-                                .mdc-data-table__header-cell {
-                                    &:first-child {
-                                        color: var(--heraBlueColor);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    &::-webkit-scrollbar-thumb {
-                        border-color: #1f2226;
-                        background-color: rgba(255, 255, 255, .2);
-                    }
-                    &::-webkit-scrollbar-track {
-                        background-color: #1f2226;
-                    }
-                }
-                .product-tabs {
-                    &.mat-mdc-tab-group {
-                        .mat-mdc-tab-header {
-                            border-bottom-color: #1f2226;
-            
-                            .mat-mdc-tab-label-container {
-                                .mat-mdc-tab-list {
-                                    .mat-mdc-tab-labels {
-                                        .mat-mdc-tab {
-                                            background-color: #1d2024;
-                                            
-                                            .mdc-tab__text-label {
-                                                color: var(--whiteColor);
-                                            }
-                                            &.mdc-tab--active {
-                                                background-color: var(--appAccentFillColor);
-                                                color: var(--whiteColor);
-            
-                                                .mdc-tab__text-label {
-                                                    color: var(--whiteColor);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .note-box {
-                    .mdc-text-field--focused {
-                        &:not(.mdc-text-field--disabled) {
-                            .mdc-floating-label {
-                                color: var(--heraBlueColor) !important;
-                            }
-                        }
-                    }
-                    .mat-mdc-text-field-wrapper {
-                        border-color: #1f2226;
-                    }
-                    .mdc-text-field {
-                        &:not(.mdc-text-field--disabled) {
-                            .mdc-floating-label {
-                                color: #828690;
-                            }
-                        }
-                    }
-                    i {
-                        color: #828690;
-                    }
-                    input[type="file"] {
-                        border-color: #1f2226;
-                        background-color: #151517;
-                    }
-                }
-            }
-            .mat-mdc-checkbox {
-                &.mat-accent {
-                    .mdc-form-field {
-                        color: #828690;
-                    }
-                }
-            }
-            &.enrolled-created-box {
-                .mat-mdc-tab-group {
-                    .mat-mdc-tab-header {
-                        .mat-mdc-tab-label-container {
-                            .mat-mdc-tab-list {
-                                .mat-mdc-tab-labels {
-                                    .mat-mdc-tab {
-                                        background-color: #1d2024;
-                                        
-                                        .mdc-tab__text-label {
-                                            color: var(--whiteColor);
-                                        }
-                                        &.mdc-tab--active {
-                                            background-color: var(--appAccentFillColor);
-                                            color: var(--whiteColor);
-
-                                            .mdc-tab__text-label {
-                                                color: var(--whiteColor);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            &.create-project-card {
-                form {
-                    .mat-mdc-text-field-wrapper {
-                        border-color: #1f2226;
-                    }
-                    .mdc-text-field {
-                        &:not(.mdc-text-field--disabled) {
-                            .mdc-floating-label {
-                                color: #828690;
-                            }
-                        }
-                    }
-                    i {
-                        color: #828690;
-                    }
-                    input[type="file"] {
-                        border-color: #1f2226;
-                        background-color: #151517;
-                    }
-                }
-            }
-            .course-details-desc {
-                .mat-accordion {
-                    .mat-expansion-panel {
-                        background: #1b1b1e;
-                    }
-                    .mat-expansion-panel-header-title {
-                        color: var(--whiteColor);
-                    }
-                    .mat-expansion-panel-body {
-                        .content-list {
-                            li {
-                                border-bottom-color: #1f2226;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        &.bg-main-color {
-            background-color: var(--appAccentFillColor) !important;
-        }
-    }
-
-    // Breadcrumb CSS
-    .breadcrumb-card {
-        .breadcrumb {
-            .breadcrumb-item {
-                &::before {
-                    background: #A0A0A0;
-                }
-                a {
-                    color: #bdbdbd;
-
-                    &:hover {
-                        color: var(--heraBlueColor);
-                    }
-                }
-            }
-        }
-    }
-
-    // Owl Carousel
-    .owl-theme {
-        .owl-dots {
-            .owl-dot {
-                span {
-                    background: #1b1b1e;
-                }
-                &:hover, &.active {
-                    span {
-                        background-color: var(--appAccentFillColor);
-                    }
-                }
-            }
-        }
-    }
-
-    // Calendar CSS
-    .fc {
-        .fc-scrollgrid {
-            border-color: #1f2226 !important;
-        }
-        .fc-daygrid-day-number {
-            color: var(--whiteColor);
-        }
-        .fc-daygrid-day {
-            &.fc-day-today {
-                background: #1b1b1e !important;
-            }
-        }
-        .fc-h-event {
-            .fc-event-main {
-                color: var(--whiteColor);
-            }
-        }
-        &.fc-theme-standard {
-            td, th {
-                border-color: #1f2226;
-            }
-        }
-    }
-
-    // Editor
-    .NgxEditor__Wrapper {
-        border-color: #1f2226 !important;
-    
-        .NgxEditor__MenuBar {
-            background: #151517;
-            border-color: #1f2226 !important;
-        }
-        .NgxEditor {
-            background: #151517;
-            color: var(--whiteColor);
-        }
-        .NgxEditor__Seperator {
-            border-left-color: #1f2226;
-        }
-    }
-    quill-editor {
-        width: 100%;
-    
-        .ql-toolbar {
-            &.ql-snow {
-                border-color: #1f2226;
-            }
-        }
-        .ql-snow {
-            .ql-stroke {
-                stroke: var(--whiteColor);
-            }
-        }
-        .ql-snow .ql-fill, .ql-snow .ql-stroke.ql-fill {
-            fill: var(--whiteColor);
-        }
-        .ql-snow .ql-picker {
-            color: var(--whiteColor);
-        }
-        .ql-container {
-            &.ql-snow {
-                border-color: #1f2226;
-            }
-        }
-        .ql-editor {
-            &.ql-blank {
-                &::before {
-                    color: rgba(255, 255, 255, 0.6);
-                }
-            }
-        }
-    }
-
-    // Borderd Card Theme
-    &.card-borderd-theme {
-        .mat-mdc-card {
-            &.tagus-card {
-                box-shadow: var(--borderWhiteBoxShadow);
-            }
-        }
-    }
-
-    // Menu Dropdown CSS
-    .menu-dropdown {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                .menu-body {
-                    li {
-                        border-bottom-color: rgba(255, 255, 255, 0.15);
-                        
-                        .title {
-                            span {
-                                color: var(--whiteColor);
-                            }
-                        }
-                        .close-btn {
-                            color: var(--whiteColor);
-    
-                            &:hover {
-                                color: red;
-                            }
-                        }
-                        &:hover {
-                            background-color: var(--blackColor);
-                        }
-                    }
-                    .dropdown-item {
-                        color: var(--whiteColor);
-                        
-                        &:hover {
-                            color: var(--heraBlueColor);
-                        }
-                    }
-                }
-                .menu-footer {
-                    border-top-color: rgba(255, 255, 255, 0.20);
-                }
-            }
-        }
-    }
-    .language-menu-dropdown {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                ul {
-                    li {
-                        button {
-                            color: var(--whiteColor);
-
-                            &:hover {
-                                background-color: var(--blackColor);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    .profile-menu-dropdown {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                ul {
-                    li {
-                        a {
-                            color: var(--whiteColor);
-
-                            &:hover {
-                                background-color: var(--blackColor);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    .monthMenu {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                background-color: #0d1015;
-                border-color: rgba(255, 255, 255, 0.12);
-                box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 28px;
-
-                .mat-mdc-menu-content {
-                    a,
-                    button {
-                        color: var(--whiteColor);
-
-                        .mdc-list-item__primary-text {
-                            color: var(--whiteColor);
-                        }
-
-                        i {
-                            color: #828690;
-                        }
-
-                        &:hover {
-                            background-color: var(--appHoverSurfaceColor);
-
-                            .mdc-list-item__primary-text {
-                                color: var(--heraBlueColor);
-                            }
-
-                            i {
-                                color: var(--heraBlueColor);
-                            }
-                        }
-                    }
-                }
-
-                &.dotMenu {
-                    .mat-mdc-menu-content {
-                        .mat-divider {
-                            border-top-color: rgba(255, 255, 255, 0.2);
-                        }
-
-                        .menu-item--danger {
-                            i {
-                                color: #ee368c;
-                            }
-
-                            &:hover {
-                                background-color: rgba(238, 54, 140, 0.14);
-
-                                .mdc-list-item__primary-text,
-                                i {
-                                    color: #ee368c;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    .filter-bar-menu {
-        &.mat-mdc-menu-panel {
-            &.mat-mdc-menu-panel {
-                background-color: #0d1015;
-                border-color: rgba(255, 255, 255, 0.12);
-                box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 28px;
-
-                .filter-bar__header {
-                    background-color: #15181d;
-                    border-bottom-color: rgba(255, 255, 255, 0.08);
-                }
-
-                .filter-bar__header-title {
-                    color: var(--whiteColor);
-                }
-
-                .filter-bar__label {
-                    color: var(--appMutedTextColor);
-                }
-
-                .filter-bar__field.is-active .filter-bar__label {
-                    color: var(--heraBlueColor);
-                }
-
-                .filter-bar__footer {
-                    border-top-color: rgba(255, 255, 255, 0.08);
-                }
-
-                .filter-bar__clear {
-                    background-color: transparent;
-                    border-color: rgba(255, 255, 255, 0.15);
-                    color: #828690;
-
-                    &:not(:disabled):hover {
-                        border-color: var(--heraBlueColor);
-                        color: var(--heraBlueColor);
-                    }
-                }
-
-                .tagus-form-group .mat-mdc-text-field-wrapper {
-                    background-color: #1b1b1e;
-                    border-color: rgba(255, 255, 255, 0.15);
-                }
-
-                .tagus-form-group {
-                    .mat-mdc-select-value,
-                    .mat-mdc-select-min-line,
-                    input.mat-mdc-input-element {
-                        color: var(--whiteColor);
-                    }
-
-                    .mat-mdc-select-placeholder,
-                    input.mat-mdc-input-element::placeholder {
-                        color: #828690;
-                    }
-                }
-            }
-        }
-    }
-
-    .filter-bar-select-panel {
-        &.mat-mdc-select-panel {
-            background-color: #0d1015;
-            border-color: rgba(255, 255, 255, 0.12);
-            box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 28px;
-        }
-    }
-
-    // Create Dialog Box
-    .create-dialog-box {
-        .title {
-            background: var(--blackColor);
-    
-            .close-btn {
-                color: var(--whiteColor);
-    
-                &:hover {
-                    color: var(--heraBlueColor);
-                }
-            }
-        }
-        form {
-            .form-group {
-                label {
-                    color: var(--whiteColor);
-                }
-                .input-control {
-                    color: var(--whiteColor);
-                    border-color: rgba(255, 255, 255, 0.15);
-                    
-                    &::placeholder {
-                        color: var(--whiteColor);
-                    }
-                    &:focus {
-                        border-color: var(--heraBlueColor);
-        
-                        &::placeholder {
-                            color: transparent;
-                        }
-                    }
-                }
-                .input-folder-name {
-                    color: var(--whiteColor);
-                    border-color: rgba(255, 255, 255, 0.15);
-                    
-                    &::placeholder {
-                        color: var(--whiteColor);
-                    }
-                    &:focus {
-                        border-color: var(--heraBlueColor);
-        
-                        &::placeholder {
-                            color: transparent;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
 }
 
 // Borderd Card Theme
@@ -2680,58 +1976,10 @@ quill-editor {
     text-align: right;
 
     // Default BTN
-    .default-btn {
-        padding: {
-            left: 31px;
-            right: 15px;
-        };
-        i {
-            right: auto;
-            left: 15px;
-        }
-    }
 
     // Mat Card CSS
     .mat-mdc-card {
         &.tagus-card {
-            .mat-mdc-card-header {
-                .btn {
-                    padding: {
-                        left: 0 !important;
-                        right: 23px !important;
-                    };
-                    &::before {
-                        left: auto;
-                        right: 0;
-                    }
-                }
-                .default-btn {
-                    padding: {
-                        left: 25px !important;
-                        right: 46px !important;
-                    };
-                    i {
-                        left: auto;
-                        right: 22px;
-                    }
-                    &.small {
-                        padding: {
-                            left: 20px !important;
-                            right: 39px !important;
-                        };
-                        i {
-                            left: auto;
-                            right: 18px;
-                        }
-                    }
-                }
-                .search-box {
-                    button {
-                        right: auto;
-                        left: 20px;
-                    }
-                }
-            }
             .mat-mdc-card-content {
                 .tagus-mat-table {
                     .mat-mdc-table {
@@ -2740,8 +1988,7 @@ quill-editor {
                                 .mat-mdc-checkbox {
                                     .mdc-checkbox {
                                         margin: {
-                                            right: -10px;
-                                            left: 10px;
+                                            left: 8px;
                                         };
                                     }
                                 }
@@ -2750,30 +1997,19 @@ quill-editor {
                         .mdc-data-table__content {
                             .mdc-data-table__row {
                                 .mdc-data-table__cell {
-                                    .product-info {
-                                        img {
-                                            margin: {
-                                                right: 0;
-                                                left: 12px;
-                                            };
-                                        }
-                                    }
                                     .mat-mdc-checkbox {
                                         .mdc-checkbox {
                                             margin: {
-                                                left: 10px;
-                                                right: -10px;
+                                                left: 8px;
                                             };
                                         }
                                     }
                                     .colors {
                                         span {
                                             &:first-child {
-                                                margin-right: 0;
                                                 margin-left: 2px;
                                             }
                                             &:last-child {
-                                                margin-left: 0;
                                                 margin-right: 2px;
                                             }
                                         }
@@ -2789,30 +2025,9 @@ quill-editor {
                                     .mdc-data-table__cell {
                                         .mdc-checkbox {
                                             margin: {
-                                                left: 5px;
                                                 right: -10px;
                                             };
                                         }
-                                        .role-info {
-                                            padding: {
-                                                left: 0;
-                                                right: 28px;
-                                            };
-                                            i, img {
-                                                left: auto;
-                                                right: 0;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    &.invoiceListsTable {
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
                                     }
                                 }
                             }
@@ -2827,13 +2042,11 @@ quill-editor {
                                     .mat-mdc-tab-labels {
                                         .mat-mdc-tab {
                                             margin: {
-                                                right: 0;
                                                 left: 5px;
                                             };
                                             &:last-child {
                                                 margin: {
                                                     right: 5px;
-                                                    left: 0;
                                                 };
                                             }
                                         }
@@ -2841,34 +2054,6 @@ quill-editor {
                                 }
                             }
                         }
-                    }
-                }
-                .note-box {
-                    .mat-mdc-text-field-wrapper {
-                        padding: {
-                            left: 15px;
-                            right: 60px;
-                        };
-                    }
-                    .date-input {
-                        .mat-mdc-text-field-wrapper {
-                            padding: {
-                                left: 15px;
-                                right: 20px;
-                            };
-                        }
-                    }
-                    .mat-mdc-icon-button {
-                        &.mat-mdc-button-base {
-                            margin: {
-                                right: 0;
-                                left: -15px;
-                            };
-                        }
-                    }
-                    i {
-                        left: auto;
-                        right: -38px;
                     }
                 }
             }
@@ -2879,43 +2064,10 @@ quill-editor {
                             .mat-mdc-tab-list {
                                 .mat-mdc-tab-labels {
                                     .mat-mdc-tab {
-                                        margin: {
-                                            right: 0;
-                                            left: 15px;
-                                        };
                                         &:last-child {
                                             margin: {
-                                                right: 15px;
-                                                left: 0;
+                                                right: 16px;
                                             };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .mat-mdc-tab-body-wrapper {
-                        .mat-mdc-tab-body {
-                            .mat-mdc-tab-body-content {
-                                .mat-elevation-z8 {
-                                    .mat-mdc-table {
-                                        .mdc-data-table__content {
-                                            .mdc-data-table__row {
-                                                .mdc-data-table__cell {
-                                                    .course-info {
-                                                        margin: {
-                                                            right: 0;
-                                                            left: -45px;
-                                                        };
-                                                        img {
-                                                            margin: {
-                                                                right: 0;
-                                                                left: 18px;
-                                                            };
-                                                        }
-                                                    }
-                                                }
-                                            }
                                         }
                                     }
                                 }
@@ -2926,59 +2078,11 @@ quill-editor {
             }
             &.create-project-card {
                 form {
-                    .mat-mdc-text-field-wrapper {
-                        padding: {
-                            left: 15px;
-                            right: 60px;
-                        };
-                    }
-                    .date-input {
-                        .mat-mdc-text-field-wrapper {
-                            padding: {
-                                left: 15px;
-                                right: 20px;
-                            };
-                        }
-                    }
                     .mat-mdc-icon-button {
                         &.mat-mdc-button-base {
                             margin: {
-                                right: 0;
                                 left: -15px;
                             };
-                        }
-                    }
-                    i {
-                        right: -38px;
-                        left: auto;
-                    }
-                }
-            }
-            .course-details-desc {
-                .mat-accordion {
-                    .mat-expansion-indicator {
-                        right: auto;
-                        left: 25px;
-                    }
-                    .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
-                        margin-left: 0;
-                    }
-                    .mat-expansion-panel-body {
-                        .content-list {
-                            li {
-                                i {
-                                    left: auto;
-                                    right: 0;
-                                }
-                                span {
-                                    &:nth-child(1) {
-                                        padding: {
-                                            right: 25px;
-                                            left: 0;
-                                        };
-                                    }
-                                }
-                            }
                         }
                     }
                 }
@@ -3048,30 +2152,14 @@ quill-editor {
     .breadcrumb-card {
         .breadcrumb {
             .breadcrumb-item {
-                &::before {
-                    right: -13px;
-                    left: auto;
-                }
                 &:first-child {
                     margin: {
-                        left: 10px;
-                        right: 0;
+                        left: 8px;
                     };
-                    a {
-                        padding: {
-                            left: 0;
-                            right: 22px;
-                        };
-                        i {
-                            left: auto;
-                            right: 0;
-                        }
-                    }
                 }
                 &:last-child {
                     margin: {
-                        right: 10px;
-                        left: 0;
+                        right: 8px;
                     };
                 }
             }
@@ -3111,36 +2199,6 @@ quill-editor {
             &.mat-mdc-menu-panel {
                 direction: rtl;
 
-                .menu-body {
-                    padding-right: 0;
-                    
-                    li {
-                        padding: {
-                            right: 15px;
-                            left: 35px;
-                        };
-                        .title {
-                            margin: {
-                                left: 0;
-                                right: 14px;
-                            };
-                            span {
-                                padding: {
-                                    left: 0;
-                                    right: 18px;
-                                };
-                                i {
-                                    left: auto;
-                                    right: 0;
-                                }
-                            }
-                        }
-                        .close-btn {
-                            right: auto;
-                            left: 15px;
-                        }
-                    }
-                }
                 .menu-footer {
                     a,
                     .menu-footer__search {
@@ -3162,20 +2220,7 @@ quill-editor {
             &.mat-mdc-menu-panel {
                 ul {
                     direction: rtl;
-                    padding-right: 0;
     
-                    li {
-                        a {
-                            padding: {
-                                left: 13px;
-                                right: 37px;
-                            };
-                            i {
-                                left: auto;
-                                right: 15px;
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -3185,20 +2230,7 @@ quill-editor {
             &.mat-mdc-menu-panel {
                 ul {
                     direction: rtl;
-                    padding-right: 0;
     
-                    li {
-                        button {
-                            padding: {
-                                left: 13px;
-                                right: 42px;
-                            };
-                            img {
-                                left: auto;
-                                right: 13px;
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -3214,21 +2246,6 @@ quill-editor {
                         text-align: start;
                     }
                 }
-                &.dotMenu {
-                    .mat-mdc-menu-content {
-                        a,
-                        button {
-                            padding: {
-                                left: 18px;
-                                right: 40px;
-                            };
-                            i {
-                                left: auto;
-                                right: 15px;
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -3237,24 +2254,6 @@ quill-editor {
     .create-dialog-box {
         direction: rtl;
 
-        form {
-            button {
-                padding: {
-                    left: 28px;
-                    right: 50px;
-                };
-                i {
-                    left: auto;
-                    right: 25px;
-                }
-                &.gray {
-                    margin: {
-                        left: 15px;
-                        right: 0;
-                    };
-                }
-            }
-        }
     }
 
 }
@@ -3279,44 +2278,45 @@ quill-editor {
 @media only screen and (max-width : 767px) {
 
     body {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
     }
     p {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
     }
     input {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
     }
     .h1, h1 {
-        font-size: 36px;
+        font-size: var(--cj-text-3xl);
     }
     .h2, h2 {
-        font-size: 28px;
+        font-size: var(--cj-text-3xl);
     }
     .h3, h3 {
-        font-size: 24px;
+        font-size: var(--cj-text-2xl);
     }
     .h4, h4 {
-        font-size: 20px;
+        font-size: var(--cj-text-xl);
     }
     .h5, h5 {
-        font-size: 16px;
+        font-size: var(--cj-text-base);
     }
     .h6, h6 {
-        font-size: 12px;
+        font-size: var(--cj-text-xs);
     }
     button {
-        font-size: 14px !important;
+        font-size: var(--cj-text-md) !important;
     }
 
     // Default BTN
     .default-btn {
-        font-size: 13px;
-        padding: 11px 31px 11px 15px;
+        font-size: var(--cj-text-sm);
+        padding-block: 11px;
+        padding-inline: 16px 31px;
 
         i {
             margin-top: 2px;
-            right: 15px;
+            inset-inline-end: 15px;
         }
     }
 
@@ -3324,36 +2324,37 @@ quill-editor {
     .menu-dropdown {
         &.mat-mdc-menu-panel {
             &.mat-mdc-menu-panel {
-                border-radius: 5px 5px 0 0;
+                border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
                 width: 250px;
                 
                 .menu-header {
-                    border-radius: 5px 5px 0 0;
+                    border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
                     padding: 12px;
 
                     h5 {
-                        font-size: 15px;
+                        font-size: var(--cj-text-md);
                     }
                     button {
-                        font-size: 13px;
+                        font-size: var(--cj-text-sm);
                     }
                 }
                 .menu-body {
                     li {
-                        padding: 10px 28px 10px 12px;
+                        padding-block: 8px;
+                        padding-inline: 12px 28px;
                         
                         img {
                             width: 45px;
                         }
                         .title {
-                            margin-left: 12px;
+                            margin-inline-start: 12px;
 
                             h6 {
-                                font-size: 13.5px;
+                                font-size: var(--cj-text-md);
                             }
                             span {
-                                font-size: 12px;
-                                padding-left: 16px;
+                                font-size: var(--cj-text-xs);
+                                padding-inline-start: 16px;
 
                                 i {
                                     margin-top: 1px;
@@ -3361,10 +2362,10 @@ quill-editor {
                             }
                         }
                         .close-btn {
-                            right: 10px;
+                            inset-inline-end: 10px;
                         }
                         .icon {
-                            font-size: 25px;
+                            font-size: var(--cj-text-2xl);
                         }
                     }
                     .dropdown-item {
@@ -3374,12 +2375,12 @@ quill-editor {
                         };
                         span {
                             margin-top: 3px;
-                            font-size: 13px;
+                            font-size: var(--cj-text-sm);
                         }
                     }
                     .d-flex {
                         &.flex-wrap {
-                            padding: 5px;
+                            padding: 4px;
                         }
                     }
                 }
@@ -3390,8 +2391,8 @@ quill-editor {
                     };
                     a,
                     .menu-footer__search {
-                        font-size: 13px;
-                        padding-right: 15px;
+                        font-size: var(--cj-text-sm);
+                        padding-inline-end: 16px;
                     }
                 }
             }
@@ -3405,17 +2406,18 @@ quill-editor {
                 ul {
                     li {
                         a {
-                            font-size: 14px;
-                            padding: 6px 10px 6px 31px;
+                            font-size: var(--cj-text-md);
+                            padding-block: 6px;
+                            padding-inline: 31px 8px;
 
                             i {
-                                left: 10px;
+                                inset-inline-start: 10px;
                             }
                         }
                     }
                 }
                 .mat-mdc-menu-content {
-                    padding: 5px 0;
+                    padding: 4px 0;
                 }
             }
         }
@@ -3428,12 +2430,13 @@ quill-editor {
                 ul {
                     li {
                         button {
-                            padding: 8px 15px 8px 40px;
-                            font-size: 14px;
+                            padding-block: 8px;
+                            padding-inline: 40px 16px;
+                            font-size: var(--cj-text-md);
 
                             img {
                                 width: 18px;
-                                left: 15px;
+                                inset-inline-start: 15px;
                             }
                         }
                     }
@@ -3448,15 +2451,15 @@ quill-editor {
                 
                 .mat-mdc-menu-content {
                     button {
-                        padding: 5px 15px;
-                        font-size: 14px;
+                        padding: 4px 16px;
+                        font-size: var(--cj-text-md);
                     }
                 }
                 &.dotMenu {
                     .mat-mdc-menu-content {
                         a,
                         button {
-                            padding-left: 35px;
+                            padding-inline-start: 32px;
                         }
                     }
                 }
@@ -3467,36 +2470,38 @@ quill-editor {
     // Mat Card CSS
     .mat-mdc-card {
         &.tagus-card {
-            padding: 15px;
+            padding: 16px;
 
             .mat-mdc-card-header {
-                margin-bottom: 15px;
+                margin-bottom: 16px;
 
                 .btn {
-                    padding: 0 0 2px 18px !important;
-                    font-size: 14px !important;
+                    padding-block: 0 2px !important;
+                    padding-inline: 18px 0 !important;
+                    font-size: var(--cj-text-md) !important;
 
                     &::before {
-                        font-size: 12px;
+                        font-size: var(--cj-text-xs);
                         margin-top: -1px;
                     }
                 }
                 .dot-btn {
                     top: 1px;
-                    font-size: 22px !important;
+                    font-size: var(--cj-text-xl) !important;
                 }
                 &.border-bottom {
-                    padding-bottom: 15px;
-                    border-bottom: 1px solid #eef0f7;
+                    padding-bottom: 16px;
+                    border-bottom: 1px solid var(--cj-hairline);
                 }
                 .default-btn {
-                    padding: 12px 18px 12px 35px !important;
+                    padding-block: 12px !important;
+                    padding-inline: 32px 18px !important;
                     font: {
-                        size: 13px !important;
+                        size: var(--cj-text-sm) !important;
                     };
                     i {
-                        left: 15px;
-                        font-size: 15px;
+                        inset-inline-start: 15px;
+                        font-size: var(--cj-text-md);
                     }
                 }
             }
@@ -3510,7 +2515,7 @@ quill-editor {
                     .mat-mdc-table {
                         .mdc-data-table__header-row {
                             .mdc-data-table__header-cell {
-                                padding: 12px 15px;
+                                padding: 12px 16px;
                                 white-space: nowrap;
 
                                 &::after {
@@ -3521,36 +2526,36 @@ quill-editor {
                         .mdc-data-table__content {
                             .mdc-data-table__row {
                                 .mdc-data-table__cell {
-                                    font-size: 13.5px;
-                                    padding: 12px 15px;
+                                    font-size: var(--cj-text-md);
+                                    padding: 12px 16px;
                                     white-space: nowrap;
 
                                     .product-info {
-                                        margin-right: 0;
-                                        padding-right: 35px;
+                                        margin-inline-end: 0;
+                                        padding-inline-end: 32px;
 
                                         img {
                                             width: 40px;
-                                            margin-right: 10px;
-                                            border-radius: 5px;
+                                            margin-inline-end: 8px;
+                                            border-radius: var(--cj-radius-sm);
                                         }
                                     }
                                     .badge {
-                                        font-size: 13px;
+                                        font-size: var(--cj-text-sm);
                                     }
                                 }
                             }
                         }
                     }
                     .mat-mdc-paginator-outer-container {
-                        margin-top: 5px;
+                        margin-top: 4px;
 
                         .mat-mdc-paginator-container {
                             .mat-mdc-icon-button {
                                 &.mat-mdc-button-base {
                                     width: 38px;
                                     height: 38px;
-                                    padding: 5px;
+                                    padding: 4px;
                                 }
                             }
                         }
@@ -3560,8 +2565,8 @@ quill-editor {
                             .mdc-data-table__header-row {
                                 .mdc-data-table__header-cell {
                                     padding: {
-                                        left: 15px;
-                                        right: 15px;
+                                        inline-start: 15px;
+                                        inline-end: 15px;
                                     };
                                 }
                             }
@@ -3569,27 +2574,27 @@ quill-editor {
                                 .mdc-data-table__row {
                                     .mdc-data-table__cell {
                                         padding: {
-                                            left: 15px;
-                                            right: 15px;
+                                            inline-start: 15px;
+                                            inline-end: 15px;
                                         };
                                         .role-info {
-                                            padding-left: 27px;
+                                            padding-inline-start: 27px;
 
                                             i, img {
-                                                font-size: 15px;
+                                                font-size: var(--cj-text-md);
                                             }
                                         }
                                         .user-info {
-                                            padding-inline-end: 35px;
+                                            padding-inline-end: 32px;
                                             margin-inline-end: 0;
-                                            font-size: 14px;
+                                            font-size: var(--cj-text-md);
 
                                             img {
                                                 width: 42px;
                                                 margin-inline-end: 12px;
                                             }
                                             span {
-                                                font-size: 14px;
+                                                font-size: var(--cj-text-md);
                                             }
                                         }
                                     }
@@ -3601,13 +2606,13 @@ quill-editor {
                         .mdc-data-table__content {
                             .mdc-data-table__row {
                                 .mdc-data-table__cell {
-                                    padding: 12px 15px;
+                                    padding: 12px 16px;
                                     
                                     .badge {
-                                        padding: 4px 18px 5px;
+                                        padding: 4px 18px 4px;
                                     }
                                     .name-info {
-                                        font-size: 14px;
+                                        font-size: var(--cj-text-md);
                                     }
                                 }
                             }
@@ -3632,15 +2637,15 @@ quill-editor {
                         margin-top: 20px;
         
                         .mat-mdc-tab-header {
-                            margin-bottom: 15px;
+                            margin-bottom: 16px;
             
                             .mat-mdc-tab-label-container {
                                 .mat-mdc-tab-list {
                                     .mat-mdc-tab-labels {
                                         .mat-mdc-tab {
-                                            font-size: 15px;
+                                            font-size: var(--cj-text-md);
                                             padding: 12px 20px;
-                                            margin-right: 10px;
+                                            margin-inline-end: 8px;
                                         }
                                     }
                                 }
@@ -3650,16 +2655,17 @@ quill-editor {
                 }
                 .note-box {
                     .mat-mdc-text-field-wrapper {
-                        padding: 0 15px 0 45px;
+                        padding-block: 0;
+                        padding-inline: 45px 16px;
                     }
                     i {
                         top: 16px;
-                        left: -30px;
-                        font-size: 23px;
+                        inset-inline-start: -30px;
+                        font-size: var(--cj-text-2xl);
                     }
                     .default-btn {
-                        font-size: 15px !important;
-                        padding: 15px 35px !important;
+                        font-size: var(--cj-text-md) !important;
+                        padding: 16px 32px !important;
                     }
                 }
             }
@@ -3670,9 +2676,9 @@ quill-editor {
                             .mat-mdc-tab-list {
                                 .mat-mdc-tab-labels {
                                     .mat-mdc-tab {
-                                        font-size: 15px;
+                                        font-size: var(--cj-text-md);
                                         padding: 12px 20px;
-                                        margin-right: 10px;
+                                        margin-inline-end: 8px;
                                     }
                                 }
                             }
@@ -3687,15 +2693,15 @@ quill-editor {
                                             .mdc-data-table__row {
                                                 .mdc-data-table__cell {
                                                     .course-info {
-                                                        margin-right: 0;
+                                                        margin-inline-end: 0;
                                                         display: block !important;
                                                         font: {
-                                                            size: 14px;
+                                                            size: var(--cj-text-md);
                                                         };
                                                         img {
                                                             display: block;
                                                             margin: {
-                                                                right: 0;
+                                                                inline-end: 0;
                                                                 bottom: 12px;
                                                             };
                                                         }
@@ -3705,7 +2711,7 @@ quill-editor {
                                                         }
                                                     }
                                                     .badge {
-                                                        padding: 4px 15px 5px;
+                                                        padding: 4px 16px 4px;
                                                     }
                                                 }
                                             }
@@ -3720,11 +2726,11 @@ quill-editor {
             .course-details-desc {
                 .mat-accordion {
                     .mat-expansion-panel-header {
-                        padding: 15px;
-                        font-size: 14px;
+                        padding: 16px;
+                        font-size: var(--cj-text-md);
                     }
                     .mat-expansion-indicator {
-                        right: 15px;
+                        inset-inline-end: 15px;
                         top: 12px;
         
                         &::after {
@@ -3732,17 +2738,17 @@ quill-editor {
                         }
                     }
                     .mat-expansion-panel-body {
-                        padding: 5px 15px 15px;
+                        padding: 4px 16px 16px;
         
                         .content-list {
                             
                             li {
                                 i {
-                                    font-size: 15px;
+                                    font-size: var(--cj-text-md);
                                 }
                                 span {
                                     &:nth-child(1) {
-                                        padding-left: 19px;
+                                        padding-inline-start: 19px;
                                     }
                                 }
                             }
@@ -3750,7 +2756,7 @@ quill-editor {
                     }
                     .mat-expansion-panel {
                         &:last-child {
-                            margin-bottom: 15px;
+                            margin-bottom: 16px;
                         }
                     }
                 }
@@ -3758,17 +2764,18 @@ quill-editor {
             &.create-project-card {
                 form {
                     .mat-mdc-text-field-wrapper {
-                        padding: 0 15px 0 45px;
+                        padding-block: 0;
+                        padding-inline: 45px 16px;
                     }
                     i {
                         top: 16px;
-                        left: -30px;
-                        font-size: 23px;
+                        inset-inline-start: -30px;
+                        font-size: var(--cj-text-2xl);
                     }
                 }
                 .default-btn {
-                    font-size: 15px !important;
-                    padding: 15px 35px !important;
+                    font-size: var(--cj-text-md) !important;
+                    padding: 16px 32px !important;
                 }
             }
         }
@@ -3784,32 +2791,32 @@ quill-editor {
     // Create Dialog Box
     .create-dialog-box {
         .title {
-            padding: 15px;
+            padding: 16px;
     
             .close-btn {
-                font-size: 14px !important;
+                font-size: var(--cj-text-md) !important;
             }
         }
         form {
-            padding: 15px;
+            padding: 16px;
     
             .form-group {
-                margin-bottom: 15px;
+                margin-bottom: 16px;
     
                 .input-folder-name {
                     height: 48px;
-                    font-size: 14px;
+                    font-size: var(--cj-text-md);
                     padding: {
-                        left: 15px;
-                        right: 15px;
+                        inline-start: 15px;
+                        inline-end: 15px;
                     };
                 }
                 .input-control {
                     height: 48px;
-                    font-size: 14px;
+                    font-size: var(--cj-text-md);
                     padding: {
-                        left: 15px;
-                        right: 15px;
+                        inline-start: 15px;
+                        inline-end: 15px;
                     };
                     &[type="file"] {
                         line-height: 50px;   
@@ -3817,12 +2824,13 @@ quill-editor {
                 }
             }
             button {
-                padding: 14px 22px 14px 41px;
-                font-size: 13px !important;
+                padding-block: 14px;
+                padding-inline: 41px 22px;
+                font-size: var(--cj-text-sm) !important;
 
                 i {
-                    left: 20px;
-                    font-size: 16px;
+                    inset-inline-start: 20px;
+                    font-size: var(--cj-text-base);
                 }
             }
         }
@@ -3841,8 +2849,8 @@ quill-editor {
         }
         .fc-daygrid-block-event {
             .fc-event-time, .fc-event-title {
-                padding: 0 5px;
-                font-size: 13px;
+                padding: 0 4px;
+                font-size: var(--cj-text-sm);
                 white-space: nowrap;
             }
         }
@@ -3855,85 +2863,13 @@ quill-editor {
         .default-btn {
             padding: {
                 left: 11px;
-                right: 15px;
             };
-            i {
-                right: auto;
-                left: 15px;
-            }
         }
 
         // Mat Card CSS
         .mat-mdc-card {
             &.tagus-card {
-                .mat-mdc-card-header {
-                    .btn {
-                        padding: {
-                            left: 0 !important;
-                            right: 18px !important;
-                        };
-                    }
-                    .default-btn {
-                        padding: {
-                            left: 18px !important;
-                            right: 35px !important;
-                        };
-                        i {
-                            left: auto;
-                            right: 15px;
-                        }
-                    }
-                }
                 .mat-mdc-card-content {
-                    .tagus-mat-table {
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        .product-info {
-                                            margin-left: 0;
-                                            padding: {
-                                                left: 35px;
-                                                right: 0;
-                                            };
-                                            img {
-                                                margin: {
-                                                    right: 0;
-                                                    left: 10px;
-                                                };
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        &.teamMembersListTable {
-                            .mat-mdc-table {
-                                .mdc-data-table__content {
-                                    .mdc-data-table__row {
-                                        .mdc-data-table__cell {
-                                            .role-info {
-                                                padding: {
-                                                    left: 0;
-                                                    right: 27px;
-                                                };
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        &.invoiceListsTable {
-                            .mat-mdc-table {
-                                .mdc-data-table__content {
-                                    .mdc-data-table__row {
-                                        .mdc-data-table__cell {
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     .product-tabs {
                         &.mat-mdc-tab-group {
                             .mat-mdc-tab-header {
@@ -3942,7 +2878,6 @@ quill-editor {
                                         .mat-mdc-tab-labels {
                                             .mat-mdc-tab {
                                                 margin: {
-                                                    right: 0;
                                                     left: 0;
                                                 };
                                             }
@@ -3950,95 +2885,6 @@ quill-editor {
                                     }
                                 }
                             }
-                        }
-                    }
-                    .note-box {
-                        .mat-mdc-text-field-wrapper {
-                            padding: {
-                                left: 15px;
-                                right: 45px;
-                            };
-                        }
-                        i {
-                            left: auto;
-                            right: -30px;
-                        }
-                    }
-                }
-                &.enrolled-created-box {
-                    .mat-mdc-tab-group {
-                        .mat-mdc-tab-header {
-                            .mat-mdc-tab-label-container {
-                                .mat-mdc-tab-list {
-                                    .mat-mdc-tab-labels {
-                                        .mat-mdc-tab {
-                                            margin: {
-                                                right: 0;
-                                                left: 10px;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .mat-mdc-tab-body-wrapper {
-                            .mat-mdc-tab-body {
-                                .mat-mdc-tab-body-content {
-                                    .mat-elevation-z8 {
-                                        .mat-mdc-table {
-                                            .mdc-data-table__content {
-                                                .mdc-data-table__row {
-                                                    .mdc-data-table__cell {
-                                                        .course-info {
-                                                            margin-left: 0;
-                                                            
-                                                            img {
-                                                                margin-left: 0;
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .course-details-desc {
-                    .mat-accordion {
-                        .mat-expansion-indicator {
-                            right: auto;
-                            left: 15px;
-                        }
-                        .mat-expansion-panel-body {
-                            .content-list {
-                                li {
-                                    span {
-                                        &:nth-child(1) {
-                                            padding: {
-                                                left: 0;
-                                                right: 19px;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                &.create-project-card {
-                    form {
-                        .mat-mdc-text-field-wrapper {
-                            padding: {
-                                left: 15px;
-                                right: 45px;
-                            };
-                        }
-                        i {
-                            right: -30px;
-                            left: auto;
                         }
                     }
                 }
@@ -4077,140 +2923,29 @@ quill-editor {
         }
 
         // Menu Dropdown CSS
-        .menu-dropdown {
-            &.mat-mdc-menu-panel {
-                &.mat-mdc-menu-panel {
-                    .menu-body {
-                        li {
-                            padding: {
-                                left: 28px;
-                                right: 12px;
-                            };
-                            .title {
-                                margin: {
-                                    left: 0;
-                                    right: 12px;
-                                };
-                                span {
-                                    padding: {
-                                        left: 0;
-                                        right: 16px;
-                                    };
-                                }
-                            }
-                            .close-btn {
-                                right: auto;
-                                left: 10px;
-                            }
-                        }
-                    }
-                    .menu-footer {
-                        a,
-                        .menu-footer__search {
-                            padding: {
-                                right: 0;
-                                left: 15px;
-                            };
-                        }
-                    }
-                }
-            }
-        }
-        .profile-menu-dropdown {
-            &.mat-mdc-menu-panel {
-                &.mat-mdc-menu-panel {
-                    ul {
-                        li {
-                            a {
-                                padding: {
-                                    left: 10px;
-                                    right: 31px;
-                                };
-                                i {
-                                    left: auto;
-                                    right: 10px;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .language-menu-dropdown {
-            &.mat-mdc-menu-panel {
-                &.mat-mdc-menu-panel {
-                    ul {
-                        li {
-                            button {
-                                padding: {
-                                    left: 15px;
-                                    right: 40px;
-                                };
-                                img {
-                                    left: auto;
-                                    right: 15px;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .monthMenu {
-            &.mat-mdc-menu-panel {
-                &.mat-mdc-menu-panel {
-                    &.dotMenu {
-                        .mat-mdc-menu-content {
-                            a,
-                            button {
-                                padding: {
-                                    left: 18px;
-                                    right: 35px;
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-        }
 
         // Create Dialog Box
-        .create-dialog-box {
-            form {
-                button {
-                    padding: {
-                        left: 22px;
-                        right: 41px;
-                    };
-                    i {
-                        left: auto;
-                        right: 20px;
-                    }
-                }
-            }
-        }
 
     }
 
 }
 
 /* Min width 576px to Max width 767px */
-@media only screen and (min-width : 576px) and (max-width : 767px) {}
 
 /* Min width 768px to Max width 991px */
 @media only screen and (min-width : 768px) and (max-width : 991px) {
 
     body {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
     }
     p {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
     }
     input {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
     }
     button {
-        font-size: 14px !important;
+        font-size: var(--cj-text-md) !important;
     }
 
     // Menu Dropdown CSS
@@ -4219,19 +2954,19 @@ quill-editor {
             &.mat-mdc-menu-panel {
                 .menu-header {
                     h5 {
-                        font-size: 16px;
+                        font-size: var(--cj-text-base);
                     }
                     button {
-                        font-size: 13px;
+                        font-size: var(--cj-text-sm);
                     }
                 }
                 .menu-body {
                     li {
                         .title {
-                            margin-left: 12px;
+                            margin-inline-start: 12px;
 
                             h6 {
-                                font-size: 14px;
+                                font-size: var(--cj-text-md);
                             }
                             span {
                                 i {
@@ -4250,7 +2985,7 @@ quill-editor {
                 ul {
                     li {
                         a {
-                            font-size: 14px;
+                            font-size: var(--cj-text-md);
                         }
                     }
                 }
@@ -4263,7 +2998,7 @@ quill-editor {
                 ul {
                     li {
                         button {
-                            font-size: 14px;
+                            font-size: var(--cj-text-md);
                         }
                     }
                 }
@@ -4280,17 +3015,18 @@ quill-editor {
                 margin-bottom: 20px;
 
                 .btn {
-                    padding: 0 0 2px 23px !important;
-                    font-size: 14px !important;
+                    padding-block: 0 2px !important;
+                    padding-inline: 23px 0 !important;
+                    font-size: var(--cj-text-md) !important;
 
                     &::before {
                         font: {
-                            size: 14px;
+                            size: var(--cj-text-md);
                         };
                     }
                 }
                 &.border-bottom {
-                    padding-bottom: 15px;
+                    padding-bottom: 16px;
                 }
             }
             .mat-mdc-card-content {
@@ -4303,7 +3039,7 @@ quill-editor {
                     .mat-mdc-table {
                         .mdc-data-table__header-row {
                             .mdc-data-table__header-cell {
-                                padding: 15px 20px;
+                                padding: 16px 20px;
                                 white-space: nowrap;
 
                                 &::after {
@@ -4314,12 +3050,12 @@ quill-editor {
                         .mdc-data-table__content {
                             .mdc-data-table__row {
                                 .mdc-data-table__cell {
-                                    padding: 15px 20px;
+                                    padding: 16px 20px;
                                     white-space: nowrap;
 
                                     .product-info {
-                                        margin-right: 0;
-                                        padding-right: 35px;
+                                        margin-inline-end: 0;
+                                        padding-inline-end: 32px;
                                         
                                         img {
                                             width: 45px;
@@ -4334,8 +3070,8 @@ quill-editor {
                             .mdc-data-table__header-row {
                                 .mdc-data-table__header-cell {
                                     padding: {
-                                        left: 20px;
-                                        right: 20px;
+                                        inline-start: 20px;
+                                        inline-end: 20px;
                                     };
                                 }
                             }
@@ -4343,13 +3079,13 @@ quill-editor {
                                 .mdc-data-table__row {
                                     .mdc-data-table__cell {
                                         padding: {
-                                            left: 20px;
-                                            right: 20px;
+                                            inline-start: 20px;
+                                            inline-end: 20px;
                                         };
                                         .user-info {
-                                            padding-inline-end: 35px;
+                                            padding-inline-end: 32px;
                                             margin-inline-end: 0;
-                                            font-size: 15px;
+                                            font-size: var(--cj-text-md);
                                         }
                                     }
                                 }
@@ -4378,8 +3114,8 @@ quill-editor {
                             .mat-mdc-tab-list {
                                 .mat-mdc-tab-labels {
                                     .mat-mdc-tab {
-                                        padding: 14px 25px;
-                                        font-size: 16px;
+                                        padding: 14px 24px;
+                                        font-size: var(--cj-text-base);
                                     }
                                 }
                             }
@@ -4394,7 +3130,7 @@ quill-editor {
                                             .mdc-data-table__row {
                                                 .mdc-data-table__cell {
                                                     .course-info {
-                                                        margin-right: 0;
+                                                        margin-inline-end: 0;
                                                     }
                                                 }
                                             }
@@ -4414,7 +3150,7 @@ quill-editor {
         .fc-daygrid-block-event {
             .fc-event-time, .fc-event-title {
                 padding: 0 3px;
-                font-size: 13px;
+                font-size: var(--cj-text-sm);
             }
         }
     }
@@ -4423,80 +3159,6 @@ quill-editor {
     .rtl-enabled {
 
         // Mat Card CSS
-        .mat-mdc-card {
-            &.tagus-card {
-                .mat-mdc-card-header {
-                    .btn {
-                        padding: {
-                            left: 0 !important;
-                            right: 23px !important;
-                        };
-                    }
-                }
-                .mat-mdc-card-content {
-                    .tagus-mat-table {
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        .product-info {
-                                            margin-left: 0;
-                                            padding: {
-                                                left: 35px;
-                                                right: 0;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        &.teamMembersListTable {
-                            .mat-mdc-table {
-                                .mdc-data-table__content {
-                                    .mdc-data-table__row {
-                                        .mdc-data-table__cell {
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        &.invoiceListsTable {
-                            .mat-mdc-table {
-                                .mdc-data-table__content {
-                                    .mdc-data-table__row {
-                                        .mdc-data-table__cell {
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                &.enrolled-created-box {
-                    .mat-mdc-tab-group {
-                        .mat-mdc-tab-body-wrapper {
-                            .mat-mdc-tab-body {
-                                .mat-mdc-tab-body-content {
-                                    .mat-elevation-z8 {
-                                        .mat-mdc-table {
-                                            .mdc-data-table__content {
-                                                .mdc-data-table__row {
-                                                    .mdc-data-table__cell {
-                                                        .course-info {
-                                                            margin-left: 0;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     
         // Col
         .col {
@@ -4530,22 +3192,6 @@ quill-editor {
         }
 
         // Menu Dropdown CSS
-        .menu-dropdown {
-            &.mat-mdc-menu-panel {
-                &.mat-mdc-menu-panel {
-                    .menu-body {
-                        li {
-                            .title {
-                                margin: {
-                                    left: 0;
-                                    right: 12px;
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-        }
     
     }
 
@@ -4576,7 +3222,7 @@ quill-editor {
                                     white-space: nowrap;
 
                                     .product-info {
-                                        padding-right: 25px;
+                                        padding-inline-end: 24px;
                                     }
                                 }
                             }
@@ -4591,8 +3237,8 @@ quill-editor {
     .fc {
         .fc-daygrid-block-event {
             .fc-event-time, .fc-event-title {
-                padding: 0 10px;
-                font-size: 14px;
+                padding: 0 8px;
+                font-size: var(--cj-text-md);
             }
         }
     }
@@ -4603,14 +3249,6 @@ quill-editor {
         // Mat Card CSS
         .mat-mdc-card {
             &.tagus-card {
-                .mat-mdc-card-header {
-                    .btn {
-                        padding: {
-                            left: 0 !important;
-                            right: 23px !important;
-                        };
-                    }
-                }
                 .mat-mdc-card-content {
                     .tagus-mat-table {
                         .mat-mdc-table {
@@ -4620,29 +3258,8 @@ quill-editor {
                                         .product-info {
                                             margin-left: 0;
                                             padding: {
-                                                right: 0;
                                                 left: 35px;
                                             };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        &.teamMembersListTable {
-                            .mat-mdc-table {
-                                .mdc-data-table__content {
-                                    .mdc-data-table__row {
-                                        .mdc-data-table__cell {
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        &.invoiceListsTable {
-                            .mat-mdc-table {
-                                .mdc-data-table__content {
-                                    .mdc-data-table__row {
-                                        .mdc-data-table__cell {
                                         }
                                     }
                                 }
@@ -4736,7 +3353,7 @@ quill-editor {
                                     white-space: nowrap;
 
                                     .product-info {
-                                        padding-right: 25px;
+                                        padding-inline-end: 24px;
                                     }
                                 }
                             }
@@ -4751,28 +3368,6 @@ quill-editor {
     .rtl-enabled {
 
         // Mat Card CSS
-        .mat-mdc-card {
-            &.tagus-card {
-                .mat-mdc-card-content {
-                    .tagus-mat-table {
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        .product-info {
-                                            padding: {
-                                                right: 0;
-                                                left: 25px;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     
     }
 
@@ -4783,11 +3378,12 @@ quill-editor {
 
     // Default BTN
     .default-btn {
-        font-size: 14px;
-        padding: 11px 42px 11px 22px;
+        font-size: var(--cj-text-md);
+        padding-block: 11px;
+        padding-inline: 22px 42px;
 
         i {
-            right: 22px;
+            inset-inline-end: 22px;
             margin-top: 1px;
         }
     }
@@ -4802,8 +3398,8 @@ quill-editor {
                             .mdc-data-table__row {
                                 .mdc-data-table__cell {
                                     .product-info {
-                                        margin-right: -80px;
-                                        padding-right: 0;
+                                        margin-inline-end: -80px;
+                                        padding-inline-end: 0;
                                     }
                                 }
                             }
@@ -4835,7 +3431,7 @@ quill-editor {
                         .mdc-data-table__content {
                             .mdc-data-table__row {
                                 .mdc-data-table__cell {
-                                    padding: 15px 20px;
+                                    padding: 16px 20px;
                                 }
                             }
                         }
@@ -4849,51 +3445,8 @@ quill-editor {
     .rtl-enabled {
 
         // Default BTN
-        .default-btn {
-            padding: {
-                left: 42px;
-                right: 22px;
-            };
-            i {
-                right: auto;
-                left: 22px;
-            }
-        }
 
         // Mat Card CSS
-        .mat-mdc-card {
-            &.tagus-card {
-                .mat-mdc-card-content {
-                    .tagus-mat-table {
-                        .mat-mdc-table {
-                            .mdc-data-table__content {
-                                .mdc-data-table__row {
-                                    .mdc-data-table__cell {
-                                        .product-info {
-                                            padding-left: 0;
-                                            margin: {
-                                                right: 0;
-                                                left: -80px;
-                                            };
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        &.teamMembersListTable {
-                            .mat-mdc-table {
-                                .mdc-data-table__content {
-                                    .mdc-data-table__row {
-                                        .mdc-data-table__cell {
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
 
     }
 
@@ -4918,7 +3471,12 @@ body.dark-theme {
 :focus-visible {
     outline: var(--appFocusRingWidth) solid var(--appFocusRingColor) !important;
     outline-offset: 2px;
-    border-radius: 4px;
+}
+// The ring follows each element's own radius (no forced 4px), and a
+// programmatically focused container (`tabindex="-1"`: <main>, page h1 after
+// navigation) gets no ring — only interactive targets do.
+[tabindex='-1']:focus-visible {
+    outline: none !important;
 }
 
 // Material form fields opt out of the ring above on their own bare
@@ -4951,22 +3509,130 @@ body.dark-theme {
 
 // Material components share the same runtime colors as the dashboard.
 body {
+    // Every M3 system role maps to a `--cj-*` role, so light and dark follow
+    // `body.dark-theme` through the token layer (no second Material theme).
     @include mat.theme-overrides((
-        primary: var(--heraBlueColor),
-        on-primary: var(--appMaterialOnPrimaryColor),
-        primary-container: var(--appPrimarySoftColor),
-        on-primary-container: var(--heraBlueColor),
-        surface: var(--appSurfaceColor),
-        on-surface: var(--appHeadingColor),
-        on-surface-variant: var(--appTextColor),
-        outline: var(--appControlBorderColor),
-        tertiary: var(--appPositiveColor),
+        primary: var(--cj-accent),
+        on-primary: var(--cj-on-accent),
+        primary-container: var(--cj-accent-soft),
+        on-primary-container: var(--cj-accent-text),
+        primary-fixed: var(--cj-accent-soft),
+        primary-fixed-dim: var(--cj-accent-soft),
+        on-primary-fixed: var(--cj-accent-text),
+        on-primary-fixed-variant: var(--cj-accent-text),
+        inverse-primary: var(--cj-accent-soft),
+        secondary: var(--cj-text),
+        on-secondary: var(--cj-surface),
+        secondary-container: var(--cj-sunken),
+        on-secondary-container: var(--cj-ink),
+        tertiary: var(--cj-success),
+        on-tertiary: var(--cj-surface),
+        tertiary-container: var(--cj-success-soft),
+        on-tertiary-container: var(--cj-success),
+        error: var(--cj-danger),
+        on-error: var(--cj-surface),
+        error-container: var(--cj-danger-soft),
+        on-error-container: var(--cj-danger),
+        background: var(--cj-canvas),
+        on-background: var(--cj-ink),
+        surface: var(--cj-surface),
+        surface-dim: var(--cj-canvas),
+        surface-bright: var(--cj-elevated),
+        surface-container-lowest: var(--cj-surface),
+        surface-container-low: var(--cj-surface),
+        surface-container: var(--cj-elevated),
+        surface-container-high: var(--cj-elevated),
+        surface-container-highest: var(--cj-sunken),
+        surface-variant: var(--cj-sunken),
+        on-surface: var(--cj-ink),
+        on-surface-variant: var(--cj-text),
+        inverse-surface: var(--cj-ink),
+        inverse-on-surface: var(--cj-surface),
+        outline: var(--cj-control),
+        outline-variant: var(--cj-border),
+        shadow: var(--cj-stone-1000),
+        scrim: var(--cj-stone-1000),
+        surface-tint: transparent,
     ));
+
+    // One control geometry everywhere: 40px, radius sm, hairline secondary.
+    @include mat.button-overrides((
+        filled-container-shape: var(--cj-radius-sm),
+        filled-container-height: var(--cj-size-control),
+        outlined-container-shape: var(--cj-radius-sm),
+        outlined-container-height: var(--cj-size-control),
+        outlined-outline-color: var(--cj-border),
+        protected-container-shape: var(--cj-radius-sm),
+        protected-container-height: var(--cj-size-control),
+        text-container-shape: var(--cj-radius-sm),
+        text-container-height: var(--cj-size-control),
+        tonal-container-shape: var(--cj-radius-sm),
+        tonal-container-height: var(--cj-size-control),
+    ));
+    // Inputs/selects: themed Material outline; the control edge is `--cj-control`.
+    @include mat.form-field-overrides((
+        container-height: var(--cj-size-control),
+        container-vertical-padding: 8px,
+        outlined-container-shape: var(--cj-radius-sm),
+        outlined-outline-color: var(--cj-control),
+        outlined-hover-outline-color: var(--cj-ink),
+        outlined-focus-outline-color: var(--cj-accent),
+        outlined-error-outline-color: var(--cj-danger),
+        outlined-error-hover-outline-color: var(--cj-danger),
+        outlined-error-focus-outline-color: var(--cj-danger),
+    ));
+    @include mat.dialog-overrides((
+        container-shape: var(--cj-radius-lg),
+        container-elevation-shadow: var(--cj-elevation-3),
+        container-color: var(--cj-elevated),
+    ));
+    @include mat.menu-overrides((
+        container-shape: var(--cj-radius-md),
+        container-color: var(--cj-elevated),
+    ));
+    @include mat.card-overrides((
+        elevated-container-shape: var(--cj-radius-md),
+        outlined-container-shape: var(--cj-radius-md),
+    ));
+    @include mat.tabs-overrides((
+        active-indicator-color: var(--cj-accent),
+        active-focus-indicator-color: var(--cj-accent),
+        active-hover-indicator-color: var(--cj-accent),
+        active-label-text-color: var(--cj-ink),
+        active-focus-label-text-color: var(--cj-ink),
+        active-hover-label-text-color: var(--cj-ink),
+        inactive-label-text-color: var(--cj-muted),
+    ));
+    @include mat.snack-bar-overrides((
+        container-shape: var(--cj-radius-md),
+    ));
+}
+// Button press feedback on every Material button (DESIGN.md §8).
+.mat-mdc-button-base:not(:disabled) {
+    transition: transform var(--cj-duration-fast) var(--cj-ease-out), background-color var(--cj-duration-fast) var(--cj-ease-out), border-color var(--cj-duration-fast) var(--cj-ease-out);
+    &:active {
+        transform: scale(0.98);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mat-mdc-button-base:active {
+        transform: none;
+    }
+
+}
+
+/* Card titles: 20 / 600 Plex Sans (DESIGN.md §3). Cards title themselves with
+   `h2.h5` inside `mat-card-header` (heading order stays h1 → h2). */
+.mat-mdc-card-header :is(h2, h3, .h5) {
+  color: var(--cj-ink);
+  font-size: var(--cj-text-xl);
+  font-weight: 600;
+  line-height: var(--cj-leading-snug);
 }
 
 /* Shared surface rhythm for the vendor console. */
 .mat-mdc-card.tagus-card {
-  padding: var(--appSpace6);
+  padding: var(--cj-space-5);
   border-radius: var(--appRadiusCard) !important;
   border: var(--appHairlineWidth) solid var(--appHairlineColor) !important;
   background: var(--appSurfaceColor) !important;
@@ -4993,7 +3659,7 @@ b {
   padding-inline: var(--appSpace3);
 }
 .breadcrumb-card .page-header__title {
-  font-weight: 500;
+  font-weight: 600;
 }
 app-page-header .breadcrumb {
   padding-inline: 0;
@@ -5236,7 +3902,7 @@ body.dark-theme {
       border-block-end: 2px solid var(--appPrintTextColor) !important;
       border-radius: 0 !important;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 0 0 10px !important;
+      padding: 0 0 8px !important;
       margin: 0 0 14px !important;
     }
 
@@ -5247,14 +3913,14 @@ body.dark-theme {
 
     .invoice-parties__masthead-value {
       color: var(--appPrintTextColor) !important;
-      font-size: 13px !important;
+      font-size: var(--cj-text-sm) !important;
     }
 
     .invoice-parties__card {
       border: none;
       border-radius: 0;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 0 0 10px;
+      padding: 0 0 8px;
     }
 
     .invoice-parties__role {
@@ -5263,12 +3929,12 @@ body.dark-theme {
 
     .invoice-parties__name {
       color: var(--appPrintTextColor) !important;
-      font-size: 15px !important;
+      font-size: var(--cj-text-md) !important;
     }
 
     .invoice-parties__line {
       color: var(--appPrintTextColor) !important;
-      font-size: 11.5px !important;
+      font-size: var(--cj-text-xs) !important;
     }
 
     .tagus-mat-table,
@@ -5301,13 +3967,13 @@ body.dark-theme {
       border-block-end: 1.5px solid var(--appPrintTextColor) !important;
       color: var(--appPrintTextColor) !important;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 5px 6px !important;
+      padding: 4px 6px !important;
       white-space: nowrap !important;
     }
 
     tbody td {
       border-block-end: 1px solid var(--appPrintBorderColor) !important;
-      padding: 5px 6px !important;
+      padding: 4px 6px !important;
       background: var(--appPrintSurfaceColor) !important;
       color: var(--appPrintTextColor) !important;
     }
@@ -5365,7 +4031,7 @@ body.dark-theme {
       margin-block: var(--appSpace3) 0 !important;
       margin-inline: auto 0 !important;
       padding-inline: var(--appSpace3) !important;
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       break-inside: avoid;
     }
 
@@ -5386,7 +4052,7 @@ body.dark-theme {
     }
 
     .invoice-summary__row--total dd {
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .invoice-summary__due {

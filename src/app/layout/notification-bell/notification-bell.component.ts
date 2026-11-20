@@ -139,10 +139,13 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
-      border-radius: var(--appRadiusBadge);
-      background-color: var(--appNegativeColor);
-      color: #fff;
-      font-size: var(--appTextMinimum);
+      border-radius: var(--cj-radius-full);
+      /* Fixed clay-700 fill + stone-0 text in both themes: 7.28:1. The old
+         dark pairing (white on #fb7185) measured ~2.7:1. */
+      background-color: var(--cj-clay-700);
+      color: var(--cj-stone-0);
+      font-size: var(--cj-text-xs);
+      font-variant-numeric: tabular-nums;
       font-weight: 500;
       line-height: 16px;
       text-align: center;

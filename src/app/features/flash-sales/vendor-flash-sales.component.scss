@@ -1,0 +1,38 @@
+.vendor-flash-sales__ref {
+  font-family: var(--appFontMono);
+  font-variant-numeric: tabular-nums;
+}
+
+.vendor-flash-sales__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--appSpace2);
+}
+
+.vendor-flash-sales__form {
+  display: grid;
+  gap: var(--appSpace4);
+  margin-block-start: var(--appSpace6);
+  padding-block-start: var(--appSpace5);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+}
+
+.vendor-flash-sales__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--appSpace4);
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.vendor-flash-sales__checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.vendor-flash-sales__totals {
+  margin-block-start: var(--appSpace4);
+}
