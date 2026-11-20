@@ -1,42 +1,35 @@
 <app-entity-card [title]="'faqs.title' | translate" [count]="totalCount()">
-  <!--
-    A help page, not an admin list: no search and no filters, so `isFiltered`
-    is structurally false and the filtered-empty branch is unreachable. Its
-    required copy reuses the true-empty strings rather than adding two
-    never-rendered keys to both catalogues.
-  -->
+  <app-filter-bar
+    entityCardActions
+    [searchLabel]="'nav.searchPlaceholder' | translate"
+    [clearLabel]="'filters.clearAll' | translate"
+    [filters]="filters()"
+    [initialQuery]="query()"
+    (queryChange)="applyFilters($event)"
+  />
   <app-list-page
     [status]="status()"
     [hasData]="loaded()"
     [hasItems]="groups().length > 0"
-    [isFiltered]="false"
+    [isFiltered]="isFiltered()"
     [loadingLabel]="'faqs.list.loading' | translate"
     [errorTitle]="'faqs.list.error.title' | translate"
     [errorMessage]="errorMessage() | translate"
     [retryLabel]="'actions.retry' | translate"
     filteredEmptyTestId="faqs-filtered-empty"
-    [filteredEmptyTitle]="'faqs.list.empty.title' | translate"
-    [filteredEmptyDescription]="'faqs.list.empty.description' | translate"
+    [filteredEmptyTitle]="'entitySelect.noMatches' | translate"
+    filteredEmptyDescription=""
     [filteredEmptyActionLabel]="'filters.clearAll' | translate"
     emptyIcon="ri-question-line"
     emptyTestId="faqs-empty"
     [emptyTitle]="'faqs.list.empty.title' | translate"
     [emptyDescription]="'faqs.list.empty.description' | translate"
     (retry)="retry()"
+    (clearFilters)="applyFilters({})"
   >
     @if (categoriesDegraded()) {
       <app-alert tone="warning" data-testid="faq-categories-degraded">
         {{ 'faqs.list.categoriesUnavailable' | translate }}
-      </app-alert>
-    }
-
-    <!--
-      One fixed page of `per_page`, no pager. When the tenant publishes more
-      than that, say so rather than letting row 201 vanish silently.
-    -->
-    @if (capped()) {
-      <app-alert tone="info" data-testid="faq-capped">
-        {{ 'faqs.list.capped' | translate: { shown: totalCount(), total: totalAvailable() } }}
       </app-alert>
     }
 
@@ -60,4 +53,11 @@
       }
     </div>
   </app-list-page>
+  @if (totalCount() > 0) {
+    <app-paginator
+      [data]="page()"
+      [attr.inert]="status() === 'loading' ? '' : null"
+      (pageChange)="changePage($event)"
+    />
+  }
 </app-entity-card>

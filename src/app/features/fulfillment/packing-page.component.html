@@ -10,8 +10,9 @@
   </div>
 </app-detail-header>
 <p class="packing-intro">{{ 'packing.intro' | translate }}</p>
-@if (loading()) {
-  <app-loading-block [label]="'packing.loading' | translate" [repeat]="3" />
+@if (initialLoading()) {
+  <app-loading-block kind="form" [label]="'packing.loading' | translate" [columns]="5" [repeat]="1" />
+  <app-loading-block kind="table-row" label="" [columns]="5" [repeat]="3" />
 }
 @if (error()) {
   <div class="packing-notice packing-notice--error" role="alert">{{ error() | translate }}</div>
@@ -27,7 +28,7 @@
   <p class="packing-notice" role="status">{{ 'packing.saved' | translate }}</p>
 }
 @if (state(); as record) {
-  <app-entity-card [title]="record.order_number">
+  <app-entity-card [title]="record.order_number" [attr.aria-busy]="loading() ? 'true' : null">
     <div class="packing-summary">
       <div>
         <span>{{ 'packing.store' | translate }}</span

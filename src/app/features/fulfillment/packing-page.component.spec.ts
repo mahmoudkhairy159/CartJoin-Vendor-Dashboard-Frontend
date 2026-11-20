@@ -122,6 +122,22 @@ describe('PackingPageComponent command safety', () => {
     });
     page = TestBed.runInInjectionContext(() => new PackingPageComponent());
   });
+
+  it('keeps the loaded packing summary visible while a refresh is pending', () => {
+    const refresh = new Subject<PackingState>();
+    api.show.mockReturnValueOnce(refresh);
+    page.refresh();
+
+    expect(page.loading()).toBe(true);
+    expect(page.initialLoading()).toBe(false);
+    expect(page.state()?.order_number).toBe('ORDER-7');
+
+    refresh.next({ ...state(), revision: 2 });
+    refresh.complete();
+    expect(page.loading()).toBe(false);
+    expect(page.state()?.revision).toBe(2);
+  });
+
   function draft() {
     page.addRow();
     page.reason.set('Packed after checking the physical units.');

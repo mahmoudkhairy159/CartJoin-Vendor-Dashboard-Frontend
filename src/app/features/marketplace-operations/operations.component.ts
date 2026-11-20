@@ -28,12 +28,14 @@ import {
   ServicePolicy,
 } from './operations.models';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 
 @Component({
   selector: 'app-marketplace-operations',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LoadingBlockComponent,
+    PaginatorComponent,
     FormsModule,
     RouterLink,
     MatCardModule,
@@ -61,6 +63,7 @@ export class OperationsComponent {
   readonly previousPolicies = signal<ServicePolicy[]>([]);
   readonly queue = signal<OperationsPage<QueueItem> | null>(null);
   readonly loading = signal(false);
+  readonly queueLoading = signal(false);
   readonly detailLoading = signal(false);
   readonly policyLoading = signal(false);
   readonly busy = signal(false);
@@ -86,7 +89,6 @@ export class OperationsComponent {
     'payout-exceptions',
   ];
   page = 1;
-  queuePage = 1;
   queueKey: QueueKey = 'late-dispatch';
   readonly publicationLabel = productReviewActionLabel;
   filterStatus: ServiceCaseStatus | undefined;
@@ -116,12 +118,12 @@ export class OperationsComponent {
         error: (error: ApiError) => this.fail(error),
       });
   }
-  loadCases(page = this.page): void {
+  loadCases(page = this.page, perPage = this.cases()?.pagination.per_page): void {
     this.page = page;
     const version = ++this.listVersion;
     this.loading.set(true);
     this.api
-      .cases(page, this.filterStatus, this.search)
+      .cases(page, this.filterStatus, this.search, perPage)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (data) => {
@@ -276,23 +278,32 @@ export class OperationsComponent {
         error: (error: ApiError) => this.fail(error),
       });
   }
-  loadQueue(page = 1): void {
-    this.queuePage = page;
-    const version = ++this.queueVersion;
-    this.loading.set(true);
+  selectQueue(key: QueueKey): void {
+    if (this.queueKey === key) return;
+    const perPage = this.queue()?.pagination.per_page;
+    this.queueKey = key;
     this.queue.set(null);
+    this.loadQueue(1, perPage);
+  }
+
+  loadQueue(
+    page = this.queue()?.pagination.current_page ?? 1,
+    perPage = this.queue()?.pagination.per_page,
+  ): void {
+    const version = ++this.queueVersion;
+    this.queueLoading.set(true);
     this.api
-      .queue(this.queueKey, page)
+      .queue(this.queueKey, page, perPage)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (data) => {
           if (version !== this.queueVersion) return;
           this.queue.set(data ?? null);
-          this.loading.set(false);
+          this.queueLoading.set(false);
         },
         error: (error: ApiError) => {
           if (version !== this.queueVersion) return;
-          this.loading.set(false);
+          this.queueLoading.set(false);
           this.fail(error);
         },
       });
