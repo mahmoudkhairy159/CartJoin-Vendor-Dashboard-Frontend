@@ -1,4 +1,27 @@
 {
+  "returnOperations": {
+    "cancelled": "Return cancelled",
+    "expired": "Return expired",
+    "cancel": "Cancel return",
+    "reason": "Reason",
+    "parcel": "Received parcel",
+    "receiptHint": "Enter only units in this receipt. Finish when every parcel is accounted for. Zero marks a missing quantity when you finish.",
+    "remaining": "Outstanding quantity",
+    "receiptInvalid": "Select the received parcel and enter valid quantities.",
+    "savePartial": "Record parcel receipt",
+    "finalizeReceipt": "Finish receiving",
+    "restockLocation": "Restock location (optional)",
+    "withdrawPickup": "Withdraw queued pickup",
+    "pickupAttention": "The carrier reported a pickup issue. Review the tracking evidence.",
+    "stockDisposition": "Stock disposition",
+    "pending": "Pending restock",
+    "restocked": "Restocked",
+    "not_restocked": "Not restocked",
+    "refundId": "Existing refund ID",
+    "reconcileTitle": "Link an existing refund",
+    "reconcileSuccess": "Existing refund linked",
+    "reconciledRefund": "Linked refund command"
+  },
   "deliveryOperations": {
     "verified": "Verified physical status",
     "exception": "Delivery exception",
@@ -1738,6 +1761,8 @@
       "searchHint": "Matches the return number only"
     },
     "statuses": {
+      "8": "Return cancelled",
+      "9": "Return expired",
       "1": "Pending",
       "2": "Approved",
       "3": "Rejected",

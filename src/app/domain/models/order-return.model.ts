@@ -107,13 +107,15 @@ export interface OrderReturn {
  * pass through, and without that edge the return could never be refunded.
  */
 export const RETURN_TRANSITIONS: Readonly<Record<ReturnStatus, readonly ReturnStatus[]>> = {
-  [ReturnStatus.PENDING]: [ReturnStatus.APPROVED, ReturnStatus.REJECTED],
-  [ReturnStatus.APPROVED]: [ReturnStatus.RECEIVED],
+  [ReturnStatus.PENDING]: [ReturnStatus.APPROVED, ReturnStatus.REJECTED, ReturnStatus.CANCELLED, ReturnStatus.EXPIRED],
+  [ReturnStatus.APPROVED]: [ReturnStatus.RECEIVED, ReturnStatus.CANCELLED, ReturnStatus.EXPIRED],
   [ReturnStatus.RECEIVED]: [ReturnStatus.RESTOCKED, ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
   [ReturnStatus.RESTOCKED]: [ReturnStatus.REFUNDED],
   [ReturnStatus.REJECTED]: [],
   [ReturnStatus.REFUNDED]: [],
   [ReturnStatus.EXCHANGED]: [],
+  [ReturnStatus.CANCELLED]: [],
+  [ReturnStatus.EXPIRED]: [],
 };
 
 export function canTransitionReturn(from: ReturnStatus, to: ReturnStatus): boolean {
