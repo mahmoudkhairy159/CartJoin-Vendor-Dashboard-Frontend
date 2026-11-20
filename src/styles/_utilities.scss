@@ -53,19 +53,19 @@
   flex-grow: 1 !important;
 }
 .ms-auto {
-  margin-left: auto !important;
+  margin-inline-start: auto !important;
 }
 .me-auto {
-  margin-right: auto !important;
+  margin-inline-end: auto !important;
 }
 .text-center {
   text-align: center !important;
 }
 .text-start {
-  text-align: left !important;
+  text-align: start !important;
 }
 .text-end {
-  text-align: right !important;
+  text-align: end !important;
 }
 .flex-wrap {
   flex-wrap: wrap !important;
@@ -95,7 +95,7 @@
   width: 100% !important;
 }
 .bg-white {
-  background-color: var(--whiteColor) !important;
+  background-color: var(--cj-surface) !important;
 }
 .bg-main-color {
   background-color: var(--appAccentFillColor) !important;
@@ -116,22 +116,22 @@
   border-radius: var(--appRadiusCard) !important;
 }
 .rounded-circle {
-  border-radius: 50%;
+  border-radius: var(--cj-radius-full);
 }
 .rounded-pill {
-  border-radius: 50rem !important;
+  border-radius: var(--cj-radius-full) !important;
 }
 .text-white {
-  color: #ffffff !important;
+  color: var(--cj-on-accent) !important;
 }
 .p-0 {
   padding: 0 !important;
 }
 .ps-0 {
-  padding-left: 0 !important;
+  padding-inline-start: 0 !important;
 }
 .pe-0 {
-  padding-right: 0 !important;
+  padding-inline-end: 0 !important;
 }
 .pt-0 {
   padding-top: 0 !important;
@@ -218,52 +218,52 @@
   padding-bottom: 30px !important;
 }
 .ps-5 {
-  padding-left: 5px !important;
+  padding-inline-start: 5px !important;
 }
 .ps-10 {
-  padding-left: 10px !important;
+  padding-inline-start: 10px !important;
 }
 .ps-15 {
-  padding-left: 15px !important;
+  padding-inline-start: 15px !important;
 }
 .ps-20 {
-  padding-left: 20px !important;
+  padding-inline-start: 20px !important;
 }
 .ps-25 {
-  padding-left: 25px !important;
+  padding-inline-start: 25px !important;
 }
 .ps-30 {
-  padding-left: 30px !important;
+  padding-inline-start: 30px !important;
 }
 .pe-5 {
-  padding-right: 5px !important;
+  padding-inline-end: 5px !important;
 }
 .pe-10 {
-  padding-right: 10px !important;
+  padding-inline-end: 10px !important;
 }
 .pe-15 {
-  padding-right: 15px !important;
+  padding-inline-end: 15px !important;
 }
 .pe-20 {
-  padding-right: 20px !important;
+  padding-inline-end: 20px !important;
 }
 .pe-25 {
-  padding-right: 25px !important;
+  padding-inline-end: 25px !important;
 }
 .pe-30 {
-  padding-right: 30px !important;
+  padding-inline-end: 30px !important;
 }
 .m-0 {
   margin: 0 !important;
 }
 .ms-0 {
-  margin-left: 0 !important;
+  margin-inline-start: 0 !important;
 }
 .ms-5 {
-  margin-left: 5px !important;
+  margin-inline-start: 5px !important;
 }
 .me-0 {
-  margin-right: 0 !important;
+  margin-inline-end: 0 !important;
 }
 .mt-0 {
   margin-top: 0 !important;
@@ -329,28 +329,28 @@
   margin-bottom: 30px !important;
 }
 .ms-15 {
-  margin-left: 15px !important;
+  margin-inline-start: 15px !important;
 }
 .ms-20 {
-  margin-left: 20px !important;
+  margin-inline-start: 20px !important;
 }
 .ms-25 {
-  margin-left: 25px !important;
+  margin-inline-start: 25px !important;
 }
 .ms-30 {
-  margin-left: 30px !important;
+  margin-inline-start: 30px !important;
 }
 .pe-10 {
-  padding-right: 10px !important;
+  padding-inline-end: 10px !important;
 }
 .pe-12 {
-  padding-right: 12px !important;
+  padding-inline-end: 12px !important;
 }
 .ps-12 {
-  padding-left: 12px !important;
+  padding-inline-start: 12px !important;
 }
 .pe-12 {
-  padding-right: 12px !important;
+  padding-inline-end: 12px !important;
 }
 .pb-12 {
   padding-bottom: 12px !important;
@@ -359,31 +359,31 @@
   padding-top: 12px !important;
 }
 .me-5 {
-  margin-right: 5px !important;
+  margin-inline-end: 5px !important;
 }
 .me-10 {
-  margin-right: 10px !important;
+  margin-inline-end: 10px !important;
 }
 .ms-10 {
-  margin-left: 10px !important;
+  margin-inline-start: 10px !important;
 }
 .me-12 {
-  margin-right: 12px !important;
+  margin-inline-end: 12px !important;
 }
 .ms-12 {
-  margin-left: 12px !important;
+  margin-inline-start: 12px !important;
 }
 .me-15 {
-  margin-right: 15px !important;
+  margin-inline-end: 15px !important;
 }
 .me-20 {
-  margin-right: 20px !important;
+  margin-inline-end: 20px !important;
 }
 .me-25 {
-  margin-right: 25px !important;
+  margin-inline-end: 25px !important;
 }
 .me-30 {
-  margin-right: 30px !important;
+  margin-inline-end: 30px !important;
 }
 .fw-bold {
   font-weight: 500 !important;
@@ -425,13 +425,13 @@
   box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07) !important;
 }
 .bg-gray {
-  background-color: #f7f8f7 !important;
+  background-color: var(--cj-sunken) !important;
 }
 .main-color {
   color: var(--heraBlueColor) !important;
 }
 .bg-light-gray {
-  background-color: #f7faff !important;
+  background-color: var(--cj-sunken) !important;
 }
 .gray-color {
   color: var(--appMutedColor) !important;
@@ -449,16 +449,16 @@
   display: flex;
   flex-wrap: wrap;
   margin: {
-    left: -12.5px;
-    right: -12.5px;
+    inline-start: -12.5px;
+    inline-end: -12.5px;
   }
   > * {
     width: 100%;
     flex-shrink: 0;
     max-width: 100%;
     padding: {
-      left: 12.5px;
-      right: 12.5px;
+      inline-start: 12.5px;
+      inline-end: 12.5px;
     }
   }
 }
@@ -606,16 +606,16 @@ small {
   font-weight: 400;
 }
 .fs-16 {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 .fs-14 {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 .fs-13 {
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .fs-15 {
-  font-size: 15px;
+  font-size: var(--cj-text-md);
 }
 .cursor-pointer {
   cursor: pointer;
@@ -624,13 +624,13 @@ small {
 // Dark Mode CSS
 .dark-theme {
   .bg-white {
-    background-color: #14171c !important;
+    background-color: var(--cj-surface) !important;
   }
   .box-shadow {
     box-shadow: unset !important;
   }
   .bg-gray {
-    background-color: #0f100e !important;
+    background-color: var(--cj-canvas) !important;
   }
   /* Both follow the tokens, whose dark values are contrast-checked; the
        literals here were 4.39:1 and 2.99:1 on the dark card surface. */
@@ -641,133 +641,10 @@ small {
     color: var(--appMutedTextColor) !important;
   }
   .bg-light-gray {
-    background-color: #232830 !important;
+    background-color: var(--cj-elevated) !important;
   }
 }
 
-// RTL CSS
-.rtl-enabled {
-  .ms-auto {
-    margin-right: auto !important;
-  }
-  .me-auto {
-    margin-left: auto !important;
-  }
-  .text-start {
-    text-align: right !important;
-  }
-  .text-end {
-    text-align: left !important;
-  }
-  .border-top-radius {
-    border-radius: var(--appRadiusCard) var(--appRadiusCard) 0 0 !important;
-  }
-  .border-bottom-radius {
-    border-radius: 0 0 var(--appRadiusCard) var(--appRadiusCard) !important;
-  }
-  .ps-0 {
-    padding-right: 0 !important;
-  }
-  .pe-0 {
-    padding-left: 0 !important;
-  }
-  .ps-5 {
-    padding-right: 5px !important;
-  }
-  .ps-10 {
-    padding-right: 10px !important;
-  }
-  .ps-15 {
-    padding-right: 15px !important;
-  }
-  .ps-20 {
-    padding-right: 20px !important;
-  }
-  .ps-25 {
-    padding-right: 25px !important;
-  }
-  .ps-30 {
-    padding-right: 30px !important;
-  }
-  .pe-5 {
-    padding-left: 5px !important;
-  }
-  .pe-10 {
-    padding-left: 10px !important;
-  }
-  .pe-15 {
-    padding-left: 15px !important;
-  }
-  .pe-20 {
-    padding-left: 20px !important;
-  }
-  .pe-25 {
-    padding-left: 25px !important;
-  }
-  .pe-30 {
-    padding-left: 30px !important;
-  }
-  .ms-0 {
-    margin-right: 0 !important;
-  }
-  .ms-5 {
-    margin-right: 5px !important;
-  }
-  .me-0 {
-    margin-left: 0 !important;
-  }
-  .ms-15 {
-    margin-right: 15px !important;
-  }
-  .ms-20 {
-    margin-right: 20px !important;
-  }
-  .ms-25 {
-    margin-right: 25px !important;
-  }
-  .ms-30 {
-    margin-right: 30px !important;
-  }
-  .pe-10 {
-    padding-left: 10px !important;
-  }
-  .pe-12 {
-    padding-left: 12px !important;
-  }
-  .ps-12 {
-    padding-right: 12px !important;
-  }
-  .pe-12 {
-    padding-left: 12px !important;
-  }
-  .me-5 {
-    margin-left: 5px !important;
-  }
-  .me-10 {
-    margin-left: 10px !important;
-  }
-  .ms-10 {
-    margin-right: 10px !important;
-  }
-  .me-12 {
-    margin-left: 12px !important;
-  }
-  .ms-12 {
-    margin-right: 12px !important;
-  }
-  .me-15 {
-    margin-left: 15px !important;
-  }
-  .me-20 {
-    margin-left: 20px !important;
-  }
-  .me-25 {
-    margin-left: 25px !important;
-  }
-  .me-30 {
-    margin-left: 30px !important;
-  }
-}
 
 /* Min width 576px */
 @media (min-width: 576px) {

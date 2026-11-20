@@ -13,20 +13,37 @@ attached by `core/interceptors/tenant-identity.interceptor.ts` — a vendor can 
 approved on more than one tenant marketplace.
 
 ## Design system
-- One system only: the Tagus port. Every visual value is a token from
-  `src/styles/_tokens.scss` (102 semantic custom properties, light + dark via
-  `body.dark-theme`). Zero hardcoded hex/px/shadow literals in component styles.
-- The brand accent is amber (`--appAccentFillColor: #b45309`), distinct from
-  Admin's cobalt and the Tenant dashboard's teal. This repo was cloned from the
-  Tenant dashboard, so a teal literal in a diff is always a regression.
+- One system only: CartJoin "Noir & Ivory" (design-unification/DESIGN.md) on
+  the Tagus port's structure. `src/styles/_cartjoin-tokens.scss` and
+  `_cartjoin-material-palettes.scss` are generated — never edit them.
+  `src/styles/_tokens.scss` keeps the legacy `--app*` names as aliases of the
+  `--cj-*` roles (light at `:root`, dark via `body.dark-theme`). Zero
+  hardcoded hex/px/shadow literals in component styles.
+- The accent is muted gold (`--cj-accent`: gold-700 `#755825` light,
+  gold-300 `#d8b984` dark), shared with the Admin and Tenant dashboards; it
+  is ≤10% of a view (primary action, active nav, focus). Status colour is one
+  of five tones — success / warning / danger / info / neutral — never a
+  rotating hue; unmapped statuses are neutral.
   The two sanctioned exceptions are data-driven runtime colors
   (`[style.background-color]="value.color_hex"`).
+- Type: IBM Plex Sans (+ Plex Sans Arabic) 400/500/600 for all UI, IBM Plex
+  Mono only for IDs/SKUs/refs. No serif on titles, buttons or names. Scale
+  12/13/14/16/18/20/24/30 (`--cj-text-*`); page h1 24/600, body 14.
+- Radius: `--cj-radius-xs` 4 (badges, checkboxes) · `sm` 8 (buttons, inputs)
+  · `md` 12 (cards, menus) · `lg` 20 (dialogs) · `full` (avatars, pills).
+  Spacing on the 4px grid; breakpoints 480/768/1024/1280/1536 via the
+  `cj-up` / `cj-down` mixins (the sidebar's off-canvas switch at 1200px is
+  the one legacy exception, mirrored in `sidebar.component.ts`).
+- Layout uses logical properties (`margin-inline-*`, `inset-inline-*`,
+  `text-align: start`); do not add `.rtl-enabled` mirror rules.
 - Components consume semantic tokens (`--appBorderColor`), never primitives.
 - Overlays (menus, selects, snackbars, dialogs) render in the CDK overlay
   container — style them ONLY via `panelClass` + rules in
   `src/styles/_overlays.scss`. Never `::ng-deep` into overlay content.
-- Motion: 120–200ms state changes, 200–300ms entrances (see `_motion.scss`);
-  every animation carries a `prefers-reduced-motion: reduce` guard.
+- Motion: `--cj-duration-fast` 120ms (hover/press), `base` 200ms (menus,
+  toggles), `slow` 320ms (dialogs, route enter) with `--cj-ease-out`; no
+  `transition: all`; every animation carries a `prefers-reduced-motion:
+  reduce` guard.
 
 ## Components
 - Standalone, `ChangeDetectionStrategy.OnPush`, signals for local state,
@@ -43,6 +60,7 @@ approved on more than one tenant marketplace.
 
 ## Loading, empty, error
 - Loading is a skeleton (`app-loading-block`), never a spinner.
+- Error toasts are assertive and stay until dismissed; success/info fade.
 - Use the `list-page` scaffold: it owns loading / error / not-found / filtered-
   empty / empty states. Do not hand-roll state switches in feature pages.
 - 404 renders a not-found state (never logout); 403 toasts (never logout).

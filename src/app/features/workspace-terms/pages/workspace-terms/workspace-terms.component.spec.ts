@@ -123,21 +123,21 @@ describe('WorkspaceTermsComponent', () => {
     const fixture = await build();
     const component = fixture.componentInstance;
 
-    // Approved → success is already on screen from the build payload.
-    expect(fixture.nativeElement.querySelector('.app-status-chip--green')).not.toBeNull();
+    // Approved → success, suspended → danger, pending → warning (one tone per meaning).
+    expect(fixture.nativeElement.querySelector('.app-status-chip--success')).not.toBeNull();
 
     component.terms.set(terms({ status: 'suspended', status_label: 'Suspended' }));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.app-status-chip--blue')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-status-chip--danger')).not.toBeNull();
 
     component.terms.set(terms({ status: 'pending', status_label: 'Pending review' }));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.app-status-chip--amber')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-status-chip--warning')).not.toBeNull();
 
     // An unrecognized status must not crash the chip colour — neutral.
     component.terms.set(terms({ status: 'whatever', status_label: 'Whatever' }));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.app-status-chip--grey')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.app-status-chip--neutral')).not.toBeNull();
   });
 
   it('shows the not-found state for an empty payload or a 404', async () => {

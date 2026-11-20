@@ -1,0 +1,10 @@
+.price-list-agreements__ref {
+  font-family: var(--appFontMono);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-list-agreements__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--appSpace2);
+}

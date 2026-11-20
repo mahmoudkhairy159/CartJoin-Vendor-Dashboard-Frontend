@@ -25,7 +25,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       padding: 5px 10px;
       border: 1px solid var(--appBorderColor);
       border-radius: 8px;
-      background-color: var(--whiteColor);
+      background-color: var(--cj-surface);
       color: var(--blackColor);
       font-size: 13px;
       font-weight: 500;
@@ -37,14 +37,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       width: 18px;
       height: 18px;
       flex: 0 0 18px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      border-radius: 50%;
+      border: 1px solid var(--cj-border);
+      border-radius: var(--cj-radius-full);
       background:
-        linear-gradient(45deg, #d7dce7 25%, transparent 25%),
-        linear-gradient(-45deg, #d7dce7 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #d7dce7 75%),
-        linear-gradient(-45deg, transparent 75%, #d7dce7 75%);
-      background-color: #fff;
+        linear-gradient(45deg, var(--cj-border) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--cj-border) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--cj-border) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--cj-border) 75%);
+      background-color: var(--cj-surface);
       background-position:
         0 0,
         0 6px,

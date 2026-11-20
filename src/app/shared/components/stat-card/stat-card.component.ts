@@ -15,8 +15,10 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
  * through a JS `number` (CLAUDE.md hard rule 6). The caller formats; this
  * component only presents.
  *
- * The tile is not actionable. Figures share primary ink; money uses the receipt face.
- * Legacy icon/tone inputs remain compatible with existing callers.
+ * The tile is not actionable. Counts and money share one figure style (Plex
+ * Sans 600, tabular) so a KPI row reads as one line of numbers; mono is for
+ * IDs only. `icon` renders as a small tone-tinted badge; `tone` also colours
+ * the hint (the delta line) — neutral stays muted.
  *
  * Set `flat` when the card is already inside another card — the dashboard
  * nests one of these per KPI tile — so it drops its own shadow and bottom
@@ -33,8 +35,14 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       class="tagus-card app-stat-card"
       [class.mb-25]="!flat()"
       [class.app-stat-card--flat]="flat()"
+      [attr.data-tone]="tone()"
     >
-      <span class="app-stat-card__label">{{ label() }}</span>
+      <div class="app-stat-card__head">
+        <span class="app-stat-card__label">{{ label() }}</span>
+        @if (icon(); as iconClass) {
+          <span class="app-stat-card__icon" aria-hidden="true"><i [class]="iconClass"></i></span>
+        }
+      </div>
       <div class="app-stat-card__value" [class.app-stat-card__value--money]="money()">
         <bdi [attr.dir]="valueDir()"
           >{{ value() }}
@@ -56,37 +64,87 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       block-size: 100%;
     }
     .app-stat-card {
+      --stat-ink: var(--cj-muted);
+      --stat-fill: var(--cj-sunken);
       display: flex !important;
       flex-direction: column;
-      gap: var(--appSpace2);
+      gap: var(--cj-space-1);
       block-size: 100%;
       min-block-size: var(--appStatMinHeight);
-      padding: var(--appSpace5) !important;
+      padding: var(--cj-space-5) !important;
+      container-type: inline-size;
     }
-    .app-stat-card__label,
-    .app-stat-card__hint {
-      color: var(--appMutedTextColor);
-      font-size: var(--appTextSmall);
-      line-height: 1.5;
+    .app-stat-card[data-tone='success'] {
+      --stat-ink: var(--cj-success);
+      --stat-fill: var(--cj-success-soft);
+    }
+    .app-stat-card[data-tone='warning'] {
+      --stat-ink: var(--cj-warning);
+      --stat-fill: var(--cj-warning-soft);
+    }
+    .app-stat-card[data-tone='danger'] {
+      --stat-ink: var(--cj-danger);
+      --stat-fill: var(--cj-danger-soft);
+    }
+    .app-stat-card__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--cj-space-2);
+    }
+    /* Labels wrap as a phrase, never one word per line: the tile keeps a
+       sane minimum width in the dashboard grid instead. */
+    .app-stat-card__label {
+      color: var(--cj-muted);
+      font-size: var(--cj-text-sm);
+      line-height: var(--cj-leading-snug);
+      overflow-wrap: normal;
+      text-wrap: balance;
+    }
+    .app-stat-card__icon {
+      display: grid;
+      place-items: center;
+      flex: none;
+      inline-size: var(--cj-avatar-sm);
+      block-size: var(--cj-avatar-sm);
+      border-radius: var(--cj-radius-sm);
+      background: var(--stat-fill);
+      color: var(--stat-ink);
+      font-size: var(--cj-text-lg);
     }
     .app-stat-card__value {
-      color: var(--appHeadingColor);
-      font-family: var(--fontFamily);
-      font-size: var(--appStatSize);
-      font-weight: 500;
+      margin-block-start: var(--cj-space-1);
+      color: var(--cj-ink);
+      font-family: var(--cj-font-sans);
+      /* One line, scaled to the tile: a long money figure shrinks toward
+         20px rather than splitting digits across lines. */
+      font-size: clamp(var(--cj-text-xl), 13cqi, var(--cj-text-3xl));
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      line-height: 1.25;
-      overflow-wrap: anywhere;
+      line-height: 1.2;
+      white-space: nowrap;
     }
-    .app-stat-card__value--money {
-      font-family: var(--appFontMono);
-      font-size: var(--appSalesSize);
+    .app-stat-card__value--money .app-money__currency {
+      color: var(--cj-muted);
+      font-size: var(--cj-text-sm);
+      font-weight: 500;
+    }
+    .app-stat-card__hint {
+      color: var(--stat-ink);
+      font-size: var(--cj-text-xs);
+      font-weight: 500;
+      line-height: var(--cj-leading-normal);
+    }
+    .app-stat-card[data-tone='neutral'] .app-stat-card__hint {
+      color: var(--cj-muted);
+      font-weight: 400;
     }
     .app-stat-card__action {
       margin-block-start: auto;
+      padding-block-start: var(--cj-space-3);
     }
     .app-stat-card--flat {
-      min-block-size: calc(var(--appStatMinHeight) - var(--appHairlineWidth) * 2);
+      min-block-size: 0;
       box-shadow: none;
       border: 0 !important;
       margin: 0;

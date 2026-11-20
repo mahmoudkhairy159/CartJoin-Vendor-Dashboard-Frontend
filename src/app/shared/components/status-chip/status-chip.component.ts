@@ -14,6 +14,7 @@ export type StatusChipVariant =
     '[class]': '"app-status-chip app-status-chip--" + (enumName() ? color() : resolvedVariant())',
     '[class.app-status-chip--outline]': 'outline()',
     '[style.--chip-ink]': 'ink()',
+    '[style.--chip-fill]': 'fill()',
   },
   template: `<span
     class="app-status-chip__badge"
@@ -37,14 +38,15 @@ export type StatusChipVariant =
     .app-status-chip__badge {
       display: inline-flex;
       align-items: center;
-      gap: var(--appSpace2);
+      gap: 6px;
       max-width: 100%;
-      padding: var(--appSpace1) var(--appSpace2);
+      min-block-size: 24px;
+      padding-inline: 9px;
       border: var(--appHairlineWidth) solid transparent;
-      border-radius: var(--appRadiusBadge);
-      background: color-mix(in srgb, var(--chip-ink) 11%, transparent);
+      border-radius: var(--cj-radius-full);
+      background: var(--chip-fill);
       color: var(--chip-ink);
-      font-size: var(--appTextMeta);
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       line-height: 1.35;
       white-space: nowrap;
@@ -52,9 +54,9 @@ export type StatusChipVariant =
 
     .app-status-chip__badge::before {
       content: '';
-      inline-size: var(--appSpace1);
-      block-size: var(--appSpace1);
-      border-radius: 50%;
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: var(--cj-radius-full);
       background: currentColor;
       flex: none;
     }
@@ -96,8 +98,12 @@ export class StatusChipComponent {
     const name = this.enumName();
     return name ? enumColor(name, this.value()) : VARIANT_COLORS[this.resolvedVariant()];
   });
-  readonly ink = computed(
-    () => `var(--appEnum${this.color().charAt(0).toUpperCase()}${this.color().slice(1)})`,
+  /** Strong text on its own soft fill (≥ 6.5:1 in both themes per DESIGN.md §2). */
+  readonly ink = computed(() =>
+    this.color() === 'neutral' ? 'var(--cj-text)' : `var(--cj-${this.color()})`,
+  );
+  readonly fill = computed(() =>
+    this.color() === 'neutral' ? 'var(--cj-sunken)' : `var(--cj-${this.color()}-soft)`,
   );
 
   /** Kept for existing consumers/tests that asserted the Tagus class names. */

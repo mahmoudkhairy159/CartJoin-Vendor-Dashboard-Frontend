@@ -59,7 +59,7 @@
 
 .invoice-parties__masthead-value {
   color: var(--appHeadingColor);
-  font-family: var(--fontFamilyDisplay);
+  font-family: var(--fontFamily);
   font-size: 15px;
   font-weight: 500;
 }
@@ -94,7 +94,7 @@
 .invoice-parties__name {
   margin: 0 0 4px;
   color: var(--appHeadingColor);
-  font-family: var(--fontFamilyDisplay);
+  font-family: var(--fontFamily);
   font-size: 17px;
   font-weight: 500;
 }

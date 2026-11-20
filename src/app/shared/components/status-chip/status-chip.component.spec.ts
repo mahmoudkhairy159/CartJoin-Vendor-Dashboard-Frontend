@@ -22,22 +22,25 @@ describe('StatusChipComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('assigns a different palette ink to every value within each registered enum', () => {
+  it('maps every registered enum value onto one of the five semantic tones', () => {
     for (const [name, definition] of Object.entries(ENUM_DEFINITIONS)) {
       const colors = Object.values(ENUM_COLORS[name as keyof typeof ENUM_COLORS]);
-      expect(colors).toHaveLength(Object.keys(definition).length);
-      expect(new Set(colors).size, name).toBe(colors.length);
-      expect(colors.every((color) => ENUM_PALETTE.includes(color))).toBe(true);
+      expect(colors).toHaveLength(new Set(Object.values(definition).map(String)).size);
+      expect(colors.every((color) => ENUM_PALETTE.includes(color)), name).toBe(true);
     }
   });
 
-  it('preserves primary semantic meanings and keeps product types distinct', () => {
-    expect(enumColor('ProductStatus', 2)).toBe('green');
-    expect(enumColor('ProductStatus', 1)).toBe('grey');
-    expect(enumColor('OrderStatus', 'pending')).toBe('amber');
-    expect(enumColor('OrderStatus', 'cancelled')).toBe('rose');
-    expect(enumColor('Boolean', 0)).toBe('grey');
-    expect(enumColor('ProductType', 1)).not.toBe(enumColor('ProductType', 2));
+  it('keeps one meaning per tone and renders unmapped values neutral', () => {
+    expect(enumColor('ProductStatus', 2)).toBe('success');
+    expect(enumColor('ProductStatus', 1)).toBe('neutral');
+    expect(enumColor('ProductStatus', 3)).toBe('neutral');
+    expect(enumColor('ProductStatus', 5)).toBe('warning');
+    expect(enumColor('OrderStatus', 'pending')).toBe('warning');
+    expect(enumColor('OrderStatus', 'shipped')).toBe('info');
+    expect(enumColor('OrderStatus', 'delivered')).toBe('success');
+    expect(enumColor('OrderStatus', 'cancelled')).toBe('danger');
+    expect(enumColor('Boolean', 0)).toBe('neutral');
+    expect(enumColor('InviteStatus', 'expired')).toBe('neutral');
     expect(enumColor('TenantVendorStatus', 'approved')).toBe(enumColor('TenantVendorStatus', 2));
   });
 
@@ -52,7 +55,7 @@ describe('StatusChipComponent', () => {
     fixture.componentRef.setInput('labelMap', { 2: '\u0646\u0634\u0637' });
     fixture.detectChanges();
     expect(host.style.getPropertyValue('--chip-ink')).toBe(ink);
-    expect(host.classList).toContain('app-status-chip--green');
+    expect(host.classList).toContain('app-status-chip--success');
     expect(host.textContent).toContain('\u0646\u0634\u0637');
   });
 
@@ -76,7 +79,7 @@ describe('StatusChipComponent', () => {
       const host = render({ value: 'stage', variant });
 
       expect(host.classList).toContain(`app-status-chip--${variant}`);
-      // They are their own hues, not aliases of the boolean pair.
+      // The modifier class is kept; the ink collapses onto the semantic tones.
       expect(host.querySelector('.app-status-chip__badge')!.classList).not.toContain('delivered');
       expect(host.querySelector('.app-status-chip__badge')!.classList).not.toContain('outOfStock');
     },

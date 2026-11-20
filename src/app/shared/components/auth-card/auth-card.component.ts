@@ -61,7 +61,7 @@ import { I18nService } from '@core/i18n/i18n.service';
        proportioned for a hero-sized card instead of a table/list card. */
     .tagus-form {
       padding: 35px;
-      background-color: var(--whiteColor);
+      background-color: var(--cj-surface);
       border: 1px solid var(--appSubtleBorderColor);
       border-radius: calc(var(--appRadiusCard) * 1.5);
       box-shadow: var(--appCardShadow);

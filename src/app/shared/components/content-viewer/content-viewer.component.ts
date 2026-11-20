@@ -235,7 +235,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       inline-size: 100%;
       block-size: 460px;
       border: 0;
-      background-color: var(--whiteColor);
+      background-color: var(--cj-surface);
     }
 
     .content-viewer__empty {
