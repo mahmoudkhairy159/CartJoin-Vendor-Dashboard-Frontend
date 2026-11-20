@@ -28,13 +28,21 @@
 
       @if (isEdit) {
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color">
+          <!-- Not a form control label — the chip is read-only, so a heading
+               span keeps the a11y lint honest. -->
+          <span class="d-block mb-12 fw-semibold gray-color">
             {{ 'vendorProfile.payoutAccounts.form.fields.verified' | translate }}
-          </label>
-          <app-status-chip enumName="Verification"
+          </span>
+          <app-status-chip
+            enumName="Verification"
             [value]="data.account!.is_verified ? 1 : 0"
             [labelMap]="verifiedLabelMap"
           />
+          <!-- The saved reference is never echoed back — only its tail. -->
+          <p class="muted-color mt-8 mb-0" data-testid="payout-account-masked-reference">
+            {{ 'vendorProfile.payoutAccounts.form.fields.externalAccountReference' | translate }}:
+            <bdi dir="ltr">{{ maskedReference }}</bdi>
+          </p>
           <p class="muted-color mt-8 mb-0">
             {{ 'vendorProfile.payoutAccounts.form.verifiedHint' | translate }}
           </p>
@@ -62,8 +70,12 @@
             id="payout-reference"
             matInput
             dir="ltr"
+            [placeholder]="isEdit ? maskedReference : ''"
             formControlName="external_account_reference"
           />
+          @if (isEdit) {
+            <mat-hint>{{ 'vendorProfile.payoutAccounts.form.reenterHint' | translate }}</mat-hint>
+          }
           @if (error('external_account_reference'); as message) {
             <mat-error>{{ message | translate }}</mat-error>
           }

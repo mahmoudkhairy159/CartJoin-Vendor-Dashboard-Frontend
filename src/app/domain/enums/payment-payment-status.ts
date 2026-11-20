@@ -4,6 +4,9 @@
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Payment/App/Enums/PaymentStatus.php  (backed by string)
+// NOTE (billing-hardening): synced by hand against the backend checkout — the
+// `EXPIRED` case (int code 8 via PaymentStatusCode) does not exist at commit
+// 9389c3bb yet; `bun run gen:types` is still a missing script in this repo.
 
 export const PaymentPaymentStatus = {
   PENDING: 'pending',
@@ -13,6 +16,7 @@ export const PaymentPaymentStatus = {
   FAILED: 'failed',
   REFUNDED: 'refunded',
   PARTIAL_REFUND: 'partial_refund',
+  EXPIRED: 'expired',
 } as const;
 
 export type PaymentPaymentStatus = (typeof PaymentPaymentStatus)[keyof typeof PaymentPaymentStatus];
@@ -31,6 +35,7 @@ export const PaymentPaymentStatusLabels: Record<PaymentPaymentStatus, string> = 
   [PaymentPaymentStatus.FAILED]: 'Failed',
   [PaymentPaymentStatus.REFUNDED]: 'Refunded',
   [PaymentPaymentStatus.PARTIAL_REFUND]: 'Partial Refund',
+  [PaymentPaymentStatus.EXPIRED]: 'Expired',
 };
 
 export function isPaymentPaymentStatus(value: unknown): value is PaymentPaymentStatus {

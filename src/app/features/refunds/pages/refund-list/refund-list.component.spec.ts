@@ -22,9 +22,13 @@ describe('RefundListComponent references', () => {
     payment_reference: 'TXN-REF-4',
     amount: '500.00',
     currency_id: 1,
+    currency: { id: 1, name: 'Egyptian pound', code: 'EGP', symbol: 'E£' },
     status: RefundStatus.SUCCEEDED,
     status_label: 'Succeeded',
     settled_at: null,
+    settlement_reference: null,
+    verified_non_execution_at: null,
+    has_settlement_proof: false,
     created_at: null,
     updated_at: null,
   };
@@ -69,5 +73,34 @@ describe('RefundListComponent references', () => {
     const host = await build(null);
     const order = host.querySelector('table a[href="/orders/3"]');
     expect(order?.textContent).toContain('refunds.detail.orderSubtitle');
+  });
+
+  // The eager-loaded currency embed rides on list rows too — the vendor
+  // amount carries its code instead of a bare number.
+  it('renders the vendor amount with its currency code when the embed is present', async () => {
+    api.list.mockReturnValue(
+      of({
+        items: [{ ...refund, vendor_amount: '120.00' }],
+        pagination: { total: 1, per_page: 20, current_page: 1, last_page: 1, from: 1, to: 1 },
+      }),
+    );
+    await TestBed.configureTestingModule({
+      imports: [RefundListComponent],
+      providers: [
+        provideRouter([{ path: 'orders/:id', children: [] }]),
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+        { provide: RefundsApiService, useValue: api },
+        { provide: RELATED_LIST_SCOPE, useValue: { orderId: 3 } },
+      ],
+    }).compileComponents();
+    signInAsOwner();
+    const fixture = TestBed.createComponent(RefundListComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('120.00 EGP');
   });
 });

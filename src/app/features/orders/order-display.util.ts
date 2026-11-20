@@ -81,6 +81,8 @@ export function paymentRowStatusVariant(status: string | null): StatusChipVarian
       return 'muted';
     case 'refunded':
       return 'muted';
+    case 'expired':
+      return 'muted';
     case 'awaiting_confirmation':
       return 'warning';
     case 'pending_approval':

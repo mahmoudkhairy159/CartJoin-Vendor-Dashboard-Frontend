@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -19,6 +27,7 @@ import { StatCardComponent } from '@shared/components/stat-card/stat-card.compon
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { currencyCodeForRecord } from '@shared/utils/currency-code';
 import { EntityReference } from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -83,6 +92,9 @@ export class RefundDetailComponent {
   readonly items = computed(() => this.refund()?.items ?? []);
   readonly itemColumns = translatedComputed(() => refundItemColumns(this.i18n));
 
+  /** The refund's currency code, from the eager-loaded embed or the shared lookup. */
+  readonly currencyCode = currencyCodeForRecord(this.refund);
+
   readonly orderReference = computed<EntityReference>(() => ({
     type: 'order',
     id: this.refund()?.order_id ?? null,
@@ -93,6 +105,15 @@ export class RefundDetailComponent {
   );
   readonly createdAt = computed(() =>
     formatBackendUtcDateTime(this.refund()?.created_at ?? null, this.locale, 'medium', this.dash()),
+  );
+  /** When the platform verified a failed refund never actually executed. */
+  readonly verifiedNonExecutionAt = computed(() =>
+    formatBackendUtcDateTime(
+      this.refund()?.verified_non_execution_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
   );
 
   constructor() {

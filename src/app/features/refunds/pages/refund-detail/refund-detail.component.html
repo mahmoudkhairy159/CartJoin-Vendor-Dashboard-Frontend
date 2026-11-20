@@ -15,12 +15,16 @@
       detailPageHeader
       [title]="'refunds.detail.titleWithId' | translate: { id: record.id }"
       [subtitleReference]="orderReference()"
-      [subtitle]="record.order_number ?? ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })"
+      [subtitle]="
+        record.order_number ??
+        ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })
+      "
       [monoSubtitle]="true"
       icon="ri-refund-2-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip enumName="RefundStatus"
+        <app-status-chip
+          enumName="RefundStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
         />
@@ -45,7 +49,7 @@
           <app-stat-card
             [money]="true"
             [label]="'refunds.detail.amount' | translate"
-            [value]="record.vendor_amount | money"
+            [value]="record.vendor_amount | money: currencyCode()"
             [hint]="'refunds.detail.vendorAmountHint' | translate"
             tone="danger"
             icon="ri-refund-2-line"
@@ -56,7 +60,8 @@
 
         <div class="mt-15">
           <bdi dir="ltr" class="refund-detail__amount-secondary">{{
-            'refunds.detail.orderTotal' | translate: { amount: (record.amount | money) }
+            'refunds.detail.orderTotal'
+              | translate: { amount: (record.amount | money: currencyCode()) }
           }}</bdi>
         </div>
       </app-entity-card>
@@ -70,9 +75,18 @@
             </dt>
             <dd>
               <app-entity-link type="order" [id]="record.order_id">
-                <bdi class="app-order-reference app-info-card__reference" [attr.title]="record.order_number ?? ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })" dir="ltr">{{
-                  record.order_number ?? ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })
-                }}</bdi>
+                <bdi
+                  class="app-order-reference app-info-card__reference"
+                  [attr.title]="
+                    record.order_number ??
+                    ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })
+                  "
+                  dir="ltr"
+                  >{{
+                    record.order_number ??
+                      ('refunds.detail.orderSubtitle' | translate: { orderId: record.order_id })
+                  }}</bdi
+                >
               </app-entity-link>
             </dd>
           </div>
@@ -82,9 +96,18 @@
               {{ 'refunds.detail.fields.paymentId' | translate }}
             </dt>
             <dd>
-              <bdi class="app-order-reference app-info-card__reference" [attr.title]="record.payment_reference ?? ('refunds.detail.paymentReference' | translate: { id: record.payment_id })" dir="ltr">{{
-                record.payment_reference ?? ('refunds.detail.paymentReference' | translate: { id: record.payment_id })
-              }}</bdi>
+              <bdi
+                class="app-order-reference app-info-card__reference"
+                [attr.title]="
+                  record.payment_reference ??
+                  ('refunds.detail.paymentReference' | translate: { id: record.payment_id })
+                "
+                dir="ltr"
+                >{{
+                  record.payment_reference ??
+                    ('refunds.detail.paymentReference' | translate: { id: record.payment_id })
+                }}</bdi
+              >
             </dd>
           </div>
           <div class="entity-detail__fact">
@@ -100,6 +123,50 @@
               {{ 'refunds.detail.fields.settledAt' | translate }}
             </dt>
             <dd>{{ settledAt() }}</dd>
+          </div>
+          <!-- Settlement reconciliation context: which statement booked this
+               refund, when non-execution was verified, and whether proof
+               evidence is on file. Read-only — vendors cannot act on any of
+               it. -->
+          <div class="entity-detail__fact" data-testid="refund-settlement-reference">
+            <dt>
+              <i class="ri-file-list-3-line" aria-hidden="true"></i>
+              {{ 'refunds.detail.fields.settlementReference' | translate }}
+            </dt>
+            <dd>
+              <bdi
+                dir="ltr"
+                class="app-info-card__reference"
+                [attr.title]="record.settlement_reference ?? dash()"
+              >
+                {{ record.settlement_reference ?? dash() }}
+              </bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact" data-testid="refund-non-execution">
+            <dt>
+              <i class="ri-shield-check-line" aria-hidden="true"></i>
+              {{ 'refunds.detail.fields.verifiedNonExecutionAt' | translate }}
+            </dt>
+            <dd>{{ verifiedNonExecutionAt() }}</dd>
+          </div>
+          <div class="entity-detail__fact" data-testid="refund-settlement-proof">
+            <dt>
+              <i class="ri-attachment-2" aria-hidden="true"></i>
+              {{ 'refunds.detail.fields.settlementProof' | translate }}
+            </dt>
+            <dd>
+              <app-status-chip
+                enumName="Readiness"
+                [value]="record.has_settlement_proof ? 1 : 0"
+                [displayLabel]="
+                  (record.has_settlement_proof
+                    ? 'refunds.detail.settlementProofOnFile'
+                    : 'refunds.detail.settlementProofMissing'
+                  ) | translate
+                "
+              />
+            </dd>
           </div>
         </dl>
       </app-entity-card>
@@ -150,12 +217,12 @@
             </ng-template>
             <ng-template appDataTableCell="amount" let-item>
               <bdi dir="ltr" class="refund-detail__numeric app-money">{{
-                item.amount | money
+                item.amount | money: currencyCode()
               }}</bdi>
             </ng-template>
             <ng-template appDataTableCell="tax_amount" let-item>
               <bdi dir="ltr" class="refund-detail__numeric app-money">{{
-                item.tax_amount | money
+                item.tax_amount | money: currencyCode()
               }}</bdi>
             </ng-template>
           </app-data-table>

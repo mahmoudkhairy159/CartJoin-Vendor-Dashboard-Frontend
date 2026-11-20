@@ -22,13 +22,24 @@ describe('StatusChipComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('assigns a different palette ink to every value within each registered enum', () => {
+  // Enums with more states than the eight-ink palette (ReturnStatus has
+  // nine) overflow into the neutral grey rather than distinct inks — and
+  // they used to throw at module load, so this pins the graceful fallback.
+  it('assigns a distinct palette ink per value, falling back to grey past eight', () => {
     for (const [name, definition] of Object.entries(ENUM_DEFINITIONS)) {
       const colors = Object.values(ENUM_COLORS[name as keyof typeof ENUM_COLORS]);
-      expect(colors).toHaveLength(Object.keys(definition).length);
-      expect(new Set(colors).size, name).toBe(colors.length);
-      expect(colors.every((color) => ENUM_PALETTE.includes(color))).toBe(true);
+      expect(colors, name).toHaveLength(Object.keys(definition).length);
+      const paletteInks = colors.filter((color) => ENUM_PALETTE.includes(color));
+      expect(new Set(paletteInks).size, name).toBe(paletteInks.length);
+      for (const color of colors) {
+        expect(ENUM_PALETTE.includes(color) || color === 'grey', `${name}: ${color}`).toBe(true);
+      }
     }
+    // The nine-state return enum is the real-world overflow case.
+    expect(Object.keys(ENUM_DEFINITIONS.ReturnStatus)).toHaveLength(9);
+    expect(
+      Object.values(ENUM_COLORS.ReturnStatus).filter((color) => color === 'grey').length,
+    ).toBeGreaterThan(0);
   });
 
   it('preserves primary semantic meanings and keeps product types distinct', () => {

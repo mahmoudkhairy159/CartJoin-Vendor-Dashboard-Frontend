@@ -4,6 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
@@ -12,12 +13,15 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { filter, switchMap, take } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
+import { maskAccountReference } from '@shared/utils/mask-account-reference';
 import {
   StatusChipComponent,
   StatusChipVariant,
@@ -37,6 +41,13 @@ export interface PayoutAccountFormDialogData {
  * read-only `status-chip` (edit only) — never an editable control, matching
  * the backend, which is admin-only for that field and strips it server-side
  * even if a payload includes it (`UpdateVendorPayoutAccountRequest`).
+ *
+ * **The saved reference is never shown again.** The full value is PII, so the
+ * edit form starts blank with the masked tail for context; the reference is
+ * only included in the payload when the vendor re-enters one. Saving ANY
+ * effective change to a verified destination resets verification server-side
+ * (`VendorPayoutAccountService::updateLockedAccount`), so a verified edit is
+ * confirmed first with that consequence spelled out.
  */
 @Component({
   selector: 'app-payout-account-form-dialog',
@@ -62,6 +73,7 @@ export class PayoutAccountFormDialogComponent {
   private readonly api = inject(VendorPayoutAccountsApiService);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
   private readonly submitState = createAsyncFormSubmit();
   readonly data = inject<PayoutAccountFormDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<PayoutAccountFormDialogComponent, boolean>);
@@ -72,6 +84,8 @@ export class PayoutAccountFormDialogComponent {
   readonly verifiedVariant: StatusChipVariant = this.data.account?.is_verified
     ? 'success'
     : 'muted';
+  /** `•••• 1234` — identity context without ever showing the full value. */
+  readonly maskedReference = maskAccountReference(this.data.account?.external_account_reference);
 
   get verifiedLabelMap(): Readonly<Record<number, string>> {
     return {
@@ -81,13 +95,14 @@ export class PayoutAccountFormDialogComponent {
   }
 
   readonly form = this.fb.group({
-    provider: [
-      this.data.account?.provider ?? '',
-      [Validators.required, Validators.maxLength(100)],
-    ],
+    provider: [this.data.account?.provider ?? '', [Validators.required, Validators.maxLength(100)]],
+    // Blank on edit — re-entering the full reference is the ONLY way to
+    // change it, because the stored value is never echoed back.
     external_account_reference: [
-      this.data.account?.external_account_reference ?? '',
-      [Validators.required, Validators.maxLength(1000)],
+      '',
+      this.isEdit
+        ? [Validators.maxLength(1000)]
+        : [Validators.required, Validators.maxLength(1000)],
     ],
   });
 
@@ -100,23 +115,89 @@ export class PayoutAccountFormDialogComponent {
       return;
     }
 
+    const account = this.data.account;
+    if (account?.is_verified && this.wouldChangeSomething()) {
+      // A verified destination is about to stop being verified — say so
+      // before anything is sent.
+      this.submitState.finish();
+      this.confirmThenSubmit();
+      return;
+    }
+
+    this.requestSave();
+  }
+
+  /**
+   * Whether the payload would change anything the backend persists — an
+   * unchanged save returns early server-side and leaves verification alone,
+   * so it must not be gated behind a "verification resets" warning.
+   */
+  private wouldChangeSomething(): boolean {
     const raw = this.form.getRawValue();
-    const payload: VendorPayoutAccountPayload = {
-      provider: raw.provider,
-      external_account_reference: raw.external_account_reference,
-    };
+    const account = this.data.account!;
+    if (raw.provider !== account.provider) {
+      return true;
+    }
+    const reference = raw.external_account_reference.trim();
+    return reference !== '' && reference !== account.external_account_reference;
+  }
+
+  private confirmThenSubmit(): void {
+    this.dialog
+      .open(ConfirmDialogComponent, {
+        data: {
+          title: 'vendorProfile.payoutAccounts.form.unverify.title',
+          body: 'vendorProfile.payoutAccounts.form.unverify.body',
+          confirmLabel: 'vendorProfile.payoutAccounts.form.unverify.confirm',
+          destructive: false,
+        },
+        panelClass: 'app-dialog-panel',
+      })
+      .afterClosed()
+      .pipe(
+        filter((confirmed) => confirmed === true),
+        switchMap(() => {
+          this.submitState.begin(this.form);
+          return this.saveRequest();
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.dialogRef.close(true);
+        },
+        error: (error: ApiError) =>
+          this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
+      });
+  }
+
+  private requestSave(): void {
+    this.saveRequest()
+      .pipe(takeUntilDestroyed(this.destroyRef), take(1))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.dialogRef.close(true);
+        },
+        error: (error: ApiError) =>
+          this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
+      });
+  }
+
+  private saveRequest() {
+    const raw = this.form.getRawValue();
+    const payload: VendorPayoutAccountPayload = { provider: raw.provider };
+    const reference = raw.external_account_reference.trim();
+    if (!this.isEdit || reference !== '') {
+      // The stored reference is never echoed back, so on edit the key is
+      // sent only when the vendor re-entered one; the backend keeps the
+      // stored value otherwise (UpdateVendorPayoutAccountRequest `sometimes`).
+      payload.external_account_reference = reference;
+    }
 
     const account = this.data.account;
-    const request = account ? this.api.update(account.id, payload) : this.api.create(payload);
-
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.dialogRef.close(true);
-      },
-      error: (error: ApiError) =>
-        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
-    });
+    return account ? this.api.update(account.id, payload) : this.api.create(payload);
   }
 
   close(): void {

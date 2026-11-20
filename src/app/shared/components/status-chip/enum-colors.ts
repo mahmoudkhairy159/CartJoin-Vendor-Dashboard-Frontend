@@ -106,6 +106,7 @@ const SEMANTIC_COLORS: Readonly<Record<string, EnumColor>> = {
   HIDDEN: 'grey',
   UNVERIFIED: 'grey',
   READ: 'grey',
+  EXPIRED: 'grey',
 };
 
 function mapEnum(
@@ -127,9 +128,12 @@ function mapEnum(
   for (const [key, value] of entries) {
     if (colors[String(value)]) continue;
     const color = ENUM_PALETTE.find((candidate) => !used.has(candidate));
-    if (!color) throw new Error(`Enum palette exhausted at ${key}`);
-    colors[String(value)] = color;
-    used.add(color);
+    // The palette holds eight inks for values that carry no semantic color;
+    // an enum with more states than that (ReturnStatus has nine) used to
+    // THROW at module load, taking every page that renders a chip down with
+    // it. Overflow values degrade to the neutral grey instead.
+    colors[String(value)] = color ?? 'grey';
+    used.add(color ?? 'grey');
   }
   return Object.freeze(colors);
 }

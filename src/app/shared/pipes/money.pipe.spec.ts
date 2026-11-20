@@ -21,6 +21,18 @@ describe('MoneyPipe', () => {
     expect(formatMoney('10', 'en', null)).toBe('10.00');
   });
 
+  // Fraction digits follow the currency, not a hardcoded 2 — ISO defaults
+  // through Intl (JPY is 0-decimal, KWD is 3-decimal, EGP/USD stay 2).
+  it('takes the fraction digits from the currency code', () => {
+    expect(formatMoney('10', 'en', 'JPY')).toBe('10 JPY');
+    expect(formatMoney('1.5', 'en', 'KWD')).toBe('1.500 KWD');
+    expect(formatMoney('1234.56', 'en', 'USD')).toBe('1,234.56 USD');
+  });
+
+  it('keeps the two-decimal pin for unknown currency codes', () => {
+    expect(formatMoney('10', 'en', 'FAKE')).toBe('10.00 FAKE');
+  });
+
   it('returns the placeholder for blank or non-decimal input', () => {
     expect(formatMoney(null, 'en')).toBe('—');
     expect(formatMoney(undefined, 'en')).toBe('—');
