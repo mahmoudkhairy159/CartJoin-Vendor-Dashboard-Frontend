@@ -1,12 +1,14 @@
 <app-entity-card [title]="'workspaceTerms.title' | translate">
-  <ng-container entityCardActions>
+  <div entityCardActions class="workspace-terms__status">
     @if (terms(); as record) {
       <app-status-chip enumName="TenantVendorStatus" [value]="record.status ?? ''" [displayLabel]="record.status_label || record.status || dash()" />
     }
-  </ng-container>
+  </div>
 
   @if (status() === 'loading') {
-    <app-loading-block [label]="'workspaceTerms.loading' | translate" />
+    <div class="workspace-terms__loading">
+      <app-loading-block kind="form" [columns]="2" [repeat]="6" [label]="'workspaceTerms.loading' | translate" />
+    </div>
   } @else if (status() === 'not-found') {
     <app-not-found-state
       [title]="'workspaceTerms.notFound.title' | translate"

@@ -1,3 +1,14 @@
+:host {
+  display: block;
+  min-block-size: 100svh;
+}
+
+@media (max-width: 767.98px) {
+  :host {
+    --app-detail-headline-min: 5.25rem;
+  }
+}
+
 /* Shared composition (entity-detail hooks) comes from src/styles/_entity-detail.scss. */
 
 .product-detail__content {

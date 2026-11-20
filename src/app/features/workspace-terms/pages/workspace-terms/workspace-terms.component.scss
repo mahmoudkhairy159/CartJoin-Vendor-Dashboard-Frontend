@@ -1,3 +1,13 @@
+.workspace-terms__status {
+  min-block-size: var(--appTouchTarget);
+  display: flex;
+  align-items: center;
+}
+
+.workspace-terms__loading {
+  min-block-size: min(65svh, 38rem);
+}
+
 .workspace-terms__content {
   display: flex;
   flex-direction: column;
