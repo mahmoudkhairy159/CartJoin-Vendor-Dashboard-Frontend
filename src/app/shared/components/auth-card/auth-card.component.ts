@@ -28,7 +28,7 @@ import { I18nService } from '@core/i18n/i18n.service';
   imports: [AppImageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="tagus-form">
+    <div class="tagus-form" [class.auth-card--sign-in-size]="reserveSignInSpace()">
       <div class="auth-card__brand">
         <img appImage [appImagePriority]="true" [appImagePlaceholder]="true" class="auth-card__mark" src="cartjoin-mark.svg" width="44" height="44" alt="" />
         <span class="auth-card__wordmark">{{ brand() }}</span>
@@ -67,6 +67,11 @@ import { I18nService } from '@core/i18n/i18n.service';
       border: 1px solid var(--appSubtleBorderColor);
       border-radius: calc(var(--appRadiusCard) * 1.5);
       box-shadow: var(--appCardShadow);
+    }
+
+    /* Keep the card and language switcher stable when sign-out returns to sign-in. */
+    .auth-card--sign-in-size {
+      min-block-size: 35rem;
     }
 
     .auth-card__brand {
@@ -114,6 +119,10 @@ import { I18nService } from '@core/i18n/i18n.service';
     }
 
     @media (max-width: 767px) {
+      .auth-card--sign-in-size {
+        min-block-size: 32rem;
+      }
+
       .tagus-form {
         padding: 25px 20px;
       }
@@ -139,6 +148,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 export class AuthCardComponent {
   readonly title = input.required<string>();
   readonly subtitle = input<string>('');
+  readonly reserveSignInSpace = input(false);
   private readonly i18n = inject(I18nService);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
