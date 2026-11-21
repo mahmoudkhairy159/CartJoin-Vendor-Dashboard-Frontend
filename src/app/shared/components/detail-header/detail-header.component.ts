@@ -22,11 +22,11 @@ import { TranslatePipe } from '@ngx-translate/core';
         <div class="app-detail-header__identity">
           <div class="app-detail-header__person">
             <!-- Media first in the DOM = inline-start in LTR and RTL. -->
-            @if (resolvedImageUrl() || initials() || icon()) {
+            @if (imageUrl() || initials() || icon()) {
               <span
                 class="app-detail-header__avatar"
-                [class.app-detail-header__avatar--rounded]="imageShape() === 'rounded' && !!resolvedImageUrl()"
-                [class.app-detail-header__avatar--icon]="!resolvedImageUrl() && !initials() && !!icon()"
+                [class.app-detail-header__avatar--rounded]="imageShape() === 'rounded' && !!imageUrl()"
+                [class.app-detail-header__avatar--icon]="!imageUrl() && !initials() && !!icon()"
               >
                 @if (resolvedImageUrl(); as url) {
                   <button [appImagePreview]="url" [imagePreviewLabel]="title()">

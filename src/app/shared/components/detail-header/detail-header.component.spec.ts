@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { DetailHeaderComponent } from './detail-header.component';
 
 @Component({
@@ -32,6 +33,7 @@ describe('DetailHeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DetailHeaderHostComponent],
+      providers: [provideTranslateStub()],
     }).compileComponents();
     fixture = TestBed.createComponent(DetailHeaderHostComponent);
     fixture.detectChanges();
@@ -71,6 +73,21 @@ describe('DetailHeaderComponent', () => {
 
     expect(query('.app-detail-header__avatar img')).toBeNull();
     expect(query('.app-detail-header__avatar')?.textContent?.trim()).toBe('SA');
+  });
+
+  it('keeps the rounded image slot when the icon replaces a failed photo', () => {
+    fixture.componentInstance.initials.set(null);
+    fixture.componentInstance.imageUrl.set('https://cdn.example/broken.png');
+    fixture.componentInstance.imageShape.set('rounded');
+    fixture.detectChanges();
+
+    const roundedAvatar = query('.app-detail-header__avatar--rounded');
+    query('.app-detail-header__avatar img')?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(query('.app-detail-header__avatar--rounded')).toBe(roundedAvatar);
+    expect(roundedAvatar?.querySelector('.ri-user-star-line')).not.toBeNull();
+    expect(query('.app-detail-header__avatar--icon')).toBeNull();
   });
 
   function query(selector: string): HTMLElement | null {

@@ -158,6 +158,6 @@ export class AuthCardComponent {
   });
 
   constructor() {
-    afterNextRender(() => this.heading().nativeElement.focus());
+    afterNextRender(() => this.heading().nativeElement.focus({ preventScroll: true }));
   }
 }
