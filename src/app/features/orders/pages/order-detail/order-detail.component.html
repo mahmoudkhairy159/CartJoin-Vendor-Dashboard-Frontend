@@ -92,6 +92,14 @@
           [compact]="true"
           [tableLabel]="'orders.detail.tabs.items' | translate"
         >
+            <ng-template appDataTableCell="image" let-item>
+              <app-image-thumbnail
+                fallbackIcon="ri-shopping-bag-3-line"
+                [label]="item.product_name ?? emptyValue()"
+                [imageUrl]="item.image_url"
+              />
+            </ng-template>
+
           <ng-template appDataTableCell="product" let-item>
             <!--
               The NAME is a snapshot taken at checkout: the product may since

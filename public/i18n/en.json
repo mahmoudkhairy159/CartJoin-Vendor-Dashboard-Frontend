@@ -4389,6 +4389,8 @@
     }
   },
   "imagePreview": {
+    "column": "Image",
+    "noImage": "No image",
     "open": "Preview image",
     "openNamed": "Preview image of {{name}}",
     "title": "Image preview",

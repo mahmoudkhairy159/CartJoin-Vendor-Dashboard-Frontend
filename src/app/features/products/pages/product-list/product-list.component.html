@@ -62,16 +62,17 @@
         (pageChange)="applyPage($event)"
         (sortChange)="applySort($event)"
       >
-        <ng-template appDataTableCell="name" let-row>
-          <app-user-info
-            shape="rounded"
+        <ng-template appDataTableCell="image" let-row>
+          <app-image-thumbnail
             fallbackIcon="ri-shopping-bag-3-line"
-            [preview]="true"
-            [reference]="{ type: 'product', id: row.id }"
-            [name]="row.name ?? ('products.emptyValue' | translate)"
+            [label]="row.name ?? ('products.emptyValue' | translate)"
             [imageUrl]="row.image_url"
             [imageSources]="row.image_variants"
           />
+        </ng-template>
+
+        <ng-template appDataTableCell="name" let-row>
+          <bdi>{{ row.name ?? ('products.emptyValue' | translate) }}</bdi>
         </ng-template>
 
         <ng-template appDataTableCell="status" let-row>

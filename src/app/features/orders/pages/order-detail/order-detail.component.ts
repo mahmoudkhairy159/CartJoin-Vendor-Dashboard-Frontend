@@ -44,6 +44,7 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { ImageThumbnailComponent } from '@shared/components/image-thumbnail/image-thumbnail.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -127,6 +128,7 @@ import {
     DetailTabsComponent,
     RelativeDateComponent,
     EntityLinkComponent,
+    ImageThumbnailComponent,
     InfoCardComponent,
     HasPermissionDirective,
     StatusChipComponent,
@@ -333,6 +335,7 @@ export class OrderDetailComponent {
   /** Line-item columns mirror the admin table's set, now that the payload carries the per-unit figures. */
   readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: this.i18n.instant('imagePreview.column') },
     { key: 'product', header: this.i18n.instant('orders.items.product') },
     { key: 'sku', header: this.i18n.instant('orders.items.sku') },
     { key: 'unit_price', header: this.i18n.instant('orders.items.unitPrice'), align: 'end' },

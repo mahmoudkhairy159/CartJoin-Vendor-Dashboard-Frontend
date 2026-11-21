@@ -76,6 +76,10 @@
         color: var(--blackColor);
         min-width: 0;
       }
+
+      > div:has(.tagus-table-card-value > app-image-thumbnail) {
+        align-items: center;
+      }
     }
   }
 }
@@ -98,6 +102,7 @@ body.dark-theme {
  */
 .app-media-cell {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: var(--appSpace3);
   min-width: 0;
@@ -107,17 +112,17 @@ body.dark-theme {
 
 /* Defensive: a stray `dir="auto"` ancestor must never flip a media row to LTR
    because the name happens to be Latin. */
-html[dir='rtl'] .app-media-cell,
-html[dir='rtl'] .user-info {
+html[dir='rtl'] .app-media-cell {
   direction: rtl;
 }
 
 .app-media-cell__media {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   flex: 0 0 auto;
-  inline-size: var(--app-media-cell-size, 40px);
-  block-size: var(--app-media-cell-size, 40px);
+  inline-size: var(--app-media-cell-size, var(--cj-size-control));
+  block-size: var(--app-media-cell-size, var(--cj-size-control));
   overflow: hidden;
   border: var(--appHairlineWidth) solid var(--appBorderColor);
   border-radius: var(--cj-radius-full);
@@ -126,6 +131,11 @@ html[dir='rtl'] .user-info {
   font-size: var(--appTextSmall);
   font-weight: 500;
   line-height: 1;
+
+  > .app-image-preview {
+    block-size: 100%;
+    min-block-size: 0;
+  }
 
   img {
     display: block;
@@ -140,8 +150,21 @@ html[dir='rtl'] .user-info {
   }
 }
 
-.app-media-cell--rounded .app-media-cell__media {
+.app-media-cell--rounded .app-media-cell__media,
+.app-media-cell__media--rounded {
   border-radius: var(--appRadiusControl);
+}
+
+.app-media-cell__media--preview {
+  --app-media-cell-size: var(--appTouchTarget);
+  border: 0;
+  box-shadow: inset 0 0 0 var(--appHairlineWidth) var(--appBorderColor);
+
+  img {
+    padding: var(--appHairlineWidth);
+    border-radius: inherit;
+    object-fit: contain;
+  }
 }
 
 /* Block spans inherit the page direction, so `start` is the same edge on every
@@ -854,6 +877,18 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
   }
   .mat-sort-header-content {
     text-align: start;
+  }
+  .mat-column-image {
+    inline-size: 1%;
+    text-align: center !important;
+
+    .mat-sort-header-container {
+      justify-content: center !important;
+    }
+
+    app-image-thumbnail {
+      margin-inline: auto;
+    }
   }
   .app-datatable__cell--end {
     text-align: end !important;

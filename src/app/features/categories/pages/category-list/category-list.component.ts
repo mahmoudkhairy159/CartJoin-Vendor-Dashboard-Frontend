@@ -1,4 +1,4 @@
-import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
+import { ImageThumbnailComponent } from '@shared/components/image-thumbnail/image-thumbnail.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -29,7 +29,7 @@ import { CategoriesApiService, CategoryListQuery } from '../../services/categori
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    UserInfoComponent,
+    ImageThumbnailComponent,
     RowActionComponent,
     TranslatePipe,
     MatButtonModule,
@@ -65,6 +65,7 @@ export class CategoryListComponent implements OnInit {
 
     return [
       { key: 'id', header: this.i18n.instant('table.columns.id'), cell: (row) => String(row.id) },
+      { key: 'image', header: this.i18n.instant('imagePreview.column') },
       { key: 'name', header: this.i18n.instant('categories.columns.name') },
       { key: 'slug', header: this.i18n.instant('categories.columns.slug') },
       {

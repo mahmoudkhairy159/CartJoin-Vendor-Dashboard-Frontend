@@ -1,4 +1,4 @@
-import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
+import { ImageThumbnailComponent } from '@shared/components/image-thumbnail/image-thumbnail.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,7 +31,7 @@ import { BrandsApiService, BrandListQuery } from '../../services/brands-api.serv
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    UserInfoComponent,
+    ImageThumbnailComponent,
     RowActionComponent,
     TranslatePipe,
     MatButtonModule,
@@ -66,6 +66,7 @@ export class BrandListComponent implements OnInit {
 
     return [
       { key: 'id', header: this.i18n.instant('table.columns.id'), cell: (row) => String(row.id) },
+      { key: 'image', header: this.i18n.instant('imagePreview.column') },
       { key: 'name', header: this.i18n.instant('brands.columns.name') },
       { key: 'slug', header: this.i18n.instant('brands.columns.slug') },
       {

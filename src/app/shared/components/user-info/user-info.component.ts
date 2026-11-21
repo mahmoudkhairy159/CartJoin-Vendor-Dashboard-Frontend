@@ -1,9 +1,8 @@
 import { EntityReference } from '@shared/utils/entity-destinations';
-import { AppImageComponent, type ImageSource } from '@cartjoin/dashboard-core/image';
-import { NgTemplateOutlet } from '@angular/common';
+import { type ImageSource } from '@cartjoin/dashboard-core/image';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ImageThumbnailComponent } from '@shared/components/image-thumbnail/image-thumbnail.component';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { personInitials } from '@shared/utils/person-initials';
 
@@ -11,7 +10,7 @@ import { personInitials } from '@shared/utils/person-initials';
 export type MediaCellShape = 'circle' | 'rounded';
 
 /**
- * The app's single media cell (Tagus products-customers `.user-info`): a
+ * The app's single media cell: a
  * fixed-size media slot beside a name/subtitle block. Project extra chips into
  * the name row. Styles live in `styles/_tables.scss` (`.app-media-cell`).
  *
@@ -26,7 +25,7 @@ export type MediaCellShape = 'circle' | 'rounded';
 @Component({
   selector: 'app-user-info',
   standalone: true,
-  imports: [AppImageComponent, EntityLinkComponent, ImagePreviewComponent, NgTemplateOutlet],
+  imports: [EntityLinkComponent, ImageThumbnailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
@@ -36,26 +35,17 @@ export type MediaCellShape = 'circle' | 'rounded';
     }
   `,
   template: `
-    <div class="user-info app-media-cell" [class.app-media-cell--rounded]="shape() === 'rounded'">
-      <span class="app-media-cell__media" [attr.aria-hidden]="preview() && resolvedImageUrl() ? null : 'true'">
-        @if (resolvedImageUrl(); as url) {
-          <ng-template #thumbnail>
-            <img appImage [src]="url" [appImageSources]="imageSources()" appImageSizes="40px" alt="" (error)="onImageError(url)" />
-          </ng-template>
-          @if (preview()) {
-            <button [appImagePreview]="url" [imagePreviewLabel]="name()">
-              <ng-container [ngTemplateOutlet]="thumbnail" />
-            </button>
-          } @else {
-            <ng-container [ngTemplateOutlet]="thumbnail" />
-          }
-        } @else if (fallbackIcon(); as icon) {
-          <i [class]="icon"></i>
-        } @else {
-          <span class="user-info__initials">{{ initials() }}</span>
-        }
-      </span>
-      <span class="app-media-cell__text title">
+    <div class="app-media-cell" [class.app-media-cell--rounded]="shape() === 'rounded'">
+      <app-image-thumbnail
+        [label]="name()"
+        [imageUrl]="imageUrl()"
+        [imageSources]="imageSources()"
+        [preview]="preview()"
+        [rounded]="shape() === 'rounded'"
+        [fallbackIcon]="fallbackIcon() ?? 'ri-image-line'"
+        [fallbackText]="fallbackIcon() ? undefined : initials()"
+      />
+      <span class="app-media-cell__text">
         <span class="app-media-cell__name">
           @if (reference(); as target) {
             <app-entity-link [type]="target.type" [id]="target.id" [name]="name()" />
@@ -83,16 +73,4 @@ export class UserInfoComponent {
   readonly fallbackIcon = input<string | null>(null);
 
   readonly initials = computed(() => personInitials(this.name()));
-
-  /** The URL that failed to load; a new `imageUrl` value retries automatically. */
-  private readonly brokenUrl = signal<string | null>(null);
-
-  readonly resolvedImageUrl = computed(() => {
-    const url = this.imageUrl();
-    return url && url !== this.brokenUrl() ? url : null;
-  });
-
-  onImageError(url: string): void {
-    this.brokenUrl.set(url);
-  }
 }

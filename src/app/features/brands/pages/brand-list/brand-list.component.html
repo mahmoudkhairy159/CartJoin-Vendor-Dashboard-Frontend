@@ -31,14 +31,16 @@
         [tableLabel]="'brands.title' | translate"
         (pageChange)="applyPage($event)"
       >
-        <ng-template appDataTableCell="name" let-row>
-          <app-user-info
-            shape="rounded"
+        <ng-template appDataTableCell="image" let-row>
+          <app-image-thumbnail
             fallbackIcon="ri-price-tag-3-line"
-            [preview]="true"
-            [name]="row.name || ('products.emptyValue' | translate)"
+            [label]="row.name || ('brands.emptyValue' | translate)"
             [imageUrl]="row.image_url"
           />
+        </ng-template>
+
+        <ng-template appDataTableCell="name" let-row>
+          <bdi>{{ row.name || ('brands.emptyValue' | translate) }}</bdi>
         </ng-template>
 
         <ng-template appDataTableCell="actions" let-row>

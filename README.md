@@ -31,6 +31,8 @@ The vendor's workspace inside the marketplace. A vendor can be approved onto mul
 | **Money** | Settlements, payout statements, commission rules & adjustments |
 | **Workspace** | Vendor profile & addresses, payout accounts, tenant workspace picker |
 
+Products, brands, categories, and order items show their thumbnails in an Image column immediately after ID. Hover for a quick look or activate a thumbnail to open the full image.
+
 ## Engineering notes
 
 - **Workspace model** — a vendor's active tenant is a per-session choice, not a deployment constant; the workspace store swaps scope without re-login

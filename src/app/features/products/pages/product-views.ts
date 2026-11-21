@@ -97,10 +97,10 @@ export function productColumns(
 
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       rowLink: true,
       reference: (row) => ({ type: 'product' as const, id: row.id }),
-      cellOwnsReference: true,
       key: 'name',
       header: i18n.instant('products.columns.name'),
       cell: (row) => row.name ?? dash,
@@ -194,6 +194,7 @@ export function scopedProductColumns(
 
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       rowLink: true,
       reference: (row) => ({ type: 'product' as const, id: row.id }),

@@ -29,6 +29,7 @@ import {
   FilterBarQuery,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { ImageThumbnailComponent } from '@shared/components/image-thumbnail/image-thumbnail.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { ListQuerySort } from '@shared/utils/list-query';
@@ -76,6 +77,7 @@ import {
     EntityCardComponent,
     FilterBarComponent,
     HasPermissionDirective,
+    ImageThumbnailComponent,
     ListPageComponent,
     StatusChipComponent,
   ],
