@@ -44,18 +44,21 @@
         icon="ri-bank-card-line"
       />
 
-      @if (balance(); as totals) {
-        <app-entity-card [title]="'settlements.payouts.detail.balances.title' | translate">
-          <dl class="entity-detail__facts">
-            @for (field of balanceFields; track field) {
-              <div class="entity-detail__fact">
-                <dt>{{ ('settlements.payouts.detail.balances.' + field) | translate }}</dt>
-                <dd><bdi dir="ltr" class="app-money">{{ totals[field] | money: record.currency?.code }}</bdi></dd>
-              </div>
-            }
-          </dl>
-        </app-entity-card>
-      }
+      @let totals = balance();
+      <app-entity-card [title]="'settlements.payouts.detail.balances.title' | translate">
+        <dl class="entity-detail__facts payout-detail__balances">
+          @for (field of balanceFields; track field) {
+            <div class="entity-detail__fact">
+              <dt>{{ ('settlements.payouts.detail.balances.' + field) | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money">
+                  {{ totals ? (totals[field] | money: record.currency?.code) : dash() }}
+                </bdi>
+              </dd>
+            </div>
+          }
+        </dl>
+      </app-entity-card>
 
       <app-entity-card [title]="'settlements.payouts.detail.summary' | translate">
         @if (record.status === unknownOutcomeStatus) {

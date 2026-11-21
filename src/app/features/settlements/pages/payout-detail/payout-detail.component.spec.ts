@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { PayoutStatus } from '@domain/enums/payout-status';
-import { Payout } from '../../models/payout.model';
+import { Payout, VendorPayoutBalance } from '../../models/payout.model';
 import { PayoutsApiService } from '../../services/payouts-api.service';
 import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -17,7 +17,7 @@ import { PayoutDetailComponent } from './payout-detail.component';
  * page labels the link (and the header subtitle) with the number.
  */
 describe('PayoutDetailComponent', () => {
-  const api = { show: vi.fn(), balance: () => of(undefined) };
+  const api = { show: vi.fn(), balance: vi.fn() };
 
   const payout = (overrides: Partial<Payout> = {}): Payout =>
     ({
@@ -65,8 +65,36 @@ describe('PayoutDetailComponent', () => {
   };
 
   beforeEach(() => {
+    api.balance.mockReset();
+    api.balance.mockReturnValue(of(undefined));
     api.show.mockReset();
     api.show.mockReturnValue(of(payout()));
+  });
+
+  it('keeps the balance rows in place while balances load', async () => {
+    const balance = new Subject<VendorPayoutBalance>();
+    api.balance.mockReturnValue(balance);
+    const fixture = await build();
+    const rows: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll(
+      '.payout-detail__balances dd',
+    );
+    expect(rows).toHaveLength(4);
+    expect(rows.item(0).textContent).not.toContain('25.00');
+
+    balance.next({
+      currency_id: 1,
+      payable: '25.00',
+      receivable: '0.00',
+      pending_payouts: '25.00',
+      held_payouts: '0.00',
+      paid_payouts: '0.00',
+      available_to_payout: '0.00',
+    });
+    balance.complete();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.payout-detail__balances dd')).toBe(rows.item(0));
+    expect(rows.item(0).textContent).toContain('25.00');
   });
 
   it('labels the settlement fact with the settlement number', async () => {
