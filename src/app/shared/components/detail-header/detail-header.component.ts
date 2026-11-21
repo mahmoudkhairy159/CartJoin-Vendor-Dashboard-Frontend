@@ -1,3 +1,4 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent, type ImageSource } from '@cartjoin/dashboard-core/image';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
@@ -14,7 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppImageComponent, MatCardModule, EntityLinkComponent, TranslatePipe],
+  imports: [ImagePreviewComponent, AppImageComponent, MatCardModule, EntityLinkComponent, TranslatePipe],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -28,9 +29,11 @@ import { TranslatePipe } from '@ngx-translate/core';
                 [class.app-detail-header__avatar--icon]="!resolvedImageUrl() && !initials() && !!icon()"
               >
                 @if (resolvedImageUrl(); as url) {
-                  <img appImage [appImagePriority]="true" [src]="url"
-                    [appImageSources]="imageSources()" appImageSizes="64px"
-                    alt="" (appImageFailed)="onImageError(url)" />
+                  <button [appImagePreview]="url" [imagePreviewLabel]="title()">
+                    <img appImage [appImagePriority]="true" [src]="url"
+                      [appImageSources]="imageSources()" appImageSizes="64px"
+                      alt="" (appImageFailed)="onImageError(url)" />
+                  </button>
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {

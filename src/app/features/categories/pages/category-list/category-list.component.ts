@@ -1,3 +1,4 @@
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -28,6 +29,7 @@ import { CategoriesApiService, CategoryListQuery } from '../../services/categori
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserInfoComponent,
     RowActionComponent,
     TranslatePipe,
     MatButtonModule,

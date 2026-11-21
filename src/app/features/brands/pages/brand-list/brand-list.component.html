@@ -31,6 +31,16 @@
         [tableLabel]="'brands.title' | translate"
         (pageChange)="applyPage($event)"
       >
+        <ng-template appDataTableCell="name" let-row>
+          <app-user-info
+            shape="rounded"
+            fallbackIcon="ri-price-tag-3-line"
+            [preview]="true"
+            [name]="row.name || ('products.emptyValue' | translate)"
+            [imageUrl]="row.image_url"
+          />
+        </ng-template>
+
         <ng-template appDataTableCell="actions" let-row>
           <app-row-action
             [link]="detailLink(row)"

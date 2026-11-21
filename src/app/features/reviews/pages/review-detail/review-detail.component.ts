@@ -1,3 +1,5 @@
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
@@ -37,7 +39,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import { REVIEW_RESPONSE_MAX_LENGTH, Review, hasVendorResponse, reviewProductLabel } from '../../models/review.model';
+import { REVIEW_RESPONSE_MAX_LENGTH, Review, hasVendorResponse, reviewImageUrl, reviewProductLabel } from '../../models/review.model';
 import { ReviewsApiService } from '../../services/reviews-api.service';
 import { VENDOR_REVIEW_REPLY, VendorFeatureAccessStore } from '../../services/vendor-feature-access.store';
 import { reviewStatusLabels, reviewStatusVariant } from '../review-views';
@@ -72,6 +74,7 @@ const ACCESS_ERROR: ReplyAccess = { state: 'error', message: 'reviews.respond.ac
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImagePreviewComponent,
     AppImageComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -88,6 +91,7 @@ const ACCESS_ERROR: ReplyAccess = { state: 'error', message: 'reviews.respond.ac
   styleUrl: './review-detail.component.scss',
 })
 export class ReviewDetailComponent {
+  protected readonly imageUrl = reviewImageUrl;
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ReviewsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -155,6 +159,10 @@ export class ReviewDetailComponent {
   });
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.reviewId.set(numericRouteId(params.get('id')));
     });

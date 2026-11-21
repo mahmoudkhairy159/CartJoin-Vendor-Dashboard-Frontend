@@ -28,6 +28,16 @@
         [tableLabel]="'categories.title' | translate"
         (pageChange)="applyPage($event)"
       >
+        <ng-template appDataTableCell="name" let-row>
+          <app-user-info
+            shape="rounded"
+            fallbackIcon="ri-folder-3-line"
+            [preview]="true"
+            [name]="row.name"
+            [imageUrl]="row.icon_url || row.image_url"
+          />
+        </ng-template>
+
         <ng-template appDataTableCell="parent_id" let-row>
           @if (row.parent_id; as parentId) {
             <app-entity-link

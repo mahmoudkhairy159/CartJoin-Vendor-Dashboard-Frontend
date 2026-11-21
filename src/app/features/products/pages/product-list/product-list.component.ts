@@ -1,3 +1,4 @@
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { SavedViewsComponent, type SavedListView } from '@cartjoin/dashboard-core/saved-views';
 import { WorkspaceStore } from '@core/auth/workspace.store';
 import {
@@ -64,6 +65,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserInfoComponent,
     SavedViewsComponent,
     RouterLink,
     TranslatePipe,

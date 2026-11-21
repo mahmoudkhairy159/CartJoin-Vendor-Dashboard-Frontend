@@ -1,8 +1,8 @@
+import { notifyDashboardLanguageChange } from '@cartjoin/dashboard-core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
-import { of } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 
 import { ProductStatus } from '@domain/enums/product-status';
 import { ProductType } from '@domain/enums/product-type';
@@ -133,6 +133,23 @@ describe('ProductDetailComponent', () => {
     pricesApi.list.mockReset();
     pricesApi.list.mockReturnValue(of([]));
     api.showRecord.mockReturnValue(of(product()));
+  });
+
+  it('only renders the latest locale while keeping the open media tab', async () => {
+    const fixture = await build('media');
+    const outdated = new Subject<Product>();
+    api.showRecord.mockReturnValueOnce(outdated);
+    notifyDashboardLanguageChange();
+    expect(outdated.observed).toBe(true);
+
+    api.showRecord.mockReturnValueOnce(of(product({ name: 'حقيبة قماشية' })));
+    notifyDashboardLanguageChange();
+    expect(outdated.observed).toBe(false);
+    outdated.next(product({ name: 'Outdated translation' }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-detail-header').textContent).toContain('حقيبة قماشية');
+    expect(fixture.nativeElement.querySelector('[data-testid="product-media-gallery"]')).not.toBeNull();
   });
 
   it('exposes overview, media, variants and pricing as horizontal tabs', async () => {

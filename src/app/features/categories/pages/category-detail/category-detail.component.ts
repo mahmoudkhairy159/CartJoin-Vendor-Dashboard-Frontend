@@ -1,3 +1,5 @@
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -60,6 +62,7 @@ export class CategoryDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -82,6 +85,10 @@ export class CategoryDetailComponent {
   readonly categoryProductFilterSpec = scopedProductFilterSpec('categoryId');
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.categoryId.set(id);
@@ -105,9 +112,11 @@ export class CategoryDetailComponent {
   }
 
   private load(id: number): void {
+    this.recordRead?.unsubscribe();
+
     this.status.set('loading');
 
-    this.api
+    this.recordRead = this.api
       .show(id)
       .pipe(
         tap((found) => {

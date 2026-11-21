@@ -12,6 +12,8 @@
 >
   @if (brand(); as record) {
     <app-detail-header
+      [imageUrl]="record.image_url"
+      imageShape="rounded"
       detailPageHeader
       [recordId]="record.id"
       [title]="record.name"

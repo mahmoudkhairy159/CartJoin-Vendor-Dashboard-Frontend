@@ -63,12 +63,15 @@
         (sortChange)="applySort($event)"
       >
         <ng-template appDataTableCell="name" let-row>
-          <!-- The `name` column's `reference` (see product-views.ts) already
-               wraps this cell in the app-entity-link anchor; this template
-               only supplies the projected label. -->
-          <bdi dir="auto" class="fw-semibold">{{
-            row.name ?? ('products.emptyValue' | translate)
-          }}</bdi>
+          <app-user-info
+            shape="rounded"
+            fallbackIcon="ri-shopping-bag-3-line"
+            [preview]="true"
+            [reference]="{ type: 'product', id: row.id }"
+            [name]="row.name ?? ('products.emptyValue' | translate)"
+            [imageUrl]="row.image_url"
+            [imageSources]="row.image_variants"
+          />
         </ng-template>
 
         <ng-template appDataTableCell="status" let-row>

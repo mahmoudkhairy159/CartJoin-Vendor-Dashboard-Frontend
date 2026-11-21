@@ -39,6 +39,8 @@ const INTERACTIVE_SELECTOR =
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
+  /** The cell template links only its label so adjacent actions remain independent. */
+  cellOwnsReference?: boolean;
   /** Use this column's reference as the destination for the entire row. */
   rowLink?: boolean;
   key: string;
@@ -170,7 +172,7 @@ export class DataTableActionsDirective {}
                 *matCellDef="let row"
                 [class.app-datatable__cell--end]="column.align === 'end'"
               >
-                @if (column.reference?.(row); as reference) {
+                @if (column.cellOwnsReference ? null : column.reference?.(row); as reference) {
                   <app-entity-link [type]="reference.type" [id]="reference.id">
                     @if (cellTemplate(column); as template) {
                       <ng-container
@@ -227,7 +229,7 @@ export class DataTableActionsDirective {}
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
                   <span class="tagus-table-card-value">
-                    @if (column.reference?.(row); as reference) {
+                    @if (column.cellOwnsReference ? null : column.reference?.(row); as reference) {
                       <app-entity-link [type]="reference.type" [id]="reference.id">
                         @if (cellTemplate(column); as template) {
                           <ng-container

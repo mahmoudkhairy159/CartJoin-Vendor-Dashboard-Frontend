@@ -98,9 +98,11 @@
                   [class.entity-detail__media--empty]="!current.image_url"
                 >
                   @if (current.image_url; as url) {
-                    <img appImage [appImagePriority]="true" [appImagePlaceholder]="true"
-                      [src]="url" [appImageSources]="current.image_variants"
-                      appImageSizes="(max-width: 767px) 90vw, 380px" [alt]="current.name ?? ''" />
+                    <button [appImagePreview]="url" [imagePreviewLabel]="current.name">
+                      <img appImage [appImagePriority]="true" [appImagePlaceholder]="true"
+                        [src]="url" [appImageSources]="current.image_variants"
+                        appImageSizes="(max-width: 767px) 90vw, 380px" [alt]="current.name ?? ''" />
+                    </button>
                   } @else {
                     <span class="entity-detail__media-placeholder" aria-hidden="true">
                       <i class="ri-image-line"></i>
@@ -349,13 +351,15 @@
                 @for (image of galleryImages(); track image.id) {
                   <li class="product-media__item" [attr.data-testid]="'product-image-' + image.id">
                     <figure class="product-media__figure">
-                      <img appImage [appImagePlaceholder]="true"
-                        class="product-media__image"
-                        [src]="image.url"
-                        [appImageSources]="image.image_variants"
-                        appImageSizes="(max-width: 767px) 45vw, 240px"
-                        [alt]="imageAlt(image, current)"
-                      />
+                      <button [appImagePreview]="image.url" [imagePreviewLabel]="imageAlt(image, current)">
+                        <img appImage [appImagePlaceholder]="true"
+                          class="product-media__image"
+                          [src]="image.url"
+                          [appImageSources]="image.image_variants"
+                          appImageSizes="(max-width: 767px) 45vw, 240px"
+                          [alt]="imageAlt(image, current)"
+                        />
+                      </button>
                       <figcaption class="product-media__caption">
                         @if (image.is_primary) {
                           <app-status-chip

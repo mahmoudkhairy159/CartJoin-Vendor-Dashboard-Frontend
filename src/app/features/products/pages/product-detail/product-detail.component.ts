@@ -1,3 +1,6 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
@@ -109,6 +112,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImagePreviewComponent,
     AppImageComponent,
     RouterLink,
     TranslatePipe,
@@ -153,6 +157,7 @@ export class ProductDetailComponent {
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
   private readonly confirm = createConfirmAction();
 
   readonly permissions = PRODUCT_PERMISSIONS;
@@ -238,6 +243,10 @@ export class ProductDetailComponent {
   readonly canSubmit = canSubmitForReview;
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.productId.set(id);
@@ -326,6 +335,8 @@ export class ProductDetailComponent {
   }
 
   private load(id: number): void {
+    this.recordRead?.unsubscribe();
+
     // A submit-for-review refresh re-reads the SAME record. Blanking the page
     // back to the loading skeleton would tear down the open tab (and the
     // pricing tab's own fetch) for a record that is already on screen, so a
@@ -338,7 +349,7 @@ export class ProductDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.recordRead = this.api
       .showRecord(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

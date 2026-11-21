@@ -1,4 +1,8 @@
-import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { EntityReference } from '@shared/utils/entity-destinations';
+import { AppImageComponent, type ImageSource } from '@cartjoin/dashboard-core/image';
+import { NgTemplateOutlet } from '@angular/common';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 import { personInitials } from '@shared/utils/person-initials';
@@ -22,7 +26,7 @@ export type MediaCellShape = 'circle' | 'rounded';
 @Component({
   selector: 'app-user-info',
   standalone: true,
-  imports: [AppImageComponent],
+  imports: [AppImageComponent, EntityLinkComponent, ImagePreviewComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
@@ -33,9 +37,18 @@ export type MediaCellShape = 'circle' | 'rounded';
   `,
   template: `
     <div class="user-info app-media-cell" [class.app-media-cell--rounded]="shape() === 'rounded'">
-      <span class="app-media-cell__media" aria-hidden="true">
+      <span class="app-media-cell__media" [attr.aria-hidden]="preview() && resolvedImageUrl() ? null : 'true'">
         @if (resolvedImageUrl(); as url) {
-          <img appImage [src]="url" alt="" (error)="onImageError(url)" />
+          <ng-template #thumbnail>
+            <img appImage [src]="url" [appImageSources]="imageSources()" appImageSizes="40px" alt="" (error)="onImageError(url)" />
+          </ng-template>
+          @if (preview()) {
+            <button [appImagePreview]="url" [imagePreviewLabel]="name()">
+              <ng-container [ngTemplateOutlet]="thumbnail" />
+            </button>
+          } @else {
+            <ng-container [ngTemplateOutlet]="thumbnail" />
+          }
         } @else if (fallbackIcon(); as icon) {
           <i [class]="icon"></i>
         } @else {
@@ -44,7 +57,11 @@ export type MediaCellShape = 'circle' | 'rounded';
       </span>
       <span class="app-media-cell__text title">
         <span class="app-media-cell__name">
-          <bdi>{{ name() }}</bdi>
+          @if (reference(); as target) {
+            <app-entity-link [type]="target.type" [id]="target.id" [name]="name()" />
+          } @else {
+            <bdi>{{ name() }}</bdi>
+          }
           <ng-content />
         </span>
         @if (subtitle()) {
@@ -56,7 +73,10 @@ export type MediaCellShape = 'circle' | 'rounded';
 })
 export class UserInfoComponent {
   readonly name = input.required<string>();
+  readonly preview = input(false);
+  readonly reference = input<EntityReference>();
   readonly subtitle = input<string | null | undefined>('');
+  readonly imageSources = input<readonly ImageSource[] | null>();
   readonly imageUrl = input<string | null | undefined>(null);
   readonly shape = input<MediaCellShape>('circle');
   /** Remix icon class shown instead of initials when there is no usable image. */

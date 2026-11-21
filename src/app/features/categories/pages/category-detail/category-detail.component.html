@@ -14,6 +14,8 @@
     <app-detail-header
       detailPageHeader
       [recordId]="record.id"
+      [imageUrl]="record.image_url || record.icon_url"
+      imageShape="rounded"
       [title]="record.name"
       icon="ri-folder-3-line"
     >

@@ -1,3 +1,5 @@
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -34,6 +36,7 @@ export class TaxDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -43,6 +46,10 @@ export class TaxDetailComponent {
   readonly dash = translatedComputed(() => this.i18n.instant('taxes.emptyValue'));
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.taxId.set(id);
@@ -66,9 +73,11 @@ export class TaxDetailComponent {
   }
 
   private load(id: number): void {
+    this.recordRead?.unsubscribe();
+
     this.status.set('loading');
 
-    this.api
+    this.recordRead = this.api
       .show(id)
       .pipe(
         tap((found) => {

@@ -32,6 +32,11 @@ export interface ReviewImage {
   created_at: string | null;
 }
 
+/** Prefer the API's media URL, with compatibility for old records storing a full URL. */
+export function reviewImageUrl(image: ReviewImage): string | null {
+  return image.url || (image.path && /^https?:\/\//i.test(image.path) ? image.path : null);
+}
+
 /**
  * A review on one of this vendor's products, as seen through `ReviewResource`
  * (`Modules/Review/App/Http/Resources/User/Review`, reused by the vendor

@@ -1,3 +1,4 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent, type ImageSource } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
@@ -29,7 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-file-drop-zone',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppImageComponent, TranslatePipe],
+  imports: [ImagePreviewComponent, AppImageComponent, TranslatePipe],
   templateUrl: './file-drop-zone.component.html',
   styleUrl: './file-drop-zone.component.scss',
 })

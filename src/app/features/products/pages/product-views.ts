@@ -100,6 +100,7 @@ export function productColumns(
     {
       rowLink: true,
       reference: (row) => ({ type: 'product' as const, id: row.id }),
+      cellOwnsReference: true,
       key: 'name',
       header: i18n.instant('products.columns.name'),
       cell: (row) => row.name ?? dash,

@@ -1,3 +1,4 @@
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -147,6 +148,10 @@ export class QuestionDetailComponent {
   });
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.questionId.set(numericRouteId(params.get('id')));
     });
