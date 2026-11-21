@@ -1,0 +1,17 @@
+/* Mirrors inventory-balance-list: the two pages are siblings under the same
+   nav group and must not drift apart. */
+.inventory-adjustment-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--appSpace3);
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.inventory-adjustment-list__filters {
+  min-width: 0;
+}
+
+.inventory-adjustment-list__body {
+  position: relative;
+}

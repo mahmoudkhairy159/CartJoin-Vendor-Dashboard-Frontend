@@ -17,6 +17,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -32,6 +33,7 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import {
   LaravelValidationErrors,
   clearApiErrors,
@@ -42,6 +44,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { httpUrlValidator } from '@shared/validators/url.validator';
 import { ShipmentLabelListComponent } from '../../../shipping-labels/pages/shipment-label-list/shipment-label-list.component';
 import { SHIPPING_LABEL_PERMISSIONS } from '../../../shipping-labels/shipping-labels.permissions';
 import { Shipment } from '../../models/shipment.model';
@@ -99,6 +102,7 @@ export class ShipmentDetailComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly trackingSubmit = createAsyncFormSubmit();
 
   readonly permissionsMap = SHIPPING_PERMISSIONS;
   readonly labelPermissionsMap = SHIPPING_LABEL_PERMISSIONS;
@@ -132,10 +136,10 @@ export class ShipmentDetailComponent {
   readonly trackingForm = this.fb.group({
     carrier: ['', Validators.maxLength(255)],
     tracking_number: ['', Validators.maxLength(255)],
-    tracking_url: ['', Validators.maxLength(255)],
+    tracking_url: ['', [Validators.maxLength(255), httpUrlValidator()]],
   });
-  readonly trackingBusy = signal(false);
-  readonly trackingError = signal<string | null>(null);
+  readonly trackingBusy = this.trackingSubmit.busy;
+  readonly trackingError = this.trackingSubmit.formError;
 
   /**
    * `status` is REQUIRED, not optional.
@@ -205,14 +209,11 @@ export class ShipmentDetailComponent {
   /** Pure field update — no new timeline row. */
   submitTracking(): void {
     const id = this.shipmentId();
-    this.trackingError.set(null);
-    if (id === null || this.trackingForm.invalid || this.trackingBusy()) {
-      this.trackingForm.markAllAsTouched();
+    if (id === null || this.trackingBusy() || !this.trackingSubmit.begin(this.trackingForm)) {
       return;
     }
 
     const raw = this.trackingForm.getRawValue();
-    this.trackingBusy.set(true);
     this.api
       .addTracking(
         id,
@@ -226,14 +227,12 @@ export class ShipmentDetailComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.trackingBusy.set(false);
+          this.trackingSubmit.finish();
           this.toast.success('shipping.detail.tracking.success');
           this.load(id);
         },
-        error: (error: ApiError) => {
-          this.trackingBusy.set(false);
-          this.trackingError.set(error.message || 'errors.generic');
-        },
+        error: (error: ApiError) =>
+          this.trackingSubmit.fail(error, { form: this.trackingForm }),
       });
   }
 
@@ -288,7 +287,7 @@ export class ShipmentDetailComponent {
    */
   private applyEventErrors(error: ApiError): string {
     if (error.statusCode !== 422 || !error.errors) {
-      return error.message || 'errors.generic';
+      return apiErrorMessage(error);
     }
 
     const mapped = mapLaravelErrorsToForm(this.eventForm, error.errors as LaravelValidationErrors);
@@ -314,7 +313,7 @@ export class ShipmentDetailComponent {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

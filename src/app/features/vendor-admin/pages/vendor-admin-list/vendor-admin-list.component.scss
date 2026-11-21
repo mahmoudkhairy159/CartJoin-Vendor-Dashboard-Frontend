@@ -1,0 +1,17 @@
+/*
+ * Five controls (filters, export, import, invite, create) shared one
+ * `flex-wrap gap-3` — and `_list-toolbar.scss` already overrides that gap for
+ * every card header, so the utility was decorative. Declared here like every
+ * other list in the app, with the flex-grow the global rule expects.
+ */
+.vendor-admin-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.vendor-admin-list__body {
+  position: relative;
+}

@@ -1,0 +1,27 @@
+/*
+ * The three sections carried `mt-25` each and the action bar carried a fourth,
+ * so the form's rhythm was four separate utility decisions that drifted
+ * whenever a section moved. One grid gap owns the spacing instead — the same
+ * 25px as `profile-tab.component.scss`, this feature area's canon.
+ */
+.vendor-staff-form {
+  display: grid;
+  gap: 25px;
+
+  // A section's lede belongs to its heading, not to the grid gap above the
+  // next section.
+  section > p.muted-color {
+    margin-block-end: 20px;
+  }
+
+  // Bootstrap rows already carry the bottom margin of their last field; a
+  // trailing one would double the grid gap.
+  section > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+.vendor-staff-form__actions {
+  gap: 10px;
+  padding-block-start: 5px;
+}

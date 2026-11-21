@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -16,14 +15,19 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { CreateShipmentPayload } from '@features/shipping/models/shipment.model';
 import { ShippingApiService } from '@features/shipping/services/shipping-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { httpUrlValidator } from '@shared/validators/url.validator';
 
 export interface CreateShipmentDialogData {
   orderId: number;
 }
+
+/** `max:255` on every string field of `StoreVendorShipmentRequest`. */
+const TEXT_MAX_LENGTH = 255;
 
 /**
  * The vendor's only entry point for creating a shipment (`vendor.shipments.create`).
@@ -34,6 +38,10 @@ export interface CreateShipmentDialogData {
  * (`shipping_method_id`, `carrier`, `tracking_number`, `tracking_url` are all
  * `sometimes|nullable`) — the vendor can create a bare shipment now and fill
  * tracking in later from the shipment detail page's "Update tracking" action.
+ * No field here carries a required marker for that reason — `order_id`, the
+ * one `required` rule, comes from the order this dialog was opened on.
+ *
+ * The API accepts optional tracking URLs with an HTTP or HTTPS scheme.
  */
 @Component({
   selector: 'app-create-shipment-dialog',
@@ -42,8 +50,8 @@ export interface CreateShipmentDialogData {
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
+    ActionButtonComponent,
     AlertComponent,
-    MatButtonModule,
     MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
@@ -64,15 +72,19 @@ export class CreateShipmentDialogComponent {
 
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
+  /** `carrier`, `tracking_number` and `tracking_url` are all `max:255`. */
+  readonly textMaxLength = TEXT_MAX_LENGTH;
 
   readonly form = this.fb.group({
     shipping_method_id: this.fb.control<number | null>(null),
-    carrier: ['', Validators.maxLength(255)],
-    tracking_number: ['', Validators.maxLength(255)],
-    tracking_url: ['', Validators.maxLength(255)],
+    carrier: ['', Validators.maxLength(TEXT_MAX_LENGTH)],
+    tracking_number: ['', Validators.maxLength(TEXT_MAX_LENGTH)],
+    tracking_url: ['', [Validators.maxLength(TEXT_MAX_LENGTH), httpUrlValidator()]],
   });
 
-  error(controlName: 'carrier' | 'tracking_number' | 'tracking_url'): string | null {
+  error(
+    controlName: 'shipping_method_id' | 'carrier' | 'tracking_number' | 'tracking_url',
+  ): string | null {
     return fieldError(this.form.controls[controlName]);
   }
 

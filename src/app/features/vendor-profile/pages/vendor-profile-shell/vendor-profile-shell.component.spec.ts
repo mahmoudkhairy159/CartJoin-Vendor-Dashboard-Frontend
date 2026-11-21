@@ -91,12 +91,43 @@ describe('VendorProfileShellComponent', () => {
     await mount(() => throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError));
 
     expect(component.status()).toBe('error');
-    expect(component.errorMessage()).toBe('Boom');
+    // `internalServerErrorResponse` always says "Something went wrong" and puts
+    // the raw exception text in `errors[0]`; neither is worth showing, so a 5xx
+    // resolves to the app's own server copy rather than the backend's words.
+    expect(component.errorMessage()).toBe('errors.server');
     expect(root().querySelector('[data-testid="vendor-profile-header"]')).toBeNull();
 
     expect(api.show).toHaveBeenCalledTimes(1);
     component.reload();
     expect(api.show).toHaveBeenCalledTimes(2);
+  });
+
+  it('names a permissions refusal instead of echoing the bare "Unauthorized"', async () => {
+    await mount(() => throwError(() => ({ statusCode: 403, message: 'Unauthorized' }) as ApiError));
+
+    expect(component.status()).toBe('error');
+    expect(component.errorMessage()).toBe('errors.forbidden.toast');
+  });
+
+  it('explains a rejected workspace rather than repeating "Route not found"', async () => {
+    // `ResolveVendorTenantMiddleware` answers 404 `"Route not found"` when the
+    // vendor is not an approved vendor of the requested tenant — a different
+    // situation from the record-level 404s, which keep their own message.
+    await mount(() =>
+      throwError(() => ({ statusCode: 404, message: 'Route not found' }) as ApiError),
+    );
+
+    expect(component.status()).toBe('not-found');
+    expect(component.errorMessage()).toBe('errors.workspaceScope');
+  });
+
+  it('still shows a record-specific 404 in the backend’s own words', async () => {
+    await mount(() =>
+      throwError(() => ({ statusCode: 404, message: 'Vendor not found.' }) as ApiError),
+    );
+
+    expect(component.status()).toBe('not-found');
+    expect(component.errorMessage()).toBe('Vendor not found.');
   });
 
   it('keeps the unsaved-changes guard wired to the profile tab', async () => {

@@ -25,6 +25,31 @@ export interface VendorPayoutAccount {
 }
 
 /**
+ * `VendorPayoutAccountCollection` — the **list** shape, which is not
+ * `VendorPayoutAccountResource`. The collection maps its rows inline and
+ * replaces `external_account_reference` with
+ * `external_account_reference_masked` (`App\Support\MasksSensitiveReference`:
+ * four asterisks plus the last four characters, or a bare `****` for anything
+ * four characters or shorter). It also drops the `tenant` object that `show`
+ * can carry.
+ *
+ * Kept as a separate type because reading `external_account_reference` off a
+ * list row silently yields `undefined` — which is exactly what the table was
+ * rendering, and what the edit dialog was seeding its required reference field
+ * from.
+ */
+export interface VendorPayoutAccountListItem {
+  id: number;
+  vendor_id: number;
+  tenant_id: number;
+  provider: string;
+  external_account_reference_masked: string;
+  is_verified: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
  * `StoreVendorPayoutAccountRequest` / `UpdateVendorPayoutAccountRequest`
  * rules — only `provider` and `external_account_reference` are writable from
  * the portal; `vendor_id`/`tenant_id`/`is_verified` are never accepted.

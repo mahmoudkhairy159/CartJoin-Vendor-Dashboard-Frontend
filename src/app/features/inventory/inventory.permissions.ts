@@ -7,12 +7,11 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  *
  * ```php
  * vendorPermission:inventory.balances.show      -> BalanceController::index
- * vendorPermission:inventory.adjustments.create -> AdjustmentController::store
+ * vendorPermission:inventory.adjustments.create -> AdjustmentController::index and ::store
  * ```
  *
- * Balances are list-only and adjustments are create-only on this guard — no
- * show/update/delete route exists for either resource, so there is nothing
- * else to gate.
+ * Balances are list-only and adjustments can be listed and created. No
+ * show, update or delete route exists for either resource.
  */
 export const INVENTORY_PERMISSIONS = {
   balancesShow: 'inventory.balances.show',

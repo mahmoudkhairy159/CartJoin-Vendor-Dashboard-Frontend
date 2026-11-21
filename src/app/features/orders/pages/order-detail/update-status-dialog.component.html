@@ -36,6 +36,9 @@
               <mat-option [value]="target">{{ statusText(target) }}</mat-option>
             }
           </mat-select>
+          @if (targetError(); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
         </mat-form-field>
       </div>
 
@@ -52,7 +55,19 @@
           formControlName="comment"
           data-testid="order-status-comment"
           [placeholder]="'orders.transitions.commentPlaceholder' | translate"
+          [attr.aria-invalid]="commentError() ? 'true' : null"
+          [attr.aria-describedby]="
+            commentError() ? 'order-status-comment-error order-status-comment-hint' : 'order-status-comment-hint'
+          "
         ></textarea>
+        @if (commentError(); as message) {
+          <p class="app-field-error" id="order-status-comment-error" role="alert">
+            {{ message | translate }}
+          </p>
+        }
+        <p class="app-dialog__hint" id="order-status-comment-hint">
+          {{ 'orders.transitions.commentHint' | translate }}
+        </p>
       </div>
     </form>
   </div>
@@ -66,7 +81,6 @@
       class="tagus"
       type="button"
       data-testid="order-status-submit"
-      [disabled]="form.controls.target.invalid"
       (click)="submit()"
     >
       <i class="ri-arrow-right-line" aria-hidden="true"></i>

@@ -107,9 +107,11 @@
                     [maxlength]="answerMaxLength"
                     formControlName="answer"
                     data-testid="question-answer-body"
+                    [attr.aria-invalid]="answerFieldError() ? 'true' : null"
+                    [attr.aria-describedby]="answerFieldError() ? 'question-answer-body-error' : null"
                   ></textarea>
                   @if (answerFieldError(); as error) {
-                    <span class="form-text text-danger">{{ error | translate }}</span>
+                    <p class="app-field-error" id="question-answer-body-error" role="alert">{{ error | translate }}</p>
                   }
                 </div>
 
@@ -119,7 +121,7 @@
                     variant="primary"
                     icon="ri-reply-line"
                     testId="question-answer-submit"
-                    [disabled]="answerBusy()"
+                    [loading]="answerBusy()"
                   >
                     {{ 'reviews.questions.answer.confirm' | translate }}
                   </app-action-button>

@@ -163,7 +163,7 @@ export const routes: Routes = [
         loadChildren: () =>
           import('@features/inventory/inventory.routes').then((module) => module.inventoryRoutes),
         data: {
-          permission: INVENTORY_PERMISSIONS.balancesShow,
+          permission: [INVENTORY_PERMISSIONS.balancesShow, INVENTORY_PERMISSIONS.adjustmentsCreate],
           title: 'inventory.title',
           breadcrumb: 'inventory.title',
         },

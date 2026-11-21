@@ -149,11 +149,21 @@
                       {{ 'shipping.detail.tracking.fields.carrier' | translate }}
                     </label>
                     <mat-form-field appearance="fill">
-                      <input id="tracking-carrier" matInput dir="auto" formControlName="carrier" />
-                      @if (fieldError('carrier'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
+                      <input
+                        id="tracking-carrier"
+                        matInput
+                        dir="auto"
+                        maxlength="255"
+                        formControlName="carrier"
+                        [attr.aria-invalid]="fieldError('carrier') ? 'true' : null"
+                        [aria-describedby]="fieldError('carrier') ? 'tracking-carrier-error' : ''"
+                      />
                     </mat-form-field>
+                    @if (fieldError('carrier'); as message) {
+                      <p class="app-field-error" id="tracking-carrier-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
                 <div class="col-lg-4">
@@ -166,12 +176,17 @@
                         id="tracking-number"
                         matInput
                         dir="ltr"
+                        maxlength="255"
                         formControlName="tracking_number"
+                        [attr.aria-invalid]="fieldError('tracking_number') ? 'true' : null"
+                        [aria-describedby]="fieldError('tracking_number') ? 'tracking-number-error' : ''"
                       />
-                      @if (fieldError('tracking_number'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
                     </mat-form-field>
+                    @if (fieldError('tracking_number'); as message) {
+                      <p class="app-field-error" id="tracking-number-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
                 <div class="col-lg-4">
@@ -180,11 +195,21 @@
                       {{ 'shipping.detail.tracking.fields.trackingUrl' | translate }}
                     </label>
                     <mat-form-field appearance="fill">
-                      <input id="tracking-url" matInput dir="ltr" formControlName="tracking_url" />
-                      @if (fieldError('tracking_url'); as message) {
-                        <mat-error>{{ message | translate }}</mat-error>
-                      }
+                      <input
+                        id="tracking-url"
+                        matInput
+                        dir="ltr"
+                        maxlength="255"
+                        formControlName="tracking_url"
+                        [attr.aria-invalid]="fieldError('tracking_url') ? 'true' : null"
+                        [aria-describedby]="fieldError('tracking_url') ? 'tracking-url-error' : ''"
+                      />
                     </mat-form-field>
+                    @if (fieldError('tracking_url'); as message) {
+                      <p class="app-field-error" id="tracking-url-error" role="alert">
+                        {{ message | translate }}
+                      </p>
+                    }
                   </div>
                 </div>
               </div>
@@ -222,15 +247,13 @@
               <div class="shipment-detail__event-fields">
                 <div class="shipment-detail__event-field">
                   <div class="tagus-form-group">
-                    <label id="event-status-label" class="d-block mb-12 fw-semibold gray-color">{{
-                      'shipping.detail.events.fields.status' | translate
-                    }}</label>
                     <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <mat-label>{{ 'shipping.detail.events.fields.status' | translate }}</mat-label>
                       <mat-select
                         id="event-status"
-                        aria-labelledby="event-status-label"
                         panelClass="app-form-options"
                         formControlName="status"
+                        required
                       >
                         @for (option of statusOptions(); track option) {
                           <mat-option [value]="option">{{ statusText(option) }}</mat-option>
@@ -260,6 +283,7 @@
                     [externalLabel]="true"
                     [label]="'shipping.detail.events.fields.occurredAt' | translate"
                     formControlName="occurred_at"
+                    [error]="eventFieldError('occurred_at')"
                   />
                 </div>
               </div>

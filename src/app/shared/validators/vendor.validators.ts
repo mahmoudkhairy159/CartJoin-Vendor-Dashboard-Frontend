@@ -2,6 +2,7 @@ import { ValidatorFn, Validators } from '@angular/forms';
 
 import { phoneE164Validator } from './phone-e164.validator';
 import { validateSpreadsheetImportFile } from './spreadsheet-import.validator';
+import { httpUrlValidator } from './url.validator';
 
 export const VENDOR_TEXT_MAX_LENGTH = 255;
 /**
@@ -30,8 +31,13 @@ export function vendorPhoneValidators(): ValidatorFn[] {
   return [phoneE164Validator(), Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
 }
 
+/**
+ * `['nullable', 'string', 'max:255', 'url']` — identical in all three vendor
+ * requests (admin store/update and the portal's own `Vendor\Vendor\UpdateVendorRequest`),
+ * so the `url` half belongs here rather than in one caller.
+ */
 export function vendorWebsiteValidators(): ValidatorFn[] {
-  return [Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
+  return [httpUrlValidator(), Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
 }
 
 export function vendorEmailValidators(): ValidatorFn[] {

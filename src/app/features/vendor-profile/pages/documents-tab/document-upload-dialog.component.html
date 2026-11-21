@@ -12,6 +12,10 @@
   </div>
 
   <div mat-dialog-content>
+    <p class="app-dialog__lede muted-color">
+      {{ 'vendorProfile.documents.form.lede' | translate }}
+    </p>
+
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
         <app-alert tone="danger" data-testid="document-form__summary">
@@ -19,9 +23,10 @@
         </app-alert>
       }
 
-      <div class="tagus-form-group">
+      <div class="tagus-form-group without-icon">
         <label class="d-block mb-12 fw-semibold gray-color" for="document-type">
           {{ 'vendorProfile.documents.form.fields.type' | translate }}
+          <span>*</span>
         </label>
         <mat-form-field appearance="fill" subscriptSizing="dynamic">
           <mat-select
@@ -29,11 +34,16 @@
             panelClass="app-form-options"
             id="document-type"
             formControlName="type"
+            [attr.aria-invalid]="controlError('type') ? 'true' : null"
+            [attr.aria-describedby]="controlError('type') ? 'document-type-error' : null"
           >
             @for (option of documentTypes; track option.value) {
               <mat-option [value]="option.value">{{ option.labelKey | translate }}</mat-option>
             }
           </mat-select>
+          @if (controlError('type'); as message) {
+            <mat-error id="document-type-error">{{ message | translate }}</mat-error>
+          }
         </mat-form-field>
       </div>
 
@@ -46,6 +56,7 @@
       <div class="tagus-form-group">
         <label class="d-block mb-12 fw-semibold gray-color" for="document-file">
           {{ 'vendorProfile.documents.form.fields.file' | translate }}
+          <span>*</span>
         </label>
         <app-file-drop-zone
           inputId="document-file"
@@ -54,7 +65,13 @@
           [previews]="documentPreview()"
           promptKey="vendorProfile.documents.form.dropPrompt"
           hintKey=""
-          inputDescribedBy="document-file-hint"
+          [disabled]="busy()"
+          [clearToken]="clearFileToken()"
+          removeTestId="document-file-remove"
+          [inputDescribedBy]="
+            fileError() ? 'document-file-error document-file-hint' : 'document-file-hint'
+          "
+          (previewRemoved)="clearFile()"
           (filesSelected)="onFileDropped($event)"
         />
         <p class="muted-color mt-8 mb-0" id="document-file-hint" data-testid="document-file-hint">
@@ -70,7 +87,7 @@
   </div>
 
   <mat-dialog-actions align="end">
-    <app-action-button variant="secondary" (clicked)="close()">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
     </app-action-button>
     <app-action-button

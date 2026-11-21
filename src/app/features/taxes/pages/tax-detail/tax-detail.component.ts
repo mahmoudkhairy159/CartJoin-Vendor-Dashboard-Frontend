@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -26,7 +27,13 @@ import { TaxesApiService } from '../../services/taxes-api.service';
   selector: 'app-tax-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, ActionButtonComponent, DetailHeaderComponent, DetailPageComponent, EntityCardComponent],
+  imports: [
+    TranslatePipe,
+    ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    EntityCardComponent,
+  ],
   templateUrl: './tax-detail.component.html',
   styleUrl: './tax-detail.component.scss',
 })
@@ -93,7 +100,7 @@ export class TaxDetailComponent {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

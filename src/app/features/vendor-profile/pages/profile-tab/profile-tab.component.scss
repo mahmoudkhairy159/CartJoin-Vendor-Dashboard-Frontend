@@ -1,0 +1,75 @@
+@use '../../../../../styles/cartjoin-tokens' as tokens;
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.vendor-profile-form {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--appSpace6);
+
+  mat-form-field {
+    inline-size: 100%;
+  }
+
+  section > p.muted-color {
+    margin-block-end: var(--appSpace5);
+  }
+
+  section > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+.vendor-profile-form__contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--appSpace4);
+  margin-block-start: var(--appSpace5);
+
+  > div {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0;
+  }
+}
+
+.vendor-profile-form__actions {
+  display: flex;
+  gap: var(--appSpace2);
+  padding-block: var(--appSpace5);
+}
+
+.vendor-profile-form__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--appSpace4) var(--appSpace6);
+  margin: 0;
+  padding: var(--appSpace5);
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background-color: var(--appMutedSurfaceColor);
+
+  dt {
+    margin-block-end: var(--appSpace2);
+    font-size: var(--appTextSmall);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+:host-context(body.dark-theme) .vendor-profile-form__facts {
+  background-color: var(--appElevatedSurfaceColor);
+}
+
+@include tokens.cj-down(md) {
+  .vendor-profile-form__contacts,
+  .vendor-profile-form__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

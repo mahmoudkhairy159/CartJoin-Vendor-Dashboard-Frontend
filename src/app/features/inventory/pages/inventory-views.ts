@@ -1,5 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { InventoryBalance } from '@domain/models/inventory.model';
+import { InventoryAdjustmentStatus } from '@domain/enums/inventory-adjustment-status';
+import { InventoryAdjustment, InventoryBalance } from '@domain/models/inventory.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -21,7 +22,9 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * `available` is always the server-derived `on_hand - reserved`; it is never
  * recomputed client-side.
  */
-export function inventoryBalanceColumns(i18n: I18nService): readonly DataTableColumn<InventoryBalance>[] {
+export function inventoryBalanceColumns(
+  i18n: I18nService,
+): readonly DataTableColumn<InventoryBalance>[] {
   const dash = i18n.instant('invoices.emptyValue');
 
   return [
@@ -109,6 +112,100 @@ export function inventoryBalanceFilters(i18n: I18nService): readonly FilterDefin
         { label: i18n.instant('inventory.list.lowStockLabel'), value: 1 },
         { label: i18n.instant('inventory.list.inStockLabel'), value: 0 },
       ],
+    },
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Adjustments
+// ---------------------------------------------------------------------------
+
+/**
+ * Columns for the adjustments history.
+ *
+ * `items` is summarised as a line count rather than expanded: the vendor
+ * surface returns only the lines this vendor owns, so a tenant-authored
+ * adjustment spanning several vendors shows a count that is correct for the
+ * reader but is not the record's own total — a number worth showing, not
+ * worth presenting as authoritative. The lines themselves are rendered by a
+ * cell template.
+ *
+ * `location_id` stays a bare id for the same reason it does on balances:
+ * there is no vendor-scoped location lookup endpoint.
+ */
+export function inventoryAdjustmentColumns(
+  i18n: I18nService,
+): readonly DataTableColumn<InventoryAdjustment>[] {
+  const dash = i18n.instant('invoices.emptyValue');
+
+  return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'created_at', header: i18n.instant('inventory.adjustments.columns.createdAt') },
+    { key: 'status', header: i18n.instant('inventory.adjustments.columns.status') },
+    {
+      key: 'reason',
+      header: i18n.instant('inventory.adjustments.columns.reason'),
+      cell: (row) => row.reason || dash,
+    },
+    { key: 'items', header: i18n.instant('inventory.adjustments.columns.items') },
+    {
+      key: 'location_id',
+      header: i18n.instant('inventory.list.columns.location'),
+      cell: (row) => `#${row.location_id}`,
+    },
+    {
+      key: 'notes',
+      header: i18n.instant('inventory.adjustments.columns.notes'),
+      cell: (row) => row.notes || dash,
+    },
+  ];
+}
+
+export function inventoryAdjustmentStatusLabels(
+  i18n: I18nService,
+): Readonly<Record<number, string>> {
+  return {
+    [InventoryAdjustmentStatus.PENDING]: i18n.instant('inventory.adjustments.statuses.pending'),
+    [InventoryAdjustmentStatus.APPLIED]: i18n.instant('inventory.adjustments.statuses.applied'),
+  };
+}
+
+/**
+ * `APPLIED` is the resting state and reads as success; `PENDING` means stock
+ * has not moved yet, which is a caution rather than a failure.
+ */
+export function inventoryAdjustmentStatusVariant(value: number): StatusChipVariant {
+  return value === InventoryAdjustmentStatus.APPLIED ? 'success' : 'warning';
+}
+
+/**
+ * `InventoryAdjustmentController::index` (vendor) whitelists `search`,
+ * `status`, `locationId` and `dateRange`. `dateRange` has no control for the
+ * same reason it has none on balances — `FilterDefinition` has no date-pair
+ * kind — but it round-trips through the URL and is forwarded by the service.
+ */
+export function inventoryAdjustmentFilters(i18n: I18nService): readonly FilterDefinition[] {
+  return [
+    {
+      key: 'status',
+      label: i18n.instant('inventory.adjustments.columns.status'),
+      options: [
+        {
+          label: i18n.instant('inventory.adjustments.statuses.pending'),
+          value: InventoryAdjustmentStatus.PENDING,
+        },
+        {
+          label: i18n.instant('inventory.adjustments.statuses.applied'),
+          value: InventoryAdjustmentStatus.APPLIED,
+        },
+      ],
+    },
+    {
+      kind: 'text',
+      key: 'locationId',
+      label: i18n.instant('inventory.list.filters.locationId'),
+      placeholder: i18n.instant('inventory.list.filters.idPlaceholder'),
+      dir: 'ltr',
     },
   ];
 }

@@ -18,6 +18,7 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, TimeoutError, exhaustMap, map, merge, timeout, timer } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { WorkspaceStore } from '@core/auth/workspace.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -350,7 +351,7 @@ export class ReportViewComponent {
         },
         error: (error: ApiError) => {
           if (this.workspace.activeTenantId() !== tenantId) return;
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });

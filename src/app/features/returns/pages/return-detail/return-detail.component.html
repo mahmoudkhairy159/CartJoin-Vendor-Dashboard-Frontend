@@ -196,6 +196,7 @@
                           [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.condition')"
                           [aria-labelledby]="'return-' + item.id + '-condition-label'"
                           [attr.data-testid]="'return-item-' + item.id + '-condition'"
+                          [aria-describedby]="itemFieldError(item, 'condition') ? itemFieldErrorId(item, 'condition') : ''"
                         >
                           <mat-option value="">{{
                             'returns.inspect.fields.unset' | translate
@@ -205,6 +206,11 @@
                           }
                         </mat-select>
                       </mat-form-field>
+                      @if (itemFieldError(item, 'condition'); as message) {
+                        <p class="app-field-error" [id]="itemFieldErrorId(item, 'condition')" role="alert">
+                          {{ message | translate }}
+                        </p>
+                      }
                     </div>
                     <div class="tagus-form-group">
                       <label class="d-block" [id]="'return-' + item.id + '-restock-label'">{{
@@ -217,6 +223,7 @@
                           [aria-label]="itemFieldLabel(item, 'returns.inspect.fields.restock')"
                           [aria-labelledby]="'return-' + item.id + '-restock-label'"
                           [attr.data-testid]="'return-item-' + item.id + '-restock'"
+                          [aria-describedby]="itemFieldError(item, 'restock') ? itemFieldErrorId(item, 'restock') : ''"
                         >
                           <mat-option value="">{{
                             'returns.inspect.fields.unset' | translate
@@ -229,6 +236,11 @@
                           }}</mat-option>
                         </mat-select>
                       </mat-form-field>
+                      @if (itemFieldError(item, 'restock'); as message) {
+                        <p class="app-field-error" [id]="itemFieldErrorId(item, 'restock')" role="alert">
+                          {{ message | translate }}
+                        </p>
+                      }
                     </div>
                     <div class="tagus-form-group">
                       <label
@@ -245,6 +257,7 @@
                           "
                           [aria-labelledby]="'return-' + item.id + '-vendor_recommendation-label'"
                           [attr.data-testid]="'return-item-' + item.id + '-recommendation'"
+                          [aria-describedby]="itemFieldError(item, 'vendor_recommendation') ? itemFieldErrorId(item, 'vendor_recommendation') : ''"
                         >
                           <mat-option value="">{{
                             'returns.inspect.fields.unset' | translate
@@ -254,6 +267,11 @@
                           }
                         </mat-select>
                       </mat-form-field>
+                      @if (itemFieldError(item, 'vendor_recommendation'); as message) {
+                        <p class="app-field-error" [id]="itemFieldErrorId(item, 'vendor_recommendation')" role="alert">
+                          {{ message | translate }}
+                        </p>
+                      }
                     </div>
                     <div class="tagus-form-group return-detail__inspection-notes">
                       <label class="d-block" [attr.for]="'return-' + item.id + '-notes'">{{
@@ -268,7 +286,18 @@
                         [id]="'return-' + item.id + '-notes'"
                         [attr.aria-label]="itemFieldLabel(item, 'returns.inspect.fields.notes')"
                         [attr.data-testid]="'return-item-' + item.id + '-notes'"
+                        [attr.aria-invalid]="itemFieldError(item, 'inspection_notes') ? 'true' : null"
+                        [attr.aria-describedby]="
+                          itemFieldError(item, 'inspection_notes')
+                            ? itemFieldErrorId(item, 'inspection_notes')
+                            : null
+                        "
                       ></textarea>
+                      @if (itemFieldError(item, 'inspection_notes'); as message) {
+                        <p class="app-field-error" [id]="itemFieldErrorId(item, 'inspection_notes')" role="alert">
+                          {{ message | translate }}
+                        </p>
+                      }
                     </div>
                   </div>
                 </fieldset>

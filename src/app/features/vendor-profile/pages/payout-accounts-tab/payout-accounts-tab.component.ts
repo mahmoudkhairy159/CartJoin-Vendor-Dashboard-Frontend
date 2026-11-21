@@ -13,20 +13,25 @@ import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
+import { ToastService } from '@core/notifications/toast.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { maskAccountReference } from '@shared/utils/mask-account-reference';
 import { ListStatus } from '@shared/utils/list-page';
-import { VendorPayoutAccount } from '../../models/vendor-payout-account.model';
+import {
+  VendorPayoutAccount,
+  VendorPayoutAccountListItem,
+} from '../../models/vendor-payout-account.model';
 import { VendorPayoutAccountsApiService } from '../../services/vendor-payout-accounts-api.service';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 import {
@@ -47,6 +52,7 @@ import {
     ActionButtonComponent,
     DataTableComponent,
     DataTableCellDirective,
+    EntityCardComponent,
     ListPageComponent,
     StatusChipComponent,
   ],
@@ -56,34 +62,36 @@ export class PayoutAccountsTabComponent {
   private readonly api = inject(VendorPayoutAccountsApiService);
   private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
 
   readonly permissionKeys = VENDOR_PROFILE_PERMISSIONS;
 
   readonly status = signal<ListStatus>('loading');
-  readonly page = signal<Paginated<VendorPayoutAccount> | null>(null);
+  readonly page = signal<Paginated<VendorPayoutAccountListItem> | null>(null);
   readonly errorMessage = signal('errors.generic');
+  /**
+   * The row whose full record is being fetched for the edit dialog. Opening an
+   * editor now costs a `show` round trip, so the row that is waiting says so
+   * rather than the menu appearing to have done nothing.
+   */
+  readonly loadingRowId = signal<number | null>(null);
   private readonly pageIndex = signal(1);
   private readonly perPage = signal(10);
 
   readonly hasItems = computed(() => (this.page()?.items.length ?? 0) > 0);
+  readonly total = computed(() => this.page()?.pagination.total ?? null);
 
   readonly verifiedLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
     1: this.i18n.instant('vendorProfile.payoutAccounts.verified'),
     0: this.i18n.instant('vendorProfile.payoutAccounts.unverified'),
   }));
 
-  /**
-   * Bound from the cell template (AOT): the full bank/IBAN-style reference is
-   * PII, so every render path shows only its last four characters.
-   */
-  readonly maskReference = maskAccountReference;
-
   readonly columns = translatedComputed(() => [
     { key: 'provider', header: this.i18n.instant('vendorProfile.payoutAccounts.columns.provider') },
     {
-      key: 'external_account_reference',
+      key: 'external_account_reference_masked',
       header: this.i18n.instant('vendorProfile.payoutAccounts.columns.reference'),
     },
     {
@@ -111,11 +119,33 @@ export class PayoutAccountsTabComponent {
     this.openDialog(null);
   }
 
-  edit(account: VendorPayoutAccount): void {
-    this.openDialog(account);
+  /** Load the saved reference for comparison when the vendor re-enters it. */
+  edit(account: VendorPayoutAccountListItem): void {
+    if (this.loadingRowId() !== null) {
+      return;
+    }
+    this.loadingRowId.set(account.id);
+
+    this.api
+      .show(account.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (full) => {
+          this.loadingRowId.set(null);
+          if (!full) {
+            this.toast.error('errors.generic');
+            return;
+          }
+          this.openDialog(full);
+        },
+        error: (error: ApiError) => {
+          this.loadingRowId.set(null);
+          this.toast.error(apiErrorMessage(error));
+        },
+      });
   }
 
-  confirmDelete(account: VendorPayoutAccount): void {
+  confirmDelete(account: VendorPayoutAccountListItem): void {
     this.confirm.run(
       {
         title: 'vendorProfile.payoutAccounts.delete.title',
@@ -159,7 +189,7 @@ export class PayoutAccountsTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

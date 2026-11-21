@@ -1,4 +1,3 @@
-import { fieldError } from '@shared/forms/form-errors';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +25,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { FileDropZoneComponent } from '@shared/components/file-drop-zone/file-drop-zone.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { VendorDocumentType } from '../../models/vendor-document.model';
 import { VendorDocumentsApiService } from '../../services/vendor-documents-api.service';
 
@@ -88,6 +88,7 @@ export class DocumentUploadDialogComponent {
   readonly formError = this.submitState.formError;
   readonly fileError = signal<string | null>(null);
   readonly selectedFile = signal<File | null>(null);
+  readonly clearFileToken = signal(0);
 
   /** Drop-zone render model: no thumbnails for PDFs; show the file name. */
   readonly documentPreview = computed(() => {
@@ -96,9 +97,7 @@ export class DocumentUploadDialogComponent {
   });
 
   onFileDropped(files: File[]): void {
-    const file = files[0] ?? null;
-    this.fileError.set(validateDocumentFile(file));
-    this.selectedFile.set(file);
+    this.select(files[0] ?? null);
   }
 
   readonly form = this.fb.group({
@@ -110,11 +109,9 @@ export class DocumentUploadDialogComponent {
     return fieldError(this.form.controls[name]);
   }
 
-  onFileChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.fileError.set(validateDocumentFile(file));
-    this.selectedFile.set(file);
+  clearFile(): void {
+    this.select(null);
+    this.clearFileToken.update((token) => token + 1);
   }
 
   submit(): void {
@@ -140,18 +137,51 @@ export class DocumentUploadDialogComponent {
           this.submitState.finish();
           this.dialogRef.close(true);
         },
-        error: (error: ApiError) =>
-          this.submitState.fail(error, {
-            form: this.form,
-            // `path` (the file field) has no matching control — a rejected
-            // file surfaces through the summary rather than a field error.
-            defaultMessage: 'errors.generic',
-          }),
+        error: (error: ApiError) => this.handleFailure(error),
       });
   }
 
   close(): void {
     this.dialogRef.close(false);
+  }
+
+  /**
+   * `path` is the file field's name on the wire, and it has no form control to
+   * receive an `api` error — so a server-rejected file used to land in the
+   * form-level summary, pointing at nothing. Here it is lifted out of the 422
+   * and rendered under the dropzone, beside the file it is about; whatever is
+   * left (a `type` error, a 5xx, an offline failure) goes through the normal
+   * path.
+   */
+  private handleFailure(error: ApiError): void {
+    const pathMessage = error.statusCode === 422 ? error.errors?.['path']?.[0] : undefined;
+
+    if (pathMessage === undefined) {
+      this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+      return;
+    }
+
+    this.fileError.set(pathMessage);
+
+    // `path` is handed to the dropzone, so it is removed before delegating:
+    // left in, it has no control to map onto, lands in `unmapped`, and gets
+    // echoed a second time in the form-level summary.
+    const { path: _path, ...rest } = error.errors ?? {};
+    this.submitState.fail(
+      { ...error, errors: rest },
+      {
+        form: this.form,
+        // Every remaining key does have a control, so a summary would be
+        // redundant; if `rest` is empty the file error is the whole story.
+        validationSummary: Object.keys(rest).length ? 'validation.summary' : undefined,
+        defaultMessage: 'errors.generic',
+      },
+    );
+  }
+
+  private select(file: File | null): void {
+    this.selectedFile.set(file);
+    this.fileError.set(file ? validateDocumentFile(file) : null);
   }
 }
 

@@ -172,7 +172,8 @@
       "submit": "Change password",
       "submitting": "Updating password",
       "changed": "Password changed",
-      "currentIncorrect": "Current password is incorrect"
+      "currentIncorrect": "Current password is incorrect",
+      "lede": "Choose a new password for signing in. You will stay signed in on this device."
     },
     "dangerZone": {
       "title": "Danger zone",
@@ -231,7 +232,8 @@
     "offline": "Can’t connect. Check your internet connection and try again.",
     "server": "Something went wrong and this couldn’t be completed. Try again in a moment.",
     "backToDashboard": "Back to dashboard",
-    "throttled": "Too many attempts. Wait a moment, then try again."
+    "throttled": "Too many attempts. Wait a moment, then try again.",
+    "workspaceScope": "This store is not an approved vendor of the workspace you are signed in to. Switch workspace, or contact the marketplace."
   },
   "export": {
     "actions": {
@@ -504,7 +506,9 @@
       "operations": "Operations"
     },
     "vendorStaff": "Staff",
-    "discovery": "Global discovery"
+    "discovery": "Global discovery",
+    "stockBalances": "Stock balances",
+    "stockAdjustments": "Adjustments"
   },
   "notifications": {
     "title": "Notifications",
@@ -623,7 +627,8 @@
       "empty": {
         "title": "No topics available",
         "description": "The platform has not published any notification topics yet"
-      }
+      },
+      "channelsLede": "Pick the channels for this topic. Saving re-subscribes you — there is no separate update, and keeping at least one channel is required."
     }
   },
   "page": {
@@ -933,7 +938,8 @@
     "timezone": "Enter a valid IANA timezone",
     "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab.",
     "dateRange": "End date must be on or after the start date",
-    "decimal": "Enter a number, using a dot for decimals"
+    "decimal": "Enter a number, using a dot for decimals",
+    "url": "Enter a full web address, including https://"
   },
   "workingHoursEditor": {
     "open": "Open",
@@ -1145,7 +1151,15 @@
           "carrier": "Carrier",
           "trackingNumber": "Tracking number",
           "trackingUrl": "Tracking URL"
-        }
+        },
+        "lede": "Create the shipment for this order now; carrier and tracking details can be added later from the shipment page.",
+        "sections": {
+          "dispatch": "Dispatch",
+          "tracking": "Tracking"
+        },
+        "shippingMethodIdHint": "Optional. The numeric ID of the shipping method used for this shipment.",
+        "carrierHint": "Optional. The company carrying the parcel, e.g. DHL.",
+        "trackingUrlHint": "Optional. The carrier's tracking page for this parcel."
       },
       "tabs": {
         "overview": "Overview",
@@ -1217,7 +1231,9 @@
       "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again",
       "action": "Change status",
       "dialogIntro": "Move order {{number}} to a new status. Only the moves allowed from its current status are listed.",
-      "cancel": "Keep current status"
+      "cancel": "Keep current status",
+      "commentHint": "Optional. Up to 500 characters — the buyer does not see this.",
+      "commentTooLong": "Use no more than 500 characters."
     },
     "actions": {
       "view": "View"
@@ -1463,7 +1479,16 @@
         },
         "actions": {
           "save": "Save price"
-        }
+        },
+        "lede": "One price row for one variant. Rows can overlap by type and by minimum quantity, so a wholesale tier can sit alongside the regular price.",
+        "sections": {
+          "scope": "Applies to",
+          "amount": "Amount",
+          "schedule": "Schedule"
+        },
+        "typeHint": "Regular is the default price; wholesale and member prices apply only to those buyers.",
+        "minQuantityHint": "The smallest quantity this price applies from. Use 1 for a normal price.",
+        "scheduleHint": "Leave both dates empty for a price that never expires. The end date may be the same day as the start date."
       }
     }
   },
@@ -1489,13 +1514,31 @@
         "description": "Description",
         "phone": "Phone",
         "website": "Website",
-        "logo": "Logo"
+        "logo": "Logo",
+        "email": "Account email",
+        "slug": "Storefront URL"
       },
       "logoHint": "JPG, PNG, SVG or WebP, up to 15 MB",
       "actions": {
         "save": "Save changes"
       },
-      "updated": "Profile updated"
+      "updated": "Profile updated",
+      "title": "Store profile",
+      "phoneHint": "Include the country code, e.g. +201234567890.",
+      "websiteHint": "The full address, starting with https://",
+      "sections": {
+        "branding": "Branding",
+        "brandingLede": "The logo shown beside your store name across the marketplace.",
+        "storefront": "Storefront details",
+        "storefrontLede": "Your store name is required in both languages. Shoppers see the version matching their own language.",
+        "contact": "Contact",
+        "contactLede": "How the marketplace and its shoppers reach you. Both are optional.",
+        "identity": "Identity",
+        "identityLede": "Set by the marketplace — these cannot be changed here."
+      },
+      "errors": {
+        "saveFailed": "Your profile could not be saved. Try again in a moment."
+      }
     },
     "addresses": {
       "title": "Addresses",
@@ -1541,8 +1584,20 @@
         },
         "actions": {
           "save": "Save address"
+        },
+        "lede": "Every field here is optional — fill in as much as applies.",
+        "typeHint": "What this address is used for. Leave blank if none of these fit.",
+        "sections": {
+          "purpose": "Purpose",
+          "location": "Location",
+          "details": "Street details"
+        },
+        "errors": {
+          "empty": "Fill in at least one detail before saving this address.",
+          "tooLong": "This is longer than the marketplace accepts — shorten it."
         }
-      }
+      },
+      "untyped": "No type"
     },
     "documents": {
       "title": "Documents",
@@ -1583,7 +1638,13 @@
           "file": "File"
         },
         "fileHint": "{{formats}} up to {{maxSize}}",
-        "dropPrompt": "Drop the document here, or click to browse"
+        "dropPrompt": "Drop the document here, or click to browse",
+        "lede": "The marketplace reviews every upload; new documents start as pending.",
+        "errors": {
+          "fileRequired": "Choose a file to upload.",
+          "invalidType": "Only PDF, JPG, PNG or WebP files are accepted.",
+          "tooLarge": "This file is larger than 15 MB."
+        }
       },
       "previewUnavailable": "File unavailable",
       "rejectedNotice": "A rejected document does not carry a reason here. Contact the marketplace to find out what to change, then upload a replacement.",
@@ -1596,7 +1657,8 @@
         "expiring": "Expires within 30 days",
         "undated": "No expiry recorded",
         "notice": "Some displayed documents are expired or due to expire. Upload current evidence for review; approval and expiry are separate checks."
-      }
+      },
+      "appendOnlyNotice": "Documents cannot be edited or removed once uploaded. To correct one, upload a replacement."
     },
     "payoutAccounts": {
       "title": "Payout accounts",
@@ -1643,8 +1705,19 @@
         },
         "actions": {
           "save": "Save payout account"
+        },
+        "lede": "Where this marketplace sends your earnings for this workspace.",
+        "sections": {
+          "destination": "Payout destination"
+        },
+        "verificationResetWarning": "Changing the provider or reference sends this account back for verification, and payouts pause until the marketplace approves it again.",
+        "errors": {
+          "duplicate": "You already have a payout account for this workspace. Edit that one instead of adding another.",
+          "providerTooLong": "Use no more than 100 characters.",
+          "referenceTooLong": "Use no more than 1000 characters."
         }
-      }
+      },
+      "maskedNotice": "Account references are shown masked here. Open an account to edit its full reference."
     },
     "shell": {
       "loading": "Loading your store",
@@ -1727,6 +1800,39 @@
       },
       "validation": {
         "quantityNonZero": "Quantity change cannot be zero"
+      },
+      "sections": {
+        "why": "Why",
+        "whyLede": "Recorded against every line below, so the movement can be explained later."
+      },
+      "itemsLede": "One line per variant. A change of zero is rejected — use a positive number to add stock, a negative one to remove it."
+    },
+    "adjustments": {
+      "title": "Stock adjustments",
+      "lede": "Every adjustment posted against your stock. Only the lines covering your own variants are shown.",
+      "loading": "Loading adjustments…",
+      "lineCount": "{{count}} line(s)",
+      "error": {
+        "title": "Adjustments could not be loaded"
+      },
+      "empty": {
+        "title": "No adjustments yet",
+        "description": "Post an adjustment to correct a stock count; it will appear here with its outcome."
+      },
+      "filteredEmpty": {
+        "title": "No adjustments match these filters",
+        "description": "Try a different status or location, or clear the filters."
+      },
+      "columns": {
+        "createdAt": "Posted",
+        "status": "Status",
+        "reason": "Reason",
+        "items": "Lines",
+        "notes": "Notes"
+      },
+      "statuses": {
+        "pending": "Pending",
+        "applied": "Applied"
       }
     }
   },
@@ -2044,7 +2150,8 @@
         "invalidType": "Only PDF, ZPL, PNG or JPG files are allowed",
         "tooLarge": "The file must be 10 MB or smaller"
       },
-      "dropPrompt": "Drop the label file here, or click to browse"
+      "dropPrompt": "Drop the label file here, or click to browse",
+      "fileHint": "{{formats}} up to {{maxSize}}."
     },
     "test": {
       "notice": "This test carrier generates a private sample PDF. It doesn’t book a shipment or charge you. No upload is needed.",
@@ -2111,7 +2218,10 @@
       "sections": {
         "account": "Account",
         "profile": "Profile",
-        "address": "Address"
+        "address": "Address",
+        "accountLede": "Sign-in credentials and the role that decides what this person can reach.",
+        "profileLede": "Optional personal details. Leave anything you don't have blank.",
+        "addressLede": "Optional — but once you fill in any address detail, the street address becomes required."
       },
       "fields": {
         "name": "Name",
@@ -2208,7 +2318,10 @@
         "email": "Email",
         "role": "Role",
         "submit": "Send invite",
-        "success": "Invite sent"
+        "success": "Invite sent",
+        "lede": "The invitee sets their own name and password from the link in the email, so neither is entered here.",
+        "emailHint": "Where the invitation link is sent.",
+        "roleHint": "Optional. Without a role the new member can sign in but cannot act until one is assigned."
       },
       "filters": {
         "status": "Status"
@@ -2309,6 +2422,9 @@
       "permissionMatrix": {
         "selectAll": "Select all",
         "unknown": "Other permissions"
+      },
+      "errors": {
+        "permissionsRequired": "Select at least one permission, or switch back to all permissions."
       }
     },
     "permissionType": {

@@ -8,7 +8,14 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -17,12 +24,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { LatLng } from '@core/maps/geocoding.service';
-import { VendorAdminAddressType, VendorAdminAddressTypeValues } from '@domain/enums/vendor-admin-address-type';
+import {
+  VendorAdminAddressType,
+  VendorAdminAddressTypeValues,
+} from '@domain/enums/vendor-admin-address-type';
 import { VendorAdminGender, VendorAdminGenderValues } from '@domain/enums/vendor-admin-gender';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -37,6 +48,8 @@ import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { optionalAdminBirthDateValidators } from '@shared/validators/admin-auth.validators';
+import { passwordPolicyValidator } from '@shared/validators/password-policy.validator';
 import {
   VendorAdminStaff,
   VendorAdminStaffCreatePayload,
@@ -45,6 +58,20 @@ import {
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
 import { VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
+
+/** `VendorAdminPasswordRules::rules()` caps the password at `max:256`. */
+const PASSWORD_MAX_LENGTH = 256;
+
+/**
+ * `VendorAdminPasswordRules::rules(required: false, …)` — the update path — so
+ * a blank password means "leave it alone" and must not trip the composition
+ * rules, while a typed one has to satisfy every one of them.
+ */
+function optionalPasswordPolicyValidator(confirmationControlName: string): ValidatorFn {
+  const policy = passwordPolicyValidator(confirmationControlName);
+  return (control: AbstractControl): ValidationErrors | null =>
+    String(control.value ?? '') === '' ? null : policy(control);
+}
 
 /** Every control path `error()` can be asked about, dotted like the 422 keys. */
 export type VendorAdminFormField =
@@ -68,6 +95,12 @@ export type VendorAdminFormField =
  *
  * Password is required on create, optional on edit: the field is only
  * included in the payload when the operator actually typed something.
+ *
+ * The `address{}` bag is omitted entirely when every one of its fields is
+ * blank. `address.address` is `required_with:address`, and Laravel counts the
+ * bag as present as soon as it is sent at all — so shipping an all-null
+ * `address{}` made *every* submit without a street address a 422 on a field
+ * the operator had deliberately left empty.
  */
 @Component({
   selector: 'app-vendor-admin-form',
@@ -90,6 +123,7 @@ export type VendorAdminFormField =
     PasswordFieldComponent,
   ],
   templateUrl: './vendor-admin-form.component.html',
+  styleUrl: './vendor-admin-form.component.scss',
 })
 export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -120,43 +154,82 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly roleSource = (query: { search?: string }) => this.rolesApi.listDropdown(query.search);
 
+  /**
+   * True once any address field other than the street line carries a value —
+   * the client-side reading of `address.address`'s `required_with:address`
+   * (see the class comment). Drives both the `*` marker and the validator.
+   */
+  readonly addressLineRequired = signal(false);
+
+  // Column widths straight out of Store/UpdateVendorAdminRequest, so a value
+  // the server would reject at 422 is stopped at the control instead.
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(255)]],
     phone: ['', [Validators.required, Validators.pattern(/^\+?\d{10,14}$/)]],
-    email: ['', [Validators.email]],
+    email: ['', [Validators.email, Validators.maxLength(255)]],
     password: [''],
     password_confirmation: [''],
     role_id: this.fb.control<number | null>(null),
     is_active: this.fb.control(true),
     is_owner: this.fb.control(false),
     profile: this.fb.group({
-      preferred_locale: this.fb.control<string>(''),
-      bio: this.fb.control<string>(''),
-      date_of_birth: this.fb.control<string>(''),
+      preferred_locale: this.fb.control<string>('', Validators.maxLength(10)),
+      bio: this.fb.control<string>('', Validators.maxLength(1000)),
+      // `nullable, date, before:today` — the same pair the admin profile uses.
+      date_of_birth: this.fb.control<string>('', optionalAdminBirthDateValidators()),
       gender: this.fb.control<VendorAdminGender | null>(null),
-      nationality: this.fb.control<string>(''),
-      national_id: this.fb.control<string>(''),
+      nationality: this.fb.control<string>('', Validators.maxLength(100)),
+      national_id: this.fb.control<string>('', Validators.maxLength(50)),
     }),
     address: this.fb.group({
       type: this.fb.control<VendorAdminAddressType | null>(null),
-      label: this.fb.control<string>(''),
-      phone: this.fb.control<string>(''),
-      address: this.fb.control<string>(''),
+      label: this.fb.control<string>('', Validators.maxLength(255)),
+      phone: this.fb.control<string>('', Validators.maxLength(255)),
+      address: this.fb.control<string>('', Validators.maxLength(5000)),
       location: this.fb.control<LatLng | null>(null),
       country_id: this.fb.control<number | null>(null),
       state_id: this.fb.control<number | null>(null),
       city_id: this.fb.control<number | null>(null),
-      postal_code: this.fb.control<string>(''),
+      postal_code: this.fb.control<string>('', Validators.maxLength(255)),
     }),
   });
 
   constructor() {
+    this.form.controls.address.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncAddressLineRequirement());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.staffId.set(id);
       if (id === null) {
-        this.form.controls.password.setValidators([Validators.required, Validators.minLength(8)]);
-        this.form.controls.password.updateValueAndValidity();
+        // `VendorAdminPasswordRules::rules(required: true, confirmed: true)`:
+        // min:8, max:256, one lower + upper + digit + symbol, and equal to the
+        // confirmation. `passwordPolicyValidator` encodes exactly that set.
+        this.form.controls.password.setValidators([
+          Validators.required,
+          Validators.maxLength(PASSWORD_MAX_LENGTH),
+          passwordPolicyValidator('password_confirmation'),
+        ]);
+        this.form.controls.password_confirmation.setValidators([
+          Validators.required,
+          Validators.maxLength(PASSWORD_MAX_LENGTH),
+        ]);
+      } else {
+        // Update keeps `password` nullable, so a blank field must stay valid —
+        // but a typed one clears the identical composition bar.
+        this.form.controls.password.setValidators([
+          Validators.maxLength(PASSWORD_MAX_LENGTH),
+          optionalPasswordPolicyValidator('password_confirmation'),
+        ]);
+        this.form.controls.password_confirmation.setValidators(
+          Validators.maxLength(PASSWORD_MAX_LENGTH),
+        );
+      }
+      this.form.controls.password.updateValueAndValidity();
+      this.form.controls.password_confirmation.updateValueAndValidity();
+
+      if (id === null) {
         this.status.set('ready');
         return;
       }
@@ -179,6 +252,31 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
     return control ? fieldError(control) : null;
   }
 
+  /**
+   * Keeps `address.address` required exactly while the bag is being sent.
+   * Toggled from the group's `valueChanges` rather than read on demand,
+   * because a sibling's edit has to re-run the street line's own validator.
+   */
+  private syncAddressLineRequirement(): void {
+    const { address, location, ...siblings } = this.form.controls.address.controls;
+    const required =
+      location.value !== null ||
+      Object.values(siblings).some((control) => {
+        const value = control.value;
+        return typeof value === 'string' ? value.trim().length > 0 : value !== null;
+      });
+
+    if (required === this.addressLineRequired()) {
+      return;
+    }
+
+    this.addressLineRequired.set(required);
+    address.setValidators(
+      required ? [Validators.required, Validators.maxLength(5000)] : [Validators.maxLength(5000)],
+    );
+    address.updateValueAndValidity({ emitEvent: false });
+  }
+
   reload(): void {
     const id = this.staffId();
     if (id !== null) {
@@ -191,6 +289,11 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    // The policy validator reads the confirmation off its sibling, so editing
+    // only the confirmation leaves `password`'s verdict stale until asked
+    // again (same one-liner as `reset-password.component.ts`).
+    this.form.controls.password.updateValueAndValidity();
+
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
@@ -199,6 +302,19 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
     const raw = this.form.getRawValue();
     const id = this.staffId();
     const location = raw.address.location;
+
+    const address = {
+      type: raw.address.type,
+      label: blankToNull(raw.address.label),
+      phone: blankToNull(raw.address.phone),
+      address: blankToNull(raw.address.address),
+      latitude: location?.latitude ?? null,
+      longitude: location?.longitude ?? null,
+      country_id: raw.address.country_id,
+      state_id: raw.address.state_id,
+      city_id: raw.address.city_id,
+      postal_code: blankToNull(raw.address.postal_code),
+    } as const;
 
     const base = {
       role_id: raw.role_id,
@@ -215,18 +331,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
         nationality: blankToNull(raw.profile.nationality),
         national_id: blankToNull(raw.profile.national_id),
       },
-      address: {
-        type: raw.address.type,
-        label: blankToNull(raw.address.label),
-        phone: blankToNull(raw.address.phone),
-        address: blankToNull(raw.address.address),
-        latitude: location?.latitude ?? null,
-        longitude: location?.longitude ?? null,
-        country_id: raw.address.country_id,
-        state_id: raw.address.state_id,
-        city_id: raw.address.city_id,
-        postal_code: blankToNull(raw.address.postal_code),
-      },
+      ...(Object.values(address).every((value) => value === null) ? {} : { address }),
     } as const;
 
     const request: Observable<unknown> =
@@ -280,7 +385,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

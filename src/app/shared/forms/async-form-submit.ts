@@ -1,6 +1,7 @@
 import { Signal, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { ApiError } from '@core/models/api-error.model';
 import { Cooldown, createCooldown } from '@shared/utils/cooldown';
 import { LaravelValidationErrors, clearApiErrors, mapLaravelErrorsToForm } from './form-errors';
@@ -131,13 +132,13 @@ function resolveFailure(
     return emptyResult(error.statusCode, summary);
   }
 
+  // `apiErrorMessage` owns this precedence for the whole app — it adds the
+  // 403 ("Unauthorized") and tenant-scope 404 ("Route not found") cases to the
+  // offline/5xx handling that used to live here, so a form and a list now say
+  // the same thing about the same failure. A caller's own `statusMessages`
+  // still wins.
   const summary =
-    options.statusMessages?.[error.statusCode] ??
-    (error.statusCode === 0
-      ? 'errors.offline'
-      : error.statusCode >= 500
-        ? 'errors.server'
-        : error.message || defaultMessage);
+    options.statusMessages?.[error.statusCode] ?? apiErrorMessage(error, defaultMessage);
 
   return emptyResult(error.statusCode, summary);
 }

@@ -139,6 +139,30 @@ describe('ShipmentDetailComponent', () => {
     expect(component.eventFieldError('location')).toBe('Location is too long.');
   });
 
+  // The tracking form hand-rolled its submit and only ever banner-ed a
+  // failure, so a 422 on one of the three fields left all three looking fine.
+  it('lands a 422 on the tracking field it belongs to', async () => {
+    const fixture = await build();
+    const component = fixture.componentInstance;
+    api.addTracking.mockReturnValue(
+      throwError(() => ({
+        statusCode: 422,
+        message: 'validation.summary',
+        errors: { carrier: ['Carrier is too long.'] },
+      })),
+    );
+
+    component.submitTracking();
+    fixture.detectChanges();
+
+    expect(component.fieldError('carrier')).toBe('Carrier is too long.');
+    const error = fixture.nativeElement.querySelector('#tracking-carrier-error');
+    expect(error?.getAttribute('role')).toBe('alert');
+    expect(
+      fixture.nativeElement.querySelector('#tracking-carrier')?.getAttribute('aria-describedby'),
+    ).toContain('tracking-carrier-error');
+  });
+
   // The timeline's status is the same enum the header chip renders.
   it('renders the timeline status as a status chip', async () => {
     const fixture = await build();

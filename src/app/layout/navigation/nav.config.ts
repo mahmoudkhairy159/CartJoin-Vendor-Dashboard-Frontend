@@ -43,10 +43,8 @@ import { WORKSPACE_TERMS_PERMISSIONS } from '@features/workspace-terms/workspace
  *
  * Each of those phases is a `section` heading; the destinations inside a phase
  * are nested under the noun they belong to rather than being flattened into one
- * long rail. That is why the tree is genuinely **three levels deep** in two
- * places — `Finance ▸ Earnings ▸ Settlements & payouts` and
- * `Insights ▸ Reports ▸ Sales` — and why `SidebarComponent` renders branches
- * recursively instead of assuming parent/leaf.
+ * long rail. Inventory, Earnings and Reports have nested groups, so
+ * `SidebarComponent` renders branches recursively.
  *
  * Phases, in order:
  *
@@ -136,8 +134,20 @@ export const NAV_ITEMS: readonly NavItem[] = [
       {
         label: 'nav.inventory',
         icon: 'ri-archive-line',
-        route: '/inventory',
-        permission: INVENTORY_PERMISSIONS.balancesShow,
+        children: [
+          {
+            label: 'nav.stockBalances',
+            icon: 'ri-archive-line',
+            route: '/inventory',
+            permission: INVENTORY_PERMISSIONS.balancesShow,
+          },
+          {
+            label: 'nav.stockAdjustments',
+            icon: 'ri-swap-box-line',
+            route: '/inventory/adjustments',
+            permission: INVENTORY_PERMISSIONS.adjustmentsCreate,
+          },
+        ],
       },
     ],
   },

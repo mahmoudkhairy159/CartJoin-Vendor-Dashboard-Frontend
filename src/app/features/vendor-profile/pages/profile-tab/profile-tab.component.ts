@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
@@ -31,13 +32,26 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { fieldError } from '@shared/forms/form-errors';
-import { validateVendorLogo } from '@shared/validators/vendor.validators';
+import {
+  VENDOR_TEXT_MAX_LENGTH,
+  validateVendorLogo,
+  vendorNameValidators,
+  vendorPhoneValidators,
+  vendorWebsiteValidators,
+} from '@shared/validators/vendor.validators';
 import { VendorProfile, VendorProfileUpdatePayload } from '../../models/vendor-profile.model';
 import { VendorProfileApiService } from '../../services/vendor-profile-api.service';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
 
-const PHONE_PATTERN = /^\+\d{10,15}$/;
+/**
+ * `UpdateVendorRequest` (vendor guard) — per-locale `description` is
+ * `['nullable','string','max:5000']`. The `name` cap (`max:255`) and the
+ * `phone`/`website` rules live in `vendor.validators.ts`, shared with the
+ * admin-side vendor forms that validate the same requests.
+ */
+const DESCRIPTION_MAX_LENGTH = 5000;
 
 /**
  * Org profile — read and edit on one screen, the same "singleton form" shape
@@ -65,18 +79,7 @@ const PHONE_PATTERN = /^\+\d{10,15}$/;
     TranslatableInputComponent,
   ],
   templateUrl: './profile-tab.component.html',
-  styles: `
-    :host, .vendor-profile-form { display: block; min-inline-size: 0; max-inline-size: 100%; }
-    .vendor-profile-form__contacts {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--appSpace4);
-      margin-block-start: var(--appSpace5);
-    }
-    .vendor-profile-form__contacts > div { inline-size: 100%; min-inline-size: 0; padding: 0; }
-    .vendor-profile-form__actions { display: flex; gap: var(--appSpace2); padding-block: var(--appSpace5); }
-    @media (max-width: 575px) { .vendor-profile-form__contacts { grid-template-columns: minmax(0, 1fr); } }
-  `,
+  styleUrl: './profile-tab.component.scss',
 })
 export class ProfileTabComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -84,10 +87,18 @@ export class ProfileTabComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly permissionKeys = VENDOR_PROFILE_PERMISSIONS;
   readonly validateLogo = validateVendorLogo;
+  /**
+   * Mirrored onto the phone/website inputs so the `max:255` cap is enforced at
+   * the keyboard, not only on submit. The translatable name/description fields
+   * are rendered by `app-translatable-input`, which takes no length input —
+   * their caps stay with the validators.
+   */
+  readonly textMaxLength = VENDOR_TEXT_MAX_LENGTH;
 
   readonly dirtyChange = output<boolean>();
   /**
@@ -131,17 +142,26 @@ export class ProfileTabComponent {
     ];
   });
 
+  /**
+   * `phone` and `website` go through the shared vendor validators rather than
+   * a pattern declared here. They encode the same two rules
+   * (`regex:/^\+\d{10,15}$/` and `url`) that all three vendor requests carry,
+   * and they report `e164` / `url` instead of a bare `pattern` — so the field
+   * says "use + followed by 10 to 15 digits" rather than "use the required
+   * format". The `url` half was missing entirely before: the rule was only
+   * discoverable by saving and reading the 422 back.
+   */
   readonly form = this.fb.group({
     en: this.fb.group({
-      name: ['', [Validators.required, Validators.maxLength(255)]],
-      description: ['', Validators.maxLength(5000)],
+      name: ['', vendorNameValidators()],
+      description: ['', Validators.maxLength(DESCRIPTION_MAX_LENGTH)],
     }),
     ar: this.fb.group({
-      name: ['', [Validators.required, Validators.maxLength(255)]],
-      description: ['', Validators.maxLength(5000)],
+      name: ['', vendorNameValidators()],
+      description: ['', Validators.maxLength(DESCRIPTION_MAX_LENGTH)],
     }),
-    phone: ['', [Validators.pattern(PHONE_PATTERN), Validators.maxLength(255)]],
-    website: ['', [Validators.maxLength(255)]],
+    phone: ['', vendorPhoneValidators()],
+    website: ['', vendorWebsiteValidators()],
   });
 
   constructor() {
@@ -170,6 +190,11 @@ export class ProfileTabComponent {
 
   submit(): void {
     if (this.logoError() || !this.submitState.begin(this.form)) {
+      // A required `ar.name` lives inside an unselected locale tab, so a
+      // failed submit could leave the page looking unchanged. `app-translatable-input`
+      // brings the offending locale forward; this moves focus to the field it
+      // landed on, which may equally be `phone` or `website` below it.
+      this.focusFirstInvalid();
       return;
     }
 
@@ -192,7 +217,20 @@ export class ProfileTabComponent {
         this.saved.emit();
       },
       error: (error: ApiError) =>
-        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
+        this.submitState.fail(error, {
+          form: this.form,
+          // The per-locale 422 keys (`en.name`, `ar.description`) are already
+          // dotted paths into this form, so `form.get()` resolves them with no
+          // aliasing. `logo` has no control — client-side `validateVendorLogo`
+          // owns it — so a server-side rejection of the image falls through to
+          // the form-level summary, which is where it belongs.
+          //
+          // `VendorController::update()` answers 500 with
+          // `"Failed to update vendor profile"` for *any* service failure,
+          // which is more useful than the generic server copy.
+          statusMessages: { 500: 'vendorProfile.form.errors.saveFailed' },
+          defaultMessage: 'errors.generic',
+        }),
     });
   }
 
@@ -215,6 +253,16 @@ export class ProfileTabComponent {
 
   private emitDirty(): void {
     this.dirtyChange.emit(this.form.dirty || this.logoFile() !== null);
+  }
+
+  /**
+   * Deferred a frame: `translatable-input` switches locale tabs in its own
+   * `ngDoCheck`, and the control to focus does not exist in the DOM until the
+   * newly selected tab body has been stamped.
+   */
+  private focusFirstInvalid(): void {
+    const host = this.host.nativeElement;
+    setTimeout(() => focusFirstInvalidControl(this.form, host));
   }
 }
 

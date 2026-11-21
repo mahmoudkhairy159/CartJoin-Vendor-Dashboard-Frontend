@@ -16,6 +16,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, forkJoin, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { VendorPermissionKey } from '@core/authorization/permission-keys';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -166,7 +167,11 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   permissionError(): string | null {
-    return fieldError(this.form.controls.permissions);
+    const control = this.form.controls.permissions;
+    if ((control.touched || control.dirty) && control.hasError('required')) {
+      return 'vendorRoles.form.errors.permissionsRequired';
+    }
+    return fieldError(control);
   }
 
   reload(): void {
@@ -244,7 +249,7 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
             this.status.set('not-found');
             return of(undefined);
           }
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

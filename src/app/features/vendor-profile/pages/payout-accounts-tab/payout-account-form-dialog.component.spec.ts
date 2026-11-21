@@ -186,4 +186,81 @@ describe('PayoutAccountFormDialogComponent', () => {
       document.body.querySelector('.cdk-overlay-container .mat-mdc-dialog-actions'),
     ).toBeNull();
   });
+
+  it('trims the pair before sending, so a padded reference is not stored padded', async () => {
+    await build();
+    component.form.setValue({
+      provider: '  Stripe  ',
+      external_account_reference: '  acct_1  ',
+    });
+    component.submit();
+
+    expect(api.create).toHaveBeenCalledWith({
+      provider: 'Stripe',
+      external_account_reference: 'acct_1',
+    });
+  });
+
+  /**
+   * `DuplicatePayoutAccountException` is rendered as `errorResponse([], msg, 422)`
+   * — a 422 with a `message` and **no `errors` object**. The generic 422 path
+   * maps nothing and would echo raw backend English, so the dialog names it.
+   */
+  it('translates the duplicate-account 422, which carries no field errors', async () => {
+    await build();
+    api.create = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'A payout account already exists for this vendor and tenant.',
+            }) as ApiError,
+        ),
+    );
+    component.form.setValue({ provider: 'Stripe', external_account_reference: 'acct_1' });
+    component.submit();
+
+    expect(component.formError()).toBe('vendorProfile.payoutAccounts.form.errors.duplicate');
+  });
+
+  it('still maps a real 422 onto the field it names', async () => {
+    await build();
+    api.create = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'Validation Error, Please check your input',
+              errors: { provider: ['The provider field is required.'] },
+            }) as ApiError,
+        ),
+    );
+    component.form.setValue({ provider: 'Stripe', external_account_reference: 'acct_1' });
+    component.submit();
+
+    expect(component.form.controls.provider.getError('api')).toBe(
+      'The provider field is required.',
+    );
+  });
+
+  it('warns when an existing verified reference will change', async () => {
+    await build({ account: verifiedAccount() });
+    expect(component.willResetVerification()).toBe(false);
+
+    component.form.controls.external_account_reference.setValue('new-reference');
+    fixture.detectChanges();
+
+    expect(component.willResetVerification()).toBe(true);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="payout-account-verification-reset"]'),
+    ).not.toBeNull();
+  });
+
+  it('keeps the verification warning hidden for surrounding provider whitespace', async () => {
+    await build({ account: verifiedAccount() });
+    component.form.controls.provider.setValue('  Stripe  ');
+    expect(component.willResetVerification()).toBe(false);
+  });
 });

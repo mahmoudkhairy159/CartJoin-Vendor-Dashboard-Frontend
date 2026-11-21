@@ -14,6 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { OrderStatus } from '@domain/enums/order-status';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
+import { fieldError } from '@shared/forms/form-errors';
 
 export interface UpdateOrderStatusDialogData {
   orderNumber: string;
@@ -74,6 +75,16 @@ export class UpdateOrderStatusDialogComponent {
 
   statusText(status: OrderStatus): string {
     return this.data.labels[status] ?? status;
+  }
+
+  targetError(): string | null {
+    return fieldError(this.form.controls.target);
+  }
+
+  commentError(): string | null {
+    return fieldError(this.form.controls.comment, {
+      maxlength: 'orders.transitions.commentTooLong',
+    });
   }
 
   submit(): void {

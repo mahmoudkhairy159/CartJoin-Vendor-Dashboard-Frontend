@@ -62,6 +62,7 @@
               role="group"
               data-form-control="permissions"
               [attr.aria-label]="'vendorRoles.detail.permissions' | translate"
+              [attr.aria-invalid]="permissionError() ? 'true' : null"
               [attr.aria-describedby]="permissionError() ? 'vendor-role-permissions-error' : null"
             >
               <app-permission-matrix

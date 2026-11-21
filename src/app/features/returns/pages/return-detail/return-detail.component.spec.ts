@@ -431,4 +431,24 @@ describe('ReturnDetailComponent', () => {
     expect(component.submitting()).toBe(false);
     expect(api.inspect).toHaveBeenCalledTimes(1);
   });
+
+  it('renders a per-line field error the row control points at', async () => {
+    const fixture = await build();
+    const component = fixture.componentInstance;
+
+    component.itemForms.at(0).controls.inspection_notes.setValue('x'.repeat(2001));
+    component.submitInspection();
+    fixture.detectChanges();
+
+    const error = fixture.nativeElement.querySelector(
+      '#return-item-21-inspection_notes-error',
+    ) as HTMLElement | null;
+    expect(error).not.toBeNull();
+    expect(error?.getAttribute('role')).toBe('alert');
+
+    const notes = fixture.nativeElement.querySelector('[data-testid="return-item-21-notes"]');
+    expect(notes?.getAttribute('aria-describedby')).toContain(
+      'return-item-21-inspection_notes-error',
+    );
+  });
 });

@@ -101,6 +101,9 @@ describe('AddressFormDialogComponent', () => {
         throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError),
     );
 
+    // Filled in so the request is actually issued — an all-blank address is
+    // refused client-side now, which would never reach `create`.
+    component.form.controls.line1.setValue('12 Market Street');
     component.submit();
     fixture.detectChanges();
 
@@ -109,6 +112,64 @@ describe('AddressFormDialogComponent', () => {
     expect(summary?.tagName.toLowerCase()).toBe('app-alert');
     expect(summary?.classList.contains('app-field-error')).toBe(false);
     expect(summary?.querySelector('.app-alert--danger')).not.toBeNull();
+  });
+
+  /**
+   * Both requests make all eight fields `nullable`, so the backend will
+   * persist a row of nulls. Nothing wants that row, and it cannot be told
+   * apart from its neighbours in the table.
+   */
+  it('refuses an address in which nothing was filled in', async () => {
+    await mount(null);
+
+    component.submit();
+    fixture.detectChanges();
+
+    expect(api.create).not.toHaveBeenCalled();
+    expect(component.form.hasError('emptyAddress')).toBe(true);
+    // Not the generic `validation.summary` — nothing on this form is required,
+    // so "some required details are missing" would be untrue.
+    expect(component.formError()).toBe('vendorProfile.addresses.form.errors.empty');
+    expect(root().querySelector('[data-testid="address-form__summary"]')?.textContent).toContain(
+      'vendorProfile.addresses.form.errors.empty',
+    );
+  });
+
+  it('accepts an address carrying any single detail', async () => {
+    await mount(null);
+
+    component.form.controls.postal_code.setValue('11511');
+    component.submit();
+
+    expect(component.form.hasError('emptyAddress')).toBe(false);
+    expect(api.create).toHaveBeenCalledTimes(1);
+  });
+
+  /** `type` alone describes nothing — a bare "Warehouse" with no location. */
+  it('does not count a type on its own as a filled-in address', async () => {
+    await mount(null);
+
+    component.form.controls.type.setValue(2);
+    component.submit();
+
+    expect(api.create).not.toHaveBeenCalled();
+    expect(component.form.hasError('emptyAddress')).toBe(true);
+  });
+
+  it('does not count whitespace as a filled-in address', async () => {
+    await mount(null);
+
+    component.form.controls.line1.setValue('   ');
+    component.submit();
+
+    expect(api.create).not.toHaveBeenCalled();
+    expect(component.form.hasError('emptyAddress')).toBe(true);
+  });
+
+  it('marks no field as required, because the backend requires none', async () => {
+    await mount(null);
+
+    expect(root().querySelectorAll('label span').length).toBe(0);
   });
 
   it('drives the save button through app-action-button so it cannot be double-submitted', async () => {

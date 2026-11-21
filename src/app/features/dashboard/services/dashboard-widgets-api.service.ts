@@ -2,6 +2,7 @@ import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
@@ -130,7 +131,7 @@ export class DashboardWidgetsApiService {
           // the vendor a fact about their marketplace when the truth was a
           // broken request. An error with a retry is the honest reading.
           const status: DashboardWidgetLoadStatus = 'error';
-          const message = error?.message || 'errors.generic';
+          const message = apiErrorMessage(error);
           return of<DashboardOverviewResult>({
             overview: errorSlice<'overview'>(status, message),
             sales: errorSlice<'sales'>(status, message),

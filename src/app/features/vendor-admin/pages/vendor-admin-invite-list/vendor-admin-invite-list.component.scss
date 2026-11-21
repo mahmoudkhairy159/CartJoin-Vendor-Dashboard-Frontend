@@ -1,0 +1,19 @@
+/*
+ * Back-link + filters + invite in one header row. `_list-toolbar.scss` already
+ * overrides the `gap-3` this used to carry, so the utility was decorative;
+ * declared here like every other list in the app.
+ */
+.vendor-admin-invite-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+// Resend and Revoke are text buttons, not icon dots, so the pair needs to be
+// able to wrap inside a narrow actions column instead of forcing it wider.
+.vendor-admin-invite-list__row-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}

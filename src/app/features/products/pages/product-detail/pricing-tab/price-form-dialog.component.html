@@ -1,7 +1,10 @@
 <div class="create-dialog-box app-dialog">
   <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
     <h4 class="mb-0">
-      {{ (isEdit ? 'products.pricing.form.editTitle' : 'products.pricing.form.createTitle') | translate }}
+      {{
+        (isEdit ? 'products.pricing.form.editTitle' : 'products.pricing.form.createTitle')
+          | translate
+      }}
     </h4>
     <button
       type="button"
@@ -14,6 +17,10 @@
   </div>
 
   <div mat-dialog-content>
+    <p class="app-dialog__lede muted-color">
+      {{ 'products.pricing.form.lede' | translate }}
+    </p>
+
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
         <app-alert tone="danger" data-testid="product-price-form__summary">
@@ -21,107 +28,164 @@
         </app-alert>
       }
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="product-price-variant">
-          {{ 'products.pricing.form.fields.variant' | translate }}
-        </label>
-        <mat-select
-          id="product-price-variant"
-          class="input-control"
-          formControlName="variant_id"
-          data-testid="product-price-variant"
-        >
-          @for (variant of variants; track variant.id) {
-            <mat-option [value]="variant.id">
-              {{ variant.name ?? variant.sku ?? ('#' + variant.id) }}
-            </mat-option>
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'products.pricing.form.sections.scope' | translate }}
+        </h5>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="product-price-variant">
+            {{ 'products.pricing.form.fields.variant' | translate }}
+            <!-- `variant_id` => `required|exists:product_variants,id`. -->
+            <span>*</span>
+          </label>
+          <mat-select
+            id="product-price-variant"
+            class="input-control"
+            formControlName="variant_id"
+            data-testid="product-price-variant"
+            [attr.aria-invalid]="error('variant_id') ? 'true' : null"
+            [attr.aria-describedby]="error('variant_id') ? 'product-price-variant-error' : null"
+          >
+            @for (variant of variants; track variant.id) {
+              <mat-option [value]="variant.id">
+                {{ variant.name ?? variant.sku ?? '#' + variant.id }}
+              </mat-option>
+            }
+          </mat-select>
+          @if (error('variant_id'); as message) {
+            <p class="app-field-error" role="alert" id="product-price-variant-error">
+              {{ message | translate }}
+            </p>
           }
-        </mat-select>
-        @if (error('variant_id'); as message) {
-          <p class="app-field-error">{{ message | translate }}</p>
-        }
+        </div>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="product-price-type">
+            {{ 'products.pricing.form.fields.type' | translate }}
+            <!-- `type` => `required|in:` ProductPriceType::values(). -->
+            <span>*</span>
+          </label>
+          <mat-select
+            id="product-price-type"
+            class="input-control"
+            formControlName="type"
+            data-testid="product-price-type"
+            [attr.aria-invalid]="error('type') ? 'true' : null"
+            [attr.aria-describedby]="
+              error('type')
+                ? 'product-price-type-error product-price-type-hint'
+                : 'product-price-type-hint'
+            "
+          >
+            @for (type of priceTypes; track type) {
+              <mat-option [value]="type">{{ typeLabelMap[type] }}</mat-option>
+            }
+          </mat-select>
+          @if (error('type'); as message) {
+            <p class="app-field-error" role="alert" id="product-price-type-error">
+              {{ message | translate }}
+            </p>
+          }
+          <p class="app-dialog__hint" id="product-price-type-hint">
+            {{ 'products.pricing.form.typeHint' | translate }}
+          </p>
+        </div>
       </div>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="product-price-type">
-          {{ 'products.pricing.form.fields.type' | translate }}
-        </label>
-        <mat-select
-          id="product-price-type"
-          class="input-control"
-          formControlName="type"
-          data-testid="product-price-type"
-        >
-          @for (type of priceTypes; track type) {
-            <mat-option [value]="type">{{ typeLabelMap[type] }}</mat-option>
-          }
-        </mat-select>
-        @if (error('type'); as message) {
-          <p class="app-field-error">{{ message | translate }}</p>
-        }
-      </div>
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'products.pricing.form.sections.amount' | translate }}
+        </h5>
 
-      <app-money-input
-        formControlName="price"
-        [label]="'products.pricing.form.fields.price' | translate"
-        [error]="error('price')"
-        [required]="true"
-      />
-
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="product-price-min-quantity">
-          {{ 'products.pricing.form.fields.minQuantity' | translate }}
-        </label>
-        <input
-          id="product-price-min-quantity"
-          class="input-control"
-          type="number"
-          min="1"
-          step="1"
-          dir="ltr"
-          formControlName="min_quantity"
-          data-testid="product-price-min-quantity"
+        <!-- `price` => `required|numeric|min:0|decimal:0,2` — unsigned, two places. -->
+        <app-money-input
+          formControlName="price"
+          [label]="'products.pricing.form.fields.price' | translate"
+          [error]="error('price')"
+          [required]="true"
         />
-        @if (error('min_quantity'); as message) {
-          <p class="app-field-error">{{ message | translate }}</p>
-        }
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="product-price-min-quantity">
+            {{ 'products.pricing.form.fields.minQuantity' | translate }}
+            <!-- `min_quantity` => `required|integer|min:1`. -->
+            <span>*</span>
+          </label>
+          <input
+            id="product-price-min-quantity"
+            class="input-control"
+            type="number"
+            min="1"
+            step="1"
+            dir="ltr"
+            formControlName="min_quantity"
+            data-testid="product-price-min-quantity"
+            [attr.aria-invalid]="error('min_quantity') ? 'true' : null"
+            [attr.aria-describedby]="
+              error('min_quantity')
+                ? 'product-price-min-quantity-error product-price-min-quantity-hint'
+                : 'product-price-min-quantity-hint'
+            "
+          />
+          @if (error('min_quantity'); as message) {
+            <p class="app-field-error" role="alert" id="product-price-min-quantity-error">
+              {{ message | translate }}
+            </p>
+          }
+          <p class="app-dialog__hint" id="product-price-min-quantity-hint">
+            {{ 'products.pricing.form.minQuantityHint' | translate }}
+          </p>
+        </div>
       </div>
 
-      <div class="row">
-        <div class="col-md-6">
-          <app-date-field
-            formControlName="start_at"
-            [label]="'products.pricing.form.fields.startAt' | translate"
-            [error]="error('start_at')"
-            testId="product-price-start-at"
-          />
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'products.pricing.form.sections.schedule' | translate }}
+        </h5>
+
+        <!--
+          Both dates are `nullable` on the backend, so neither is marked
+          required: an open-ended price row (no start, no end) is the normal
+          case for a regular price.
+        -->
+        <div class="row price-form-dialog__dates">
+          <div class="col-md-6">
+            <app-date-field
+              formControlName="start_at"
+              [label]="'products.pricing.form.fields.startAt' | translate"
+              [error]="error('start_at')"
+              testId="product-price-start-at"
+            />
+          </div>
+          <div class="col-md-6">
+            <app-date-field
+              formControlName="end_at"
+              [label]="'products.pricing.form.fields.endAt' | translate"
+              [error]="error('end_at') || dateRangeError"
+              testId="product-price-end-at"
+            />
+          </div>
         </div>
-        <div class="col-md-6">
-          <app-date-field
-            formControlName="end_at"
-            [label]="'products.pricing.form.fields.endAt' | translate"
-            [error]="error('end_at') || dateRangeError"
-            testId="product-price-end-at"
-          />
-        </div>
+        <p class="app-dialog__hint">
+          {{ 'products.pricing.form.scheduleHint' | translate }}
+        </p>
       </div>
     </form>
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="product-price-form-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-save-line"
+      testId="product-price-form-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-save-line" aria-hidden="true"></i>
       {{ 'products.pricing.form.actions.save' | translate }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

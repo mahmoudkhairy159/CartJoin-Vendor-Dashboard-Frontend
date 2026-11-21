@@ -1,3 +1,21 @@
+form {
+  display: grid;
+  gap: var(--appSpace6);
+}
+
+form section > p.muted-color {
+  margin-block-end: var(--appSpace5);
+}
+
+form section > :last-child {
+  margin-block-end: 0;
+}
+
+.inventory-adjustment-form__actions {
+  gap: var(--appSpace3);
+  padding-block-start: var(--appSpace1);
+}
+
 .inventory-adjustment-form__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--appTouchTarget);

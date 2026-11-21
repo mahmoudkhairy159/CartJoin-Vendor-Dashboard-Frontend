@@ -12,6 +12,10 @@
   </div>
 
   <div mat-dialog-content>
+    <p class="app-dialog__lede muted-color">
+      {{ 'orders.detail.createShipment.lede' | translate }}
+    </p>
+
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
         <app-alert tone="danger" data-testid="create-shipment-form__summary">
@@ -19,78 +23,139 @@
         </app-alert>
       }
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-method-id">
-          {{ 'orders.detail.createShipment.fields.shippingMethodId' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <input
-            id="shipment-method-id"
-            matInput
-            type="number"
-            dir="ltr"
-            formControlName="shipping_method_id"
-          />
-        </mat-form-field>
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'orders.detail.createShipment.sections.dispatch' | translate }}
+        </h5>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="shipment-method-id">
+            {{ 'orders.detail.createShipment.fields.shippingMethodId' | translate }}
+          </label>
+          <mat-form-field appearance="fill">
+            <input
+              id="shipment-method-id"
+              matInput
+              type="number"
+              min="1"
+              step="1"
+              dir="ltr"
+              formControlName="shipping_method_id"
+              [attr.aria-invalid]="error('shipping_method_id') ? 'true' : null"
+              [aria-describedby]="
+                error('shipping_method_id')
+                  ? 'shipment-method-id-error shipment-method-id-hint'
+                  : 'shipment-method-id-hint'
+              "
+            />
+            @if (error('shipping_method_id'); as message) {
+              <mat-error id="shipment-method-id-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="app-dialog__hint" id="shipment-method-id-hint">
+            {{ 'orders.detail.createShipment.shippingMethodIdHint' | translate }}
+          </p>
+        </div>
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="shipment-carrier">
+            {{ 'orders.detail.createShipment.fields.carrier' | translate }}
+          </label>
+          <mat-form-field appearance="fill">
+            <input
+              id="shipment-carrier"
+              matInput
+              dir="auto"
+              formControlName="carrier"
+              [maxlength]="textMaxLength"
+              [attr.aria-invalid]="error('carrier') ? 'true' : null"
+              [aria-describedby]="
+                error('carrier')
+                  ? 'shipment-carrier-error shipment-carrier-hint'
+                  : 'shipment-carrier-hint'
+              "
+            />
+            @if (error('carrier'); as message) {
+              <mat-error id="shipment-carrier-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="app-dialog__hint" id="shipment-carrier-hint">
+            {{ 'orders.detail.createShipment.carrierHint' | translate }}
+          </p>
+        </div>
       </div>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-carrier">
-          {{ 'orders.detail.createShipment.fields.carrier' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <input id="shipment-carrier" matInput dir="auto" formControlName="carrier" />
-          @if (error('carrier'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
-      </div>
+      <div class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'orders.detail.createShipment.sections.tracking' | translate }}
+        </h5>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-number">
-          {{ 'orders.detail.createShipment.fields.trackingNumber' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <input
-            id="shipment-tracking-number"
-            matInput
-            dir="ltr"
-            formControlName="tracking_number"
-          />
-          @if (error('tracking_number'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
-      </div>
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-number">
+            {{ 'orders.detail.createShipment.fields.trackingNumber' | translate }}
+          </label>
+          <mat-form-field appearance="fill">
+            <input
+              id="shipment-tracking-number"
+              matInput
+              dir="ltr"
+              formControlName="tracking_number"
+              [maxlength]="textMaxLength"
+              autocomplete="off"
+              [attr.aria-invalid]="error('tracking_number') ? 'true' : null"
+              [aria-describedby]="
+                error('tracking_number') ? 'shipment-tracking-number-error' : ''
+              "
+            />
+            @if (error('tracking_number'); as message) {
+              <mat-error id="shipment-tracking-number-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
 
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-url">
-          {{ 'orders.detail.createShipment.fields.trackingUrl' | translate }}
-        </label>
-        <mat-form-field appearance="fill">
-          <input id="shipment-tracking-url" matInput dir="ltr" formControlName="tracking_url" />
-          @if (error('tracking_url'); as message) {
-            <mat-error>{{ message | translate }}</mat-error>
-          }
-        </mat-form-field>
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-url">
+            {{ 'orders.detail.createShipment.fields.trackingUrl' | translate }}
+          </label>
+          <mat-form-field appearance="fill">
+            <input
+              id="shipment-tracking-url"
+              matInput
+              dir="ltr"
+              formControlName="tracking_url"
+              [maxlength]="textMaxLength"
+              autocomplete="off"
+              [attr.aria-invalid]="error('tracking_url') ? 'true' : null"
+              [aria-describedby]="
+                error('tracking_url')
+                  ? 'shipment-tracking-url-error shipment-tracking-url-hint'
+                  : 'shipment-tracking-url-hint'
+              "
+            />
+            @if (error('tracking_url'); as message) {
+              <mat-error id="shipment-tracking-url-error">{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <p class="app-dialog__hint" id="shipment-tracking-url-hint">
+            {{ 'orders.detail.createShipment.trackingUrlHint' | translate }}
+          </p>
+        </div>
       </div>
     </form>
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="create-shipment-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-truck-line"
+      testId="create-shipment-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-truck-line" aria-hidden="true"></i>
       {{ 'orders.detail.createShipment.submit' | translate }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

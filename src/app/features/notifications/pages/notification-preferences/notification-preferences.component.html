@@ -1,5 +1,5 @@
 <mat-card class="mb-25 tagus-card">
-  <mat-card-header>
+  <mat-card-header class="border-bottom">
     <h5 class="mb-0">{{ 'notifications.preferences.title' | translate }}</h5>
   </mat-card-header>
 
@@ -16,6 +16,18 @@
     } @else {
       <p class="muted-color mb-15">{{ 'notifications.preferences.description' | translate }}</p>
 
+      <!--
+        Every write on this screen used to fail into a toast only, which is
+        gone by the time the reader looks back at the row. `createAsyncFormSubmit`
+        resolves the message (offline / 403 / 429 / 5xx) and this danger alert
+        keeps it on screen and takes focus.
+      -->
+      @if (saveError(); as summary) {
+        <app-alert tone="danger" data-testid="notification-preferences__error">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
       @if (rows().length === 0) {
         <app-empty-state
           icon="ri-notification-off-line"
@@ -24,10 +36,12 @@
         />
       } @else {
         @for (row of rows(); track row.topic.key) {
-          <article class="inbox__topic">
+          <section class="inbox__topic">
             <div class="inbox__topic-header">
               <div>
-                <p class="fw-semibold mb-0">{{ row.topic.name || row.topic.key }}</p>
+                <h5 class="fw-semibold mb-8" [id]="topicHeadingId(row.topic.key)">
+                  {{ row.topic.name || row.topic.key }}
+                </h5>
                 <p class="muted-color mb-0">
                   <bdi dir="ltr">{{ row.topic.key }}</bdi>
                 </p>
@@ -38,7 +52,7 @@
                   variant="secondary"
                   icon="ri-notification-off-line"
                   [testId]="'unsubscribe-' + row.topic.key"
-                  [disabled]="isBusy(row.topic.key)"
+                  [loading]="isBusy(row.topic.key)"
                   (clicked)="unsubscribe(row.topic)"
                 >
                   {{ 'notifications.preferences.unsubscribe' | translate }}
@@ -48,7 +62,7 @@
                   variant="primary"
                   icon="ri-notification-3-line"
                   [testId]="'subscribe-' + row.topic.key"
-                  [disabled]="isBusy(row.topic.key)"
+                  [loading]="isBusy(row.topic.key)"
                   (clicked)="subscribe(row.topic)"
                 >
                   {{ 'notifications.preferences.subscribe' | translate }}
@@ -57,25 +71,43 @@
             </div>
 
             @if (row.topic.description; as description) {
-              <p class="muted-color mb-0">{{ description }}</p>
+              <p class="muted-color">{{ description }}</p>
             }
 
             @if (row.subscribed) {
-              <!--
-                Changing channels re-subscribes: there is no update route, and
-                subscribe is idempotent by design.
-              -->
-              <div class="inbox__channel-grid">
-                @for (channel of channels; track channel) {
-                  <mat-checkbox
-                    [checked]="isChannelOn(row.topic.key, channel)"
-                    [disabled]="isBusy(row.topic.key)"
-                    [attr.data-testid]="'channel-' + row.topic.key + '-' + channel"
-                    (change)="toggleChannel(row.topic.key, channel, $event.checked)"
-                  >
-                    {{ channelLabel(channel) }}
-                  </mat-checkbox>
-                }
+              <div class="tagus-form-group">
+                <!--
+                  The four toggles carry the channel name only, so without a
+                  group name they read as a dozen identical "Email" checkboxes
+                  down the page. `role="group"` + `aria-labelledby` names the
+                  set after its topic, and each toggle's `[aria-label]` repeats
+                  the topic so it is identifiable out of context too.
+
+                  Changing channels re-subscribes: there is no update route, and
+                  subscribe is idempotent by design — which is what the lede says.
+                -->
+                <p class="muted-color mb-8" [id]="channelsLedeId(row.topic.key)">
+                  {{ 'notifications.preferences.channelsLede' | translate }}
+                </p>
+                <div
+                  class="inbox__channel-grid"
+                  role="group"
+                  [attr.aria-labelledby]="topicHeadingId(row.topic.key)"
+                  [attr.aria-describedby]="channelsLedeId(row.topic.key)"
+                >
+                  @for (channel of channels; track channel) {
+                    <mat-checkbox
+                      [checked]="isChannelOn(row.topic.key, channel)"
+                      [disabled]="isBusy(row.topic.key)"
+                      [aria-label]="channelToggleLabel(row.topic, channel)"
+                      [aria-describedby]="channelsLedeId(row.topic.key)"
+                      [attr.data-testid]="'channel-' + row.topic.key + '-' + channel"
+                      (change)="toggleChannel(row.topic.key, channel, $event.checked)"
+                    >
+                      {{ channelLabel(channel) }}
+                    </mat-checkbox>
+                  }
+                </div>
               </div>
             } @else {
               <p class="muted-color mt-8 mb-0">
@@ -83,7 +115,7 @@
                 {{ describe(row.channels) }}
               </p>
             }
-          </article>
+          </section>
         }
 
         <!-- In-app is the only channel this dashboard can show back. -->

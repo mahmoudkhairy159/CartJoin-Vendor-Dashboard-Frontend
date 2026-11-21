@@ -1,0 +1,26 @@
+/*
+ * The change-password form and the danger zone are two groups on one card.
+ * They were separated by `mt-30 pt-25 border-top` chosen for that one spot;
+ * the gap belongs to the page's rhythm, the same 25px the other forms use.
+ */
+.account-settings {
+  display: grid;
+  gap: 25px;
+}
+
+.account-settings form > p.muted-color {
+  margin-block-end: 0;
+}
+
+/*
+ * The rule earns its keep here: deleting an account is not the next step in
+ * the form above it, and a plain gap would read as though it were.
+ */
+.account-settings__danger {
+  padding-block-start: 25px;
+  border-block-start: 1px solid var(--appBorderColor);
+}
+
+.account-settings__danger > p.muted-color {
+  margin-block-end: 20px;
+}

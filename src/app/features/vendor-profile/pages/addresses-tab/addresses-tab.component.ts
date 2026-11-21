@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -6,6 +13,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -15,15 +23,14 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListStatus } from '@shared/utils/list-page';
 import { VendorAddress } from '../../models/vendor-address.model';
 import { VendorAddressesApiService } from '../../services/vendor-addresses-api.service';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
-import {
-  AddressFormDialogComponent,
-  AddressFormDialogData,
-} from './address-form-dialog.component';
+import { AddressFormDialogComponent, AddressFormDialogData } from './address-form-dialog.component';
 
 /**
  * A handful of addresses per vendor — small enough that a plain `list()` call
@@ -44,7 +51,9 @@ import {
     ActionButtonComponent,
     DataTableComponent,
     DataTableCellDirective,
+    EntityCardComponent,
     ListPageComponent,
+    StatusChipComponent,
   ],
   templateUrl: './addresses-tab.component.html',
 })
@@ -64,6 +73,7 @@ export class AddressesTabComponent {
   private readonly perPage = signal(10);
 
   readonly hasItems = computed(() => (this.page()?.items.length ?? 0) > 0);
+  readonly total = computed(() => this.page()?.pagination.total ?? null);
 
   readonly typeLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
     1: this.i18n.instant('vendorProfile.addresses.types.legal'),
@@ -148,7 +158,7 @@ export class AddressesTabComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
           return of(undefined);
         }),

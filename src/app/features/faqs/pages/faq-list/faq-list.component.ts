@@ -5,6 +5,7 @@ import { MAX_PAGE_SIZE, offsetPageParams } from '@cartjoin/dashboard-core/pagina
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, of, Subscription } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -256,7 +257,7 @@ export class FaqListComponent {
           this.status.set('ready');
         },
         error: (error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
+          this.errorMessage.set(apiErrorMessage(error));
           this.status.set('error');
         },
       });

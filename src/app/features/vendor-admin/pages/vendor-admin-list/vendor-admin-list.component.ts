@@ -85,7 +85,7 @@ import {
       "
       [count]="page()?.pagination.total ?? null"
     >
-      <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
+      <div entityCardActions class="d-flex align-items-center vendor-admin-list__toolbar">
         <app-filter-bar
           [searchLabel]="'nav.searchPlaceholder' | translate"
           [searchHint]="'vendorStaff.filters.searchHint' | translate"
@@ -149,7 +149,14 @@ import {
           (retry)="retry()"
         />
       } @else if (page(); as staffPage) {
+        <!--
+          The body needs a __body class for the shared dim-while-refetching
+          rule in _list-toolbar.scss, which matches
+          [class*='__body'].is-refreshing — without one, is-refreshing landed
+          on an element no rule selected and a refetch gave no feedback.
+        -->
         <div
+          class="vendor-admin-list__body"
           [class.is-refreshing]="status() === 'loading'"
           [attr.aria-busy]="status() === 'loading' ? 'true' : null"
         >
@@ -260,6 +267,7 @@ import {
       }
     </app-entity-card>
   `,
+  styleUrl: './vendor-admin-list.component.scss',
 })
 export class VendorAdminListComponent implements OnInit {
   /**

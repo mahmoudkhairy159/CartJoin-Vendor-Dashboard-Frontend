@@ -4,14 +4,18 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { INVENTORY_PERMISSIONS } from './inventory.permissions';
 
 /**
- * Hand-written, not `createCrudRoutes`: balances is list-only and adjustments
- * is create-only, so the two routes share no CRUD shape. There is no
- * adjustment list/detail/edit route — `Modules/Inventory/routes/vendor-api.php`
- * exposes only `GET inventory/balances` and `POST inventory/adjustments`.
+ * The inventory pages use the vendor balance index and the adjustment index
+ * and create endpoints in `Modules/Inventory/routes/vendor-api.php`.
+ *
+ * Both adjustment routes are gated on `inventory.adjustments.create` because
+ * that is what the backend gates *both* its actions on — see
+ * `inventory-adjustment-list.component.ts` for why the read uses a `.create`
+ * key.
  */
 export const inventoryRoutes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     loadComponent: () =>
       import('./pages/inventory-balance-list/inventory-balance-list.component').then(
         (module) => module.InventoryBalanceListComponent,
@@ -21,6 +25,19 @@ export const inventoryRoutes: Routes = [
       permission: INVENTORY_PERMISSIONS.balancesShow,
       title: 'inventory.list.title',
       breadcrumb: 'inventory.title',
+    },
+  },
+  {
+    path: 'adjustments',
+    loadComponent: () =>
+      import('./pages/inventory-adjustment-list/inventory-adjustment-list.component').then(
+        (module) => module.InventoryAdjustmentListComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: INVENTORY_PERMISSIONS.adjustmentsCreate,
+      title: 'inventory.adjustments.title',
+      breadcrumb: 'inventory.adjustments.title',
     },
   },
   {

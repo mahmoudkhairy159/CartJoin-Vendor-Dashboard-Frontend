@@ -39,7 +39,7 @@ describe('DocumentUploadDialogComponent', () => {
   it('sends the optional printed expiry without verification privileges', () => {
     component.form.controls.type.setValue(1);
     component.form.controls.expires_on.setValue('2027-01-01');
-    component.onFileChange(changeEvent(file('current.pdf', 'application/pdf', 1024)));
+    component.onFileDropped([file('current.pdf', 'application/pdf', 1024)]);
     component.submit();
     const payload = api.store.mock.calls[0]![0] as FormData;
     expect(payload.get('expires_on')).toBe('2027-01-01');
@@ -50,7 +50,7 @@ describe('DocumentUploadDialogComponent', () => {
   it('shows backend expiry validation on its date field', () => {
     api.store.mockReturnValue(throwError(() => ({ statusCode: 422, message: 'Invalid expiry', errors: { expires_on: ['Use the printed calendar date.'] } })));
     component.form.controls.type.setValue(1);
-    component.onFileChange(changeEvent(file('current.pdf', 'application/pdf', 1024)));
+    component.onFileDropped([file('current.pdf', 'application/pdf', 1024)]);
     component.submit(); fixture.detectChanges();
     expect(component.form.controls.expires_on.hasError('api')).toBe(true);
     expect(root().textContent).toContain('Use the printed calendar date.');
@@ -71,7 +71,7 @@ describe('DocumentUploadDialogComponent', () => {
   // The shared drop zone renders the chosen document's name in its own
   // preview figure (a file icon plus the name, since PDFs have no thumbnail).
   it('echoes the chosen filename back', () => {
-    component.onFileChange(changeEvent(file('trade-license.pdf', 'application/pdf', 1024)));
+    component.onFileDropped([file('trade-license.pdf', 'application/pdf', 1024)]);
     fixture.detectChanges();
 
     expect(root().querySelector('.file-drop-zone__preview-name')?.textContent).toContain(
@@ -80,7 +80,7 @@ describe('DocumentUploadDialogComponent', () => {
   });
 
   it('rejects an oversized file client-side, before any request', () => {
-    component.onFileChange(changeEvent(file('scan.pdf', 'application/pdf', 15000 * 1024 + 1)));
+    component.onFileDropped([file('scan.pdf', 'application/pdf', 15000 * 1024 + 1)]);
     component.submit();
 
     expect(component.fileError()).toBe('vendorProfile.documents.form.errors.tooLarge');
@@ -88,7 +88,7 @@ describe('DocumentUploadDialogComponent', () => {
   });
 
   it('rejects a disallowed type client-side, before any request', () => {
-    component.onFileChange(changeEvent(file('sheet.xlsx', 'application/vnd.ms-excel', 1024)));
+    component.onFileDropped([file('sheet.xlsx', 'application/vnd.ms-excel', 1024)]);
     component.submit();
 
     expect(component.fileError()).toBe('vendorProfile.documents.form.errors.invalidType');
@@ -100,13 +100,82 @@ describe('DocumentUploadDialogComponent', () => {
       throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError),
     );
     component.form.controls.type.setValue(1);
-    component.onFileChange(changeEvent(file('trade-license.pdf', 'application/pdf', 1024)));
+    component.onFileDropped([file('trade-license.pdf', 'application/pdf', 1024)]);
     component.submit();
     fixture.detectChanges();
 
     const summary = root().querySelector('[data-testid="document-form__summary"]');
     expect(summary?.tagName.toLowerCase()).toBe('app-alert');
     expect(summary?.querySelector('.app-alert--danger')).not.toBeNull();
+  });
+
+  /**
+   * `path` is the file field's name on the wire and has no form control, so a
+   * server-rejected file used to land in the form-level summary — pointing at
+   * nothing. It belongs under the dropzone, beside the file it is about.
+   */
+  it('puts a rejected `path` under the file field, not in the summary', () => {
+    api.store = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'Validation Error, Please check your input',
+              errors: { path: ['The path must be a file of type: pdf, jpg, jpeg, png, webp.'] },
+            }) as ApiError,
+        ),
+    );
+    component.form.controls.type.setValue(1);
+    component.onFileDropped([file('licence.pdf', 'application/pdf', 1024)]);
+    component.submit();
+    fixture.detectChanges();
+
+    expect(component.fileError()).toBe(
+      'The path must be a file of type: pdf, jpg, jpeg, png, webp.',
+    );
+    expect(component.formError()).toBeNull();
+    expect(root().querySelector('#document-file-error')?.textContent).toContain(
+      'must be a file of type',
+    );
+  });
+
+  it('keeps a `type` error on its own field while the file error stands', () => {
+    api.store = vi.fn(
+      (): Observable<never> =>
+        throwError(
+          () =>
+            ({
+              statusCode: 422,
+              message: 'Validation Error, Please check your input',
+              errors: {
+                path: ['Too large.'],
+                type: ['The selected type is invalid.'],
+              },
+            }) as ApiError,
+        ),
+    );
+    component.form.controls.type.setValue(1);
+    component.onFileDropped([file('licence.pdf', 'application/pdf', 1024)]);
+    component.submit();
+
+    expect(component.fileError()).toBe('Too large.');
+    expect(component.form.controls.type.getError('api')).toBe('The selected type is invalid.');
+  });
+
+  it('clears the chosen file on request', () => {
+    component.onFileDropped([file('licence.pdf', 'application/pdf', 1024)]);
+    expect(component.selectedFile()).not.toBeNull();
+
+    component.clearFile();
+
+    expect(component.selectedFile()).toBeNull();
+    expect(component.fileError()).toBeNull();
+  });
+
+  it('offers a drop target rather than a bare file input', () => {
+    expect(root().querySelector('.file-drop-zone__drop')).not.toBeNull();
+    expect(root().querySelector('#document-file')).not.toBeNull();
   });
 
   it('drives the upload button through app-action-button so it carries a loading state', () => {
@@ -120,10 +189,4 @@ function file(name: string, type: string, size: number): File {
   const created = new File(['x'], name, { type });
   Object.defineProperty(created, 'size', { value: size });
   return created;
-}
-
-function changeEvent(chosen: File): Event {
-  const input = document.createElement('input');
-  Object.defineProperty(input, 'files', { value: [chosen] });
-  return { target: input } as unknown as Event;
 }

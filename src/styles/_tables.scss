@@ -520,6 +520,19 @@ html[dir='rtl'] .user-info {
   padding-block-start: 24px;
 }
 
+/*
+ * A reference the API returns masked (`App\Support\MasksSensitiveReference`
+ * renders `****1234`). Monospace so the asterisk run and the surviving four
+ * characters line up down a column, and `letter-spacing` so a row of asterisks
+ * reads as a deliberate mask rather than as a rendering fault.
+ */
+.app-masked-reference {
+  font-family: var(--appFontMono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
 /* pages/profile/stats — shared by detail pages with record metrics. */
 .single-stats-box {
   .title {

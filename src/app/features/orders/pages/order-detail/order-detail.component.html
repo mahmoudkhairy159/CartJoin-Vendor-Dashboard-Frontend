@@ -53,6 +53,7 @@
             variant="primary"
             icon="ri-loop-right-line"
             testId="order-status-action"
+            [loading]="statusBusy()"
             (clicked)="openStatusDialog()"
           >
             {{ 'orders.transitions.action' | translate }}

@@ -138,9 +138,11 @@
                   [maxlength]="responseMaxLength"
                   formControlName="body"
                   data-testid="review-response-body"
+                    [attr.aria-invalid]="bodyError() ? 'true' : null"
+                    [attr.aria-describedby]="bodyError() ? 'review-response-body-error' : null"
                 ></textarea>
                 @if (bodyError(); as error) {
-                  <span class="form-text text-danger">{{ error | translate }}</span>
+                  <p class="app-field-error" id="review-response-body-error" role="alert">{{ error | translate }}</p>
                 }
               </div>
 
@@ -150,7 +152,7 @@
                   variant="primary"
                   icon="ri-reply-line"
                   testId="review-respond-submit"
-                  [disabled]="respondBusy()"
+                  [loading]="respondBusy()"
                 >
                   {{ 'reviews.respond.confirm' | translate }}
                 </app-action-button>

@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, filter, switchMap } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
@@ -62,7 +63,7 @@ export function createTypeToConfirmAction(): TypeToConfirmAction {
             if (options.onError?.(error) === true) {
               return;
             }
-            toast.error(error.message);
+            toast.error(apiErrorMessage(error));
           },
         });
     },

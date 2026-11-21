@@ -25,6 +25,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, finalize, map } from 'rxjs';
 
 import { PermissionService } from '@core/authorization/permission.service';
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { WorkspaceStore } from '@core/auth/workspace.store';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -47,6 +48,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import {
   LaravelValidationErrors,
   clearApiErrors,
+  fieldError,
   mapLaravelErrorsToForm,
 } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -68,6 +70,8 @@ import {
 
 /** `''` stands for "not set" — the field is nullable, mat-select needs a scalar. */
 type TriState = '' | 'true' | 'false';
+
+type InspectionField = 'condition' | 'restock' | 'vendor_recommendation' | 'inspection_notes';
 
 interface InspectItemControls {
   return_item_id: FormControl<number>;
@@ -299,7 +303,7 @@ export class ReturnDetailComponent {
         },
         error: (error: ApiError) => {
           if (scope !== this.activeScope()) return;
-          this.loadError.set(error.message || 'errors.generic');
+          this.loadError.set(apiErrorMessage(error));
           this.status.set(error.statusCode === 404 ? 'not-found' : 'error');
         },
       });
@@ -364,6 +368,14 @@ export class ReturnDetailComponent {
     });
   }
 
+  itemFieldError(item: ReturnItem, field: InspectionField): string | null {
+    return fieldError(this.groupFor(item).controls[field]);
+  }
+
+  itemFieldErrorId(item: ReturnItem, field: InspectionField): string {
+    return 'return-item-' + item.id + '-' + field + '-error';
+  }
+
   /** Opens a confirmation making clear this is advisory only, then submits. */
   submitInspection(): void {
     const scope = this.activeScope();
@@ -377,7 +389,8 @@ export class ReturnDetailComponent {
     }
 
     this.inspectForm.markAllAsTouched();
-    clearApiErrors(this.inspectForm);
+    this.itemForms.controls.forEach(clearApiErrors);
+    this.itemForms.updateValueAndValidity({ emitEvent: false });
     this.inspectError.set(null);
     if (this.inspectForm.invalid) {
       this.inspectError.set('validation.summary');
@@ -428,7 +441,7 @@ export class ReturnDetailComponent {
         onSuccess: () => {
           if (scope === this.activeScope()) this.reload();
         },
-        onError: (error) => scope !== this.activeScope() || this.handleInspectError(error),
+        onError: (error) => scope !== this.activeScope() || this.handleInspectError(error, changed),
       },
     );
   }
@@ -483,16 +496,30 @@ export class ReturnDetailComponent {
    * banner's text, and the toast is suppressed (returning `true`) because the
    * message is now on screen and stays there.
    */
-  private handleInspectError(error: ApiError): boolean {
+  private handleInspectError(error: ApiError, submitted: readonly InspectReturnItemPayload[]): boolean {
     if (error.statusCode !== 422 || !error.errors) {
-      this.inspectError.set(error.message || 'errors.generic');
+      this.inspectError.set(apiErrorMessage(error));
       return true;
     }
 
-    const mapped = mapLaravelErrorsToForm(
-      this.inspectForm,
-      error.errors as LaravelValidationErrors,
+    // The API indexes the submitted subset, while the form includes every item.
+    const formIndexById = new Map(
+      this.itemForms.controls.map((group, index) => [group.controls.return_item_id.value, index]),
     );
+    const errors = error.errors as LaravelValidationErrors;
+    const aliases: Record<string, string> = {};
+    for (const path of Object.keys(errors)) {
+      const match = /^items\.(\d+)\.(.+)$/.exec(path);
+      if (!match) {
+        continue;
+      }
+      const line = submitted[Number(match[1])];
+      const formIndex = line ? formIndexById.get(line.return_item_id) : undefined;
+      if (formIndex !== undefined) {
+        aliases[path] = 'items.' + formIndex + '.' + match[2];
+      }
+    }
+    const mapped = mapLaravelErrorsToForm(this.inspectForm, errors, { aliases });
     this.inspectError.set(mapped.unmapped[0] ?? 'validation.summary');
     return true;
   }

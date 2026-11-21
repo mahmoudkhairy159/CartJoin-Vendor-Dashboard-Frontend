@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -21,6 +20,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { FileDropZoneComponent } from '@shared/components/file-drop-zone/file-drop-zone.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -52,6 +52,7 @@ export interface UploadLabelDialogData {
  */
 const LABEL_MAX_BYTES = 10 * 1024 * 1024;
 const LABEL_ACCEPT = '.pdf,.zpl,.png,.jpg,.jpeg';
+const LABEL_HINT_PARAMS = Object.freeze({ formats: 'PDF, ZPL, PNG, JPG', maxSize: '10 MB' });
 const LABEL_ALLOWED_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg'];
 
 @Component({
@@ -64,7 +65,7 @@ const LABEL_ALLOWED_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'imag
     TranslatePipe,
     AlertComponent,
     FileDropZoneComponent,
-    MatButtonModule,
+    ActionButtonComponent,
     MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
@@ -82,6 +83,8 @@ export class UploadLabelDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<UploadLabelDialogComponent, boolean>);
 
   readonly accept = LABEL_ACCEPT;
+  readonly fileHintParams = LABEL_HINT_PARAMS;
+  readonly fileClearToken = signal(0);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly fileError = signal<string | null>(null);
@@ -141,11 +144,9 @@ export class UploadLabelDialogComponent {
     return fieldError(this.form.controls[controlName]);
   }
 
-  onFileChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.fileError.set(validateLabelFile(file));
-    this.selectedFile.set(file);
+  removeFile(): void {
+    this.onFileDropped([]);
+    this.fileClearToken.update((token) => token + 1);
   }
 
   submit(): void {
@@ -183,13 +184,29 @@ export class UploadLabelDialogComponent {
             this.purchaseDisabled.set(true);
             return;
           }
-          this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+          this.handleFailure(error);
         },
       });
   }
 
   close(): void {
     this.dialogRef.close(false);
+  }
+
+  private handleFailure(error: ApiError): void {
+    const labelMessage = error.statusCode === 422 ? error.errors?.['label']?.[0] : undefined;
+    if (labelMessage === undefined) {
+      this.submitState.fail(error, { form: this.form });
+      return;
+    }
+
+    this.fileError.set(labelMessage);
+    const { label: _label, ...otherErrors } = error.errors ?? {};
+    if (!Object.keys(otherErrors).length) {
+      this.submitState.finish();
+      return;
+    }
+    this.submitState.fail({ ...error, errors: otherErrors }, { form: this.form });
   }
 }
 

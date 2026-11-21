@@ -1,7 +1,11 @@
-import { InventoryAdjustmentStatus } from '@domain/enums/inventory-adjustment-status';
+import {
+  InventoryAdjustmentStatus,
+  InventoryAdjustmentStatusValues,
+} from '@domain/enums/inventory-adjustment-status';
 import {
   FilterSpec,
   ListQuery,
+  intEnumQueryValue,
   positiveIntegerQueryValue,
   twoElementRangeQueryValue,
   zeroOrOneQueryValue,
@@ -63,13 +67,22 @@ export interface InventoryVariantListQuery {
 /**
  * `InventoryAdjustmentController::index` (vendor) whitelists `search`,
  * `status`, `locationId` and `dateRange`, then merges in the vendor + tenant
- * scope. There is no adjustments list page yet — this type exists so the
- * endpoint is callable and typed from `InventoryApiService.listAdjustments()`.
+ * scope.
+ *
+ * `dateRange` round-trips through the URL and IS forwarded by
+ * `listAdjustments()`, but has no control in the filter bar — the same
+ * `FilterDefinition` gap that leaves balances without one.
  */
 export interface InventoryAdjustmentFilters {
   status: InventoryAdjustmentStatus;
   locationId: number;
   dateRange: readonly [string, string];
 }
+
+export const INVENTORY_ADJUSTMENT_FILTER_SPEC: FilterSpec<InventoryAdjustmentFilters> = {
+  status: intEnumQueryValue(InventoryAdjustmentStatusValues),
+  locationId: positiveIntegerQueryValue,
+  dateRange: twoElementRangeQueryValue,
+};
 
 export type InventoryAdjustmentListQuery = ListQuery<InventoryAdjustmentFilters>;

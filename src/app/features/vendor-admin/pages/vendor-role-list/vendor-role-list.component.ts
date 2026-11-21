@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -13,11 +21,17 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { VendorRoleDetail } from '../../models/vendor-role-form.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { ConfirmDialogComponent, ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { FilterBarComponent, FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+} from '@shared/components/filter-bar/filter-bar.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ToastService } from '@core/notifications/toast.service';
@@ -26,7 +40,11 @@ import { filter, switchMap } from 'rxjs';
 import { ListPageController } from '@shared/utils/list-page';
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
 import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-admin.permissions';
-import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '../vendor-role-views';
+import {
+  permissionTypeLabels,
+  permissionTypeVariant,
+  vendorRoleColumns,
+} from '../vendor-role-views';
 
 @Component({
   selector: 'app-vendor-role-list',
@@ -51,7 +69,7 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
       [title]="'vendorRoles.list.title' | translate"
       [count]="page()?.pagination.total ?? null"
     >
-      <div entityCardActions class="d-flex align-items-center flex-wrap gap-3">
+      <div entityCardActions class="d-flex align-items-center vendor-role-list__toolbar">
         <app-filter-bar
           [searchLabel]="'nav.searchPlaceholder' | translate"
           [clearLabel]="'filters.clearAll' | translate"
@@ -100,7 +118,9 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
             (pageChange)="applyPage($event)"
           >
             <ng-template appDataTableCell="name" let-row>
-              <bdi dir="auto" class="fw-semibold">{{ row.name ?? ('vendorRoles.emptyValue' | translate) }}</bdi>
+              <bdi dir="auto" class="fw-semibold">{{
+                row.name ?? ('vendorRoles.emptyValue' | translate)
+              }}</bdi>
             </ng-template>
 
             <ng-template appDataTableCell="permission_type" let-row>
@@ -124,7 +144,11 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
                 >
                   <i class="ri-more-2-fill" aria-hidden="true"></i>
                 </button>
-                <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <mat-menu
+                  #rowActionsMenu="matMenu"
+                  class="dotMenu two monthMenu"
+                  xPosition="before"
+                >
                   <a mat-menu-item class="position-relative" [routerLink]="detailLink(row)">
                     <i class="ri-eye-line" aria-hidden="true"></i>
                     <span>{{ 'vendorRoles.actions.view' | translate }}</span>
@@ -156,6 +180,7 @@ import { permissionTypeLabels, permissionTypeVariant, vendorRoleColumns } from '
       </app-list-page>
     </app-entity-card>
   `,
+  styleUrl: './vendor-role-list.component.scss',
 })
 export class VendorRoleListComponent implements OnInit {
   private readonly api = inject(VendorRolesApiService);
@@ -266,7 +291,7 @@ export class VendorRoleListComponent implements OnInit {
             this.toast.error('vendorRoles.delete.errors.hasAssignedStaff');
             return;
           }
-          this.toast.error(error.message);
+          this.toast.error(apiErrorMessage(error));
         },
       });
   }

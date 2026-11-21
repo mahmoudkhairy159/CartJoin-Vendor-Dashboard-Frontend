@@ -12,16 +12,24 @@
         [initialQuery]="filterQuery()"
         (queryChange)="applyFilters($event)"
       />
-      <a
-        mat-flat-button
-        class="tagus"
+      <app-action-button
         *appHasPermission="permissionsMap.adjustmentsCreate"
-        data-testid="new-adjustment"
+        variant="secondary"
+        icon="ri-history-line"
+        testId="adjustment-history"
+        routerLink="/inventory/adjustments"
+      >
+        {{ 'inventory.adjustments.title' | translate }}
+      </app-action-button>
+      <app-action-button
+        *appHasPermission="permissionsMap.adjustmentsCreate"
+        variant="primary"
+        icon="ri-add-line"
+        testId="new-adjustment"
         routerLink="/inventory/adjust"
       >
-        <i class="ri-add-line" aria-hidden="true"></i>
         {{ 'inventory.list.newAdjustment' | translate }}
-      </a>
+      </app-action-button>
     </div>
   }
 

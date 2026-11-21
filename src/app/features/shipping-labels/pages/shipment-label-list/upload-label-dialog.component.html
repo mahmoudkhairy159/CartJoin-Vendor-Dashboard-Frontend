@@ -39,7 +39,14 @@
           {{ 'shippingLabels.form.fields.trackingNumber' | translate }}
         </label>
         <mat-form-field appearance="fill">
-          <input id="label-tracking-number" matInput dir="ltr" formControlName="tracking_number" />
+          <input
+            id="label-tracking-number"
+            matInput
+            dir="ltr"
+            maxlength="255"
+            autocomplete="off"
+            formControlName="tracking_number"
+          />
           @if (error('tracking_number'); as message) {
             <mat-error>{{ message | translate }}</mat-error>
           }
@@ -54,33 +61,38 @@
           inputId="label-file"
           [accept]="accept"
           [previews]="labelPreview()"
+          [disabled]="busy()"
+          [clearToken]="fileClearToken()"
+          [inputDescribedBy]="fileError() ? 'label-file-error label-file-hint' : 'label-file-hint'"
+          (previewRemoved)="removeFile()"
           promptKey="shippingLabels.form.dropPrompt"
           (filesSelected)="onFileDropped($event)"
         />
         @if (fileError(); as message) {
-          <p class="app-field-error" role="alert">{{ message | translate }}</p>
+          <p class="app-field-error" id="label-file-error" role="alert">{{ message | translate }}</p>
         }
+        <p class="app-dialog__hint" id="label-file-hint">
+          {{ 'shippingLabels.form.fileHint' | translate: fileHintParams }}
+        </p>
       </div>
     </form>
   </div>
 
   <mat-dialog-actions align="end">
-    <button mat-flat-button class="gray" type="button" (click)="close()">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="close()">
       {{ 'dialog.cancel' | translate }}
-    </button>
-    <button
-      mat-flat-button
-      class="tagus"
-      type="button"
-      data-testid="label-form-save"
-      [disabled]="busy()"
-      (click)="submit()"
+    </app-action-button>
+    <app-action-button
+      variant="primary"
+      icon="ri-upload-2-line"
+      testId="label-form-save"
+      [loading]="busy()"
+      (clicked)="submit()"
     >
-      <i class="ri-upload-2-line" aria-hidden="true"></i>
       {{
         (generatesLabel() ? 'shippingLabels.test.generate' : 'shippingLabels.form.actions.upload')
           | translate
       }}
-    </button>
+    </app-action-button>
   </mat-dialog-actions>
 </div>

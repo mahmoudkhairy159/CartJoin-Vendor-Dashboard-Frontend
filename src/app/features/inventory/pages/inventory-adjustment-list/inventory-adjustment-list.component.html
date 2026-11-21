@@ -1,0 +1,97 @@
+<app-entity-card
+  [title]="'inventory.adjustments.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center inventory-adjustment-list__toolbar">
+    <app-filter-bar
+      class="inventory-adjustment-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+    <app-action-button
+      *appHasPermission="permissionsMap.adjustmentsCreate"
+      variant="primary"
+      icon="ri-add-line"
+      testId="new-adjustment"
+      routerLink="/inventory/adjust"
+    >
+      {{ 'inventory.list.newAdjustment' | translate }}
+    </app-action-button>
+  </div>
+
+  <p class="muted-color mb-15">{{ 'inventory.adjustments.lede' | translate }}</p>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block kind="table-row" [label]="'inventory.adjustments.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'inventory.adjustments.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adjustmentPage) {
+    <div
+      class="inventory-adjustment-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (adjustmentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="adjustmentPage"
+          [tableLabel]="'inventory.adjustments.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="created_at" let-row>
+            {{ row.created_at | localDateTime }}
+          </ng-template>
+
+          <!--
+            `status` is an `EnumRef` — `{ value, label }` — and the backend's
+            `label()` returns a translation key rather than text, so the chip
+            is driven by `value` against locally owned labels.
+          -->
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status.value"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status.value)"
+            />
+          </ng-template>
+
+          <!--
+            A line count, not the lines: an adjustment can carry many, and the
+            vendor surface already trims them to the ones this vendor owns.
+          -->
+          <ng-template appDataTableCell="items" let-row>
+            <span dir="ltr">
+              {{ 'inventory.adjustments.lineCount' | translate: { count: lineCount(row) } }}
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="notes" let-row>
+            <bdi dir="auto">{{ row.notes || ('invoices.emptyValue' | translate) }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'inventory.adjustments.filteredEmpty.title' | translate"
+          [description]="'inventory.adjustments.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-swap-box-line"
+          [title]="'inventory.adjustments.empty.title' | translate"
+          [description]="'inventory.adjustments.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

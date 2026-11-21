@@ -1,11 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 
+import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -268,6 +270,8 @@ export class OrderDetailComponent {
     return current ? isTerminalOrderStatus(current.status) : false;
   });
 
+  readonly statusBusy = signal(false);
+
   readonly canUpdateStatus = computed(() =>
     this.permissions.has(this.session.vendorAdmin()?.role, ORDER_PERMISSIONS.updateStatus),
   );
@@ -400,7 +404,7 @@ export class OrderDetailComponent {
    */
   openStatusDialog(): void {
     const current = this.record();
-    if (!current || this.availableTransitions().length === 0) {
+    if (!current || this.statusBusy() || this.availableTransitions().length === 0) {
       return;
     }
 
@@ -469,13 +473,14 @@ export class OrderDetailComponent {
    */
   private applyStatusChange(result: UpdateOrderStatusDialogResult): void {
     const id = this.record()?.id;
-    if (id === undefined) {
+    if (id === undefined || this.statusBusy()) {
       return;
     }
 
+    this.statusBusy.set(true);
     this.api
       .updateStatus(id, { status: result.status, comment: result.comment }, formWriteOptions())
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.statusBusy.set(false)))
       .subscribe({
         next: () => {
           // Status endpoints answer message-only envelopes, so "changed" and
@@ -485,11 +490,11 @@ export class OrderDetailComponent {
         },
         error: (error: ApiError) => {
           if (error.statusCode === 422) {
-            this.toast.error(error.message || 'orders.transitions.illegal');
+            this.toast.error(apiErrorMessage(error, 'orders.transitions.illegal'));
             this.reload();
             return;
           }
-          this.toast.error(error.message || 'errors.generic');
+          this.toast.error(apiErrorMessage(error));
         },
       });
   }

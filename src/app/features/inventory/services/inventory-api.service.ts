@@ -109,9 +109,8 @@ export class InventoryApiService {
   /**
    * `POST inventory/adjustments`. 201 on success; the backend applies every
    * line to the vendor's default location and answers the created record (not
-   * consumed here — the caller navigates back to the balance list and lets it
-   * reload). A `variant_id` outside the vendor's own catalogue 404s rather
-   * than 403s (anti-enumeration).
+   * consumed here because the adjustment list fetches the updated history). A
+   * `variant_id` outside the vendor's own catalogue returns 404.
    */
   createAdjustment(
     payload: InventoryAdjustmentPayload,
