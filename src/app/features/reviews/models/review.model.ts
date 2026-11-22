@@ -21,11 +21,12 @@ export interface ReviewResponse {
 }
 
 /**
- * A review image, as seen through `ReviewImageResource`.
+ * A review image projected for the vendor workspace.
  */
 export interface ReviewImage {
   id: number;
-  path: string;
+  /** Older responses included a path. Current responses provide media URLs. */
+  path?: string | null;
   url?: string | null;
   variants?: ImageSource[];
   sort_order: number;
@@ -38,20 +39,8 @@ export function reviewImageUrl(image: ReviewImage): string | null {
 }
 
 /**
- * A review on one of this vendor's products, as seen through `ReviewResource`
- * (`Modules/Review/App/Http/Resources/User/Review`, reused by the vendor
- * guard's `ReviewResponseController`).
- *
- * **No buyer name/email anywhere** — `user_id` is numeric only, unlike the
- * tenant/admin surfaces which eager-load the reviewer's name. `images` and
- * `responses` are only populated on `show` (`->load(['images', 'responses'])`);
- * the list endpoint does not eager-load either relation.
- *
- * Wrong-vendor ownership on `GET /reviews/{id}` returns 404, never 403 — this
- * interface has nothing to represent that state; the page renders a
- * not-found state instead.
+ * The product summary shared by vendor reviews and questions.
  */
-/** The `whenLoaded` product summary the vendor review/question resources carry. */
 export interface ReviewProductSummary {
   id: number;
   name: string | null;
@@ -79,7 +68,8 @@ export interface Review {
    * with `whenLoaded()`.
    */
   has_vendor_response?: boolean;
-  user_id: number;
+  /** @deprecated Legacy vendor responses only. The current API omits buyer identities. */
+  user_id?: number;
   rating: number;
   title: string | null;
   body: string | null;

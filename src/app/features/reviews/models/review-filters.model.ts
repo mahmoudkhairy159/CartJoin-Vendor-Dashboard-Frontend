@@ -9,18 +9,8 @@ import {
 } from '@shared/utils/list-query';
 
 /**
- * `ReviewResponseController::index` forwards the request's query string into
- * `ReviewFilter` (`Modules/Review/App/Filters/ReviewFilter.php`), merging the
- * vendor's own product scope in last so the caller can never widen it.
- *
- * `search` matches `title`/`body`/the customer's `name`/`email` on the
- * backend, but `ReviewResource` never exposes the customer's name or email
- * (`user_id` is numeric only) — this control is documented and labelled as a
- * title/body search from this dashboard's point of view.
- *
- * `userId`/`tenantId` also exist on the backend filter but are not surfaced
- * here — the vendor's own scope already narrows to their products, and there
- * is no customer picker on this list.
+ * The server allowlists these filters inside the current vendor and tenant's
+ * product scope. Keyword search matches review title and body.
  */
 export interface ReviewFilters {
   status: ReviewStatus;

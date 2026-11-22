@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Cms/App/Enums/ContentBlockType.php  (backed by int)
@@ -9,6 +9,8 @@ export const ContentBlockType = {
   HTML: 1,
   TEXT: 2,
   MARKDOWN: 3,
+  IMAGE_CTA: 4,
+  PRODUCT_LIST: 5,
 } as const;
 
 export type ContentBlockType = (typeof ContentBlockType)[keyof typeof ContentBlockType];
@@ -23,6 +25,8 @@ export const ContentBlockTypeLabels: Record<ContentBlockType, string> = {
   [ContentBlockType.HTML]: 'Html',
   [ContentBlockType.TEXT]: 'Text',
   [ContentBlockType.MARKDOWN]: 'Markdown',
+  [ContentBlockType.IMAGE_CTA]: 'Image Cta',
+  [ContentBlockType.PRODUCT_LIST]: 'Product List',
 };
 
 export function isContentBlockType(value: unknown): value is ContentBlockType {

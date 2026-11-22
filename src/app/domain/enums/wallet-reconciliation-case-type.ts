@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Wallet/App/Enums/WalletReconciliationCaseType.php  (backed by int)
@@ -16,6 +16,8 @@ export const WalletReconciliationCaseType = {
   IDEMPOTENCY_CONFLICT: 8,
   NEGATIVE_RECOVERY: 9,
   INTEGRATION_FAILURE: 10,
+  SOURCE_MISMATCH: 11,
+  RETAINED_HOLD: 12,
 } as const;
 
 export type WalletReconciliationCaseType = (typeof WalletReconciliationCaseType)[keyof typeof WalletReconciliationCaseType];
@@ -37,6 +39,8 @@ export const WalletReconciliationCaseTypeLabels: Record<WalletReconciliationCase
   [WalletReconciliationCaseType.IDEMPOTENCY_CONFLICT]: 'Idempotency Conflict',
   [WalletReconciliationCaseType.NEGATIVE_RECOVERY]: 'Negative Recovery',
   [WalletReconciliationCaseType.INTEGRATION_FAILURE]: 'Integration Failure',
+  [WalletReconciliationCaseType.SOURCE_MISMATCH]: 'Source Mismatch',
+  [WalletReconciliationCaseType.RETAINED_HOLD]: 'Retained Hold',
 };
 
 export function isWalletReconciliationCaseType(value: unknown): value is WalletReconciliationCaseType {

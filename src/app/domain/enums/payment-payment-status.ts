@@ -1,12 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Payment/App/Enums/PaymentStatus.php  (backed by string)
-// NOTE (billing-hardening): synced by hand against the backend checkout — the
-// `EXPIRED` case (int code 8 via PaymentStatusCode) does not exist at commit
-// 9389c3bb yet; `bun run gen:types` is still a missing script in this repo.
 
 export const PaymentPaymentStatus = {
   PENDING: 'pending',
