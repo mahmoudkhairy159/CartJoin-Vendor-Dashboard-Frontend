@@ -51,6 +51,36 @@ describe('FilterBarComponent', () => {
     expect(emitted).toEqual([{ search: 'admin' }]);
   });
 
+  it('captures a pending search or search clear without emitting it', () => {
+    fixture.componentRef.setInput('initialQuery', { search: 'previous', isActive: 0 });
+    fixture.detectChanges();
+
+    component.onSearch('  latest  ');
+    expect(component.captureQuery()).toEqual({ search: 'latest', isActive: 0 });
+
+    component.onSearch('');
+    expect(component.captureQuery()).toEqual({ isActive: 0 });
+    expect(emitted).toEqual([]);
+  });
+
+  it('discards an unsent search when restoring the already committed value', () => {
+    fixture.componentRef.setInput('initialQuery', { search: 'saved' });
+    fixture.detectChanges();
+    const searchInput = fixture.nativeElement.querySelector(
+      '.filter-bar__search-input',
+    ) as HTMLInputElement;
+
+    searchInput.value = 'draft';
+    searchInput.dispatchEvent(new Event('input'));
+    component.resetPendingSearch('saved');
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+
+    expect(searchInput.value).toBe('saved');
+    expect(component.captureQuery()).toEqual({ search: 'saved' });
+    expect(emitted).toEqual([]);
+  });
+
   it('renders the search control and hides the selects behind the filters popover', () => {
     const searchInput = fixture.nativeElement.querySelector('.filter-bar__search-input');
     expect(searchInput).not.toBeNull();

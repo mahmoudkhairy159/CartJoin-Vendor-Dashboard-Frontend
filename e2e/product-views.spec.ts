@@ -21,18 +21,50 @@ test('a product view restores its filters after navigation and a language switch
     }
     await route.fulfill({ json: { success: true, statusCode: 200, data } });
   });
-  await page.goto('/products?search=Sample');
+  await page.goto('/products?search=Previous');
   const views = page.locator('cj-saved-views');
+  const search = page.locator('app-filter-bar').getByRole('searchbox');
+  await expect(search).toHaveValue('Previous');
   await views.locator('summary').click();
   await views.getByRole('textbox').fill('Catalog shortlist');
-  await views.getByRole('button', { name: 'Save current view' }).click();
+  await views.getByRole('button', { name: 'Save current view' }).evaluate((button) => {
+    const searchInput = document.querySelector<HTMLInputElement>('.filter-bar__search-input')!;
+    // Save before the Products URL can reflect the debounced search.
+    searchInput.value = 'Sample';
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    (button as HTMLButtonElement).click();
+  });
   await page.goto('/products');
   await views.locator('summary').click();
   await views.getByRole('button', { name: 'Catalog shortlist', exact: true }).click();
   await expect(page).toHaveURL(/search=Sample/);
+  await expect(search).toHaveValue('Sample');
+
+  await views.locator('summary').click();
+  await views.getByRole('button', { name: 'Catalog shortlist', exact: true }).evaluate((button) => {
+    const searchInput = document.querySelector<HTMLInputElement>('.filter-bar__search-input')!;
+    searchInput.value = 'Unsent draft';
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    (button as HTMLButtonElement).click();
+  });
+  await expect(search).toHaveValue('Sample');
+  await expect(page).toHaveURL(/search=Sample/);
+
   const documentId = await page.evaluate(() => performance.timeOrigin);
   await page.getByTestId('language-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(views).toContainText('طرق العرض المحفوظة');
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentId);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await views.locator('summary').click();
+  await expect.poll(async () => {
+    const box = await views.locator('.menu').boundingBox();
+    return (
+      !!box && box.x >= 0 && box.x + box.width <= 390 && box.y >= 0 && box.y + box.height <= 844
+    );
+  }).toBe(true);
+  await views.getByRole('textbox').fill('عرض الجوال');
+  await views.getByRole('button', { name: 'حفظ طريقة العرض الحالية' }).click();
+  await expect(views.getByRole('button', { name: 'عرض الجوال', exact: true })).toBeVisible();
 });

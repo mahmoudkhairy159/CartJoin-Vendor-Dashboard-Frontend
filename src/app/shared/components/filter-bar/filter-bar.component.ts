@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   Directive,
+  ElementRef,
   computed,
   contentChild,
   effect,
@@ -12,6 +13,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -207,6 +209,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
             (submit)="$event.preventDefault()"
           >
             <input
+              #searchInput
               class="filter-bar__search-input d-block"
               type="search"
               [attr.aria-label]="searchLabel() | translate"
@@ -817,7 +820,9 @@ export class FilterBarComponent {
   private readonly destroyRef = inject(DestroyRef);
   /** Unique per instance so several filter bars can coexist on one page. */
   readonly searchHintId = `filter-bar-search-hint-${nextFilterBarId++}`;
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingSearch: string | null = null;
   private lastIncoming: FilterBarQuery = {};
   /** Entity keys with a name lookup in flight, so an effect re-run cannot double-fetch. */
   private readonly pendingEntityLookups = new Set<string>();
@@ -991,10 +996,29 @@ export class FilterBarComponent {
 
   onSearch(value: string): void {
     this.clearTimer();
+    const search = value.trim();
+    this.pendingSearch = search;
     this.searchTimer = setTimeout(() => {
       this.searchTimer = null;
-      this.patchQuery('search', value.trim() || undefined);
+      this.pendingSearch = null;
+      this.patchQuery('search', search || undefined);
     }, 300);
+  }
+
+  captureQuery(): FilterBarQuery {
+    const query = this.query();
+    return this.pendingSearch === null
+      ? query
+      : cleanQuery({ ...query, search: this.pendingSearch });
+  }
+
+  resetPendingSearch(search: FilterBarQuery['search']): void {
+    this.clearTimer();
+    const input = this.searchInput()?.nativeElement;
+    // The restored search can match the bound value while the input still holds a draft.
+    if (input) {
+      input.value = typeof search === 'string' ? search.trim() : '';
+    }
   }
 
   onFilterChange(key: string, value: FilterValue | '' | null): void {
@@ -1078,6 +1102,7 @@ export class FilterBarComponent {
       clearTimeout(this.searchTimer);
       this.searchTimer = null;
     }
+    this.pendingSearch = null;
   }
 }
 

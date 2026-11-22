@@ -33,6 +33,8 @@ The vendor's workspace inside the marketplace. A vendor can be approved onto mul
 
 Products, brands, categories, and order items show their thumbnails in an Image column immediately after ID. Hover for a quick look or activate a thumbnail to open the full image.
 
+On Products, **Saved views** keeps a named preset of your search text, filters, and sort order in the current browser and workspace. Choose the saved name to reapply it and return to page 1.
+
 ## Engineering notes
 
 - **Workspace model** — a vendor's active tenant is a per-session choice, not a deployment constant; the workspace store swaps scope without re-login

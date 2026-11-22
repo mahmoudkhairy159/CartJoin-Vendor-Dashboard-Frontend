@@ -10,6 +10,7 @@ import {
   Signal,
   computed,
   inject,
+  viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -97,6 +98,10 @@ export class ProductListComponent implements OnInit {
   private readonly session = inject(SessionStore);
 
   private readonly workspace = inject(WorkspaceStore);
+  private readonly filterBar = viewChild(FilterBarComponent);
+  readonly captureSavedViewFilters = (): FilterBarQuery =>
+    this.filterBar()?.captureQuery() ?? this.filterQuery();
+
   readonly savedViewScope = computed(() => {
     const actor = this.session.vendorAdmin();
     if (!actor) return null;
@@ -112,7 +117,11 @@ export class ProductListComponent implements OnInit {
   }));
 
   restoreView(view: SavedListView): void {
-    const sort = view.sort && this.sortableColumns.some(field => field === view.sort?.field) ? view.sort : null;
+    this.filterBar()?.resetPendingSearch(view.filters['search']);
+    const sort =
+      view.sort && this.sortableColumns.some((field) => field === view.sort?.field)
+        ? view.sort
+        : null;
     this.list.applyFilters(view.filters, sort);
   }
 
