@@ -8,6 +8,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { SETTINGS_OVERVIEW_PERMISSIONS } from '@features/settings-overview/settings-overview-links';
 import { workspaceGuard } from '@core/guards/workspace.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
@@ -335,6 +336,17 @@ export const routes: Routes = [
             (module) => module.categoriesRoutes,
           ),
         data: { title: 'categories.title', breadcrumb: 'categories.title' },
+      },
+      {
+        path: 'settings-overview',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/settings-overview/settings-overview.component').then((module) => module.SettingsOverviewComponent),
+        data: {
+          permission: SETTINGS_OVERVIEW_PERMISSIONS,
+          title: 'settingsOverview.title',
+          breadcrumb: 'settingsOverview.title',
+        },
       },
       {
         path: 'store-configuration',

@@ -3,6 +3,7 @@ export interface WorkspaceTermsPayoutAccount {
   id: number;
   provider: string;
   external_account_reference: string;
+  external_account_reference_masked?: string | null;
   is_verified: boolean;
 }
 

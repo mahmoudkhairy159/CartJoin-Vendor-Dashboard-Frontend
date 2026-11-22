@@ -7,9 +7,8 @@ import { CoreConfigMap } from '../models/core-config.model';
 /**
  * Storefront config — `Modules/Core/routes/vendor-api.php`
  * (`Modules/Core/App/Http/Controllers/Vendor/CoreConfigController`), gated by
- * `vendorPermission:vendor.configs.show`. Returns only the `general` +
- * `contacts` sections (`getWebClientConfigs()`) — never the full admin
- * config set. Not tenant-scoped: one platform-wide storefront config.
+ * `vendorPermission:vendor.configs.show`. Returns the platform-wide
+ * `general` section (`getWebClientConfigs()`).
  */
 @Injectable({ providedIn: 'root' })
 export class ConfigsApiService {

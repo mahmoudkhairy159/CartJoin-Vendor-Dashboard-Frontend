@@ -25,6 +25,7 @@ describe('WorkspaceTermsComponent', () => {
         id: 1,
         provider: 'Bank',
         external_account_reference: 'ACC-1',
+        external_account_reference_masked: '••••6543',
         is_verified: true,
       },
       {
@@ -102,7 +103,10 @@ describe('WorkspaceTermsComponent', () => {
     const host: HTMLElement = fixture.nativeElement;
 
     expect(host.querySelectorAll('tr[mat-row]')).toHaveLength(2);
-    expect(host.textContent).toContain('ACC-1');
+    expect(host.textContent).toContain('••••6543');
+    expect(host.textContent).toContain('••••');
+    expect(host.textContent).not.toContain('ACC-1');
+    expect(host.textContent).not.toContain('ACC-2');
     expect(host.textContent).toContain('workspaceTerms.verified');
     expect(host.textContent).toContain('workspaceTerms.unverified');
   });

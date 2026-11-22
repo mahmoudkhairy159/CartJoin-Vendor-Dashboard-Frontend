@@ -1,6 +1,7 @@
 import { VENDOR_FLASH_SALES_SHOW } from '@features/flash-sales/vendor-flash-sales.permissions';
 import { PRICE_LIST_AGREEMENTS_SHOW } from '@features/price-list-agreements/price-list-agreements.api';
 import { NavItem } from '@core/models/nav-item.model';
+import { SETTINGS_OVERVIEW_PERMISSIONS } from '@features/settings-overview/settings-overview-links';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { CORE_CONFIG_PAGE_PERMISSIONS } from '@features/core-config/core-config.permissions';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
@@ -402,6 +403,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         label: 'nav.taxes',
         icon: 'ri-price-tag-3-line',
         route: '/taxes',
+      },
+      {
+        label: 'settingsOverview.title',
+        icon: 'ri-settings-2-line',
+        route: '/settings-overview',
+        permission: SETTINGS_OVERVIEW_PERMISSIONS,
       },
       {
         label: 'nav.storeConfiguration',

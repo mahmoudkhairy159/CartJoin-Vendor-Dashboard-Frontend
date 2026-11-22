@@ -1,4 +1,7 @@
 {
+  "settingsOverview": {
+    "title": "نظرة عامة على الإعدادات"
+  },
   "returnOperations": {
     "cancelled": "أُلغي طلب الإرجاع",
     "expired": "انتهت مهلة طلب الإرجاع",

@@ -1,4 +1,7 @@
 {
+  "settingsOverview": {
+    "title": "Settings overview"
+  },
   "returnOperations": {
     "cancelled": "Return cancelled",
     "expired": "Return expired",

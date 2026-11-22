@@ -1,9 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { auditTime, filter, fromEvent, merge } from 'rxjs';
 
 import { apiErrorMessage } from '@core/api/api-error-message';
+import { ReferenceScope } from '@core/api/reference-scope.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -53,6 +55,9 @@ export class WorkspaceTermsComponent {
   private readonly api = inject(WorkspaceTermsApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly document = inject(DOCUMENT);
+  private readonly scope = inject(ReferenceScope).scope;
+  private request = 0;
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -79,6 +84,8 @@ export class WorkspaceTermsComponent {
     {
       key: 'external_account_reference',
       header: this.i18n.instant('workspaceTerms.payoutAccounts.columns.reference'),
+      cell: (row) =>
+        row.external_account_reference_masked || (row.external_account_reference ? '••••' : this.dash()),
     },
     {
       key: 'is_verified',
@@ -90,37 +97,48 @@ export class WorkspaceTermsComponent {
 
   constructor() {
     this.load();
+    if (this.document.defaultView) {
+      merge(fromEvent(this.document.defaultView, 'focus'), fromEvent(this.document, 'visibilitychange')).pipe(
+        auditTime(100),
+        filter(() => this.document.visibilityState === 'visible' && this.status() === 'ready'),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe(() => this.load(true));
+    }
   }
 
   reload(): void {
     this.load();
   }
 
-  private load(): void {
-    this.status.set('loading');
+  private load(background = false): void {
+    if (!background) this.status.set('loading');
+    const scope = this.scope();
+    const request = ++this.request;
 
     this.api
       .tenantContext()
-      .pipe(
-        tap((found) => {
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (found) => {
+          if (request !== this.request || scope !== this.scope()) return;
           if (!found) {
+            this.terms.set(null);
             this.status.set('not-found');
             return;
           }
           this.terms.set(found);
           this.status.set('ready');
-        }),
-        catchError((error: ApiError) => {
+        },
+        error: (error: ApiError) => {
+          if (request !== this.request || scope !== this.scope()) return;
           if (error.statusCode === 404) {
+            this.terms.set(null);
             this.status.set('not-found');
-            return of(undefined);
+          } else if (!background) {
+            this.loadError.set(apiErrorMessage(error));
+            this.status.set('error');
           }
-          this.loadError.set(apiErrorMessage(error));
-          this.status.set('error');
-          return of(undefined);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
+        },
+      });
   }
 }
