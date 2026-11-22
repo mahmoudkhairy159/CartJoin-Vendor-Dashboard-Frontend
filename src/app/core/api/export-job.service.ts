@@ -23,6 +23,7 @@ import {
   ExportJobStatus,
   ExportJobStatusResponse,
   ImportPreviewDispatch,
+  ImportPreviewStats,
 } from '@domain/models/export-job.model';
 import { JobRegistryService } from './job-registry.service';
 
@@ -51,6 +52,7 @@ export interface ExportJobState {
   status?: ExportJobStatus;
   dispatch?: ExportJobDispatch | ImportPreviewDispatch;
   response?: ExportJobStatusResponse;
+  preview?: ImportPreviewStats;
   pollCount?: number;
   message?: string;
   error?: ApiError;

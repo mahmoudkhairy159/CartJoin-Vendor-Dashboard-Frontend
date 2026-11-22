@@ -39,6 +39,17 @@
         is no restore action; the vendor surface has no restore-account route.
       -->
       <ng-container detailHeaderActions>
+        @if (canTransfer()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="secondary"
+            icon="ri-user-settings-line"
+            [testId]="'vendor-staff-transfer-' + current.id"
+            (clicked)="confirmTransfer(current)"
+          >
+            {{ 'vendorStaff.transfer.action' | translate }}
+          </app-action-button>
+        }
         <app-action-button
           *appHasPermission="permissions.update"
           variant="primary"

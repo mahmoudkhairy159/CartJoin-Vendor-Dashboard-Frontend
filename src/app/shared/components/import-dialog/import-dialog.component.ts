@@ -20,7 +20,7 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, catchError, concat, map, of } from 'rxjs';
 
 import { ExportJobService, ExportJobState } from '@core/api/export-job.service';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -32,6 +32,7 @@ import {
   ExportJobStatusResponse,
   ImportDispatch,
   ImportPreviewDispatch,
+  ImportPreviewStats,
 } from '@domain/models/export-job.model';
 import {
   ADMIN_IMPORT_EXTENSIONS,
@@ -55,6 +56,7 @@ export interface ImportDialogApi {
     payload: ImportDialogPayload,
   ): Observable<ImportPreviewDispatch | undefined>;
   importValidationStatus(jobId: string): Observable<ExportJobStatusResponse | undefined>;
+  validateImport?(payload: ImportDialogPayload): Observable<ImportPreviewStats | undefined>;
 }
 
 /** What a client-side spreadsheet check can reject a file for. */
@@ -90,14 +92,7 @@ export interface ImportDialogData {
   /**
    * Hides the "Validate" (dry-run preview) action.
    *
-   * Set this when the host resource's `import/validate` route does not follow
-   * the platform's async job-dispatch contract (a `job_id` + a companion
-   * `GET .../import/validate/{job}/status` route to poll) — e.g. a resource
-   * whose backend runs the dry-run inline and returns the preview stats
-   * synchronously. Wiring `startImportValidation`/`importValidationStatus`
-   * against such a resource throws when the response is parsed as a job
-   * dispatch, so the affordance is hidden instead of offering a guaranteed
-   * crash. The real import (`startImport`) is unaffected.
+   * Set this when the resource does not support an import preview.
    */
   hideValidate?: boolean;
 }
@@ -671,7 +666,8 @@ export class ImportDialogComponent {
    * labelled row — never assumed, never dropped.
    */
   readonly previewRows = computed(() => {
-    const preview = this.validationState()?.response?.preview;
+    const state = this.validationState();
+    const preview = state?.preview ?? state?.response?.preview;
     if (!preview) {
       return [];
     }
@@ -711,13 +707,15 @@ export class ImportDialogComponent {
 
   onChunkSizeInput(event: Event): void {
     this.chunkSize.set((event.target as HTMLInputElement).value);
+    this.resetValidation();
   }
 
   onOverrideChange(event: MatCheckboxChange): void {
     this.override.set(event.checked);
+    this.resetValidation();
   }
 
-  /** Dry-run validation: start the preview job and poll `import/validate/{job}/status`. */
+  /** Use immediate preview statistics when the resource provides them. */
   validateFile(): void {
     const payload = this.payload();
     if (!payload) {
@@ -726,6 +724,18 @@ export class ImportDialogComponent {
 
     this.importDispatch.set(null);
     this.importError.set(null);
+    if (this.data.api.validateImport) {
+      this.runValidation(concat(
+        of<ExportJobState>({ phase: 'starting' }),
+        this.data.api.validateImport(payload).pipe(
+          map((preview): ExportJobState => preview
+            ? { phase: 'ready', preview }
+            : { phase: 'failed', message: 'errors.generic' }),
+          catchError((error: ApiError) => of<ExportJobState>({ phase: 'failed', error })),
+        ),
+      ));
+      return;
+    }
     this.runValidation(
       this.exportJobService.startAndPoll(
         () => this.data.api.startImportValidation(payload),
@@ -850,7 +860,7 @@ export class ImportDialogComponent {
     if (state.error?.statusCode === 429) {
       return 'export.cooldown.message';
     }
-    return state.message ?? 'errors.generic';
+    return state.message ?? state.error?.message ?? 'errors.generic';
   }
 
   readableSize(bytes: number): string {
@@ -864,11 +874,9 @@ export class ImportDialogComponent {
 
   private selectFile(file: File | null): void {
     this.file.set(file);
-    // A new file invalidates any previous job result.
-    this.validationState.set(null);
+    this.resetValidation();
     this.importDispatch.set(null);
     this.importError.set(null);
-    this.validationSubscription?.unsubscribe();
 
     if (!file) {
       this.fileError.set(null);
@@ -879,6 +887,11 @@ export class ImportDialogComponent {
     // oversized file is rejected here, matching what the backend would 422 on.
     const failure = (this.data.fileValidator ?? validateAdminImportFile)(file);
     this.fileError.set(failure ? fileErrorKey(failure) : null);
+  }
+
+  private resetValidation(): void {
+    this.validationSubscription?.unsubscribe();
+    this.validationState.set(null);
   }
 
   private payload(): ImportDialogPayload | null {

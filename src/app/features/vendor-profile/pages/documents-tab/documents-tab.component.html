@@ -95,16 +95,15 @@
         </ng-template>
 
         <ng-template appDataTableCell="file" let-row>
-          @if (row.url) {
-            <a
-              class="d-inline-flex align-items-center gap-1"
-              [href]="row.url"
-              target="_blank"
-              rel="noopener noreferrer"
+          @if (row.has_file ?? !!row.url) {
+            <button
+              class="btn btn-link p-0 d-inline-flex align-items-center gap-1"
+              type="button"
+              (click)="openFile(row)"
             >
               <i class="ri-external-link-line" aria-hidden="true"></i>
               <span>{{ 'vendorProfile.documents.viewFile' | translate }}</span>
-            </a>
+            </button>
           } @else {
             <span class="muted-color">
               {{ 'vendorProfile.documents.previewUnavailable' | translate }}

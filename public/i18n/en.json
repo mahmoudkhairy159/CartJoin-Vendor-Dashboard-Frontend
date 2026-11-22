@@ -2162,6 +2162,12 @@
     }
   },
   "vendorStaff": {
+    "transfer": {
+      "title": "Transfer vendor ownership",
+      "action": "Transfer ownership",
+      "prompt": "{{name}} will become an owner. Your owner status will end and you will need to sign in again.",
+      "success": "Ownership transferred. Sign in again to continue."
+    },
     "emptyValue": "—",
     "status": {
       "active": "Active",

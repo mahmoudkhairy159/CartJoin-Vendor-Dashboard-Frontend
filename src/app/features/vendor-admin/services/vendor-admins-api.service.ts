@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
-import { CrudApiService } from '@core/api/crud-api.service';
+import { CrudApiService, ImportPayload, toImportFormData } from '@core/api/crud-api.service';
+import { parseExportJobDispatch } from '@core/api/export-payloads';
+import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
+import { ExportJobDispatch, ImportPreviewStats } from '@domain/models/export-job.model';
 import {
   VendorAdminInvite,
   VendorAdminInviteAcceptPayload,
@@ -28,7 +31,7 @@ import { vendorAdminInviteListParams, vendorAdminListParams } from './vendor-adm
  * PUT    vendor-staff/{id}                     update
  * DELETE vendor-staff/{id}                     destroy
  * PUT    vendor-staff/{id}/toggle-is-active     toggleIsActive
- * POST   vendor-staff/export                   export
+ * GET    vendor-staff/export                   export
  * POST   vendor-staff/import                   import
  * POST   vendor-staff/import/validate          importValidate
  * GET    vendor-staff/invites                  invites.index
@@ -42,29 +45,14 @@ import { vendorAdminInviteListParams, vendorAdminListParams } from './vendor-adm
  * `is_active` with `PUT`, not the platform's default `PATCH` (CLAUDE.md hard
  * rule 13).
  *
- * `export` is the platform's **synchronous** pattern (`handleExport()` streams
- * the workbook straight back — no `job_id`, no `export/{job}/status|download`
- * route). Callers must use the inherited `downloadSyncExport()`, never
- * `startExport`/`exportStatus`/`downloadExport` — see `VendorAdminListComponent`.
+ * `GET export` starts the staff export job. The inherited status/download
+ * helpers then read the same resource's job endpoints.
  *
  * `import` dispatches a queued job and returns `{job_id, file_name,
  * file_size}` (`VendorAdminService::import()`), matching `ImportDispatch` —
  * the inherited `startImport()` is correct as-is.
  *
- * ⚠️ `import/validate` is a KNOWN GAP, not yet fixed: `VendorAdminService::
- * validateImport()` runs `Excel::import()` inline and returns the preview
- * stats **synchronously** (`{success, message, data: ImportPreviewResponse}`,
- * no `job_id`/`status`) — unlike `Modules/Admin`'s `validateImport()`, which
- * dispatches `GenerateAdminsImportPreviewJob` and exposes `GET
- * admins/import/validate/{job}/status` for polling. `Modules/VendorAdmin/
- * routes/vendor-api.php` has no such status route at all. The inherited
- * `startImportValidation()`/`importValidationStatus()` therefore do NOT work
- * for this resource: `parseImportPreviewDispatch()` throws on the sync
- * response (missing `job_id`), and even a compatible response would 404 on
- * the poll. Bringing this module up to the async pattern needs a job-tracking
- * table/enum/job class mirroring Admin's — real backend work, out of scope
- * for a wiring fix. Do not wire a "validate" button against this resource
- * until that lands.
+ * The validation route returns preview statistics in its initial response.
  */
 @Injectable({ providedIn: 'root' })
 export class VendorAdminsApiService extends CrudApiService<VendorAdminStaff> {
@@ -80,6 +68,12 @@ export class VendorAdminsApiService extends CrudApiService<VendorAdminStaff> {
     return this.show(id);
   }
 
+  override startExport(filters: Record<string, QueryParamValue> = {}): Observable<ExportJobDispatch | undefined> {
+    return this.api.get<unknown>(`${this.resourcePath}/export`, {
+      params: toQueryParams(filters),
+    }).pipe(map(parseExportJobDispatch));
+  }
+
   createRecord(payload: VendorAdminStaffCreatePayload): Observable<VendorAdminStaff | undefined> {
     return this.create(payload as unknown as Partial<VendorAdminStaff>);
   }
@@ -89,6 +83,17 @@ export class VendorAdminsApiService extends CrudApiService<VendorAdminStaff> {
     payload: VendorAdminStaffUpdatePayload,
   ): Observable<VendorAdminStaff | undefined> {
     return this.update(id, payload as unknown as Partial<VendorAdminStaff>);
+  }
+
+  validateImport(payload: ImportPayload): Observable<ImportPreviewStats | undefined> {
+    return this.api.post<ImportPreviewStats>(
+      `${this.resourcePath}/import/validate`,
+      toImportFormData(payload),
+    );
+  }
+
+  transferOwnership(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/transfer-ownership`);
   }
 
   // --- Invites ---

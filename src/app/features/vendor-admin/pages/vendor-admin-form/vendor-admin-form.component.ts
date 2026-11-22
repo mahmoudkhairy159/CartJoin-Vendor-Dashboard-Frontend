@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SessionStore } from '@core/auth/session.store';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -129,6 +130,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(VendorAdminsApiService);
   private readonly rolesApi = inject(VendorRolesApiService);
+  private readonly session = inject(SessionStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -148,6 +150,12 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly formError = this.submitState.formError;
 
   readonly isCreateMode = computed(() => this.staffId() === null);
+  readonly canEditSecurity = computed(
+    () => this.isCreateMode() || this.staffId() !== this.session.vendorAdmin()?.id,
+  );
+  readonly canEditOwner = computed(
+    () => this.canEditSecurity() && !!this.session.vendorAdmin()?.is_owner,
+  );
   readonly titleKey = computed(() =>
     this.isCreateMode() ? 'vendorStaff.form.createTitle' : 'vendorStaff.form.editTitle',
   );
@@ -317,12 +325,13 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
     } as const;
 
     const base = {
-      role_id: raw.role_id,
       name: raw.name.trim(),
       email: raw.email.trim(),
       phone: raw.phone.trim(),
-      is_active: raw.is_active ? 1 : 0,
-      is_owner: raw.is_owner ? 1 : 0,
+      ...(this.canEditSecurity()
+        ? { role_id: raw.role_id, is_active: raw.is_active ? 1 as const : 0 as const }
+        : {}),
+      ...(this.canEditOwner() ? { is_owner: raw.is_owner ? 1 as const : 0 as const } : {}),
       profile: {
         preferred_locale: blankToNull(raw.profile.preferred_locale),
         bio: blankToNull(raw.profile.bio),

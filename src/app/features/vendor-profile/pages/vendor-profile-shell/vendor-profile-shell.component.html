@@ -1,0 +1,26 @@
+
+<details>
+  <summary>{{ commerceArabic ? 'إعدادات البيع في المتجر' : 'Workspace selling settings' }}</summary>
+  <button type="button" (click)="loadCommerce()">{{ commerceArabic ? 'تحميل الإعدادات' : 'Load selling settings' }}</button>
+  @if (commerceError()) { <p role="alert">{{ commerceError() }}</p> }
+  @if (commerce(); as data) {
+    <h3>{{ commerceArabic ? 'ساعات استقبال الطلبات' : 'Order acceptance hours' }}</h3>
+    <p>{{ data.fulfillment.timezone ?? 'UTC' }}</p>
+    @for (window of data.fulfillment.hours ?? []; track $index) {
+      <p>{{ window.day }} · {{ window.opens }}–{{ window.closes }}</p>
+    }
+    @if (data.fulfillment.hours == null) { <p>{{ commerceArabic ? 'متاح طوال اليوم' : 'Open all day' }}</p> }
+    <h3>{{ commerceArabic ? 'مناطق التوصيل' : 'Delivery areas' }}</h3>
+    @for (area of data.fulfillment.delivery_areas ?? []; track $index) {
+      <p>{{ area.country }} {{ area.city ?? '' }}</p>
+    } @empty { <p>{{ commerceArabic ? 'مناطق توصيل المتجر' : 'Store delivery areas' }}</p> }
+    <h3>{{ commerceArabic ? 'الفروع' : 'Branches' }}</h3>
+    @for (branch of data.fulfillment.branches; track branch.branch_id) {
+      <p>#{{ branch.branch_id }} · {{ branch.can_stock ? (commerceArabic ? 'تخزين' : 'Stock') : '' }} {{ branch.can_fulfill ? (commerceArabic ? 'تنفيذ' : 'Fulfill') : '' }}</p>
+    } @empty { <p>{{ commerceArabic ? 'إعدادات المتجر الافتراضية' : 'Store defaults' }}</p> }
+    <h3>{{ commerceArabic ? 'المواضع الممولة' : 'Sponsored placements' }}</h3>
+    @for (placement of data.placements.records; track placement.id) {
+      <p>#{{ placement.product_id }} · {{ placement.amount }} · {{ placement.cancelled_at ? (commerceArabic ? 'ملغى' : 'Cancelled') : (placement.verified_at ? (commerceArabic ? 'تم التحقق من الدفع' : 'Payment verified') : (commerceArabic ? 'بانتظار التحقق' : 'Awaiting verification')) }}</p>
+    }
+  }
+</details>

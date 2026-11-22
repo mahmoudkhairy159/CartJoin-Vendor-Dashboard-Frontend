@@ -110,17 +110,22 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
-  getInfo(): Observable<VendorAdmin> {
-    return this.api.getInfo().pipe(
-      map((vendorAdmin) => {
+  getInfo(background = false): Observable<VendorAdmin> {
+    return defer(() => {
+      const initial = this.session.credential();
+      const response = background ? this.api.getInfo(true) : this.api.getInfo();
+      return response.pipe(map((vendorAdmin) => {
         if (!vendorAdmin) {
           throw new Error('Current vendor administrator response was empty.');
         }
-
+        const current = this.session.credential();
+        if (current !== initial && (!initial?.sessionId || current?.sessionId !== initial.sessionId)) {
+          throw new Error('Session changed while loading the current administrator.');
+        }
         this.session.setVendorAdmin(vendorAdmin);
         return vendorAdmin;
-      }),
-    );
+      }));
+    });
   }
 
   /**

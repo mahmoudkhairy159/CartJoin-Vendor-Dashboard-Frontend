@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -11,6 +12,8 @@ import {
   TokenResponse,
   VerifyOtpCodeRequest,
 } from '@core/auth/auth.models';
+import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
+import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { VendorAdmin } from '@domain/models/vendor-admin.model';
 
 /**
@@ -38,7 +41,11 @@ export class AuthApiService {
     return this.api.post<TokenResponse>('/auth/refresh-token');
   }
 
-  getInfo(): Observable<VendorAdmin | undefined> {
+  getInfo(background = false): Observable<VendorAdmin | undefined> {
+    if (background) {
+      const context = new HttpContext().set(SKIP_GLOBAL_LOADING, true).set(SKIP_FORBIDDEN_TOAST, true);
+      return this.api.get<VendorAdmin>('/auth/get-info', { context });
+    }
     return this.api.get<VendorAdmin>('/auth/get-info');
   }
 

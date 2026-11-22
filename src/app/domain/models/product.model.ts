@@ -150,8 +150,8 @@ export interface ProductLocalePayload {
  *
  * `UpdateProductRequest` validates a **narrower** set than
  * `StoreProductRequest`: only `weight`/`weight_unit` of the physical fields —
- * `width`, `height`, `depth`, `dimension_unit`, `sort_order` and
- * `is_featured` are validated on create only. The form still submits all of
+ * `width`, `height`, `depth`, `dimension_unit` and `sort_order` are validated
+ * on create only. The form still submits all of
  * them on every save regardless of mode; a Laravel `FormRequest` only
  * validates (and — if the service reads `$request->validated()` —
  * mass-assigns) the keys it lists rules for, so the extra keys on an update
@@ -176,7 +176,6 @@ export interface ProductCreatePayload {
   depth?: number | string | null;
   dimension_unit?: string | null;
   sort_order?: number | null;
-  is_featured?: 0 | 1;
   en: ProductLocalePayload;
   ar: ProductLocalePayload;
 }

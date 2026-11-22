@@ -11,7 +11,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AuthService } from '@core/auth/auth.service';
+import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -35,7 +38,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { createDetailPage } from '@shared/utils/detail-page';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
-import { VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
+import { VENDOR_ROLE_PERMISSIONS, VENDOR_STAFF_PERMISSIONS } from '../../vendor-admin.permissions';
 import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
 
 /**
@@ -72,6 +75,9 @@ import { activeStatusLabels, activeStatusVariant } from '../vendor-admin-views';
 })
 export class VendorAdminDetailComponent {
   private readonly api = inject(VendorAdminsApiService);
+  private readonly auth = inject(AuthService);
+  private readonly session = inject(SessionStore);
+  private readonly permissionService = inject(PermissionService);
   private readonly permissionsApi = inject(PermissionsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -91,6 +97,13 @@ export class VendorAdminDetailComponent {
   readonly refreshing = this.detail.refreshing;
   readonly errorMessage = this.detail.errorMessage;
   readonly record = this.detail.record;
+  readonly canTransfer = computed(() => {
+    const actor = this.session.vendorAdmin();
+    const target = this.record();
+    return !!(actor?.is_owner && target?.is_active && actor.id !== target.id
+      && [this.permissions.show, this.permissions.create, this.permissions.update, VENDOR_ROLE_PERMISSIONS.show]
+        .every((permission) => this.permissionService.has(target.role, permission)));
+  });
 
   reload(): void {
     this.detail.reload();
@@ -136,6 +149,24 @@ export class VendorAdminDetailComponent {
 
   editLink(record: VendorAdminStaff): (string | number)[] {
     return ['/vendor-staff', record.id, 'edit'];
+  }
+
+  confirmTransfer(record: VendorAdminStaff): void {
+    if (!this.canTransfer()) return;
+    this.confirm.run(
+      {
+        title: 'vendorStaff.transfer.title',
+        body: 'vendorStaff.transfer.prompt',
+        bodyParams: { name: record.name },
+        confirmLabel: 'vendorStaff.transfer.action',
+        destructive: true,
+      },
+      () => this.api.transferOwnership(record.id),
+      {
+        success: 'vendorStaff.transfer.success',
+        onSuccess: () => this.auth.closeSessionAndRedirect(),
+      },
+    );
   }
 
   confirmToggleActive(record: VendorAdminStaff): void {

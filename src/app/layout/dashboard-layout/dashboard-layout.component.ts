@@ -1,14 +1,21 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, Router, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { EMPTY, catchError, exhaustMap, filter, fromEvent, merge, timer } from 'rxjs';
 
 import { RouteFocusService } from '@core/a11y/route-focus.service';
+import { AuthService } from '@core/auth/auth.service';
+import { PermissionInput, PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
 import { SidebarComponent } from '@layout/sidebar/sidebar.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
+
+const ACCESS_REFRESH_INTERVAL_MS = 30_000;
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -141,8 +148,29 @@ export class DashboardLayoutComponent {
   readonly i18n = inject(I18nService);
   readonly collapse = inject(SidebarCollapseService);
   readonly routeFocus = inject(RouteFocusService);
+  private readonly auth = inject(AuthService);
+  private readonly document = inject(DOCUMENT);
+  private readonly permissions = inject(PermissionService);
+  private readonly router = inject(Router);
 
   constructor() {
     this.routeFocus.start();
+    merge(
+      timer(ACCESS_REFRESH_INTERVAL_MS, ACCESS_REFRESH_INTERVAL_MS),
+      fromEvent(this.document, 'visibilitychange'),
+    ).pipe(
+      filter(() => this.document.visibilityState === 'visible'),
+      exhaustMap(() => this.auth.getInfo(true).pipe(catchError(() => EMPTY))),
+      takeUntilDestroyed(),
+    ).subscribe(({ role }) => {
+      for (let route: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+        route;
+        route = route.firstChild) {
+        if (!this.permissions.hasAny(role, route.data['permission'] as PermissionInput)) {
+          void this.router.navigateByUrl('/forbidden', { replaceUrl: true });
+          break;
+        }
+      }
+    });
   }
 }

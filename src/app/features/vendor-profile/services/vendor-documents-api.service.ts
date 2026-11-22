@@ -1,9 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
+import { openDocumentLink } from '@shared/utils/open-document-link';
 import { VendorDocument } from '../models/vendor-document.model';
 
 const RESOURCE_PATH = 'vendor-documents';
@@ -21,6 +23,7 @@ const RESOURCE_PATH = 'vendor-documents';
 @Injectable({ providedIn: 'root' })
 export class VendorDocumentsApiService {
   private readonly api = inject(ApiClient);
+  private readonly document = inject(DOCUMENT);
 
   list(
     filters: Record<string, QueryParamValue> = {},
@@ -32,6 +35,10 @@ export class VendorDocumentsApiService {
 
   show(id: number): Observable<VendorDocument | undefined> {
     return this.api.get<VendorDocument>(`${RESOURCE_PATH}/${id}`);
+  }
+
+  openFile(id: number): Observable<void> {
+    return openDocumentLink(this.document, () => this.show(id));
   }
 
   /** `formData` carries `type` and the `path` file (`StoreVendorDocumentRequest`). */

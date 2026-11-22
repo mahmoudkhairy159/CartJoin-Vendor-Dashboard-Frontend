@@ -19,6 +19,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
+import { ToastService } from '@core/notifications/toast.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -64,7 +65,14 @@ export class DocumentsTabComponent {
   private readonly api = inject(VendorDocumentsApiService);
   private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+
+  openFile(document: VendorDocument): void {
+    this.api.openFile(document.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      error: () => this.toast.error(this.i18n.instant('vendorProfile.documents.previewUnavailable')),
+    });
+  }
 
   readonly permissionKeys = VENDOR_PROFILE_PERMISSIONS;
 

@@ -11,7 +11,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -93,7 +92,6 @@ const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
-    MatCheckboxModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
@@ -257,7 +255,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     depth: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
     dimension_unit: this.fb.control<string>('', Validators.maxLength(10)),
     sort_order: this.fb.control<number | null>(null, Validators.min(1)),
-    is_featured: this.fb.control(false),
   });
 
   constructor() {
@@ -415,7 +412,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       depth: blankToNull(raw.depth),
       dimension_unit: blankToNull(raw.dimension_unit),
       sort_order: raw.sort_order,
-      is_featured: raw.is_featured ? 1 : 0,
       ...(includeCategories ? { categories: raw.categories } : {}),
       ...(this.selectedImageFile
         ? { image: this.selectedImageFile }
@@ -517,7 +513,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       depth: product.depth !== null ? String(product.depth) : '',
       dimension_unit: product.dimension_unit ?? '',
       sort_order: product.sort_order,
-      is_featured: product.is_featured,
     });
 
     this.currentImageUrl.set(product.image_url);

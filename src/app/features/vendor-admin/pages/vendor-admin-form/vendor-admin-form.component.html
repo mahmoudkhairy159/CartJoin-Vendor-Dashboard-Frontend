@@ -96,6 +96,7 @@
               </div>
             </div>
 
+            @if (canEditSecurity()) {
             <div class="col-lg-4 col-md-6">
               <app-entity-select
                 formControlName="role_id"
@@ -104,6 +105,7 @@
                 [source]="roleSource"
               />
             </div>
+            }
           </div>
 
           <div class="row">
@@ -132,12 +134,16 @@
               />
             </div>
             <div class="col-lg-4 col-md-6 d-flex align-items-center gap-3">
+              @if (canEditSecurity()) {
               <mat-checkbox formControlName="is_active" data-testid="staff-is-active">
                 {{ 'vendorStaff.form.fields.isActive' | translate }}
               </mat-checkbox>
+              }
+              @if (canEditOwner()) {
               <mat-checkbox formControlName="is_owner" data-testid="staff-is-owner">
                 {{ 'vendorStaff.form.fields.isOwner' | translate }}
               </mat-checkbox>
+              }
             </div>
           </div>
         </section>

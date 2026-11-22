@@ -193,7 +193,7 @@ export function backgroundPollContext(): HttpContext {
   return new HttpContext().set(SKIP_GLOBAL_LOADING, true);
 }
 
-function toImportFormData(payload: ImportPayload): FormData {
+export function toImportFormData(payload: ImportPayload): FormData {
   const formData = new FormData();
   formData.append('file', payload.file);
 

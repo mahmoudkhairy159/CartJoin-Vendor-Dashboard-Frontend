@@ -1,3 +1,5 @@
+import { LOCALE_ID } from '@angular/core';
+import { ApiClient } from '@core/api/api-client.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -152,6 +154,27 @@ const TABS: readonly DetailTabDescriptor[] = [
   `,
 })
 export class VendorProfileShellComponent implements CanLeaveWithUnsavedChanges {
+  private readonly commerceApi = inject(ApiClient);
+  readonly commerceArabic = inject(LOCALE_ID).startsWith('ar');
+  readonly commerce = signal<{
+    fulfillment: {
+      timezone?: string;
+      hours?: { day: number; opens: string; closes: string }[] | null;
+      branches: { branch_id: number; can_stock: number; can_fulfill: number }[];
+      delivery_areas?: { country: string; city?: string }[];
+    };
+    placements: { records: { id: number; product_id: number; amount: string; verified_at: string | null; cancelled_at: string | null }[] };
+  } | null>(null);
+  readonly commerceError = signal('');
+  loadCommerce(): void {
+    this.commerce.set(null);
+    this.commerceError.set('');
+    this.commerceApi.get<NonNullable<ReturnType<typeof this.commerce>>>('vendors/me/commerce')
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: data => this.commerce.set(data ?? null),
+        error: (error: Error) => this.commerceError.set(error.message),
+      });
+  }
   private readonly api = inject(VendorProfileApiService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);

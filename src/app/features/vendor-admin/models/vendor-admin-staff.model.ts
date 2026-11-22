@@ -79,6 +79,6 @@ export interface VendorAdminStaffCreatePayload {
  */
 export type VendorAdminStaffUpdatePayload = Omit<
   VendorAdminStaffCreatePayload,
-  'password' | 'password_confirmation'
+  'role_id' | 'password' | 'password_confirmation'
 > &
-  Partial<Pick<VendorAdminStaffCreatePayload, 'password' | 'password_confirmation'>>;
+  Partial<Pick<VendorAdminStaffCreatePayload, 'role_id' | 'password' | 'password_confirmation'>>;
