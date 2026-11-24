@@ -1,4 +1,30 @@
 {
+  "reportExportOperations": {
+    "all": "All statuses",
+    "download": "Download",
+    "title": "Export history",
+    "refresh": "Refresh",
+    "operation": "Operation",
+    "created": "Created",
+    "status": "Status",
+    "attempts": "Attempts",
+    "actions": "Actions",
+    "retryOf": "Retry of",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "next": "Older exports",
+    "empty": "No exports in this workspace.",
+    "error": "The export operation could not be loaded or updated.",
+    "states": {
+      "queued": "Queued",
+      "processing": "Processing",
+      "ready": "Ready",
+      "failed": "Failed",
+      "cancelling": "Cancelling",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    }
+  },
   "settingsOverview": {
     "title": "Settings overview"
   },
