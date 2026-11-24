@@ -6,9 +6,8 @@ import { WeightUnit } from '@domain/enums/weight-unit';
 
 /**
  * `ProductTranslation` fields — `Modules/Product/App/Models/Product.php`
- * `$translatedAttributes`, all six of which `StoreProductRequest` validates
- * per locale (`UpdateProductRequest` validates only `name`/`slug`/`description`
- * as `sometimes`, but accepts the same shape).
+ * `$translatedAttributes`, including per-locale SEO text accepted on create
+ * and update.
  */
 export interface ProductTranslationFields {
   name: string | null;

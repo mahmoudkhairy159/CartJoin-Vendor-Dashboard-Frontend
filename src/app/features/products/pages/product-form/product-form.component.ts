@@ -217,6 +217,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       multiline: true,
       rows: 4,
     },
+    { controlName: 'meta_title', label: this.i18n.instant('products.form.fields.seoTitle') },
+    {
+      controlName: 'meta_description',
+      label: this.i18n.instant('products.form.fields.seoDescription'),
+      multiline: true,
+      rows: 3,
+    },
   ]);
 
   readonly resolveBrand = (id: number) => this.brandsApi.show(id);
@@ -239,10 +246,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     en: this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(255)]],
       description: this.fb.control<string>(''),
+      meta_title: this.fb.control('', Validators.maxLength(255)),
+      meta_description: this.fb.control(''),
     }),
     ar: this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(255)]],
       description: this.fb.control<string>(''),
+      meta_title: this.fb.control('', Validators.maxLength(255)),
+      meta_description: this.fb.control(''),
     }),
     type: this.fb.control<ProductType>(ProductType.SIMPLE, Validators.required),
     sku: this.fb.control<string>('', Validators.maxLength(255)),
@@ -397,10 +408,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       en: {
         name: raw.en.name,
         description: blankToNull(raw.en.description),
+        meta_title: blankToNull(raw.en.meta_title),
+        meta_description: blankToNull(raw.en.meta_description),
       },
       ar: {
         name: raw.ar.name,
         description: blankToNull(raw.ar.description),
+        meta_title: blankToNull(raw.ar.meta_title),
+        meta_description: blankToNull(raw.ar.meta_description),
       },
       type: raw.type,
       sku: blankToNull(raw.sku),
@@ -497,10 +512,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       en: {
         name: translationField(product.translations, 'en', 'name'),
         description: translationField(product.translations, 'en', 'description'),
+        meta_title: translationField(product.translations, 'en', 'meta_title'),
+        meta_description: translationField(product.translations, 'en', 'meta_description'),
       },
       ar: {
         name: translationField(product.translations, 'ar', 'name'),
         description: translationField(product.translations, 'ar', 'description'),
+        meta_title: translationField(product.translations, 'ar', 'meta_title'),
+        meta_description: translationField(product.translations, 'ar', 'meta_description'),
       },
       type: product.type,
       sku: product.sku ?? '',

@@ -1342,6 +1342,8 @@
         "slug": "Slug",
         "sku": "SKU",
         "type": "Type",
+        "seoTitle": "SEO title",
+        "seoDescription": "SEO description",
         "brand": "Brand",
         "categories": "Categories",
         "image": "Upload image",
