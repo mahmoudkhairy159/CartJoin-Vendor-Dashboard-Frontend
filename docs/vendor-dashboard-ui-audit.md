@@ -136,4 +136,12 @@ The installed IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono fonts, `--cj
 - Populated detail stress test: 153/156 route-mode captures passed with a generic record fixture; three `/shipping/:id` captures contained a nested loading block while the shipment record was visible. All 156 had no document overflow, page error or top-level error state. Route-specific final-detail fixtures subsequently passed all 48 captures and their actions; qa-artifacts/final-details/results.json.
 - Reconciliation: 55 concrete workspace destinations and 20 parameterized routes were derived from app/lazy routing, including destinations absent from the sidebar. Ten concrete report types behind `/reports/:type` are listed separately. Auth, error, workspace and shared states are listed separately.
 - Existing Playwright suite: 3/3 passed. Angular unit suite: 187 files and 1266 tests passed. Report outcomes: 24/24; remaining static interactions: 84/84; special commerce: 24/24; final details: 48/48.
-- Counts: 108 verified, 0 remaining, 0 blocked (108 entries).
+- UI screen/state counts: 108 verified, 0 remaining, 0 blocked (108 entries).
+
+## Open repository maintenance
+
+| Trigger | Owning file | Issue | Fix | Status | Verification evidence |
+|---|---|---|---|---|---|
+| Production build | `../design-unification/tokens/build.mjs` (source); `src/styles/_cartjoin-tokens.scss` (generated output) | The generator emits deprecated Sass `map-get()` calls, so every build prints two deprecation warnings | Change the generator to emit `@use "sass:map"` and `map.get()`, then regenerate and sync the Vendor token output | pending | `bunx ng build` passes but reports `src/styles/_cartjoin-tokens.scss:6:41`; the generated file says not to edit it by hand. |
+
+Repository follow-up counts: 0 verified, 1 remaining, 0 blocked. The UI screen/state count above excludes this build-tooling item.
