@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { toQueryParams } from '@core/api/query-params.util';
 import {
@@ -54,8 +54,8 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
   /** No `list-dropdown` companion on this guard. */
   override readonly listDropdown = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'product/products');
+  constructor() {
+    super(inject(ApiClient), 'product/products');
   }
 
   listRecords(query: ProductListQuery = {}): Observable<Paginated<Product> | undefined> {

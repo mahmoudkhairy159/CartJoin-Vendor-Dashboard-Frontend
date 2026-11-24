@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -33,8 +33,8 @@ export class VendorRolesApiService extends CrudApiService<VendorRoleDetail> {
   override readonly startImportValidation = undefined as never;
   override readonly importValidationStatus = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'vendor-roles');
+  constructor() {
+    super(inject(ApiClient), 'vendor-roles');
   }
 
   listRecords(

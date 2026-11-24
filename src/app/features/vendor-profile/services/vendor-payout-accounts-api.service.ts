@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -30,7 +30,7 @@ export class VendorPayoutAccountsApiService extends CrudApiService<
   number,
   VendorPayoutAccountListItem
 > {
-  constructor(api: ApiClient) {
-    super(api, 'vendor-payout-accounts');
+  constructor() {
+    super(inject(ApiClient), 'vendor-payout-accounts');
   }
 }

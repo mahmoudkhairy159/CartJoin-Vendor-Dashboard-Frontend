@@ -17,7 +17,6 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';

@@ -125,12 +125,13 @@ The installed IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono fonts, `--cj
 - Shared dialogs: restored Material default options alongside the panel class; role, initial focus, Escape and focus return verified across representative dialog consumers.
 - Shared labels and layout: associated labels with controls or replaced presentational labels with spans; detail skeleton spacing uses theme tokens. Auth validation alerts now leave focus on the invalid field.
 - Final batches: report filters and export outcomes, account and settings pages, populated flash sale and agreement rows, and packing/return/shipment/review detail interactions passed in all 12 modes.
+- Lint follow-up: migrated API service constructor injection to `inject()`, removed unused bindings, narrowed row-action routes and refresh test types, and corrected the date parser character class. Behavior and API paths remain unchanged.
 
 ## Verification and current totals
 
 - TypeScript check: passed (`node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit`).
 - Production build: passed (`bunx ng build`); preexisting Sass deprecation warning.
-- Lint: 21 existing errors in unchanged files (down from 39 at baseline); no errors in files changed by this batch.
+- Lint: passed with 0 errors (`bun run lint`); the 21 earlier errors were fixed in the follow-up batch.
 - Browser: 659/660 concrete route observations passed at 390/820/1440px in English/Arabic, light/dark; the single delayed `/reports` capture passed on repeat (`qa-artifacts/ui-matrix/results-1440-ar-dark.json`). All 240 dynamic missing-record observations passed when the two transient loading frames were repeated. Dialog, form, auth, shell, list, detail, report, and recovery matrices are stored in `qa-artifacts/`.
 - Populated detail stress test: 153/156 route-mode captures passed with a generic record fixture; three `/shipping/:id` captures contained a nested loading block while the shipment record was visible. All 156 had no document overflow, page error or top-level error state. Route-specific final-detail fixtures subsequently passed all 48 captures and their actions; qa-artifacts/final-details/results.json.
 - Reconciliation: 55 concrete workspace destinations and 20 parameterized routes were derived from app/lazy routing, including destinations absent from the sidebar. Ten concrete report types behind `/reports/:type` are listed separately. Auth, error, workspace and shared states are listed separately.

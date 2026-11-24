@@ -74,7 +74,7 @@ import { RouterLink } from '@angular/router';
 })
 export class RowActionComponent {
   /** routerLink value; omit to render a plain action button. */
-  readonly link = input<string | any[] | undefined>(undefined);
+  readonly link = input<string | readonly unknown[] | undefined>(undefined);
   /** Already-translated label. */
   readonly label = input.required<string>();
   readonly icon = input('ri-eye-line');

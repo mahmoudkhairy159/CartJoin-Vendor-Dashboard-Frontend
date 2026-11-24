@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -13,7 +13,7 @@ import { VendorAddress } from '../models/vendor-address.model';
  */
 @Injectable({ providedIn: 'root' })
 export class VendorAddressesApiService extends CrudApiService<VendorAddress> {
-  constructor(api: ApiClient) {
-    super(api, 'vendor-addresses');
+  constructor() {
+    super(inject(ApiClient), 'vendor-addresses');
   }
 }

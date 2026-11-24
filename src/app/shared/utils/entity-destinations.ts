@@ -1,10 +1,10 @@
-import { PermissionKey, VendorPermissionKey } from '@core/authorization/permission-keys';
+import { VendorPermissionKey } from '@core/authorization/permission-keys';
 
 /**
  * Only implemented, independently guarded detail destinations.
  *
  * This map grows one entry per feature as the phases land. Each `permission` is
- * checked against the generated {@link PermissionKey} union by the `satisfies`
+ * checked against the generated {@link VendorPermissionKey} union by the `satisfies`
  * clause below, so a typo or a key the vendor guard does not own fails to
  * compile. When a feature ships its own `<feature>.permissions.ts`, replace the
  * literal here with that constant.

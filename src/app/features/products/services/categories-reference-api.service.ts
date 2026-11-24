@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -23,7 +23,7 @@ import { EntitySelectQuery } from '@shared/components/entity-select/entity-selec
  */
 @Injectable({ providedIn: 'root' })
 export class CategoriesReferenceApiService {
-  constructor(private readonly api: ApiClient) {}
+  private readonly api = inject(ApiClient);
 
   list(query: EntitySelectQuery): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>('category/categories', {

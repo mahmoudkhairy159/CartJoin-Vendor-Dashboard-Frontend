@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -39,8 +39,8 @@ export class ProductPricesApiService extends CrudApiService<ProductPrice> {
   override readonly startImportValidation = undefined as never;
   override readonly importValidationStatus = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'product-prices');
+  constructor() {
+    super(inject(ApiClient), 'product-prices');
   }
 
   listForVariant(

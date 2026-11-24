@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -56,8 +56,8 @@ import { vendorAdminInviteListParams, vendorAdminListParams } from './vendor-adm
  */
 @Injectable({ providedIn: 'root' })
 export class VendorAdminsApiService extends CrudApiService<VendorAdminStaff> {
-  constructor(api: ApiClient) {
-    super(api, 'vendor-staff', { toggleActiveVerb: 'PUT' });
+  constructor() {
+    super(inject(ApiClient), 'vendor-staff', { toggleActiveVerb: 'PUT' });
   }
 
   listRecords(query: VendorAdminListQuery = {}): Observable<Paginated<VendorAdminStaff> | undefined> {
