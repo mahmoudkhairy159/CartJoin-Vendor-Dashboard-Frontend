@@ -1,0 +1,38 @@
+[
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "light",
+    "checks": [
+      {
+        "tab": "profile",
+        "invalidFocused": true,
+        "ok": true
+      },
+      {
+        "tab": "addresses",
+        "focusInside": true,
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "tab": "documents",
+        "focusInside": true,
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "tab": "payout-accounts",
+        "focusInside": true,
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  }
+]

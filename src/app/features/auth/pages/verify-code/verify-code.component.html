@@ -3,7 +3,7 @@
   [subtitle]="'auth.recovery.verify.copy' | translate"
 >
   <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
-    <app-auth-alert [tone]="alertTone()" [message]="message()" />
+    <app-auth-alert [tone]="alertTone()" [message]="message()" [autofocus]="message() !== 'validation.summary'" />
 
     <div class="recovery-fields">
       <div class="tagus-form-group without-icon">

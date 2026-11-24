@@ -74,8 +74,8 @@ import { PageStatus } from '@shared/utils/page-status';
       display: grid;
       grid-template-columns: auto minmax(0, 18rem);
       align-items: center;
-      gap: 1rem;
-      margin-block-end: 1.5rem;
+      gap: var(--appSpace4);
+      margin-block-end: var(--appSpace6);
     }
   `,
 })

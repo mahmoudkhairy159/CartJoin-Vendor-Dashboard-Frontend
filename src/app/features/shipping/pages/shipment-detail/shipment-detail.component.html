@@ -68,7 +68,7 @@
           </div>
           <div class="entity-detail__fact">
             <dt>{{ 'deliveryOperations.verified' | translate }}</dt>
-            <dd>{{ record.verified_status != null ? statusText(record.verified_status) : dash() }}</dd>
+            <dd>{{ record.verified_status !== null && record.verified_status !== undefined ? statusText(record.verified_status) : dash() }}</dd>
           </div>
           @if (record.delivery_exception; as issue) {
             <div class="entity-detail__fact">

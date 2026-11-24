@@ -54,7 +54,7 @@ import { VendorAdminsApiService } from '../../services/vendor-admins-api.service
         <app-auth-alert tone="danger" [message]="'vendorStaff.acceptInvite.errors.missingToken'" />
       } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
-          <app-auth-alert tone="danger" [message]="formError()" />
+          <app-auth-alert tone="danger" [message]="formError()" [autofocus]="formError() !== 'validation.summary'" />
 
           <div class="tagus-form-group without-icon">
             <label class="d-block mb-12 fw-semibold gray-color" for="accept-invite-name">

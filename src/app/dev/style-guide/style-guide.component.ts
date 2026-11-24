@@ -96,17 +96,17 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
             <div class="row">
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color">Name</label>
+                  <label for="style-guide-name" class="d-block mb-12 fw-semibold gray-color">Name</label>
                   <mat-form-field appearance="fill">
                     <i class="ri-user-3-line"></i>
                     <mat-label>Enter name</mat-label>
-                    <input matInput />
+                    <input matInput id="style-guide-name" />
                   </mat-form-field>
                 </div>
               </div>
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color">Role</label>
+                  <span class="d-block mb-12 fw-semibold gray-color">Role</span>
                   <mat-form-field appearance="fill">
                     <mat-label>Select role</mat-label>
                     <mat-select>
@@ -118,10 +118,10 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
               </div>
               <div class="col-lg-12">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color">Notes</label>
+                  <label for="style-guide-notes" class="d-block mb-12 fw-semibold gray-color">Notes</label>
                   <mat-form-field appearance="fill">
                     <mat-label>Enter notes</mat-label>
-                    <textarea matInput rows="3"></textarea>
+                    <textarea matInput id="style-guide-notes" rows="3"></textarea>
                   </mat-form-field>
                 </div>
               </div>

@@ -1,0 +1,290 @@
+[
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "light",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "dark",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "light",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "dark",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "light",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "dark",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "light",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "dark",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "dark",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "light",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "dark",
+    "tabCount": 9,
+    "checks": [
+      {
+        "name": "status",
+        "focusReturned": true,
+        "ok": true
+      },
+      {
+        "name": "shipment",
+        "focusReturned": true,
+        "ok": true
+      }
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  }
+]

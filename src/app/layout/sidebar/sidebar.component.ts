@@ -278,7 +278,6 @@ interface NavSection {
       line-height: 1.25;
     }
 
-    :host-context([dir='rtl']) .logo-text,
     :host-context([dir='rtl']) .logo-text {
       font-size: var(--cj-text-xl);
       letter-spacing: 0;

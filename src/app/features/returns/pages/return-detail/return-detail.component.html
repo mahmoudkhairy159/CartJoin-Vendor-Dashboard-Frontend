@@ -186,9 +186,9 @@
                   </dl>
                   <div class="return-detail__inspection-fields">
                     <div class="tagus-form-group">
-                      <label class="d-block" [id]="'return-' + item.id + '-condition-label'">{{
+                      <span class="d-block" [id]="'return-' + item.id + '-condition-label'">{{
                         'returns.inspect.fields.condition' | translate
-                      }}</label>
+                      }}</span>
                       <mat-form-field appearance="fill" subscriptSizing="dynamic">
                         <mat-select
                           formControlName="condition"
@@ -213,9 +213,9 @@
                       }
                     </div>
                     <div class="tagus-form-group">
-                      <label class="d-block" [id]="'return-' + item.id + '-restock-label'">{{
+                      <span class="d-block" [id]="'return-' + item.id + '-restock-label'">{{
                         'returns.inspect.fields.restock' | translate
-                      }}</label>
+                      }}</span>
                       <mat-form-field appearance="fill" subscriptSizing="dynamic">
                         <mat-select
                           formControlName="restock"
@@ -243,10 +243,10 @@
                       }
                     </div>
                     <div class="tagus-form-group">
-                      <label
+                      <span
                         class="d-block"
                         [id]="'return-' + item.id + '-vendor_recommendation-label'"
-                        >{{ 'returns.inspect.fields.recommendation' | translate }}</label
+                        >{{ 'returns.inspect.fields.recommendation' | translate }}</span
                       >
                       <mat-form-field appearance="fill" subscriptSizing="dynamic">
                         <mat-select

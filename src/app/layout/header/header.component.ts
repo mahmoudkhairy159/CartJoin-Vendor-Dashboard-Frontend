@@ -91,6 +91,7 @@ import { personInitials } from '@shared/utils/person-initials';
             @if (appShortcuts().length > 20) {
               <div
                 class="apps-launcher__search"
+                role="presentation"
                 (click)="$event.stopPropagation()"
                 (keydown)="onLauncherSearchKey($event)"
               >

@@ -11,13 +11,14 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
   imports: [TranslatePipe, AlertComponent],
   template: `
     @if (messageKey(); as key) {
-      <app-alert [tone]="tone()" [focusTrigger]="key">{{ key | translate }}</app-alert>
+      <app-alert [tone]="tone()" [autofocus]="autofocus()" [focusTrigger]="key">{{ key | translate }}</app-alert>
     }
   `,
 })
 export class AuthAlertComponent {
   readonly message = input<string | null>(null);
   readonly tone = input<AuthAlertTone>('danger');
+  readonly autofocus = input<boolean | null>(null);
   readonly messageKey = computed(() =>
     this.message() === 'validation.summary' ? 'auth.validationSummary' : this.message(),
   );

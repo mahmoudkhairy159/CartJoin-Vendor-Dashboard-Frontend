@@ -1,0 +1,134 @@
+[
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "light",
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "text": 232,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "dark",
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "text": 232,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "light",
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "text": 216,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "dark",
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "text": 216,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "light",
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "text": 238,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "dark",
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "text": 238,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "light",
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "text": 221,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "dark",
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "text": 221,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "text": 238,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "dark",
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "text": 238,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "light",
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "text": 221,
+    "overflow": 0,
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "dark",
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "text": 221,
+    "overflow": 0,
+    "ok": true
+  }
+]

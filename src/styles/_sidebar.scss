@@ -1329,6 +1329,12 @@
       border-radius: 0 !important;
       box-shadow: none !important;
       background: transparent !important;
+
+      &:has(.sidemenu-link.active, .sidebar-menu-link.active) > .mat-expansion-panel-header {
+        background: var(--appMutedSurfaceColor) !important;
+        color: var(--appHeadingColor) !important;
+        font-weight: 500 !important;
+      }
     }
 
     .sidebar-menu-link,
@@ -1353,6 +1359,8 @@
       color: var(--appTextColor) !important;
       background: transparent !important;
       white-space: nowrap;
+
+      .title { line-height: var(--appSpace5); }
 
       i {
         inset-inline-start: var(--appSpace2) !important;
@@ -1393,6 +1401,10 @@
         inset-inline-start: auto !important;
         svg { inline-size: var(--appIconSmall); block-size: var(--appIconSmall); }
       }
+    }
+
+    .mat-expansion-panel-header.mat-expanded {
+      background: var(--appHoverSurfaceColor) !important;
     }
 
     .mat-expansion-panel .mat-expansion-panel-header {

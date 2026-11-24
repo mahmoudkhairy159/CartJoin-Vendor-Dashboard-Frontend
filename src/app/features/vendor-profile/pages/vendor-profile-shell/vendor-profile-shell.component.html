@@ -9,7 +9,7 @@
     @for (window of data.fulfillment.hours ?? []; track $index) {
       <p>{{ window.day }} · {{ window.opens }}–{{ window.closes }}</p>
     }
-    @if (data.fulfillment.hours == null) { <p>{{ commerceArabic ? 'متاح طوال اليوم' : 'Open all day' }}</p> }
+    @if (data.fulfillment.hours === null || data.fulfillment.hours === undefined) { <p>{{ commerceArabic ? 'متاح طوال اليوم' : 'Open all day' }}</p> }
     <h3>{{ commerceArabic ? 'مناطق التوصيل' : 'Delivery areas' }}</h3>
     @for (area of data.fulfillment.delivery_areas ?? []; track $index) {
       <p>{{ area.country }} {{ area.city ?? '' }}</p>

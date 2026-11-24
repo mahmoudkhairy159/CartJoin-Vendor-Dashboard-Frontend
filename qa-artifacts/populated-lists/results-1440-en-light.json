@@ -1,0 +1,389 @@
+[
+  {
+    "route": "/orders",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Orders\nDashboard\nOrders\nOrders (1)\nFilters\n\nSearches order numbers and buyer names\n\nID\n\t\nOrder\n\t\nBuyer\n\t\nItems\n\t\nStatus\n\t\nPayment\n\t\nShipping\n\t\nYour share\n\t\nOrder total\n\t\nPlaced\n\t\nActions\n\n1\tORD-1\t—\t0\t\n1\n\t—\t—\t—\t12.00\tJan 1, 2026, 2:00:00 AM\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/orders/1",
+      "actual": "/orders/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/inventory",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Inventory\nDashboard\nInventory\nStock balances (1)\nFilters\nStock adjustments\nNew adjustment\nID\n\t\nProduct\n\t\nSKU\n\t\nProduct option\n\t\nLocation\n\t\nOn hand\n\t\nReserved\n\t\nAvailable\n\t\nStock status\n\n1\t—\tSKU-1\t#undefined\t#undefined\t\t\t\t\nIn stock\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": null,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/inventory/adjustments",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Stock adjustments\nDashboard\nInventory\nStock adjustments\nStock adjustments (1)\nFilters\nNew adjustment\n\nEvery adjustment posted against your stock. Only the lines covering your own variants are shown.\n\nID\n\t\nPosted\n\t\nStatus\n\t\nReason\n\t\nLines\n\t\nLocation\n\t\nNotes\n\n1\tJan 1, 2026, 2:00:00",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": null,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/returns",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Returns\nDashboard\nReturns\nReturns (1)\nFilters\n\nMatches the return number only\n\nID\n\t\nReturn #\n\t\nOrder\n\t\nStatus\n\t\nApproved\n\t\nOpened\n\t\nActions\n\n1\t\t#1\t\nPending\n\t—\tJan 1, 2026, 2:00:00 AM\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/orders/1",
+      "actual": "/orders/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/refunds",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Refunds\nDashboard\nRefunds\nRefunds (1)\nFilters\n\nMatches the order number only\n\nID\n\t\nOrder\n\t\nStatus\n\t\nYour amount\n\t\nSettled\n\t\nCreated\n\t\nActions\n\n1\tORD-1\t\nPending\n\t—\t—\tJan 1, 2026, 2:00:00 AM\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/orders/1",
+      "actual": "/orders/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/shipping",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Shipping\nDashboard\nShipping\nShipments (1)\nFilters\n\nSearch shipments\n\nID\n\t\nOrder\n\t\nCarrier\n\t\nTracking number\n\t\nStatus\n\t\nShipped at\n\t\nActions\n\n1\t1\t—\t—\t\nPending\n\t—\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/shipping/1",
+      "actual": "/shipping/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/vendor-staff/invites",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Invites\nDashboard\nStaff\nInvites\nStaff invites (1)\n Back to staff\nFilters\nInvite staff\nID\n\t\nEmail\n\t\nStatus\n\t\nExpires\n\t\nActions\n\n1\tsample@example.test\t\n1\n\t—\t\nResend\nRevoke\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": null,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/vendor-staff",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Staff\nDashboard\nStaff\nStaff (1)\nFilters\n\nSearch by name or email\n\n Export\n Import staff\n Invite staff\nAdd staff\nID\n\t\nName\n\t\nEmail\n\t\nRole\n\t\nStatus\n\t\nCreated\n\t\nActions\n\n1\tSample record\tsample@example.test\tSample role\t\nActive\n\tJan 1, 2026, 2:00:00 AM\t\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/vendor-staff/1",
+      "actual": "/vendor-staff/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/vendor-roles",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Roles\nDashboard\nRoles\nRoles (1)\nAdd role\nID\n\t\nName\n\t\nType\n\t\nStaff\n\t\nActions\n\n1\tSample record\t\nUndefined\n\t0\t\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/vendor-roles/1",
+      "actual": "/vendor-roles/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/commissions",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Commissions\nDashboard\nCommissions\nCommissions (1)\nFilters\n Export commission statement\nID\n\t\nOrder\n\t\nProduct\n\t\nGross amount\n\t\nCommission\n\t\nRate\n\t\nStatus\n\t\nCaptured at\n\t\nActions\n\n1\t#1\t#undefined\t—\t—\tundefined%\t\nPending\n\tJan 1, 2026, 2:00:00 AM\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/orders/1",
+      "actual": "/orders/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/commissions/adjustments",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Commission adjustments\nDashboard\nCommissions\nCommission adjustments\nCommission adjustments (1)\nFilters\nID\n\t\nType\n\t\nVendor balance effect\n\t\nReason\n\t\nOrder\n\t\nRefund\n\t\nOrder item\n\t\nRecorded at\n\n1\t\n0\n\t12.00\t—\t#1\t#\t#undefined\tJan 1, 2026, 2:00:00 AM\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/orders/1",
+      "actual": "/orders/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/settlements",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Settlements\nDashboard\nSettlements\nSettlements (1)\nFilters\n\nSearch by statement number\n\nExport statement\nID\n\t\nStatement #\n\t\nStatus\n\t\nPeriod\n\t\nNet amount\n\t\nClosed\n\t\nActions\n\n1\t\t\nGenerating\n\t\n— – —\n\t—\t—\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/settlements/1",
+      "actual": "/settlements/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/payouts",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Payouts\nDashboard\nPayouts\nPayouts (1)\nFilters\n\nSearch by payout number\n\nID\n\t\nPayout number\n\t\nSettlement\n\t\nStatus\n\t\nAmount\n\t\nProvider\n\t\nDate paid\n\t\nActions\n\n1\t\t\t\nPending\n\t12.00\t\t—\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/payouts/1",
+      "actual": "/payouts/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/invoices",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Invoices\nDashboard\nInvoices\nInvoices (1)\nFilters\n\nSearch invoices\n\nID\n\t\nInvoice #\n\t\nStatus\n\t\nBuyer\n\t\nIssued\n\t\nYour total\n\t\nActions\n\n1\tINV-1\t\nDraft\n\tSample buyer\t—\t12.00\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/invoices/1",
+      "actual": "/invoices/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/reviews",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Reviews\nDashboard\nReviews\nReviews (1)\nFilters\n\nSearches the title and body\n\nID\n\t\nProduct\n\t\nRating\n\t\nTitle\n\t\nStatus\n\t\nReply\n\t\nPurchase\n\t\nSubmitted\n\t\nActions\n\n1\t#undefined\t\tSample record\t\nPending\n\t\nAwaiting reply\n\t\nUnverified purchase\n\tJan 1, 2026, 2:00:00 AM\t\nView\nItems per page:\n",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/reviews/1",
+      "actual": "/reviews/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/questions",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Product questions\nDashboard\nProduct questions\nProduct questions (1)\nFilters\n\nSearches the question text\n\nID\n\t\nProduct\n\t\nQuestion\n\t\nStatus\n\t\nAnswer\n\t\nAsked\n\t\nActions\n\n1\t#undefined\t\t\nPending\n\t\nAwaiting answer\n\tJan 1, 2026, 2:00:00 AM\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/questions/1",
+      "actual": "/questions/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/taxes",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Tax rates\nDashboard\nTax rates\nTax rates (1)\nID\n\t\nCode\n\t\nName\n\t\nRate\n\t\nCountry\n\t\nActions\n\n1\tCODE-1\tSample record\t\t—\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/taxes/1",
+      "actual": "/taxes/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/faqs",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Help / FAQs\nDashboard\nHelp / FAQs\nHelp / FAQs (1)\nFilters\nUncategorized\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 0,
+    "errorState": false,
+    "navigated": null,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/brands",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Brands\nDashboard\nBrands\nBrands (1)\nID\n\t\nImage\n\t\nName\n\t\nSlug\n\t\nWebsite\n\t\nActions\n\n1\t\nNo image\n\tSample record\tsample-record\t—\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/brands/1",
+      "actual": "/brands/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/categories",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "Categories\nDashboard\nCategories\nCategories (1)\nID\n\t\nImage\n\t\nName\n\t\nSlug\n\t\nParent\n\t\nActions\n\n1\t\nNo image\n\tSample record\tsample-record\t—\t\nView\nItems per page:\n15\n1 – 1 of 1",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/categories/1",
+      "actual": "/categories/1"
+    },
+    "errors": [],
+    "ok": true
+  },
+  {
+    "route": "/notifications/inbox",
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "content": "My notifications\nDashboard\nMy notifications\nMy notifications (1)\nFilters\n\nSearch title, message or type\n\n Mark all as read\nTitle\n\t\nMessage\n\t\nChannel\n\t\nDelivery status\n\t\nRead\n\t\nCreated at\n\t\nActions\n\nSample record\t\n—\n\t\t\n1\n\t\nUnread\n\tJan 1, 2026, 2:00:00 AM\t\nView\nMark as read\nDismiss",
+    "rowCount": 1,
+    "errorState": false,
+    "navigated": {
+      "target": "/notifications/inbox/1",
+      "actual": "/notifications/inbox/1"
+    },
+    "errors": [],
+    "ok": true
+  }
+]

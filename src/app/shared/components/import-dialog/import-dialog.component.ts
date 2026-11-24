@@ -163,7 +163,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
           }
 
           <div class="tagus-form-group without-icon">
-            <label class="d-block mb-12 fw-semibold gray-color">
+            <label for="import-file-input" class="d-block mb-12 fw-semibold gray-color">
               {{ 'export.import.file.label' | translate }}
             </label>
 
@@ -176,6 +176,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
             >
               <input
                 type="file"
+                id="import-file-input"
                 class="app-dialog__file-input"
                 data-testid="import-file-input"
                 [accept]="accept"

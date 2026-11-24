@@ -1,0 +1,230 @@
+[
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "light",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "dark",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "light",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "dark",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "light",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "dark",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "light",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "dark",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "dark",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "light",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "dark",
+    "role": "dialog",
+    "accessibleDialog": 1,
+    "dialogDebug": {
+      "outer": "<mat-dialog-container tabindex=\"-1\" class=\"mat-mdc-dialog-container mdc-dialog cdk-dialog-container mat-mdc-dialog-container-with-actions mdc-dialog--open\" style=\"--mat-dialog-transition-duration: 150ms;\" id=\"mat-mdc-dialog-0\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"mat-mdc-dialog-title-0\"><div class=\"mat-mdc-dialog-inner-container mdc-dialog__container\"><div class=\"mat-mdc-dialog-surfac",
+      "active": "<button _ngcontent-ng-c1481446122=\"\" mat-flat-button=\"\" type=\"button\" cdkfocusinitial=\"\" class=\"mdc-button mat-mdc-button-base gray app-pressable mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed cdk-focused cdk-program-focused\" mat-ripple-loader-class-name=\"mat-mdc-button-ripple\"><span "
+    },
+    "focusInside": true,
+    "focusReturned": true,
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  }
+]

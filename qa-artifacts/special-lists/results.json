@@ -1,0 +1,218 @@
+[
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "light",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "appearance": "dark",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "light",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 390,
+    "language": "ar",
+    "appearance": "dark",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "light",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "en",
+    "appearance": "dark",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "light",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 820,
+    "language": "ar",
+    "appearance": "dark",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "light",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "en",
+    "appearance": "dark",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "en",
+    "dir": "ltr",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "light",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": false,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "width": 1440,
+    "language": "ar",
+    "appearance": "dark",
+    "checks": [
+      "inventory-history",
+      "inventory-create",
+      "invites-dialog",
+      "invites-back",
+      "faq-accordion"
+    ],
+    "overflow": 0,
+    "lang": "ar",
+    "dir": "rtl",
+    "dark": true,
+    "errors": [],
+    "ok": true
+  }
+]

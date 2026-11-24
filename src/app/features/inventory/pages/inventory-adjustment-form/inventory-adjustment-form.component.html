@@ -5,7 +5,7 @@
   <mat-card-content>
     <form class="app-aligned-form" [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
-        <app-alert tone="danger" data-testid="inventory-adjustment-form__summary">
+        <app-alert tone="danger" [autofocus]="formError() !== 'validation.summary'" data-testid="inventory-adjustment-form__summary">
           {{ summary | translate }}
         </app-alert>
       }
