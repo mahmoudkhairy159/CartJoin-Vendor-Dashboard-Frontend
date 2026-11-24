@@ -45,7 +45,7 @@
                 <mat-expansion-panel-header>
                   <mat-panel-title dir="auto">{{ faq.question }}</mat-panel-title>
                 </mat-expansion-panel-header>
-                <p class="faq-list__answer mb-0" dir="auto">{{ faq.answer }}</p>
+                <div class="faq-list__answer mb-0" dir="auto" [innerHTML]="faq.answer"></div>
               </mat-expansion-panel>
             }
           </mat-accordion>

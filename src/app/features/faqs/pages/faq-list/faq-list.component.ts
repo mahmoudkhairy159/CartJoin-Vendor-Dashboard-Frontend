@@ -8,6 +8,7 @@ import { catchError, forkJoin, of, Subscription } from 'rxjs';
 import { apiErrorMessage } from '@core/api/api-error-message';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
@@ -199,6 +200,7 @@ export class FaqListComponent {
 
   constructor() {
     this.retry();
+    dashboardLanguageChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.retry());
   }
 
   retry(): void {
