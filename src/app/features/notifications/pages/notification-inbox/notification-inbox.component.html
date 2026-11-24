@@ -18,7 +18,7 @@
       variant="secondary"
       icon="ri-check-double-line"
       testId="mark-all-as-read"
-      [disabled]="markingAll() || !hasUnread"
+      [disabled]="markingAll() || markingId() !== null || !hasUnread"
       (clicked)="markAllAsRead()"
     >
       {{ 'notifications.inbox.markAllAsRead' | translate }}
@@ -105,10 +105,17 @@
               [label]="'notifications.inbox.markAsRead' | translate"
               icon="ri-check-double-line"
               [testId]="'notification-mark-read-' + row.id"
-              [disabled]="markingId() !== null"
+              [disabled]="markingId() !== null || markingAll()"
               (clicked)="markAsRead(row)"
             />
           }
+          <app-row-action
+            [label]="'actions.dismiss' | translate"
+            icon="ri-close-line"
+            [testId]="'notification-dismiss-' + row.id"
+            [disabled]="markingId() !== null || markingAll()"
+            (clicked)="dismiss(row)"
+          />
         </ng-template>
       </app-data-table>
     }

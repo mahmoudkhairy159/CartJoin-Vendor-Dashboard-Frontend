@@ -26,7 +26,6 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { PageStatus } from '@shared/utils/page-status';
 import {
-  NOTIFICATION_CHANNELS,
   NotificationChannel,
   NotificationSubscription,
   NotificationTopic,
@@ -99,7 +98,7 @@ export class NotificationPreferencesComponent {
    */
   private readonly saveSubmit = createAsyncFormSubmit();
 
-  readonly channels = NOTIFICATION_CHANNELS;
+  readonly channels = ['database'] as const;
   readonly saveError = this.saveSubmit.formError;
 
   readonly status = signal<PageStatus>('loading');
@@ -130,7 +129,7 @@ export class NotificationPreferencesComponent {
         subscribed: subscription !== undefined,
         // A subscription's channels, or the topic's own defaults when it has
         // none of its own — the payload omits channels in that case.
-        channels: subscription?.channels ?? topic.channels ?? [],
+        channels: (subscription?.channels ?? topic.channels ?? ['database']).filter((channel) => channel === 'database'),
       };
     }),
   );
@@ -186,7 +185,7 @@ export class NotificationPreferencesComponent {
 
   isChannelOn(topicKey: string, channel: NotificationChannel): boolean {
     const row = this.rows().find((candidate) => candidate.topic.key === topicKey);
-    return row ? row.channels.includes(channel) : false;
+    return row?.channels.some((selected) => selected === channel) ?? false;
   }
 
   subscribe(topic: NotificationTopic): void {

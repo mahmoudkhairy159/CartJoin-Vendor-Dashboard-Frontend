@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { apiErrorMessage } from '@core/api/api-error-message';
@@ -57,6 +57,7 @@ import {
   imports: [
     TranslatePipe,
     MatButtonModule,
+    RouterLink,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
@@ -126,6 +127,11 @@ export class NotificationDetailComponent {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
     });
+  }
+
+  actionUrl(row: MyNotification): string | null {
+    const url = row.action_url;
+    return url && /^\/(?!\/)[^\s\\]*$/.test(url) ? url : null;
   }
 
   backToInbox(): void {

@@ -514,6 +514,7 @@
     "stockAdjustments": "التسويات"
   },
   "notifications": {
+    "actions": { "openRecord": "فتح السجل المرتبط" },
     "title": "الإشعارات",
     "emptyValue": "—",
     "list": {

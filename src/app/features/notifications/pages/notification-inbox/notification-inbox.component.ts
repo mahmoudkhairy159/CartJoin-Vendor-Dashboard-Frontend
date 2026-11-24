@@ -117,11 +117,12 @@ export class NotificationInboxComponent implements OnInit {
   get isFiltered() {
     return this.list.isFiltered;
   }
-  /** The visible page has at least one unread row — otherwise "mark all" is
-   *  a no-op and the toolbar button stays disabled (an empty or all-read
-   *  inbox used to offer the action anyway). */
   get hasUnread(): boolean {
-    return (this.page()?.items ?? []).some((row) => !row.is_read);
+    const page = this.page();
+    if (page && 'unread_count' in page && typeof page.unread_count === 'number') {
+      return page.unread_count > 0;
+    }
+    return page?.items.some((row) => !row.is_read) ?? false;
   }
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
@@ -223,8 +224,27 @@ export class NotificationInboxComponent implements OnInit {
     return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 
+  dismiss(row: MyNotification): void {
+    if (this.markingId() !== null || this.markingAll()) return;
+
+    this.markingId.set(row.id);
+    this.api.dismissMine(row.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.markingId.set(null);
+          this.list.retry();
+          this.transport.refresh();
+        },
+        error: (error: ApiError) => {
+          this.markingId.set(null);
+          this.toast.error(apiErrorMessage(error));
+        },
+      });
+  }
+
   markAsRead(row: MyNotification): void {
-    if (row.is_read || this.markingId() !== null) {
+    if (row.is_read || this.markingId() !== null || this.markingAll()) {
       return;
     }
 
@@ -248,7 +268,7 @@ export class NotificationInboxComponent implements OnInit {
 
   /** Answers how many rows it flipped, which is worth reporting back. */
   markAllAsRead(): void {
-    if (this.markingAll()) {
+    if (this.markingAll() || this.markingId() !== null || !this.hasUnread) {
       return;
     }
 

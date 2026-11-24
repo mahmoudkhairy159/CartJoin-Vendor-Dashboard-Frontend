@@ -514,6 +514,7 @@
     "stockAdjustments": "Adjustments"
   },
   "notifications": {
+    "actions": { "openRecord": "Open related record" },
     "title": "Notifications",
     "emptyValue": "—",
     "list": {
