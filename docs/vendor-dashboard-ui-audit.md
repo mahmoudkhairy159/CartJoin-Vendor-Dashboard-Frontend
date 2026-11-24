@@ -144,4 +144,4 @@ The installed IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono fonts, `--cj
 |---|---|---|---|---|---|
 | Production build | `../design-unification/tokens/build.mjs` (source); `src/styles/_cartjoin-tokens.scss` (generated output) | The generator emitted deprecated Sass `map-get()` calls | Updated the generator to emit `@use "sass:map"` and `map.get()`, regenerated and synced the Vendor token output | verified | `bunx ng build` passes without Sass deprecation warnings; generated output matches the local generator artifact byte for byte. |
 
-Repository follow-up counts: 1 verified, 0 remaining, 0 blocked. The UI screen/state count above excludes this build-tooling item. The generator source is a sibling directory without Git metadata; `docs/design-unification-sass-map.patch` preserves its exact change in this repository, and the local generator has already been updated.
+Repository follow-up counts: 1 verified, 0 remaining, 0 blocked. The UI screen/state count above excludes this build-tooling item. The generator source is a sibling directory without Git metadata; its local change cannot be pushed with the Vendor repository.
