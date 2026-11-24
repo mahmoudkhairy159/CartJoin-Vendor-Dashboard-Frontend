@@ -130,7 +130,7 @@ The installed IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono fonts, `--cj
 ## Verification and current totals
 
 - TypeScript check: passed (`node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit`).
-- Production build: passed (`bunx ng build`); preexisting Sass deprecation warning.
+- Production build: passed (`bunx ng build`) without Sass deprecation warnings after regenerating the shared token output.
 - Lint: passed with 0 errors (`bun run lint`); the 21 earlier errors were fixed in the follow-up batch.
 - Browser: 659/660 concrete route observations passed at 390/820/1440px in English/Arabic, light/dark; the single delayed `/reports` capture passed on repeat (`qa-artifacts/ui-matrix/results-1440-ar-dark.json`). All 240 dynamic missing-record observations passed when the two transient loading frames were repeated. Dialog, form, auth, shell, list, detail, report, and recovery matrices are stored in `qa-artifacts/`.
 - Populated detail stress test: 153/156 route-mode captures passed with a generic record fixture; three `/shipping/:id` captures contained a nested loading block while the shipment record was visible. All 156 had no document overflow, page error or top-level error state. Route-specific final-detail fixtures subsequently passed all 48 captures and their actions; qa-artifacts/final-details/results.json.
@@ -138,10 +138,10 @@ The installed IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono fonts, `--cj
 - Existing Playwright suite: 3/3 passed. Angular unit suite: 187 files and 1266 tests passed. Report outcomes: 24/24; remaining static interactions: 84/84; special commerce: 24/24; final details: 48/48.
 - UI screen/state counts: 108 verified, 0 remaining, 0 blocked (108 entries).
 
-## Open repository maintenance
+## Repository maintenance
 
 | Trigger | Owning file | Issue | Fix | Status | Verification evidence |
 |---|---|---|---|---|---|
-| Production build | `../design-unification/tokens/build.mjs` (source); `src/styles/_cartjoin-tokens.scss` (generated output) | The generator emits deprecated Sass `map-get()` calls, so every build prints two deprecation warnings | Change the generator to emit `@use "sass:map"` and `map.get()`, then regenerate and sync the Vendor token output | pending | `bunx ng build` passes but reports `src/styles/_cartjoin-tokens.scss:6:41`; the generated file says not to edit it by hand. |
+| Production build | `../design-unification/tokens/build.mjs` (source); `src/styles/_cartjoin-tokens.scss` (generated output) | The generator emitted deprecated Sass `map-get()` calls | Updated the generator to emit `@use "sass:map"` and `map.get()`, regenerated and synced the Vendor token output | verified | `bunx ng build` passes without Sass deprecation warnings; generated output matches the local generator artifact byte for byte. |
 
-Repository follow-up counts: 0 verified, 1 remaining, 0 blocked. The UI screen/state count above excludes this build-tooling item.
+Repository follow-up counts: 1 verified, 0 remaining, 0 blocked. The UI screen/state count above excludes this build-tooling item. The generator source is a sibling directory without Git metadata; its local change cannot be included in this repository's push.
