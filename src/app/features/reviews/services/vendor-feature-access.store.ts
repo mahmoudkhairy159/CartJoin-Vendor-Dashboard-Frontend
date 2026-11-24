@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpContext } from '@angular/common/http';
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent } from 'rxjs';
+import { auditTime, filter, fromEvent, merge, timer } from 'rxjs';
 
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
@@ -15,6 +15,8 @@ import { ReviewsApiService, WorkspaceFeatureAccess } from './reviews-api.service
 
 export const VENDOR_REVIEW_REPLY = 'vendor.reviews.respond';
 export const VENDOR_QUESTION_ANSWER = 'vendor.questions.answer';
+const ACCESS_REFRESH_MS = 30_000;
+const ACCESS_MAX_AGE_MS = 60_000;
 type VendorFeature = typeof VENDOR_REVIEW_REPLY | typeof VENDOR_QUESTION_ANSWER;
 
 const DENIAL_REASONS = [
@@ -36,6 +38,7 @@ interface FeatureSnapshot {
   scope: string;
   features: WorkspaceFeatureAccess['features'];
   error?: true;
+  expiresAt: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -45,8 +48,10 @@ export class VendorFeatureAccessStore {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly workspace = inject(WorkspaceStore);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly revision = signal(0);
   private readonly snapshot = signal<FeatureSnapshot | null>(null);
+  private expiry: ReturnType<typeof setTimeout> | undefined;
   private readonly tenantId = computed(() => this.workspace.activeWorkspace()?.tenantId ?? null);
 
   readonly scope = computed(() => {
@@ -67,20 +72,21 @@ export class VendorFeatureAccessStore {
       const scope = this.scope();
       const revision = this.revision();
       const tenantId = this.tenantId();
-      if (!scope || !this.hasReplyPermission()) {
-        this.snapshot.set(null);
+      if (!scope || !this.hasReplyPermission() || this.document.defaultView?.navigator.onLine === false) {
+        this.setSnapshot(null);
         return;
       }
 
       const context = new HttpContext()
         .set(SKIP_FORBIDDEN_TOAST, true)
         .set(SKIP_GLOBAL_LOADING, true);
-      const apply = (snapshot: FeatureSnapshot) => {
+      const apply = (snapshot: Omit<FeatureSnapshot, 'expiresAt'>) => {
         if (scope === this.scope() && revision === this.revision() && this.hasReplyPermission()) {
           const previous = this.snapshot();
-          this.snapshot.set(snapshot.error && previous?.scope === scope
-            ? { ...snapshot, features: previous.features.filter((feature) => feature.available === false) }
-            : snapshot);
+          const features = snapshot.error && previous?.scope === scope
+            ? previous.features.filter((feature) => feature.available === false)
+            : snapshot.features;
+          this.setSnapshot({ ...snapshot, features, expiresAt: Date.now() + ACCESS_MAX_AGE_MS });
         }
       };
       const request = untracked(() =>
@@ -98,18 +104,26 @@ export class VendorFeatureAccessStore {
       cleanup(() => request.unsubscribe());
     });
 
-    if (this.document.defaultView) {
-      fromEvent(this.document.defaultView, 'focus')
-        .pipe(takeUntilDestroyed())
+    const view = this.document.defaultView;
+    if (view) {
+      merge(fromEvent(view, 'focus'), fromEvent(view, 'online'), fromEvent(this.document, 'visibilitychange'), timer(ACCESS_REFRESH_MS, ACCESS_REFRESH_MS))
+        .pipe(auditTime(100), filter(() => this.document.visibilityState === 'visible' && view.navigator.onLine), takeUntilDestroyed(this.destroyRef))
         .subscribe(() => this.refresh());
+      fromEvent(view, 'offline')
+        .pipe(takeUntilDestroyed())
+        .subscribe(() => {
+          this.setSnapshot(null);
+          this.refresh();
+        });
     }
+    this.destroyRef.onDestroy(() => clearTimeout(this.expiry));
   }
 
   decision(key: VendorFeature): VendorFeatureDecision {
     if (!this.hasReplyPermission()) return { state: 'denied', reason: 'permission_required' };
 
     const snapshot = this.snapshot();
-    if (!snapshot || snapshot.scope !== this.scope()) return { state: 'loading' };
+    if (!snapshot || snapshot.scope !== this.scope() || snapshot.expiresAt <= Date.now()) return { state: 'loading' };
 
     const decision = snapshot.features.find((feature) => feature?.key === key);
     if (typeof decision?.available !== 'boolean') return { state: 'error' };
@@ -127,9 +141,11 @@ export class VendorFeatureAccessStore {
     if (error.statusCode !== 403 || denial?.feature !== key || scope !== this.scope()) return false;
 
     const snapshot = this.snapshot();
-    const features = snapshot?.scope === scope ? snapshot.features : [];
-    this.snapshot.set({
+    const current = snapshot?.scope === scope && snapshot.expiresAt > Date.now() ? snapshot : null;
+    const features = current?.features ?? [];
+    this.setSnapshot({
       scope,
+      expiresAt: current?.expiresAt ?? Date.now() + ACCESS_MAX_AGE_MS,
       features: [
         ...features.filter((feature) => feature?.key !== key),
         { key, available: false, reason: denial.reason },
@@ -141,5 +157,11 @@ export class VendorFeatureAccessStore {
 
   refresh(): void {
     if (this.scope() && this.hasReplyPermission()) this.revision.update((value) => value + 1);
+  }
+
+  private setSnapshot(snapshot: FeatureSnapshot | null): void {
+    clearTimeout(this.expiry);
+    this.snapshot.set(snapshot);
+    if (snapshot) this.expiry = setTimeout(() => this.snapshot.set(null), Math.max(0, snapshot.expiresAt - Date.now()));
   }
 }

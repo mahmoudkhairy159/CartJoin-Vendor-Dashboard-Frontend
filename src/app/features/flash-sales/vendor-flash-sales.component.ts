@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { auditTime, filter, finalize, fromEvent, merge, timeout, timer } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { SessionStore } from '@core/auth/session.store';
@@ -66,6 +66,8 @@ export class VendorFlashSalesComponent {
   private readonly session = inject(SessionStore);
   private readonly destroy = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly document = inject(DOCUMENT);
+  private buyerRefreshScope: string | null = null;
   private readonly scope = computed(() => {
     const tenant = this.workspace.activeTenantId();
     const actor = this.session.vendorAdmin()?.id;
@@ -178,11 +180,38 @@ export class VendorFlashSalesComponent {
       this.resetForm();
       if (scope) untracked(() => this.loadCampaigns(1));
     });
+    const view = this.document.defaultView;
+    if (view) {
+      merge(fromEvent(view, 'focus'), fromEvent(view, 'online'), fromEvent(this.document, 'visibilitychange'), timer(30_000, 30_000))
+        .pipe(auditTime(100), filter(() => this.document.visibilityState === 'visible' && view.navigator.onLine), takeUntilDestroyed(this.destroy))
+        .subscribe(() => {
+          const page = this.campaigns()?.pagination.current_page;
+          if (page && this.selected()) this.loadCampaigns(page, true);
+        });
+      fromEvent(view, 'offline').pipe(takeUntilDestroyed(this.destroy)).subscribe(() => this.clearBuyerReadiness());
+    }
   }
 
-  loadCampaigns(page: number): void {
+  loadCampaigns(page: number, background = false): void {
     const scope = this.scope();
     if (!scope || this.loading()) return;
+    if (background) {
+      if (this.buyerRefreshScope === scope) return;
+      this.buyerRefreshScope = scope;
+      this.api.campaigns(page).pipe(timeout(10_000), takeUntilDestroyed(this.destroy), finalize(() => {
+        if (this.buyerRefreshScope === scope) this.buyerRefreshScope = null;
+      })).subscribe({
+        next: (data) => {
+          if (scope !== this.scope() || this.loading() || page !== this.campaigns()?.pagination.current_page
+            || this.document.defaultView?.navigator.onLine === false) return;
+          const updated = data?.items.find((row) => row.id === this.selected()?.id);
+          if (updated) this.selected.set(updated);
+          else this.clearBuyerReadiness();
+        },
+        error: () => { if (scope === this.scope()) this.clearBuyerReadiness(); },
+      });
+      return;
+    }
     this.loading.set(true);
     this.api.campaigns(page).pipe(takeUntilDestroyed(this.destroy), finalize(() => {
       if (scope === this.scope()) this.loading.set(false);
@@ -190,6 +219,10 @@ export class VendorFlashSalesComponent {
       next: (data) => { if (scope === this.scope()) this.campaigns.set(data ?? null); },
       error: (error) => { if (scope === this.scope()) this.message.set(error.message || 'errors.generic'); },
     });
+  }
+
+  private clearBuyerReadiness(): void {
+    this.selected.update((row) => row && { ...row, buyer_release_available: undefined });
   }
 
   select(campaign: VendorCampaign): void {

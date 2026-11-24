@@ -4323,6 +4323,8 @@
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available."
   },
   "vendorFlash": {
+    "buyerReleasePending": "Flash sales are unavailable to buyers in this workspace.",
+    "buyerReleasePendingProposalsOpen": "Flash sales are unavailable to buyers in this workspace. This campaign still accepts vendor proposals.",
     "loading": "Loading campaigns…",
     "empty": "No campaigns in this workspace.",
     "previous": "Previous page",

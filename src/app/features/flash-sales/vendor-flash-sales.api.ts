@@ -9,6 +9,7 @@ export interface VendorCampaign {
   ends_at: string | null;
   phase: string;
   accepts_vendor_proposals: boolean;
+  buyer_release_available?: boolean;
 }
 
 export interface ProposalTerms {

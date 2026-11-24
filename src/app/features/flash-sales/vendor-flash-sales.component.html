@@ -71,6 +71,11 @@
 
 @if (selected(); as campaign) {
   <app-entity-card [title]="campaign.name">
+    @if (campaign.buyer_release_available === false) {
+      <p class="muted-color" role="status">
+        {{ (campaign.accepts_vendor_proposals ? 'vendorFlash.buyerReleasePendingProposalsOpen' : 'vendorFlash.buyerReleasePending') | translate }}
+      </p>
+    }
     <h3 class="h5 mb-15">{{ 'vendorFlash.proposals' | translate }}</h3>
     <app-list-page
       [status]="proposalsStatus()"
