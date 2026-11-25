@@ -411,7 +411,7 @@
                 </ng-template>
                 <!-- Rendered verbatim, exactly as the resource sent it. -->
                 <ng-template appDataTableCell="price" let-variant>
-                  <bdi dir="ltr" class="product-detail__numeric">{{ variant.price }}</bdi>
+                  <bdi dir="ltr" class="product-detail__numeric">{{ variant.price | money }}</bdi>
                 </ng-template>
                 <ng-template appDataTableCell="compare_at_price" let-variant>
                   <bdi dir="ltr" class="product-detail__numeric">{{

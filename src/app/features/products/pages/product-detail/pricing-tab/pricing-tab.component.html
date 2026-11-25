@@ -68,7 +68,7 @@
         </ng-template>
 
         <ng-template appDataTableCell="price" let-row>
-          <bdi dir="ltr">{{ row.price }}</bdi>
+          <bdi dir="ltr">{{ row.price | money }}</bdi>
         </ng-template>
 
         <ng-template appDataTableCell="min_quantity" let-row>

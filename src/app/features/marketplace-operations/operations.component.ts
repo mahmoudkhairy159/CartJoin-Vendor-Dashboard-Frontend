@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -33,7 +34,7 @@ import { PaginatorComponent } from '@shared/components/paginator/paginator.compo
 @Component({
   selector: 'app-marketplace-operations',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     LoadingBlockComponent,
     PaginatorComponent,
     FormsModule,

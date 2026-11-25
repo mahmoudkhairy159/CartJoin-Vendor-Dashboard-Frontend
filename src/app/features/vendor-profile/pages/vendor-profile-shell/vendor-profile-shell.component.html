@@ -20,7 +20,7 @@
     } @empty { <p>{{ commerceArabic ? 'إعدادات المتجر الافتراضية' : 'Store defaults' }}</p> }
     <h3>{{ commerceArabic ? 'المواضع الممولة' : 'Sponsored placements' }}</h3>
     @for (placement of data.placements.records; track placement.id) {
-      <p>#{{ placement.product_id }} · {{ placement.amount }} · {{ placement.cancelled_at ? (commerceArabic ? 'ملغى' : 'Cancelled') : (placement.verified_at ? (commerceArabic ? 'تم التحقق من الدفع' : 'Payment verified') : (commerceArabic ? 'بانتظار التحقق' : 'Awaiting verification')) }}</p>
+      <p>#{{ placement.product_id }} · {{ placement.amount | money }} · {{ placement.cancelled_at ? (commerceArabic ? 'ملغى' : 'Cancelled') : (placement.verified_at ? (commerceArabic ? 'تم التحقق من الدفع' : 'Payment verified') : (commerceArabic ? 'بانتظار التحقق' : 'Awaiting verification')) }}</p>
     }
   }
 </details>

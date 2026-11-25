@@ -59,16 +59,13 @@ export function formatMoney(
   const code = currencyCode?.trim();
   const fractionDigits = code ? currencyFractionDigits(locale, code) : FALLBACK_FRACTION_DIGITS;
 
-  let formatted: string;
-  try {
-    formatted = new Intl.NumberFormat(locale, {
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: fractionDigits,
-      numberingSystem: 'latn',
-    }).format(Number(raw));
-  } catch {
-    formatted = raw;
-  }
+  // Keep the backend decimal as text so large amounts retain every digit.
+  const sign = raw[0] === '-' ? '-' : '';
+  const unsigned = /^[+-]/.test(raw) ? raw.slice(1) : raw;
+  const [whole, fraction = ''] = unsigned.split('.');
+  const grouped = whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const decimals = fraction.padEnd(fractionDigits, '0');
+  const formatted = `${sign}${grouped}${decimals ? `.${decimals}` : ''}`;
 
   return code ? `${formatted} ${code}` : formatted;
 }

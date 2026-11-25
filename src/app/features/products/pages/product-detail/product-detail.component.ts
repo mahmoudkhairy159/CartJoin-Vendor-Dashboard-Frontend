@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import type { Subscription } from 'rxjs';
 import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
@@ -112,7 +113,7 @@ import {
   selector: 'app-product-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     ImagePreviewComponent,
     AppImageComponent,
     RouterLink,

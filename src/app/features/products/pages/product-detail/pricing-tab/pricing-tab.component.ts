@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -49,7 +50,7 @@ import { PriceFormDialogComponent, PriceFormDialogData } from './price-form-dial
   selector: 'app-product-pricing-tab',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     TranslatePipe,
     MatButtonModule,
     MatMenuModule,
