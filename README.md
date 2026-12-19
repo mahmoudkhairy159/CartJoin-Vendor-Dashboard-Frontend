@@ -4,22 +4,21 @@
 
 # CartJoin — Vendor Portal
 
-**Where vendors sell across tenants — products, inventory and payouts in one workspace.**
+**Vendors work across approved stores. Each workspace has its own inventory, orders and payouts.**
 
 [![Angular](https://img.shields.io/badge/Angular-22-0F0F11?style=flat-square&logo=angular&logoColor=white)](https://angular.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Guard](https://img.shields.io/badge/API%20guard-vendor--api-1F6FEB?style=flat-square)](https://github.com/mahmoudkhairy159/CartJoin-Backend)
 [![Live](https://img.shields.io/badge/%E2%97%8F%20live-vendor--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://vendor-cart-join.mahmoud-khairy.com)
+[![CI](https://github.com/mahmoudkhairy159/CartJoin-Vendor-Dashboard-Frontend/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mahmoudkhairy159/CartJoin-Vendor-Dashboard-Frontend/actions/workflows/ci.yml)
 
-*Frontend #4 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/CartJoin-Backend) platform.*
+[Explore CartJoin](https://platform-cart-join.mahmoud-khairy.com/en) · [Laravel API](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Product guides](https://github.com/mahmoudkhairy159/CartJoin-Client-Docs)
 
 </div>
 
----
+When a vendor switches stores, a slow report from the previous store can arrive after the switch. The [report view](src/app/features/reports/pages/report-view/report-view.component.ts) cancels outstanding reads. The [regression test](src/app/features/reports/pages/report-view/report-workspace-snapshot-read-cancellation.spec.ts) checks that a late response cannot replace the current workspace’s report.
 
-## What this is
-
-The vendor's workspace inside the marketplace. A vendor can be approved onto multiple tenants — after sign-in they pick the tenant workspace they're operating in, and every screen below is scoped to that vendor + tenant pair (dual-scoped server-side, never client-side).
+![Vendor dashboard with the selected store, stock alerts and pending product reviews](https://raw.githubusercontent.com/mahmoudkhairy159/CartJoin-Platform-Frontend/fa359d47885c6f9ac085aa5cff8fad8e390212f2/public/guided-screens/vendor-dashboard-960w.webp)
 
 ## Coverage
 
@@ -42,9 +41,9 @@ On Products, **Saved views** keeps a named preset of your search text, filters, 
 - **Buyer-redacted invoices** — vendor invoices carry line economics only, no buyer identity; the UI reflects that contract instead of guessing
 - **Commission-aware** — settlement screens show the commission rules that produced each line, not just totals
 
-## Run locally and try the demo
+## Run locally
 
-Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend#running-locally) first. Use Node.js 24.15+ (24.x) and Bun 1.3+ with the checked-in lockfile.
+Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend) first. Use Node.js 24.15+ (24.x) and Bun 1.3+ with the checked-in lockfile.
 
 In `src/environments/environment.development.ts`, set `apiBaseUrl` to `http://localhost:8000/api/vendor/v1`.
 
@@ -53,17 +52,17 @@ bun install --frozen-lockfile
 bun run start
 ```
 
-Open `http://localhost:4200/auth/login` and sign in.
+Open `http://localhost:4200/auth/login` and sign in with a local vendor account you created in the development database.
 
-| Email | Password |
-| --- | --- |
-| `demo.vendor@cartjoin.test` | `Cartjoin@12345` |
+Run these checks in a separate terminal.
 
-Select Northstar Marketplace in the workspace picker, then open Products or Orders.
+```sh
+bun run test --watch=false
+```
 
 ## The platform
 
-One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/CartJoin-Backend):
+CartJoin also includes a [merchant platform](https://github.com/mahmoudkhairy159/CartJoin-Platform-Frontend) and these companion repositories.
 
 [Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Storefront](https://github.com/mahmoudkhairy159/CartJoin-Storefront-Frontend) · [Admin dashboard](https://github.com/mahmoudkhairy159/CartJoin-Admin-Dashboard-Frontend) · [Tenant back office](https://github.com/mahmoudkhairy159/CartJoin-Tenant-Dashboard-Frontend)
 
