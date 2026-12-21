@@ -33,7 +33,7 @@ not a static audit — before/after screenshots are your evidence.
 
 1. `bun install --frozen-lockfile` (Bun only — never npm/yarn).
 2. API choice: `src/environments/environment.development.ts` currently points at the deployed
-   API (`https://app-cart-join.mahmoud-khairy.com/api/vendor/v1`), so testing needs no local
+   API (`https://app.cartjoin.com/api/vendor/v1`), so testing needs no local
    backend. For a fully local run instead: serve the seeded backend (`php artisan serve` in
    `../CartJoin-Backend`) and set `apiBaseUrl` to `http://localhost:8000/api/vendor/v1`.
    State in your report which API you tested against.

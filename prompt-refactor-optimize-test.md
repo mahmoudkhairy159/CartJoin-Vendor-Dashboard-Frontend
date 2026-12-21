@@ -37,7 +37,7 @@ The Admin and Tenant dashboard repos are **read-only references**. Never modify 
   strict TS (`noUncheckedIndexedAccess`, `strictTemplates`).
 - FE dev server: `bun run start` (ng serve → `http://localhost:4200`).
   `src/environments/environment.development.ts` currently points the API at the deployed
-  backend (`https://app-cart-join.mahmoud-khairy.com/api/vendor/v1`). When you make backend
+  backend (`https://app.cartjoin.com/api/vendor/v1`). When you make backend
   changes, switch it to your local backend (`http://127.0.0.1:8000/api/vendor/v1`) and revert
   before finishing. Backend CORS is wide open (`allowed_origins: ['*']`), so local browser
   testing works.

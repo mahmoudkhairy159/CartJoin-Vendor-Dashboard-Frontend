@@ -2,7 +2,7 @@
 
 Driven with `agent-browser` (Chromium via CDP, session `vendore2e-27e1f6cde10a`) against
 `bun run start` (:4200) and the **local** backend (`php artisan serve`, :8000) — the deployed
-origin (`app-cart-join.mahmoud-khairy.com`) answered HTTP 530 (Cloudflare origin down) at test
+origin (`app.cartjoin.com`) answered HTTP 530 (Cloudflare origin down) at test
 time. Local DB: Laragon MySQL `cartjoin_db`, migrations current, `DemoAccountsSeeder` present
 (52 vendors / 1,118 products / 588 orders). Demo vendor's workspaces: Jumia Egypt (has data),
 Northstar Marketplace (empty), Riverlane Retail (empty).
