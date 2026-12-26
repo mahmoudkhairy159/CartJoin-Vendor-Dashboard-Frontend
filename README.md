@@ -59,13 +59,27 @@ Run these checks in a separate terminal.
 
 ```sh
 bun run test --watch=false
+bun run lint
+bun run knip
+bun run format:check knip.json package.json
+bun run audit:duplicates
 ```
+
+Knip follows Angular's entry point, TypeScript and Sass. A same-file reference counts as a use. The named style entries cover the partials loaded through Sass `meta.load-css` in `src/styles.scss`. Angular compilation checks HTML bindings.
+
+The related IDs table supports complete embedded lists. The geo permission catalogue documents assignable reference keys, while notification permissions are deliberately empty. Keep these shared contracts as explicit entries. Signed-in staff can use the geography lookups and their own inbox without an additional grant.
+
+Pass the files you want checked to `bun run format:check`. The optional duplicate scan prints matches of at least 60 tokens under `src/app`, excluding specs, generated enums and permission keys.
 
 ## Generated files
 
 [CI](.github/workflows/ci.yml) runs `bun run gen:types:check` and `bun run gen:icons:check`. Both commands leave the working tree unchanged.
 
-The type generator reads `../CartJoin-Backend` by default. Use `--backend <path>` or `BACKEND_REPO_PATH` to select another checkout, including the revision pinned in CI. Run `bun run gen:types` to refresh enums already used by this dashboard. The generator checks the hand-maintained `src/app/core/authorization/permission-keys.ts` against each module’s `config/vendor_acl.php` and leaves the file intact.
+The type generator reads `../CartJoin-Backend` by default. Use `--backend <path>` or `BACKEND_REPO_PATH` to select another checkout, including the revision pinned in CI. The generator checks the hand-maintained `src/app/core/authorization/permission-keys.ts` against each module’s `config/vendor_acl.php` and leaves the file intact.
+
+[The Vendor enum manifest](scripts/vendor-enums.json) lists each adopted PHP source as `Module/Filename.php`. It includes contracts retained for compatibility even when the app has no current imports. Knip excludes the generated directory. The generator checks every listed source against `Modules/<Module>/App/Enums/<Filename>.php` and rejects missing sources, duplicate outputs and unexpected files. The CI check also rejects missing or changed output without writing files.
+
+To adopt an enum, add its source to the manifest and run `bun run gen:types`. The same command restores missing output. To retire a contract, verify its consumers and remove both its manifest entry and generated file in the same change. Run `bun run gen:types:check` and `bun test scripts/generate-backend-types.test.mjs` before committing.
 
 After changing icon references in the app or updating dashboard-core, run `bun run gen:icons` and review `src/styles/_remixicon-subset.scss`.
 

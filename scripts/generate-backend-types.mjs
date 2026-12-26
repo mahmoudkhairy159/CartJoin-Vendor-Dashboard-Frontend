@@ -6,24 +6,16 @@
  * hand-transcribes enum values, and drift-checks the hand-curated
  * permission-key catalogues against the vendor guard's ACL files.
  *
- *   Modules/<Mod>/App/Enums/*.php        -> src/app/domain/enums/<existing>.ts
+ *   Modules/<Mod>/App/Enums/*.php        -> src/app/domain/enums/<adopted>.ts
  *   Modules/<Mod>/config/vendor_acl.php  -> drift check against
  *                                           src/app/core/authorization/permission-keys.ts
  *
  * Two deliberate differences from the Tenant dashboard's generator:
  *
- * 1. Enums are regenerated **in place, only for files that already exist**.
- *    The vendor surface uses a subset of the backend's modules; regenerating
- *    the full set would resurrect the ~55 dead clone enums that were purged
- *    from this repo. When you adopt a new backend enum, copy any generated
- *    file from the Tenant dashboard's `src/app/domain/enums` (same generator,
- *    same format) or add the file temporarily by emitting it below.
- *
- * 2. `permission-keys.ts` is hand-curated (three documented catalogues with
- *    per-block provenance comments) and is NOT overwritten. This script only
- *    checks it: a backend `vendor_acl.php` key missing from the frontend is
- *    a hard error; a frontend key no backend file declares is a warning
- *    (a few are deliberate — see the allowlist below).
+ * 1. scripts/vendor-enums.json lists the adopted backend sources by module
+ *    and PHP file. Both generation and verification use that explicit set.
+ * 2. The permission catalogue is hand-curated. A missing backend ACL key
+ *    fails verification. An additional frontend key produces a warning.
  *
  * Usage:
  *   bun scripts/generate-backend-types.mjs [--check] [--backend <path>]
@@ -39,7 +31,7 @@
  * Dependency-free: reads files only. No PHP runtime, no npm packages, no shell.
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -174,7 +166,9 @@ function parseEnum(source, filePath) {
   });
 
   if (cases.length === 0) {
-    console.warn(`\x1b[33mwarn\x1b[0m   ${basename(filePath)}: backed enum with no cases — skipped`);
+    console.warn(
+      `\x1b[33mwarn\x1b[0m   ${basename(filePath)}: backed enum with no cases — skipped`,
+    );
     return null;
   }
 
@@ -186,7 +180,9 @@ function collectEnums(modules) {
   for (const mod of modules) {
     const dir = join(MODULES_DIR, mod, 'App', 'Enums');
     if (!existsSync(dir)) continue;
-    for (const file of readdirSync(dir).filter((f) => f.endsWith('.php')).sort()) {
+    for (const file of readdirSync(dir)
+      .filter((f) => f.endsWith('.php'))
+      .sort()) {
       const path = join(dir, file);
       const parsed = parseEnum(readFileSync(path, 'utf8'), path);
       if (parsed) found.push({ ...parsed, module: mod, file });
@@ -395,6 +391,7 @@ function flush() {
     return;
   }
 
+  mkdirSync(ENUM_OUT, { recursive: true });
   for (const { path, contents } of drifted) {
     writeFileSync(path, contents, 'utf8');
   }
@@ -411,40 +408,44 @@ if (enums.length === 0) fail(`No backed enums found under ${MODULES_DIR}.`);
 
 const collisions = resolveSymbols(enums);
 
-// Only regenerate enum files that already exist in the vendor tree — see the
-// header note. Files with no backend counterpart are reported, never deleted.
-const existing = new Set(readdirSync(ENUM_OUT).filter((f) => f.endsWith('.ts')));
-const byFileName = new Map(enums.map((e) => [fileNameFor(e), e]));
-const adopted = [];
-for (const name of [...existing].sort()) {
-  const e = byFileName.get(name.replace(/\.ts$/, ''));
-  if (e) {
-    stage(join(ENUM_OUT, name), emitEnum(e));
-    adopted.push(name);
-  } else {
-    console.warn(
-      `\x1b[33mwarn\x1b[0m   src/app/domain/enums/${name} has no matching backend enum — left untouched.\n` +
-        `         If it is a clone leftover, verify references and delete it.`,
-    );
-  }
+const manifest = JSON.parse(readFileSync(new URL('./vendor-enums.json', import.meta.url), 'utf8'));
+if (!Array.isArray(manifest) || !manifest.length)
+  fail('Expected a non-empty vendor-enums.json array.');
+
+const sources = new Map(enums.map((e) => [`${e.module}/${e.file}`, e]));
+const adopted = new Map();
+for (const source of manifest) {
+  const entry = sources.get(source);
+  if (!entry) fail('No matching backed enum for ' + source);
+  const name = fileNameFor(entry) + '.ts';
+  if (adopted.has(name)) fail('Duplicate generated output in vendor-enums.json: ' + name);
+  adopted.set(name, entry);
+  stage(join(ENUM_OUT, name), emitEnum(entry));
 }
-if (adopted.length === 0) fail('No existing enum file matched a backend enum.');
+
+// Never adopt or delete an unknown file implicitly. Missing outputs are
+// reported by --check and can be recreated by the normal generation command.
+const extra = existsSync(ENUM_OUT)
+  ? readdirSync(ENUM_OUT).filter((name) => !adopted.has(name))
+  : [];
+if (extra.length) fail('Unexpected files in src/app/domain/enums: ' + extra.sort().join(', '));
 
 const perm = checkPermissionKeys(modules);
 
 flush();
 
 if (!CHECK) {
-  const intCount = adopted.filter((n) => {
-    const e = byFileName.get(n.replace(/\.ts$/, ''));
-    return e?.backing === 'int';
-  }).length;
-  const strCount = adopted.length - intCount;
+  const intCount = [...adopted.values()].filter((entry) => entry.backing === 'int').length;
+  const strCount = adopted.size - intCount;
 
   console.log(`\x1b[32mgenerated\x1b[0m`);
   console.log(`  backend      ${BACKEND} @ ${BACKEND_COMMIT}`);
-  console.log(`  enums        ${adopted.length} regenerated in place  (${intCount} int-backed, ${strCount} string-backed)`);
-  console.log(`  permissions  ${perm.backendCount} vendor_acl keys across ${perm.moduleCount} modules checked against permission-keys.ts`);
+  console.log(
+    `  enums        ${adopted.size} regenerated in place  (${intCount} int-backed, ${strCount} string-backed)`,
+  );
+  console.log(
+    `  permissions  ${perm.backendCount} vendor_acl keys across ${perm.moduleCount} modules checked against permission-keys.ts`,
+  );
   if (collisions.length) {
     console.log(`  collisions   ${collisions.join(', ')} — emitted with module prefixes`);
   }
