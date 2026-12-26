@@ -10,6 +10,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -35,6 +36,7 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { fieldError } from '@shared/forms/form-errors';
 import {
+  VENDOR_LOGO_ACCEPT,
   VENDOR_TEXT_MAX_LENGTH,
   validateVendorLogo,
   vendorNameValidators,
@@ -92,6 +94,8 @@ export class ProfileTabComponent {
 
   readonly permissionKeys = VENDOR_PROFILE_PERMISSIONS;
   readonly validateLogo = validateVendorLogo;
+  readonly logoAccept = VENDOR_LOGO_ACCEPT;
+  private readonly logoPicker = viewChild.required(AvatarFieldComponent);
   /**
    * Mirrored onto the phone/website inputs so the `max:255` cap is enforced at
    * the keyboard, not only on submit. The translatable name/description fields
@@ -212,7 +216,9 @@ export class ProfileTabComponent {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
-        this.logoFile.set(null);
+        if (file) {
+          this.logoPicker().clear();
+        }
         this.toast.success('vendorProfile.form.updated');
         this.saved.emit();
       },

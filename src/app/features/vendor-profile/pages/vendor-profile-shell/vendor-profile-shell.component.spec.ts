@@ -6,6 +6,9 @@ import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
+import { validateVendorLogo } from '@shared/validators/vendor.validators';
+import AR from '../../../../../../public/i18n/ar.json';
+import EN from '../../../../../../public/i18n/en.json';
 import { VendorProfile } from '../../models/vendor-profile.model';
 import { VendorProfileApiService } from '../../services/vendor-profile-api.service';
 import { VENDOR_PROFILE_PERMISSIONS } from '../../vendor-profile.permissions';
@@ -50,6 +53,35 @@ describe('VendorProfileShellComponent', () => {
   };
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
+
+  it('offers the logo formats accepted by the vendor profile update', async () => {
+    await mount();
+    await fixture.whenStable();
+    const picker = root().querySelector<HTMLInputElement>('app-avatar-field input[type=file]');
+    const formats = picker?.accept.split(',') ?? [];
+    expect(formats).toContain('image/webp');
+    expect(formats).not.toContain('image/svg+xml');
+    for (const type of ['image/jpeg', 'image/png', 'image/webp']) {
+      expect(formats).toContain(type);
+      expect(validateVendorLogo(new File(['logo'], 'logo', { type }))).toBeNull();
+    }
+    const untyped = new File(['logo'], 'LOGO.WEBP', { type: 'application/octet-stream' });
+    Object.defineProperty(untyped, 'size', { value: 15000 * 1024 });
+    expect(validateVendorLogo(untyped)).toBeNull();
+    expect(validateVendorLogo(new File(['logo'], 'logo.gif'))).toBe('vendorProfile.form.logoInvalidType');
+  });
+
+  it('explains unsupported logos and the upload limit in both catalogues', () => {
+    const oversized = new File(['logo'], 'logo.png', { type: 'image/png' });
+    Object.defineProperty(oversized, 'size', { value: 15000 * 1024 + 1 });
+    for (const file of [new File(['logo'], 'logo.svg', { type: 'image/svg+xml' }), oversized]) {
+      const error = validateVendorLogo(file);
+      expect(error).toMatch(/^vendorProfile\.form\./);
+      for (const catalogue of [EN, AR]) {
+        expect(catalogue).toHaveProperty(error ?? '', expect.stringMatching(/\S/));
+      }
+    }
+  });
 
   it('leads with the store identity that GET /vendors/me already returns', async () => {
     await mount();

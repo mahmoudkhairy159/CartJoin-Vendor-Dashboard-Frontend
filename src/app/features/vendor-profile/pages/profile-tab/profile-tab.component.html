@@ -21,6 +21,7 @@
           hintKey="vendorProfile.form.logoHint"
           [currentImageUrl]="currentImageUrl()"
           [validator]="validateLogo"
+          [accept]="logoAccept"
           [disabled]="busy()"
           (fileChange)="onLogoFile($event)"
           (validationChange)="onLogoValidation($event)"

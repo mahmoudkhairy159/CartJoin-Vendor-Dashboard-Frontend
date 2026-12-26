@@ -1516,7 +1516,9 @@
         "email": "بريد الحساب",
         "slug": "رابط المتجر"
       },
-      "logoHint": "JPG أو PNG أو SVG أو WebP، بحد أقصى 15 ميجابايت",
+      "logoHint": "JPG أو PNG أو WebP، بحد أقصى ١٥٬٠٠٠ كيلوبايت",
+      "logoInvalidType": "اختر صورة بصيغة JPG أو PNG أو WebP لشعار متجرك.",
+      "logoTooLarge": "اختر شعاراً لا يتجاوز حجمه ١٥٬٠٠٠ كيلوبايت.",
       "actions": {
         "save": "حفظ التغييرات"
       },

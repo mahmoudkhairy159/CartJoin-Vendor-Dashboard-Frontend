@@ -1516,7 +1516,9 @@
         "email": "Account email",
         "slug": "Storefront URL"
       },
-      "logoHint": "JPG, PNG, SVG or WebP, up to 15 MB",
+      "logoHint": "JPG, PNG or WebP, up to 15,000 KB",
+      "logoInvalidType": "Choose a JPG, PNG or WebP image for your store logo.",
+      "logoTooLarge": "Choose a logo no larger than 15,000 KB.",
       "actions": {
         "save": "Save changes"
       },

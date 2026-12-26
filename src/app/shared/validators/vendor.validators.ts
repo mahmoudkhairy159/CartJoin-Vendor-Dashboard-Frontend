@@ -5,18 +5,18 @@ import { httpUrlValidator } from './url.validator';
 
 export const VENDOR_TEXT_MAX_LENGTH = 255;
 /**
- * `max:15000` in `StoreVendorRequest`, and Laravel's `max` on a file counts
- * kibibytes — 15,360,000 bytes, 3x the Admins avatar limit (vendors.md
- * Payload table). Never reuse the avatar validator's max here.
+ * UpdateVendorRequest limits logos to 15,000 KiB. Its image and mimes
+ * rules both apply, so the image rule excludes SVG.
  */
 const VENDOR_LOGO_MAX_BYTES = 15000 * 1024;
 const VENDOR_LOGO_TYPES = [
   'image/jpeg',
   'image/png',
   'image/jpg',
-  'image/svg+xml',
   'image/webp',
 ] as const;
+const VENDOR_LOGO_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
+export const VENDOR_LOGO_ACCEPT = [...VENDOR_LOGO_TYPES, ...VENDOR_LOGO_EXTENSIONS].join(',');
 
 export function vendorNameValidators(): ValidatorFn[] {
   return [Validators.required, Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
@@ -36,11 +36,15 @@ export function vendorWebsiteValidators(): ValidatorFn[] {
 }
 
 export function validateVendorLogo(file: File): string | null {
-  if (!VENDOR_LOGO_TYPES.includes(file.type as (typeof VENDOR_LOGO_TYPES)[number])) {
-    return 'vendors.logo.invalidType';
+  const unknownType = !file.type || file.type === 'application/octet-stream';
+  const supported = unknownType
+    ? VENDOR_LOGO_EXTENSIONS.some((extension) => file.name.toLowerCase().endsWith(extension))
+    : VENDOR_LOGO_TYPES.some((type) => type === file.type);
+  if (!supported) {
+    return 'vendorProfile.form.logoInvalidType';
   }
   if (file.size > VENDOR_LOGO_MAX_BYTES) {
-    return 'vendors.logo.tooLarge';
+    return 'vendorProfile.form.logoTooLarge';
   }
   return null;
 }
