@@ -23,10 +23,10 @@ type RawCountry = Omit<Country, 'currencyId' | 'currency'> & {
 
 /**
  * `/area/countries` — index + show only, per
- * `Modules/Area/routes/tenant-api.php`.
+ * `Modules/Area/routes/vendor-api.php`.
  *
  * Filters: `search` (matches the translated name **or** the code) and
- * `currencyId`. `isActive` is **not** sent: `GeoReadController::listFilters`
+ * `currencyId`. `isActive` is **not** sent: `GeoReadController::index`
  * pins it to `1`, so this surface only ever sees active countries. There is no
  * `code` filter despite `documentation/modules/area.md` claiming one —
  * `CountryFilter` implements no such method, and an unbacked filter key is

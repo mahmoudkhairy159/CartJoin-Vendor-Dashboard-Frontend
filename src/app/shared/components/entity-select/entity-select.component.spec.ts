@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -95,6 +95,89 @@ describe('EntitySelectComponent', () => {
     fixture.detectChanges();
 
     expect(host.requests).toContainEqual({ search: 'ops', per_page: 100 });
+    expect(entitySelect().options()).toEqual([{ id: 3, name: 'Operations' }]);
+  });
+
+  it('removes previous options on input and ignores a late result during the next debounce', () => {
+    const pending = new Subject<Paginated<DropdownOption> | undefined>();
+    const ready = host.sourceImpl;
+    host.sourceImpl = () => pending;
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.value = 'cat';
+    input.dispatchEvent(new Event('input'));
+    expect(entitySelect().options()).toEqual([]);
+    expect(entitySelect().loading()).toBe(true);
+    vi.advanceTimersByTime(300);
+
+    host.sourceImpl = ready;
+    input.value = 'ops';
+    input.dispatchEvent(new Event('input'));
+    pending.next({
+      items: [{ id: 9, name: 'Catalog Editor' }],
+      pagination: { total: 1, per_page: 20, current_page: 1, last_page: 1, from: 1, to: 1 },
+    });
+    pending.complete();
+    expect(entitySelect().options()).toEqual([]);
+    expect(entitySelect().loading()).toBe(true);
+    vi.advanceTimersByTime(300);
+    expect(entitySelect().options()).toEqual([{ id: 3, name: 'Operations' }]);
+    expect(entitySelect().loading()).toBe(false);
+  });
+
+  it('stays busy when a saved label resolves before the option list', () => {
+    const pending = new Subject<Paginated<DropdownOption> | undefined>();
+    host.sourceImpl = () => pending;
+    host.resolveOption.set(() => of({ id: 8, name: 'Support' }));
+    TestBed.tick();
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.value = 'sup';
+    input.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+    host.control.setValue(8);
+
+    expect(entitySelect().searchText()).toBe('Support');
+    expect(entitySelect().loading()).toBe(true);
+    pending.complete();
+    expect(entitySelect().loading()).toBe(false);
+  });
+
+  it('clears a pending search when a new parent disables the picker', () => {
+    const picker = TestBed.createComponent(EntitySelectComponent);
+    picker.componentRef.setInput('label', 'City');
+    picker.componentRef.setInput('source', host.source);
+    picker.componentRef.setInput('reloadToken', 9);
+    TestBed.tick();
+    const input = picker.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.value = 'Old city';
+    input.dispatchEvent(new Event('input'));
+    TestBed.tick();
+    expect(picker.componentInstance.searchText()).toBe('Old city');
+    picker.componentInstance.setDisabledState(true);
+    picker.componentRef.setInput('reloadToken', null);
+    TestBed.tick();
+    vi.advanceTimersByTime(300);
+
+    expect(input.disabled).toBe(true);
+    expect(picker.componentInstance.searchText()).toBe('');
+    expect(input.value).toBe('');
+    expect(host.requests.some((query) => query.search === 'Old city')).toBe(false);
+  });
+
+  it('keeps a late fallback label lookup separate from the current options', () => {
+    const pending = new Subject<Paginated<DropdownOption> | undefined>();
+    const ready = host.sourceImpl;
+    host.sourceImpl = () => pending;
+    host.control.setValue(22);
+    host.sourceImpl = ready;
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.value = 'ops';
+    input.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+    pending.next({
+      items: [{ id: 22, name: 'Previous role' }],
+      pagination: { total: 1, per_page: 100, current_page: 1, last_page: 1, from: 1, to: 1 },
+    });
+    pending.complete();
     expect(entitySelect().options()).toEqual([{ id: 3, name: 'Operations' }]);
   });
 

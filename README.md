@@ -60,6 +60,12 @@ On Products, **Saved views** keeps a named preset of your search text, filters, 
 - **Commission-aware** — settlement screens show the commission rules that produced each line, not just totals
 - **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves brand and category names through `@cartjoin/dashboard-core/entity-filter-labels` using the workspace's existing dropdown sources. An unresolved chip shows its current ID. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) check that clearing a filter or leaving the page cancels outstanding label requests.
 
+### Search and address fields
+
+The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type, then waits 300 ms before searching. Looking up a saved name cannot replace an active search. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover delayed responses, including sources without a detail endpoint.
+
+On staff and vendor address forms, changing the country clears both the state and city, including saved values and unfinished searches. The [location fields](src/app/features/geo/components/geo-cascade/geo-cascade.component.ts) wait for a parent before loading active regions and resolve saved values by ID. The [address tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) check disabled controls and dependent requests.
+
 ### Sidebar and mobile navigation
 
 On desktop, use the header button to collapse the sidebar. Hover over the rail or focus a link to read its labels. Below 1200px, the same button opens a drawer. Switching layouts keeps the desktop rail preference and starts the drawer closed.
