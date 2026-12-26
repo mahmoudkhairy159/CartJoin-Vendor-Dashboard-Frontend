@@ -60,6 +60,10 @@ On Products, **Saved views** keeps a named preset of your search text, filters, 
 - **Commission-aware** — settlement screens show the commission rules that produced each line, not just totals
 - **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves brand and category names through `@cartjoin/dashboard-core/entity-filter-labels` using the workspace's existing dropdown sources. An unresolved chip shows its current ID. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) check that clearing a filter or leaving the page cancels outstanding label requests.
 
+### Product reviews
+
+The [vendor review model](src/app/features/reviews/models/review.model.ts) excludes buyer identity. The list and detail screens use `has_vendor_response` to distinguish a seller reply from a store reply. The [contract tests](src/app/features/reviews/models/review.model.spec.ts) cover that flag and the fallback for older responses that omit it.
+
 ### Search and address fields
 
 The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type, then waits 300 ms before searching. Looking up a saved name cannot replace an active search. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover delayed responses, including sources without a detail endpoint. While the list is open or loading, Enter selects the highlighted option if one is available. It cannot submit the surrounding form.

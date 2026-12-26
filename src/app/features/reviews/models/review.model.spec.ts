@@ -1,5 +1,11 @@
 import { ReviewStatus } from '@domain/enums/review-status';
+import { expectTypeOf } from 'vitest';
 import { Review, hasVendorResponse } from './review.model';
+
+it('does not expose buyer identities on the vendor review contract', () => {
+  type BuyerKey = 'user' | 'user_id' | 'buyer' | 'buyer_id' | 'customer' | 'customer_id';
+  expectTypeOf<Extract<keyof Review, BuyerKey>>().toBeNever();
+});
 
 /**
  * R5 — the vendor could not see their own job state. `hasVendorResponse` used
@@ -11,7 +17,6 @@ describe('hasVendorResponse', () => {
   const review = (overrides: Partial<Review> = {}): Review => ({
     id: 1,
     product_id: 501,
-    user_id: 9,
     rating: 4,
     title: null,
     body: null,

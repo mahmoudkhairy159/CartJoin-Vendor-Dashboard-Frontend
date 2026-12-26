@@ -68,8 +68,6 @@ export interface Review {
    * with `whenLoaded()`.
    */
   has_vendor_response?: boolean;
-  /** @deprecated Legacy vendor responses only. The current API omits buyer identities. */
-  user_id?: number;
   rating: number;
   title: string | null;
   body: string | null;
