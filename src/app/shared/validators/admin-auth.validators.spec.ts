@@ -128,7 +128,10 @@ describe('admin auth validator bundles', () => {
   it('validates admin import extensions and the backend max:10240 kilobyte ceiling', () => {
     expect(ADMIN_IMPORT_EXTENSIONS).toEqual(['xlsx', 'xls', 'csv']);
     expect(ADMIN_IMPORT_MAX_BYTES).toBe(10240 * 1024);
-    expect(validateAdminImportFile(sizedFile('admins.xlsx', ADMIN_IMPORT_MAX_BYTES))).toBeNull();
+    for (const extension of ADMIN_IMPORT_EXTENSIONS) {
+      const file = sizedFile(`admins.${extension}`, ADMIN_IMPORT_MAX_BYTES);
+      expect(validateAdminImportFile(file)).toBeNull();
+    }
     expect(validateAdminImportFile(sizedFile('admins.pdf', 1024))).toBe('invalidExtension');
     expect(validateAdminImportFile(sizedFile('admins.csv', ADMIN_IMPORT_MAX_BYTES + 1))).toBe(
       'tooLarge',

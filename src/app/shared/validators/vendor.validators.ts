@@ -1,7 +1,6 @@
 import { ValidatorFn, Validators } from '@angular/forms';
 
 import { phoneE164Validator } from './phone-e164.validator';
-import { validateSpreadsheetImportFile } from './spreadsheet-import.validator';
 import { httpUrlValidator } from './url.validator';
 
 export const VENDOR_TEXT_MAX_LENGTH = 255;
@@ -10,8 +9,8 @@ export const VENDOR_TEXT_MAX_LENGTH = 255;
  * kibibytes — 15,360,000 bytes, 3x the Admins avatar limit (vendors.md
  * Payload table). Never reuse the avatar validator's max here.
  */
-export const VENDOR_LOGO_MAX_BYTES = 15000 * 1024;
-export const VENDOR_LOGO_TYPES = [
+const VENDOR_LOGO_MAX_BYTES = 15000 * 1024;
+const VENDOR_LOGO_TYPES = [
   'image/jpeg',
   'image/png',
   'image/jpg',
@@ -21,10 +20,6 @@ export const VENDOR_LOGO_TYPES = [
 
 export function vendorNameValidators(): ValidatorFn[] {
   return [Validators.required, Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
-}
-
-export function vendorSlugValidators(): ValidatorFn[] {
-  return [Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
 }
 
 export function vendorPhoneValidators(): ValidatorFn[] {
@@ -40,10 +35,6 @@ export function vendorWebsiteValidators(): ValidatorFn[] {
   return [httpUrlValidator(), Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
 }
 
-export function vendorEmailValidators(): ValidatorFn[] {
-  return [Validators.required, Validators.email, Validators.maxLength(VENDOR_TEXT_MAX_LENGTH)];
-}
-
 export function validateVendorLogo(file: File): string | null {
   if (!VENDOR_LOGO_TYPES.includes(file.type as (typeof VENDOR_LOGO_TYPES)[number])) {
     return 'vendors.logo.invalidType';
@@ -53,5 +44,3 @@ export function validateVendorLogo(file: File): string | null {
   }
   return null;
 }
-
-export const validateVendorImportFile = validateSpreadsheetImportFile;

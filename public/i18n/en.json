@@ -915,34 +915,6 @@
       "createdAt": "Created"
     }
   },
-  "uploads": {
-    "errors": {
-      "model": "Files can’t be uploaded to this item",
-      "empty": "Choose at least one file to upload",
-      "batchSize": "You can upload at most 10 files at a time",
-      "fileName": "The file name must be 255 characters or fewer",
-      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded",
-      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB",
-      "expired": "The upload link expired before the file finished. Retry to get a new one.",
-      "cancelled": "Upload cancelled",
-      "storage": "The file couldn’t be uploaded. Check your connection and try again."
-    },
-    "phases": {
-      "idle": "Waiting",
-      "validating": "Checking",
-      "minting": "Preparing",
-      "uploading": "Uploading",
-      "done": "Uploaded",
-      "error": "Failed",
-      "cancelled": "Cancelled",
-      "expired": "Expired"
-    },
-    "actions": {
-      "cancel": "Cancel upload",
-      "retry": "Retry upload",
-      "retryFailed": "Retry failed uploads"
-    }
-  },
   "validation": {
     "moneyFormat": "Amount with up to two decimal places, e.g. 25.00.",
     "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00",
