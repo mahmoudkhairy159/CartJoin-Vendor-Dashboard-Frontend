@@ -103,6 +103,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [attr.aria-describedby]="describedByIds()"
           [attr.aria-invalid]="errorMessage() || invalid() ? 'true' : null"
           (input)="onSearchInput($event)"
+          (keydown)="onSearchKeydown($event)"
           (blur)="markTouched()"
         />
         <!-- Same caret family as mat-select; toggles the panel closed without a pick.
@@ -378,6 +379,15 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
   setDisabledState(isDisabled: boolean): void {
     this.disabled.set(isDisabled);
+  }
+
+  onSearchKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.isComposing) return;
+
+    // Material only prevents implicit submission when an option is active.
+    if (this.loadingOptions() || this.autocompleteTrigger().panelOpen) {
+      event.preventDefault();
+    }
   }
 
   onSearchInput(event: Event): void {
