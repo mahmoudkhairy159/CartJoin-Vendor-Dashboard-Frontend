@@ -1,26 +1,62 @@
-
-<details>
-  <summary>{{ commerceArabic ? 'إعدادات البيع في المتجر' : 'Workspace selling settings' }}</summary>
-  <button type="button" (click)="loadCommerce()">{{ commerceArabic ? 'تحميل الإعدادات' : 'Load selling settings' }}</button>
-  @if (commerceError()) { <p role="alert">{{ commerceError() }}</p> }
-  @if (commerce(); as data) {
-    <h3>{{ commerceArabic ? 'ساعات استقبال الطلبات' : 'Order acceptance hours' }}</h3>
-    <p>{{ data.fulfillment.timezone ?? 'UTC' }}</p>
-    @for (window of data.fulfillment.hours ?? []; track $index) {
-      <p>{{ window.day }} · {{ window.opens }}–{{ window.closes }}</p>
-    }
-    @if (data.fulfillment.hours === null || data.fulfillment.hours === undefined) { <p>{{ commerceArabic ? 'متاح طوال اليوم' : 'Open all day' }}</p> }
-    <h3>{{ commerceArabic ? 'مناطق التوصيل' : 'Delivery areas' }}</h3>
-    @for (area of data.fulfillment.delivery_areas ?? []; track $index) {
-      <p>{{ area.country }} {{ area.city ?? '' }}</p>
-    } @empty { <p>{{ commerceArabic ? 'مناطق توصيل المتجر' : 'Store delivery areas' }}</p> }
-    <h3>{{ commerceArabic ? 'الفروع' : 'Branches' }}</h3>
-    @for (branch of data.fulfillment.branches; track branch.branch_id) {
-      <p>#{{ branch.branch_id }} · {{ branch.can_stock ? (commerceArabic ? 'تخزين' : 'Stock') : '' }} {{ branch.can_fulfill ? (commerceArabic ? 'تنفيذ' : 'Fulfill') : '' }}</p>
-    } @empty { <p>{{ commerceArabic ? 'إعدادات المتجر الافتراضية' : 'Store defaults' }}</p> }
-    <h3>{{ commerceArabic ? 'المواضع الممولة' : 'Sponsored placements' }}</h3>
-    @for (placement of data.placements.records; track placement.id) {
-      <p>#{{ placement.product_id }} · {{ placement.amount | money }} · {{ placement.cancelled_at ? (commerceArabic ? 'ملغى' : 'Cancelled') : (placement.verified_at ? (commerceArabic ? 'تم التحقق من الدفع' : 'Payment verified') : (commerceArabic ? 'بانتظار التحقق' : 'Awaiting verification')) }}</p>
-    }
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'vendorProfile.shell.loading' | translate"
+  [notFoundTitle]="'vendorProfile.shell.notFound.title' | translate"
+  [notFoundDescription]="'vendorProfile.shell.notFound.description' | translate"
+  [notFoundActionLabel]="'actions.retry' | translate"
+  [errorTitle]="'vendorProfile.shell.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="reload()"
+>
+  @if (profile(); as store) {
+    <app-detail-header
+      detailPageHeader
+      data-testid="vendor-profile-header"
+      [title]="store.name"
+      [subtitle]="store.email"
+      [imageUrl]="store.logo_url"
+      imageShape="rounded"
+      icon="ri-store-2-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip enumName="Boolean"
+          data-testid="vendor-profile-active-chip"
+          [value]="store.is_active ? 1 : 0"
+          [labelMap]="activeLabels()"
+        />
+        <app-status-chip
+          data-testid="vendor-profile-slug-chip"
+          value="slug"
+          icon="ri-link"
+          variant="neutral"
+          [outline]="true"
+          [labelMap]="{ slug: store.slug }"
+        />
+      </ng-container>
+    </app-detail-header>
   }
-</details>
+
+  <app-detail-tabs [tabs]="tabs" testId="vendor-profile-tabs">
+    <ng-template appDetailTabContent="profile">
+      @if (profile(); as store) {
+        <app-workspace-commerce />
+        <app-vendor-profile-tab
+          [profile]="store"
+          (dirtyChange)="profileDirty.set($event)"
+          (saved)="reload()"
+        />
+      }
+    </ng-template>
+    <ng-template appDetailTabContent="addresses">
+      <app-vendor-addresses-tab />
+    </ng-template>
+    <ng-template appDetailTabContent="documents">
+      <app-vendor-documents-tab />
+    </ng-template>
+    <ng-template appDetailTabContent="payout-accounts">
+      <app-vendor-payout-accounts-tab />
+    </ng-template>
+  </app-detail-tabs>
+</app-detail-page>

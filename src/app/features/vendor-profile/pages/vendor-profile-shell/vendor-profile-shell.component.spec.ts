@@ -1,10 +1,14 @@
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
 
+import { WorkspaceStore } from '@core/auth/workspace.store';
+import { errorInterceptor } from '@core/interceptors/error.interceptor';
+import { tenantIdentityInterceptor } from '@core/interceptors/tenant-identity.interceptor';
 import { ApiError } from '@core/models/api-error.model';
 import { validateVendorLogo } from '@shared/validators/vendor.validators';
 import AR from '../../../../../../public/i18n/ar.json';
@@ -168,6 +172,144 @@ describe('VendorProfileShellComponent', () => {
     expect(component.hasUnsavedChanges()).toBe(false);
     component.profileDirty.set(true);
     expect(component.hasUnsavedChanges()).toBe(true);
+  });
+});
+
+describe('VendorProfileShellComponent workspace selling settings', () => {
+  let fixture: ComponentFixture<VendorProfileShellComponent>;
+  let http: HttpTestingController;
+  let workspace: WorkspaceStore;
+  let root: HTMLElement;
+  const commercePath = '/vendors/me/commerce';
+  const page = (number: number, tenant = 1) => {
+    const request = http.expectOne((req) => req.url.endsWith(commercePath));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.headers.get('X-Tenant-ID')).toBe(String(tenant));
+    expect(request.request.params.get('page')).toBe(String(number));
+    return request;
+  };
+  const click = (id: string) => {
+    const button = root.querySelector<HTMLButtonElement>(`[data-testid="commerce-${id}"]`);
+    expect(button).toBeTruthy();
+    button!.click();
+    fixture.detectChanges();
+  };
+  const response = {
+    data: {
+      fulfillment: {
+        timezone: 'Africa/Cairo',
+        hours: [{ day: 1, opens: '10:00', closes: '16:00' }],
+        delivery_areas: [{ country: 'EG', city: 'Giza' }],
+        branches: [{ branch_id: 8, can_stock: 1, can_fulfill: 0 }],
+      },
+      placements: {
+        records: [
+          { id: 12, product_id: 42, amount: '1234.5', verified_at: '2026-12-01', cancelled_at: null },
+        ],
+        last_page: 2,
+      },
+    },
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [VendorProfileShellComponent],
+      providers: [
+        provideNoopAnimations(),
+        provideTranslateService({ lang: 'en' }),
+        provideRouter([]),
+        provideHttpClient(withInterceptors([tenantIdentityInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+        provideGeoLookupStub(),
+      ],
+    }).compileComponents();
+    signInWith([
+      VENDOR_PROFILE_PERMISSIONS.profileView,
+      VENDOR_PROFILE_PERMISSIONS.documentsView,
+      VENDOR_PROFILE_PERMISSIONS.payoutAccountsView,
+    ]);
+    workspace = TestBed.inject(WorkspaceStore);
+    workspace.setWorkspaces([{ tenantId: 1, name: 'First' }, { tenantId: 2, name: 'Second' }]);
+    workspace.selectWorkspace(1);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', EN);
+    translate.setTranslation('ar', AR);
+    fixture = TestBed.createComponent(VendorProfileShellComponent);
+    http = TestBed.inject(HttpTestingController);
+    http.expectOne((req) => req.url.endsWith('/vendors/me')).flush({ data: profile() });
+    root = fixture.nativeElement;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    workspace.clear();
+    http.verify();
+  });
+
+  it('loads on demand from the profile tab, translates in place and pages placements', () => {
+    const tabs = root.querySelector('[data-testid="vendor-profile-tabs"] [role="tablist"]');
+    expect(tabs?.querySelectorAll('[role="tab"]')).toHaveLength(4);
+    http.expectNone((req) => req.url.endsWith(commercePath));
+    click('load');
+    page(1).flush(response);
+    fixture.detectChanges();
+    const panel = root.querySelector('[data-testid="commerce-panel"]')!;
+    for (const value of ['Africa/Cairo', 'Monday', '10:00', 'Giza', '#8', '#42', '1,234.50', 'Payment verified']) {
+      expect(panel.textContent).toContain(value);
+    }
+    TestBed.inject(TranslateService).use('ar');
+    fixture.detectChanges();
+    expect(panel.textContent).toContain('الاثنين');
+    expect(panel.textContent).toContain('تم التحقق من الدفع');
+    expect(panel.textContent).not.toContain('Payment verified');
+    click('next');
+    page(2).flush({ data: {
+      fulfillment: { branches: [], hours: [] },
+      placements: { records: [], last_page: 2 },
+    } });
+    fixture.detectChanges();
+    expect(panel.textContent).not.toContain('#42');
+    expect(panel.querySelector<HTMLButtonElement>('[data-testid="commerce-next"]')?.disabled).toBe(true);
+    click('previous');
+    page(1).flush(response);
+    fixture.detectChanges();
+    expect(panel.textContent).toContain('#42');
+  });
+
+  it('keeps the form visible on a 503, hides diagnostics and retries the failed page', () => {
+    click('load');
+    page(1).flush(response);
+    fixture.detectChanges();
+    click('next');
+    page(2).flush({ message: 'raw backend diagnostic' }, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    expect(root.querySelector('app-vendor-profile-tab form')).toBeTruthy();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(EN.errors.server);
+    expect(root.textContent).not.toContain('raw backend diagnostic');
+    click('load');
+    page(2).flush(response);
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(root.textContent).toContain('Giza');
+  });
+
+  it('cancels stale pages, resets to page one on a workspace switch and stops on workspace loss', () => {
+    click('load');
+    page(1).flush(response);
+    fixture.detectChanges();
+    click('next');
+    const pending = page(2);
+    workspace.selectWorkspace(2);
+    fixture.detectChanges();
+    expect(pending.cancelled).toBe(true);
+    expect(root.textContent).not.toContain('Giza');
+    const second = page(1, 2);
+    workspace.clear();
+    fixture.detectChanges();
+    expect(second.cancelled).toBe(true);
+    expect(root.querySelector('[data-testid="commerce-panel"]')).toBeNull();
   });
 });
 

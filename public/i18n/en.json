@@ -1423,6 +1423,38 @@
   },
   "vendorProfile": {
     "title": "My store",
+    "commerce": {
+      "title": "Selling settings for {{name}}",
+      "load": "Load selling settings",
+      "refresh": "Refresh settings",
+      "loading": "Loading selling settings",
+      "hours": "Order acceptance hours",
+      "alwaysOpen": "Open all day",
+      "closed": "Closed for orders",
+      "day": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      },
+      "areas": "Delivery areas",
+      "defaultAreas": "Store delivery areas apply",
+      "branches": "Branches",
+      "stock": "Stock",
+      "fulfill": "Fulfillment",
+      "noAccess": "No stock or fulfillment access",
+      "defaultBranches": "Store branch settings apply",
+      "placements": "Sponsored placements",
+      "product": "Product",
+      "cancelled": "Cancelled",
+      "verified": "Payment verified",
+      "pending": "Awaiting payment verification",
+      "empty": "No sponsored placements",
+      "page": "Page {{page}} of {{last}}"
+    },
     "tabs": {
       "profile": "Profile",
       "addresses": "Addresses",

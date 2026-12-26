@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { VendorProfile, VendorProfileUpdatePayload } from '../models/vendor-profile.model';
+import { WorkspaceCommerce } from '../models/workspace-commerce.model';
 
 const RESOURCE_PATH = 'vendors/me';
 
@@ -22,6 +23,10 @@ export class VendorProfileApiService {
 
   show(): Observable<VendorProfile | undefined> {
     return this.api.get<VendorProfile>(RESOURCE_PATH);
+  }
+
+  commerce(page: number): Observable<WorkspaceCommerce | undefined> {
+    return this.api.get<WorkspaceCommerce>(`${RESOURCE_PATH}/commerce`, { params: { page } });
   }
 
   /**

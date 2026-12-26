@@ -1,5 +1,3 @@
-import { LOCALE_ID } from '@angular/core';
-import { ApiClient } from '@core/api/api-client.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,10 +15,7 @@ import {
   DetailTabDescriptor,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
-import {
-  StatusChipComponent,
-  StatusChipVariant,
-} from '@shared/components/status-chip/status-chip.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { VendorProfile } from '../../models/vendor-profile.model';
 import { VendorProfileApiService } from '../../services/vendor-profile-api.service';
@@ -29,6 +24,7 @@ import { AddressesTabComponent } from '../addresses-tab/addresses-tab.component'
 import { DocumentsTabComponent } from '../documents-tab/documents-tab.component';
 import { PayoutAccountsTabComponent } from '../payout-accounts-tab/payout-accounts-tab.component';
 import { ProfileTabComponent } from '../profile-tab/profile-tab.component';
+import { WorkspaceCommerceComponent } from './workspace-commerce.component';
 
 const TABS: readonly DetailTabDescriptor[] = [
   {
@@ -88,93 +84,11 @@ const TABS: readonly DetailTabDescriptor[] = [
     DocumentsTabComponent,
     PayoutAccountsTabComponent,
     ProfileTabComponent,
+    WorkspaceCommerceComponent,
   ],
-  template: `
-    <app-detail-page
-      [status]="status()"
-      [loadingLabel]="'vendorProfile.shell.loading' | translate"
-      [notFoundTitle]="'vendorProfile.shell.notFound.title' | translate"
-      [notFoundDescription]="'vendorProfile.shell.notFound.description' | translate"
-      [notFoundActionLabel]="'actions.retry' | translate"
-      [errorTitle]="'vendorProfile.shell.error.title' | translate"
-      [errorMessage]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="reload()"
-      (notFoundAction)="reload()"
-    >
-      @if (profile(); as store) {
-        <app-detail-header
-          detailPageHeader
-          data-testid="vendor-profile-header"
-          [title]="store.name"
-          [subtitle]="store.email"
-          [imageUrl]="store.logo_url"
-          imageShape="rounded"
-          icon="ri-store-2-line"
-        >
-          <ng-container detailHeaderChips>
-            <app-status-chip enumName="Boolean"
-              data-testid="vendor-profile-active-chip"
-              [value]="store.is_active ? 1 : 0"
-              [labelMap]="activeLabels()"
-            />
-            <app-status-chip
-              data-testid="vendor-profile-slug-chip"
-              value="slug"
-              icon="ri-link"
-              variant="neutral"
-              [outline]="true"
-              [labelMap]="{ slug: store.slug }"
-            />
-          </ng-container>
-        </app-detail-header>
-      }
-
-      <app-detail-tabs [tabs]="tabs" testId="vendor-profile-tabs">
-        <ng-template appDetailTabContent="profile">
-          @if (profile(); as store) {
-            <app-vendor-profile-tab
-              [profile]="store"
-              (dirtyChange)="profileDirty.set($event)"
-              (saved)="reload()"
-            />
-          }
-        </ng-template>
-        <ng-template appDetailTabContent="addresses">
-          <app-vendor-addresses-tab />
-        </ng-template>
-        <ng-template appDetailTabContent="documents">
-          <app-vendor-documents-tab />
-        </ng-template>
-        <ng-template appDetailTabContent="payout-accounts">
-          <app-vendor-payout-accounts-tab />
-        </ng-template>
-      </app-detail-tabs>
-    </app-detail-page>
-  `,
+  templateUrl: './vendor-profile-shell.component.html',
 })
 export class VendorProfileShellComponent implements CanLeaveWithUnsavedChanges {
-  private readonly commerceApi = inject(ApiClient);
-  readonly commerceArabic = inject(LOCALE_ID).startsWith('ar');
-  readonly commerce = signal<{
-    fulfillment: {
-      timezone?: string;
-      hours?: { day: number; opens: string; closes: string }[] | null;
-      branches: { branch_id: number; can_stock: number; can_fulfill: number }[];
-      delivery_areas?: { country: string; city?: string }[];
-    };
-    placements: { records: { id: number; product_id: number; amount: string; verified_at: string | null; cancelled_at: string | null }[] };
-  } | null>(null);
-  readonly commerceError = signal('');
-  loadCommerce(): void {
-    this.commerce.set(null);
-    this.commerceError.set('');
-    this.commerceApi.get<NonNullable<ReturnType<typeof this.commerce>>>('vendors/me/commerce')
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: data => this.commerce.set(data ?? null),
-        error: (error: Error) => this.commerceError.set(error.message),
-      });
-  }
   private readonly api = inject(VendorProfileApiService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
@@ -193,10 +107,6 @@ export class VendorProfileShellComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     this.load();
-  }
-
-  activeVariant(isActive: boolean): StatusChipVariant {
-    return isActive ? 'success' : 'muted';
   }
 
   reload(): void {

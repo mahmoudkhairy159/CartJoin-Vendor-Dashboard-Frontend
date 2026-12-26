@@ -1,0 +1,109 @@
+@if (workspace(); as store) {
+  <app-detail-section
+    data-testid="commerce-panel"
+    [title]="'vendorProfile.commerce.title' | translate: { name: store.name }"
+  >
+    <app-action-button
+      detailSectionActions
+      testId="commerce-load"
+      [disabled]="loading()"
+      (clicked)="load()"
+    >
+      {{
+        (current()?.error
+          ? 'actions.retry'
+          : current()?.data
+            ? 'vendorProfile.commerce.refresh'
+            : 'vendorProfile.commerce.load'
+        ) | translate
+      }}
+    </app-action-button>
+    @if (loading()) {
+      <app-loading-block [label]="'vendorProfile.commerce.loading' | translate" />
+    } @else if (current()?.error; as message) {
+      <app-alert tone="danger">{{ message | translate }}</app-alert>
+    } @else if (current()?.data; as settings) {
+      @let fulfillment = settings.fulfillment;
+      <div class="fulfillment">
+        <section>
+          <h3>{{ 'vendorProfile.commerce.hours' | translate }}</h3>
+          <bdi>{{ fulfillment.timezone ?? 'UTC' }}</bdi>
+          @if (fulfillment.hours === null || fulfillment.hours === undefined) {
+            <p>{{ 'vendorProfile.commerce.alwaysOpen' | translate }}</p>
+          } @else {
+            @for (window of fulfillment.hours; track window) {
+              <p>
+                {{ 'vendorProfile.commerce.day.' + window.day | translate }}
+                <bdi dir="ltr">{{ window.opens }}–{{ window.closes }}</bdi>
+              </p>
+            } @empty {
+              <p>{{ 'vendorProfile.commerce.closed' | translate }}</p>
+            }
+          }
+        </section>
+        <section>
+          <h3>{{ 'vendorProfile.commerce.areas' | translate }}</h3>
+          @for (area of fulfillment.delivery_areas; track area) {
+            <p class="area">
+              <bdi>{{ area.country }}</bdi>
+              @if (area.city) { <bdi>{{ area.city }}</bdi> }
+            </p>
+          } @empty {
+            <p>{{ 'vendorProfile.commerce.defaultAreas' | translate }}</p>
+          }
+        </section>
+        <section>
+          <h3>{{ 'vendorProfile.commerce.branches' | translate }}</h3>
+          @for (branch of fulfillment.branches; track branch.branch_id) {
+            <p class="branch">
+              <bdi dir="ltr">#{{ branch.branch_id }}</bdi>
+              @if (branch.can_stock) { <span>{{ 'vendorProfile.commerce.stock' | translate }}</span> }
+              @if (branch.can_fulfill) { <span>{{ 'vendorProfile.commerce.fulfill' | translate }}</span> }
+              @if (!branch.can_stock && !branch.can_fulfill) {
+                {{ 'vendorProfile.commerce.noAccess' | translate }}
+              }
+            </p>
+          } @empty {
+            <p>{{ 'vendorProfile.commerce.defaultBranches' | translate }}</p>
+          }
+        </section>
+      </div>
+      @let placements = settings.placements;
+      <section>
+        <h3>{{ 'vendorProfile.commerce.placements' | translate }}</h3>
+        @for (placement of placements.records; track placement.id) {
+          <p class="placement">
+            <span>{{ 'vendorProfile.commerce.product' | translate }} <bdi dir="ltr">#{{ placement.product_id }}</bdi></span>
+            <bdi dir="ltr">{{ placement.amount | money }}</bdi>
+            <span>
+              {{
+                (placement.cancelled_at
+                  ? 'vendorProfile.commerce.cancelled'
+                  : placement.verified_at
+                    ? 'vendorProfile.commerce.verified'
+                    : 'vendorProfile.commerce.pending'
+                ) | translate
+              }}
+            </span>
+          </p>
+        } @empty {
+          <p>{{ 'vendorProfile.commerce.empty' | translate }}</p>
+        }
+        @let page = query().page;
+        @if (placements.last_page > 1 || page > 1) {
+          <nav [attr.aria-label]="'vendorProfile.commerce.placements' | translate">
+            <app-action-button testId="commerce-previous" [disabled]="page <= 1" (clicked)="load(page - 1)">
+              {{ 'paginator.previousPage' | translate }}
+            </app-action-button>
+            <span aria-live="polite">
+              {{ 'vendorProfile.commerce.page' | translate: { page, last: placements.last_page } }}
+            </span>
+            <app-action-button testId="commerce-next" [disabled]="page >= placements.last_page" (clicked)="load(page + 1)">
+              {{ 'paginator.nextPage' | translate }}
+            </app-action-button>
+          </nav>
+        }
+      </section>
+    }
+  </app-detail-section>
+}
