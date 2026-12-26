@@ -383,11 +383,21 @@ const pending = [];
 const stage = (path, contents) => pending.push({ path, contents });
 const rel = (p) => p.replace(ROOT + '\\', '').replace(ROOT + '/', '');
 
+// Keep the revision that produced each file until its contents actually change.
+// An unrelated backend commit must not invalidate every generated enum.
+function comparableSource(path) {
+  return readFileSync(path, 'utf8').replace(
+    /^(\/\/ Source: Laravel backend \(Modules\/\*\*\) at commit )[a-f0-9]{8}(?=\. Regenerate with:$)/m,
+    (_, prefix) => prefix + BACKEND_COMMIT,
+  );
+}
+
 function flush() {
+  const drifted = pending.filter(
+    ({ path, contents }) => !existsSync(path) || comparableSource(path) !== contents,
+  );
+
   if (CHECK) {
-    const drifted = pending.filter(
-      ({ path, contents }) => !existsSync(path) || readFileSync(path, 'utf8') !== contents,
-    );
     if (drifted.length) {
       console.error(
         `\x1b[31mdrift\x1b[0m  ${drifted.length} generated file(s) are out of date:\n` +
@@ -400,7 +410,7 @@ function flush() {
     return;
   }
 
-  for (const { path, contents } of pending) {
+  for (const { path, contents } of drifted) {
     writeFileSync(path, contents, 'utf8');
   }
 }

@@ -220,19 +220,6 @@
     "useDark": "Use dark appearance",
     "useLight": "Use light appearance"
   },
-  "contentViewer": {
-    "empty": "This version has no content",
-    "notes": {
-      "html": "HTML submitted by the store. Scripts are disabled in the preview. Switch to Source to see the original markup.",
-      "text": "Plain text, shown exactly as stored",
-      "markdown": "Markdown submitted by the store, shown as plain text."
-    },
-    "modes": {
-      "label": "Content view",
-      "source": "Source",
-      "rendered": "Preview"
-    }
-  },
   "dialog": {
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -327,12 +314,6 @@
       "preview": {
         "empty": "The preview has nothing to show for this file",
         "title": "Dry-run preview"
-      },
-      "template": {
-        "action": "Download template",
-        "downloading": "Preparing",
-        "hint": "New to this import? Start from the spreadsheet template",
-        "missing": "The import template isn’t available yet. Contact the marketplace to get it."
       },
       "title": "Import staff"
     },
@@ -474,7 +455,6 @@
     "storefrontSettings": "Storefront settings",
     "myStore": "My store",
     "storeProfile": "Store profile",
-    "workingHours": "Working hours",
     "storeOwners": "Owners",
     "team": "Team",
     "attributes": "Attributes",
@@ -789,13 +769,6 @@
     "nextYears": "Next 24 years",
     "switchToMonth": "Switch to month view",
     "switchToYear": "Switch to year view",
-    "openTime": "Open time list",
-    "timeListLabel": "Time list",
-    "hours": "Hours",
-    "minutes": "Minutes",
-    "period": "AM/PM",
-    "now": "Now",
-    "clear": "Clear",
     "removeSelected": "Remove {{name}}",
     "variant": {
       "product": "Product",
@@ -886,29 +859,6 @@
     "stockLimit": "Stock limit",
     "soldCount": "Sold"
   },
-  "settingsForm": {
-    "actions": {
-      "reset": "Reset changes",
-      "save": "Save changes",
-      "saving": "Saving"
-    },
-    "boolean": {
-      "disabled": "Disabled",
-      "enabled": "Enabled"
-    },
-    "file": {
-      "empty": "No file set",
-      "readOnly": "You can view these files. Uploads aren’t available yet."
-    },
-    "locales": {
-      "en": "English",
-      "ar": "Arabic"
-    },
-    "editor": {
-      "placeholder": "Write and format terms, policy, or rich content",
-      "placeholderAr": "Write and format the Arabic content"
-    }
-  },
   "status": {
     "active": "Active",
     "inactive": "Inactive"
@@ -919,34 +869,6 @@
       "id": "ID",
       "actions": "Actions",
       "createdAt": "Created"
-    }
-  },
-  "uploads": {
-    "errors": {
-      "model": "Files can’t be uploaded to this item",
-      "empty": "Choose at least one file to upload",
-      "batchSize": "You can upload at most 10 files at a time",
-      "fileName": "The file name must be 255 characters or fewer",
-      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded",
-      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB",
-      "expired": "The upload link expired before the file finished. Retry to get a new one.",
-      "cancelled": "Upload cancelled",
-      "storage": "The file couldn’t be uploaded. Check your connection and try again."
-    },
-    "phases": {
-      "idle": "Waiting",
-      "validating": "Checking",
-      "minting": "Preparing",
-      "uploading": "Uploading",
-      "done": "Uploaded",
-      "error": "Failed",
-      "cancelled": "Cancelled",
-      "expired": "Expired"
-    },
-    "actions": {
-      "cancel": "Cancel upload",
-      "retry": "Retry upload",
-      "retryFailed": "Retry failed uploads"
     }
   },
   "validation": {
@@ -970,31 +892,6 @@
     "dateRange": "End date must be on or after the start date",
     "decimal": "Enter a number, using a dot for decimals",
     "url": "Enter a full web address, including https://"
-  },
-  "workingHoursEditor": {
-    "open": "Open",
-    "closed": "Closed",
-    "addSlot": "Add time range",
-    "removeSlot": "Remove range",
-    "start": "Opens",
-    "end": "Closes",
-    "slotRequired": "An open day needs at least one time range",
-    "rangeInvalid": "Opening time must be before closing time",
-    "days": {
-      "1": "Sunday",
-      "2": "Monday",
-      "3": "Tuesday",
-      "4": "Wednesday",
-      "5": "Thursday",
-      "6": "Friday",
-      "7": "Saturday"
-    },
-    "rangeOverlap": "Time ranges on the same day cannot overlap",
-    "applyToOtherDays": "Apply these hours to other open days",
-    "removeSlotFor": "Remove slot {{index}} for {{day}}",
-    "startFor": "{{day}}, range {{index}}: opens at",
-    "endFor": "{{day}}, range {{index}}: closes at",
-    "toggleFor": "Open on {{day}}"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -1550,7 +1447,9 @@
         "email": "Account email",
         "slug": "Storefront URL"
       },
-      "logoHint": "JPG, PNG, SVG or WebP, up to 15 MB",
+      "logoHint": "JPG, PNG or WebP, up to 15,000 KB",
+      "logoInvalidType": "Choose a JPG, PNG or WebP image for your store logo.",
+      "logoTooLarge": "Choose a logo no larger than 15,000 KB.",
       "actions": {
         "save": "Save changes"
       },

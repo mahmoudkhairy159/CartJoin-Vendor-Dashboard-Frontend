@@ -230,9 +230,6 @@ button {
     }
 }
 
-// Quill
-@include meta.load-css('../node_modules/quill/dist/quill.snow.css');
-
 // Remix Icon — the generated subset, not the vendor stylesheet.
 //
 // `remixicon.css` declares 3,229 icon classes (156 kB); this application uses
@@ -1358,43 +1355,6 @@ button {
         .mat-mdc-row, .mdc-data-table__content {
             font-family: var(--fontFamily);
         }
-    }
-}
-
-quill-editor {
-    width: 100%;
-
-    // Quill ships physical `text-align: left` / picker `right: 0`; logical
-    // equivalents serve both directions (replaces the old .rtl-enabled mirror).
-    .ql-editor {
-        text-align: start;
-    }
-    .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) svg {
-        inset-inline: auto 0;
-    }
-
-    .ql-toolbar {
-        &.ql-snow {
-            border-color: var(--cj-control);
-            border-radius: var(--appRadiusControl) var(--appRadiusControl) 0 0;
-            font-family: var(--fontFamily);
-        }
-    }
-    .ql-container {
-        font: {
-            family: var(--fontFamily);
-            size: var(--fontSize);
-        };
-        &.ql-snow {
-            border-color: var(--cj-control);
-            border-radius: 0 0 var(--appRadiusControl) var(--appRadiusControl);
-        }
-    }
-    .ql-snow.ql-toolbar button:hover, .ql-snow .ql-toolbar button:hover, .ql-snow.ql-toolbar button:focus, .ql-snow .ql-toolbar button:focus, .ql-snow.ql-toolbar button.ql-active, .ql-snow .ql-toolbar button.ql-active, .ql-snow.ql-toolbar .ql-picker-label:hover, .ql-snow .ql-toolbar .ql-picker-label:hover, .ql-snow.ql-toolbar .ql-picker-label.ql-active, .ql-snow .ql-toolbar .ql-picker-label.ql-active, .ql-snow.ql-toolbar .ql-picker-item:hover, .ql-snow .ql-toolbar .ql-picker-item:hover, .ql-snow.ql-toolbar .ql-picker-item.ql-selected, .ql-snow .ql-toolbar .ql-picker-item.ql-selected {
-        color: var(--heraBlueColor);
-    }
-    .ql-snow.ql-toolbar button:hover .ql-stroke, .ql-snow .ql-toolbar button:hover .ql-stroke, .ql-snow.ql-toolbar button:focus .ql-stroke, .ql-snow .ql-toolbar button:focus .ql-stroke, .ql-snow.ql-toolbar button.ql-active .ql-stroke, .ql-snow .ql-toolbar button.ql-active .ql-stroke, .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke, .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke, .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke, .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke, .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke, .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke, .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke, .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke, .ql-snow.ql-toolbar button:hover .ql-stroke-miter, .ql-snow .ql-toolbar button:hover .ql-stroke-miter, .ql-snow.ql-toolbar button:focus .ql-stroke-miter, .ql-snow .ql-toolbar button:focus .ql-stroke-miter, .ql-snow.ql-toolbar button.ql-active .ql-stroke-miter, .ql-snow .ql-toolbar button.ql-active .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke-miter, .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter, .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke-miter, .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke-miter, .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter, .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter {
-        stroke: var(--heraBlueColor);
     }
 }
 

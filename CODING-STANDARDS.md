@@ -90,15 +90,16 @@ approved on more than one tenant marketplace.
   stay that way.
 - Permissions via `*appHasPermission` and keys from
   `@core/authorization/permission-keys`; never parsed, never invented.
-  ⚠️ Those keys and `src/app/domain/enums/*` are *declared* generated, but the
-  generator does not exist in this repo yet (`bun run gen:types` points at a
-  missing `scripts/generate-backend-types.mjs`; the files are bootstrap copies
-  carried over from the clone). Until it is ported, sync them ONLY by re-reading
-  each module's `config/vendor_acl.php` / `App/Enums/*.php` in the backend
-  checkout, and say so in the commit. Note `permission-keys.ts` deliberately
-  keeps two catalogues — `PERMISSION_KEYS` and the additive
-  `REFERENCE_SURFACE_PERMISSION_KEYS` — with `AnyPermissionKey` as the union;
-  a consumer that accepts either must span both.
+  Maintain `permission-keys.ts` by hand against the backend's `config/vendor_acl.php`
+  files. `AnyPermissionKey` combines the primary and reference-surface keys.
+  `VendorPermissionKey` also includes the catalog reference keys.
+
+## Generated files
+- Run `bun run gen:types` to update existing vendor enums in `src/app/domain/enums/`.
+  It checks the permission catalog without overwriting it. Missing backend
+  keys fail the check. Review warnings about additional frontend keys.
+- Run `bun run gen:icons` for icon changes in the app or dashboard-core.
+  CI runs `bun run gen:types:check` and `bun run gen:icons:check`.
 
 ## Verification gates (in order)
 Bun is the package manager (`angular.json` sets `cli.packageManager: bun`).

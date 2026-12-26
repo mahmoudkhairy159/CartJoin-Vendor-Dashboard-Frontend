@@ -6,7 +6,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxChange, MatCheckboxModule } from '@angular/material/checkbox';
@@ -23,11 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, Subscription, catchError, concat, map, of } from 'rxjs';
 
 import { ExportJobService, ExportJobState } from '@core/api/export-job.service';
-import { PermissionService } from '@core/authorization/permission.service';
-import { SessionStore } from '@core/auth/session.store';
 import { ApiError } from '@core/models/api-error.model';
-import { IMPORT_TEMPLATE_PERMISSIONS } from '@features/import-templates/import-templates.permissions';
-import { ImportTemplatesApiService } from '@features/import-templates/services/import-templates-api.service';
 import {
   ExportJobStatusResponse,
   ImportDispatch,
@@ -82,14 +77,6 @@ export interface ImportDialogData {
    */
   resourceKey?: string;
   /**
-   * `GET /import-templates/{key}` key for the starter spreadsheet, when the
-   * backend ships one. `ImportTemplateController::TEMPLATES` covers `users`,
-   * `admins`, `tenants` and `tenant-admins` only — a resource without a template
-   * omits this and the dialog renders no download affordance, rather than
-   * offering a link that would 404.
-   */
-  templateKey?: string;
-  /**
    * Hides the "Validate" (dry-run preview) action.
    *
    * Set this when the resource does not support an import preview.
@@ -135,33 +122,6 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
       <div mat-dialog-content>
         <div class="app-dialog__form">
-          @if (canDownloadTemplate()) {
-            <p class="app-dialog__template">
-              <i class="ri-file-excel-2-line" aria-hidden="true"></i>
-              <span>{{ 'export.import.template.hint' | translate }}</span>
-              <button
-                type="button"
-                class="app-dialog__template-link"
-                data-testid="import-template-download"
-                [disabled]="templateDownloading()"
-                (click)="downloadTemplate()"
-              >
-                {{
-                  (templateDownloading()
-                    ? 'export.import.template.downloading'
-                    : 'export.import.template.action'
-                  ) | translate
-                }}
-              </button>
-            </p>
-
-            @if (templateError(); as failure) {
-              <p class="app-field-error" role="alert" data-testid="import-template-error">
-                {{ failure | translate }}
-              </p>
-            }
-          }
-
           <div class="tagus-form-group without-icon">
             <label for="import-file-input" class="d-block mb-12 fw-semibold gray-color">
               {{ 'export.import.file.label' | translate }}
@@ -358,44 +318,6 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       font-size: var(--cj-text-sm);
     }
 
-    .app-dialog__template {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 0;
-      padding: 12px 15px;
-      border: 1px solid var(--appBorderColor);
-      border-radius: var(--appRadiusControl);
-      color: var(--paragraphColor);
-      font-size: 0.875rem;
-    }
-
-    .app-dialog__template i {
-      color: var(--heraBlueColor);
-      font-size: 1.125rem;
-      line-height: 1;
-    }
-
-    .app-dialog__template-link {
-      /* A button, not an anchor: the download route needs the bearer token, so
-         it can never be a plain href. Styled as a link to read as one. */
-      margin-inline-start: auto;
-      padding: 0;
-      color: var(--heraBlueColor);
-      background: none;
-      border: none;
-      font: inherit;
-      font-weight: 500;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    .app-dialog__template-link:disabled {
-      opacity: 0.5;
-      cursor: progress;
-    }
-
     /* Tagus input tokens: var(--appControlBorderColor) border, 10px radius, hera blue focus. */
     .app-dialog__drop {
       position: relative;
@@ -571,10 +493,6 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     }
 
     :host-context(body.dark-theme) {
-      .app-dialog__template {
-        border-color: var(--appBorderColor);
-      }
-
       .app-dialog__prompt,
       .app-dialog__chosen-name,
       .app-dialog__preview h3,
@@ -612,10 +530,6 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 })
 export class ImportDialogComponent {
   private readonly exportJobService = inject(ExportJobService);
-  private readonly templatesApi = inject(ImportTemplatesApiService);
-  private readonly permissions = inject(PermissionService);
-  private readonly session = inject(SessionStore);
-  private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   readonly data = inject<ImportDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<ImportDialogComponent>);
@@ -631,19 +545,6 @@ export class ImportDialogComponent {
   readonly importDispatch = signal<ImportDispatch | null>(null);
   readonly importError = signal<string | null>(null);
   readonly importing = signal(false);
-  readonly templateDownloading = signal(false);
-  readonly templateError = signal<string | null>(null);
-
-  /**
-   * The starter-spreadsheet link is UX, not access control (hard rule 5) — the
-   * server re-checks `import-templates.show` on both routes. Hiding it from an
-   * admin who cannot call it just avoids offering a guaranteed 403.
-   */
-  readonly canDownloadTemplate = computed(
-    () =>
-      !!this.data.templateKey &&
-      this.permissions.has(this.session.vendorAdmin()?.role, IMPORT_TEMPLATE_PERMISSIONS.show),
-  );
 
   readonly chunkSizeError = computed(() => {
     const raw = this.chunkSize().trim();
@@ -805,51 +706,6 @@ export class ImportDialogComponent {
           this.importError.set(error.message || 'errors.generic');
         },
       });
-  }
-
-  /**
-   * Fetches the starter spreadsheet through `ApiClient` so the bearer token is
-   * attached, then saves the blob. A 404 here is a real deployment condition —
-   * `ImportTemplateController::download` returns one when the `.xlsx` is absent
-   * from `public/import-templates/` — so it gets its own message rather than the
-   * generic failure copy.
-   */
-  downloadTemplate(): void {
-    const key = this.data.templateKey;
-    if (!key || this.templateDownloading()) {
-      return;
-    }
-
-    this.templateDownloading.set(true);
-    this.templateError.set(null);
-    this.templatesApi
-      .download(key)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (blob) => {
-          this.templateDownloading.set(false);
-          this.saveBlob(blob, `import-${key}.xlsx`);
-        },
-        error: (error: ApiError) => {
-          this.templateDownloading.set(false);
-          this.templateError.set(
-            error.statusCode === 404
-              ? 'export.import.template.missing'
-              : error.message || 'errors.generic',
-          );
-        },
-      });
-  }
-
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = this.document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    // The download is bound to the URL at click time; revoking now keeps the
-    // workbook from being pinned in memory for the page's lifetime.
-    URL.revokeObjectURL(url);
   }
 
   statusLabel(state: ExportJobState): string {

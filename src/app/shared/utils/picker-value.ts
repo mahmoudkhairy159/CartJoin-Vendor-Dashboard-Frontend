@@ -1,9 +1,4 @@
-/**
- * Date-only helpers for `app-date-field`. Times live in `clock-time.ts` — the
- * two are separate because the platform stores them differently: a birth date
- * is a plain `YYYY-MM-DD` string, while working-hour slots come back as full
- * ISO timestamps that must never be fed through `new Date()`.
- */
+/** Date-only helpers for `app-date-field`. Birth dates use plain `YYYY-MM-DD` strings. */
 import { MatDateFormats, MAT_NATIVE_DATE_FORMATS } from '@angular/material/core';
 
 import { AppLanguage } from '@core/i18n/i18n.service';

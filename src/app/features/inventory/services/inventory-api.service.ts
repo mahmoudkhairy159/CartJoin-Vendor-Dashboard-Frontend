@@ -107,10 +107,9 @@ export class InventoryApiService {
   }
 
   /**
-   * `POST inventory/adjustments`. 201 on success; the backend applies every
-   * line to the vendor's default location and answers the created record (not
-   * consumed here because the adjustment list fetches the updated history). A
-   * `variant_id` outside the vendor's own catalogue returns 404.
+   * `POST inventory/adjustments` returns HTTP 200 and a localized message.
+   * The history reloads after the whole adjustment commits. A missing or
+   * inaccessible variant returns 404 and leaves all quantities unchanged.
    */
   createAdjustment(
     payload: InventoryAdjustmentPayload,

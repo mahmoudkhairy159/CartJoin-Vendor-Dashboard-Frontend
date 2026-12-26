@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -280,7 +280,7 @@ describe('FilterBarComponent', () => {
     expect(fixture.nativeElement.querySelector('.filter-bar__pill--view-options')).toBeNull();
   });
 
-  it('syncs the toolbar when the URL-backed initial query changes', () => {
+  it('syncs the toolbar when the URL-backed initial query changes', async () => {
     fixture.componentRef.setInput('initialQuery', { search: 'ops', isActive: 1 });
     fixture.detectChanges();
 
@@ -290,6 +290,9 @@ describe('FilterBarComponent', () => {
     expect(searchInput.value).toBe('ops');
 
     openFiltersPopover();
+    // The lazy menu creates its select on open. Let Material settle the initial value.
+    await vi.runAllTimersAsync();
+    await fixture.whenStable();
     const selected = document.querySelector('mat-select .mat-mdc-select-value-text');
     expect(selected?.textContent?.trim()).toBe('Active');
   });
@@ -473,6 +476,63 @@ describe('FilterBarComponent entity filters', () => {
     ) as HTMLElement | null;
     expect(chip?.textContent).toContain('Acme Storefront');
   });
+
+  it('replaces the previous saved view’s chip and falls back to the current ID on a miss', async () => {
+    fixture.componentRef.setInput('filters', [
+      {
+        key: 'brandId',
+        label: 'Brand',
+        kind: 'entity',
+        source: () => of(tenantPage(tenantOptions)),
+      },
+    ] satisfies readonly FilterDefinition[]);
+    const chip = () => (fixture.nativeElement as HTMLElement).querySelector('.filter-bar__chip');
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 7 });
+    await settleChips();
+    expect(chip()?.textContent).toContain('Acme Storefront');
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 9 });
+    await settleChips();
+    expect(chip()?.textContent).toContain('Globex Market');
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 12 });
+    await settleChips();
+    expect(chip()?.textContent).toContain('#12');
+    expect(emitted).toEqual([]);
+  });
+
+  it('drops pending label requests on clear and destruction and retries after a failed lookup', async () => {
+    let page = new Subject<Paginated<DropdownOption>>();
+    fixture.componentRef.setInput('filters', [
+      { key: 'brandId', label: 'Brand', kind: 'entity', source: () => page },
+    ] satisfies readonly FilterDefinition[]);
+    fixture.componentRef.setInput('initialQuery', { brandId: 7 });
+    await settleChips();
+    page.error(new Error('Unavailable'));
+    expect(component.activeChips()).toEqual([{ key: 'brandId', label: 'Brand: #7' }]);
+
+    page = new Subject<Paginated<DropdownOption>>();
+    component.clearChip('brandId');
+    await settleChips();
+    component.onFilterChange('brandId', 7);
+    await settleChips();
+    expect(page.observed).toBe(true);
+    component.clearChip('brandId');
+    await settleChips();
+    expect(page.observed).toBe(false);
+
+    component.onFilterChange('brandId', 9);
+    await settleChips();
+    expect(page.observed).toBe(true);
+    fixture.destroy();
+    expect(page.observed).toBe(false);
+  });
+
+  async function settleChips(): Promise<void> {
+    await vi.runAllTimersAsync();
+    await fixture.whenStable();
+  }
 
   it('treats a definition without a kind as a select and renders no entity picker', () => {
     fixture.componentRef.setInput('filters', [

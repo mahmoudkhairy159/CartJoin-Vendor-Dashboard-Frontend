@@ -4,11 +4,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -66,6 +68,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
           (drop)="onDrop($event)"
         >
           <input
+            #fileInput
             [id]="inputId"
             type="file"
             class="avatar-field__input"
@@ -309,6 +312,7 @@ export class AvatarFieldComponent {
   );
 
   private readonly objectUrl = signal<string | null>(null);
+  private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
   readonly previewUrl = computed(() => this.objectUrl() ?? this.currentImageUrl());
 
@@ -354,6 +358,7 @@ export class AvatarFieldComponent {
 
   clear(): void {
     this.revoke();
+    this.fileInput().nativeElement.value = '';
     this.selected.set(null);
     this.error.set(null);
     this.fileChange.emit(null);

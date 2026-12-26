@@ -837,9 +837,9 @@ body.dark-theme {
     font-size: var(--cj-text-sm);
 }
 
-// ── App date/time pickers ───────────────────────────────────────────────────
+// ── App date picker ─────────────────────────────────────────────────────────
 //
-// Two Tagus rules fight these components:
+// The date picker overrides two Tagus rules.
 //
 //  1. `.tagus-form-group i` is a *leading* icon at `position:absolute;
 //     inset-inline-start:-38px` (mirrors itself in RTL). Our picker
@@ -854,8 +854,7 @@ body.dark-theme {
 //
 // Logical properties throughout: one rule covers LTR and RTL.
 .tagus-form-group {
-  &.date-field,
-  &.time-field {
+  &.date-field {
     .mat-mdc-form-field-icon-suffix {
       display: flex;
       align-items: center;
@@ -881,27 +880,18 @@ body.dark-theme {
 }
 
 .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-.tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-[dir='rtl'] .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-[dir='rtl'] .tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
+[dir='rtl'] .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
   margin-inline-end: 8px;
 }
 
-/* `date-field__suffix-icon`/`time-field__suffix-icon` (misnamed — both sit at
-   the *start* of the field, not the end) are plain elements with no matPrefix
-   directive, so MatFormField never reserves layout space for them: they land
-   as ordinary flex children inside the infix, beside a floating label that is
-   `position: absolute` and anchored to the infix's own inline-start edge,
-   unaware the icon already occupies that space. Empty ("Select a date") the
-   label sits at rest, full-size, directly under the glyph. Shift the label
-   over by the icon's width plus its gap so the two stop overlapping. */
-.tagus-form-group.date-field:not(.without-icon) .mdc-floating-label,
-.tagus-form-group.time-field:not(.without-icon) .mdc-floating-label {
+/* The date icon has no matPrefix directive, so Material reserves no space
+   for it. Offset the floating label by the icon width and gap. */
+.tagus-form-group.date-field:not(.without-icon) .mdc-floating-label {
   inset-inline-start: 28px;
 }
 
 // The Material calendar defaults to a compact 296px grid, which reads cramped
-// next to this app's form density and beside the three-column time panel.
+// next to this app's form density.
 // Sized through Material's own tokens rather than by overriding internals, so
 // the calendar keeps computing its own layout.
 .mat-datepicker-content {
