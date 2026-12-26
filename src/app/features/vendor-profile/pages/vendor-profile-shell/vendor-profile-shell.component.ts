@@ -1,4 +1,3 @@
-import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { LOCALE_ID } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -78,7 +77,7 @@ const TABS: readonly DetailTabDescriptor[] = [
   selector: 'app-vendor-profile-shell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MoneyPipe,
+  imports: [
     TranslatePipe,
     DetailHeaderComponent,
     DetailPageComponent,
