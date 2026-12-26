@@ -48,7 +48,7 @@
     <app-action-button
       *appHasPermission="generatePermission"
       variant="secondary"
-      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      [disabled]="dirty() || loading() || commandBusy() || generating() || !applied()"
       (clicked)="requestGeneration()"
       >{{ 'cohortReports.generate' | translate }}</app-action-button
     >
@@ -83,9 +83,11 @@
       >
     }
   }
-  @if (exportWaiting()) {
-    <p>
-      {{ 'cohortReports.waiting' | translate }}
+  @if (exportWaiting() || (exportError() && exporting())) {
+    <p *appHasPermission="exportPermission">
+      @if (exportWaiting()) {
+        {{ 'cohortReports.waiting' | translate }}
+      }
       <button type="button" (click)="recheckExport()">
         {{ 'cohortReports.recheckExport' | translate }}
       </button>
@@ -95,7 +97,7 @@
     <p role="alert">{{ 'cohortReports.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <app-loading-block kind="chart" [label]="'cohortReports.loading' | translate"  />
+    <app-loading-block kind="chart" [label]="'cohortReports.loading' | translate" />
   } @else if (error()) {
     <p role="alert">{{ 'cohortReports.error' | translate }}</p>
   } @else if (snapshot(); as report) {
@@ -177,7 +179,8 @@
         <p>{{ 'cohortReports.knownHistory' | translate }}</p>
         <p class="hint">{{ 'cohortReports.maturityHint' | translate }}</p>
         <div
-          class="matrix-scroll" appScrollCue
+          class="matrix-scroll"
+          appScrollCue
           tabindex="0"
           role="region"
           [attr.aria-label]="'cohortReports.matrixTitle' | translate"
