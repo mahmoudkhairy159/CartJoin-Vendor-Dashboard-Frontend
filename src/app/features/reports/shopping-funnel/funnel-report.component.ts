@@ -47,7 +47,7 @@ import { ScrollCueDirective } from '@shared/components/data-table/scroll-cue.dir
     ActionButtonComponent,
   ],
   templateUrl: './funnel-report.component.html',
-  styleUrl: './funnel-report.component.scss',
+  styleUrl: '../report-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FunnelReportComponent {

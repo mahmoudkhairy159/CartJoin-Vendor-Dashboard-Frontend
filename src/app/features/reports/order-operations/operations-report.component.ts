@@ -46,7 +46,7 @@ import { ScrollCueDirective } from '@shared/components/data-table/scroll-cue.dir
     ActionButtonComponent,
   ],
   templateUrl: './operations-report.component.html',
-  styleUrl: './operations-report.component.scss',
+  styleUrl: '../report-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OperationsReportComponent {
