@@ -3102,7 +3102,7 @@
       "failed": "The export didn’t finish. Try again.",
       "reason": {
         "access_revoked": "Access to this export was revoked. Start a new one",
-        "definition_changed": "The profit calculation changed, so this export was discarded. Start a new one",
+        "definition_changed": "The report calculation changed. Request a new export.",
         "not_generated": "No current report is available for this period. Choose a prepared period or try again after reports are generated.",
         "execution_stalled": "The export stopped before completion. Request a new export."
       },
