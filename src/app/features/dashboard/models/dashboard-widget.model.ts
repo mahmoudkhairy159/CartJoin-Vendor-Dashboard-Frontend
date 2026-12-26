@@ -70,10 +70,6 @@ export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number];
 /** The controller's `period` fallback when the param is omitted. */
 export const DEFAULT_DASHBOARD_PERIOD: DashboardPeriod = 'today';
 
-export function isDashboardPeriod(value: unknown): value is DashboardPeriod {
-  return (DASHBOARD_PERIODS as readonly unknown[]).includes(value);
-}
-
 /**
  * `DashboardRepository::vendorMetrics()`, returned whole. `overview.data` is
  * this full shape; the other four keys are single-field slices of it (see the
@@ -259,8 +255,4 @@ export interface DashboardVendorSummary {
   readonly top_products?: DashboardWidgetEnvelope<'top_products'>;
   readonly recent_orders?: DashboardWidgetEnvelope<'recent_orders'>;
   readonly low_stock_items?: DashboardWidgetEnvelope<'low_stock_items'>;
-}
-
-export function isDashboardWidgetKey(value: unknown): value is DashboardWidgetKey {
-  return (DASHBOARD_WIDGET_KEYS as readonly unknown[]).includes(value);
 }

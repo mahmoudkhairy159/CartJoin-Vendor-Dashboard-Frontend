@@ -33,14 +33,3 @@ export interface VendorDocument {
   created_at: string;
   updated_at: string;
 }
-
-/**
- * `StoreVendorDocumentRequest` rules — `type` required, `path` a required
- * file (`pdf,jpg,jpeg,png,webp`, max 15000 KB). `vendor_id`/`status` are never
- * accepted from the body.
- */
-export interface VendorDocumentPayload {
-  type: VendorDocumentType;
-  path: File;
-  expires_on?: string | null;
-}

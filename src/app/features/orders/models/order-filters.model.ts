@@ -1,7 +1,6 @@
 import { OrderStatus, OrderStatusValues } from '@domain/enums/order-status';
 import {
   FilterSpec,
-  ListQuery,
   enumQueryValue,
   positiveIntegerQueryValue,
   twoElementRangeQueryValue,
@@ -20,5 +19,3 @@ export const ORDER_FILTER_SPEC: FilterSpec<OrderFilters> = {
   productId: positiveIntegerQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
-
-export type OrderPageQuery = ListQuery<OrderFilters>;

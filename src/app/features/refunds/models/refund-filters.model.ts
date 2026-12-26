@@ -1,7 +1,6 @@
 import { RefundStatus, RefundStatusValues } from '@domain/enums/refund-status';
 import {
   FilterSpec,
-  ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
   twoElementRangeQueryValue,
@@ -20,5 +19,3 @@ export const REFUND_FILTER_SPEC: FilterSpec<RefundFilters> = {
   orderId: positiveIntegerQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
-
-export type RefundPageQuery = ListQuery<RefundFilters>;

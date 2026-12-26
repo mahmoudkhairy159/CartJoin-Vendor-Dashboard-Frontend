@@ -1,5 +1,5 @@
 import { SettlementStatus, SettlementStatusValues } from '@domain/enums/settlement-status';
-import { FilterSpec, ListQuery, intEnumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
+import { FilterSpec, intEnumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
 
 /**
  * `SettlementFilter` (`Modules/SettlementPayout/App/Filters/SettlementFilter.php`)
@@ -16,5 +16,3 @@ export const SETTLEMENT_FILTER_SPEC: FilterSpec<SettlementFilters> = {
   status: intEnumQueryValue(SettlementStatusValues),
   currencyId: positiveIntegerQueryValue,
 };
-
-export type SettlementPageQuery = ListQuery<SettlementFilters>;

@@ -15,13 +15,6 @@ export interface GeoTranslationFields {
  */
 export type GeoTranslations = TranslationMap<GeoTranslationFields>;
 
-/**
- * The three levels of the geography tree, in descending order. Used as a key
- * for cache buckets and to express "this level and everything under it".
- */
-export const GEO_LEVELS = ['country', 'state', 'city'] as const;
-export type GeoLevel = (typeof GEO_LEVELS)[number];
-
 // ---------------------------------------------------------------------------
 // Country
 // ---------------------------------------------------------------------------
@@ -113,24 +106,4 @@ export interface CityListItem {
 
 export interface City extends CityListItem {
   updated_at: string;
-}
-
-// ---------------------------------------------------------------------------
-// Address geography (consuming screens)
-// ---------------------------------------------------------------------------
-
-/**
- * The resolved names the platform now reports alongside an address's geography
- * ids, so a screen renders "Egypt / Cairo Governorate / Cairo" without a lookup
- * request per identifier.
- *
- * Every key is optional and nullable: the resources emit them behind
- * `whenLoaded()`, and a loaded-but-empty relation yields `null`. Treat an
- * absent or null name as "not set" and render the screen's empty placeholder —
- * never an error, and never the raw id.
- */
-export interface AddressGeoNames {
-  country_name?: string | null;
-  state_name?: string | null;
-  city_name?: string | null;
 }

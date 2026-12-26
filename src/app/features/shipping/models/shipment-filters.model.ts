@@ -1,7 +1,6 @@
 import { ShipmentStatus, ShipmentStatusValues } from '@domain/enums/shipment-status';
 import {
   FilterSpec,
-  ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
 } from '@shared/utils/list-query';
@@ -22,5 +21,3 @@ export const SHIPMENT_FILTER_SPEC: FilterSpec<ShipmentFilters> = {
   status: intEnumQueryValue(ShipmentStatusValues),
   orderId: positiveIntegerQueryValue,
 };
-
-export type ShipmentPageQuery = ListQuery<ShipmentFilters>;

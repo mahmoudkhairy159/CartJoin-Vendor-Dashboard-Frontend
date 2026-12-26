@@ -6,12 +6,6 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { Paginated } from '@core/models/paginated.model';
 import { ProductPrice } from '../models/product-price.model';
 
-export interface ProductPriceListQuery {
-  variantId?: number;
-  page?: number;
-  per_page?: number;
-}
-
 /**
  * `Modules/Pricing/App/Http/Controllers/Vendor/ProductPriceController` —
  * `Modules/Pricing/routes/vendor-api.php` mounts a plain `apiResource`

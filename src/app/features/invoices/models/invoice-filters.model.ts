@@ -1,7 +1,6 @@
 import { InvoiceStatus, InvoiceStatusValues } from '@domain/enums/invoice-status';
 import {
   FilterSpec,
-  ListQuery,
   intEnumQueryValue,
   twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
@@ -16,5 +15,3 @@ export const INVOICE_FILTER_SPEC: FilterSpec<InvoiceFilters> = {
   status: intEnumQueryValue(InvoiceStatusValues),
   issuedAtRange: twoElementRangeQueryValue,
 };
-
-export type InvoicePageQuery = ListQuery<InvoiceFilters>;

@@ -21,14 +21,6 @@ export interface ServicePolicy {
   published_at: string;
   translations: Record<'en' | 'ar', PolicyCopy>;
 }
-export interface PolicyDraft {
-  idempotency_key: string;
-  en: PolicyCopy;
-  ar: PolicyCopy;
-  dispatch_hours: number | null;
-  required_document_types: number[];
-  required_expiry_types: number[];
-}
 export interface CaseEvent {
   id: number;
   event_kind: ServiceCaseEventKind;
@@ -66,16 +58,6 @@ export interface CaseCommand {
   idempotency_key: string;
   expected_revision: number;
   message: string;
-}
-export interface CaseOpening {
-  idempotency_key: string;
-  vendor_id: number;
-  kind: ServiceCaseKind;
-  title: string;
-  message: string;
-  source_id?: number | null;
-  owner_id?: number | null;
-  due_at?: string | null;
 }
 export interface OperationsSummary {
   cases: {

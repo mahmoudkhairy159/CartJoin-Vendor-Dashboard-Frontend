@@ -1,7 +1,6 @@
 import { ReturnStatus, ReturnStatusValues } from '@domain/enums/return-status';
 import {
   FilterSpec,
-  ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
   twoElementRangeQueryValue,
@@ -20,5 +19,3 @@ export const RETURN_FILTER_SPEC: FilterSpec<ReturnFilters> = {
   orderId: positiveIntegerQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
-
-export type ReturnPageQuery = ListQuery<ReturnFilters>;

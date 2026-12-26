@@ -1,7 +1,6 @@
 import { ReviewStatus, ReviewStatusValues } from '@domain/enums/review-status';
 import {
   FilterSpec,
-  ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
   twoElementRangeQueryValue,
@@ -60,5 +59,3 @@ export const REVIEW_FILTER_SPEC: FilterSpec<ReviewFilters> = {
   hasResponse: zeroOrOneQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
-
-export type ReviewPageQuery = ListQuery<ReviewFilters>;

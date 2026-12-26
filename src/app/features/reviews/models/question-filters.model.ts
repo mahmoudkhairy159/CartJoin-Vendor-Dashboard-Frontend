@@ -1,7 +1,6 @@
 import { ProductQuestionStatus } from '@domain/enums/product-question-status';
 import {
   FilterSpec,
-  ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
   zeroOrOneQueryValue,
@@ -25,5 +24,3 @@ export const QUESTION_FILTER_SPEC: FilterSpec<QuestionFilters> = {
   productId: positiveIntegerQueryValue,
   hasAnswer: zeroOrOneQueryValue,
 };
-
-export type QuestionPageQuery = ListQuery<QuestionFilters>;

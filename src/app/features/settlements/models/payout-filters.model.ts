@@ -1,5 +1,5 @@
 import { PayoutStatus, PayoutStatusValues } from '@domain/enums/payout-status';
-import { FilterSpec, ListQuery, intEnumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
+import { FilterSpec, intEnumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
 
 /**
  * `PayoutFilter` (`Modules/SettlementPayout/App/Filters/PayoutFilter.php`)
@@ -14,5 +14,3 @@ export const PAYOUT_FILTER_SPEC: FilterSpec<PayoutFilters> = {
   status: intEnumQueryValue(PayoutStatusValues),
   settlementId: positiveIntegerQueryValue,
 };
-
-export type PayoutPageQuery = ListQuery<PayoutFilters>;
