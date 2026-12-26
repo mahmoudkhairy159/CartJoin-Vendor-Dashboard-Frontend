@@ -102,7 +102,7 @@ export class VendorAdminsApiService extends CrudApiService<VendorAdminStaff> {
     query: VendorAdminInviteListQuery = {},
   ): Observable<Paginated<VendorAdminInvite> | undefined> {
     return this.api.get<Paginated<VendorAdminInvite>>(`${this.resourcePath}/invites`, {
-      params: vendorAdminInviteListParams(query) as Record<string, string | number>,
+      params: toQueryParams(vendorAdminInviteListParams(query)),
     });
   }
 
