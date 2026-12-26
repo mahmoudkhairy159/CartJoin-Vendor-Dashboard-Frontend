@@ -10,7 +10,7 @@ import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions
 import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
-import { CATALOG_REFERENCE_PERMISSION_KEYS } from '@core/authorization/permission-keys';
+import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
 import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
 import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
@@ -112,13 +112,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         label: 'nav.brands',
         icon: 'ri-store-2-line',
         route: '/brands',
-        permission: CATALOG_REFERENCE_PERMISSION_KEYS[0],
+        permission: BRAND_PERMISSIONS.show,
       },
       {
         label: 'nav.categories',
         icon: 'ri-folder-3-line',
         route: '/categories',
-        permission: CATALOG_REFERENCE_PERMISSION_KEYS[1],
       },
       {
         label: 'nav.flashSales',

@@ -318,18 +318,6 @@ function collectVendorPermissionKeys(modules) {
   return byModule;
 }
 
-/**
- * Frontend keys that no `vendor_acl.php` declares, on purpose. Each entry
- * carries its justification; `--check` keeps listing them as warnings so the
- * list cannot rot silently.
- */
-const FE_ONLY_PERMISSION_KEYS = {
-  // `Modules/Category` ships no vendor_acl.php; its vendor routes are gated by
-  // `auth:vendor-api` only. The key is carried so ENTITY_DESTINATIONS stays
-  // `satisfies`-checked uniformly — see permission-keys.ts' tail comment.
-  'categories.show': 'typing-only catalog reference key (module ships no vendor_acl.php)',
-};
-
 /** Every quoted `x.y[.z]` literal in the hand-curated catalogue file. */
 function collectFePermissionKeys() {
   const source = readFileSync(PERM_KEYS_FILE, 'utf8');
@@ -362,13 +350,10 @@ function checkPermissionKeys(modules) {
     process.exit(1);
   }
 
-  const feOnly = [...feKeys].filter(
-    (k) => !backendKeys.has(k) && !(k in FE_ONLY_PERMISSION_KEYS),
-  );
+  const feOnly = [...feKeys].filter((key) => !backendKeys.has(key));
   for (const key of [...feOnly].sort()) {
     console.warn(
-      `\x1b[33mwarn\x1b[0m   permission-keys.ts carries '${key}' but no vendor_acl.php declares it\n` +
-        `         — document it in FE_ONLY_PERMISSION_KEYS in this script if it is deliberate.`,
+      `\x1b[33mwarn\x1b[0m   permission-keys.ts carries '${key}' but no vendor_acl.php declares it`,
     );
   }
 

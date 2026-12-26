@@ -26,22 +26,19 @@ function flatten(items: readonly NavItem[]): NavItem[] {
  * vendor needs in order to read their own orders, so this is intentional on the
  * backend's part; `app.routes.ts` carries the matching note on the route itself.
  *
- * Anything added here must be justified against the module's route file.
+ * Modules/Category/routes/vendor-api.php and its CategoryController expose
+ * the active catalog to authenticated vendors in the selected workspace.
  */
 const UNGATED_ROUTES: readonly string[] = [
+  '/categories',
   '/notifications/inbox',
   '/notifications/preferences',
   '/taxes',
 ];
 
 /**
- * All three generated catalogues. `permission-keys.ts` deliberately keeps the
- * reference-surface keys (`vendor.configs.show`, `faqs.show`, `settings.show`…)
- * and the catalog reference keys (`brands.show`, `categories.show`) in separate
- * additive consts rather than widening `PermissionKey`, and exposes
- * `AnyPermissionKey` as their union. A nav entry may legitimately be gated on
- * any catalogue, so this assertion spans all three — checking only
- * `PERMISSION_KEYS` would reject a real, backend-verified key.
+ * VendorPermissionKey includes all three catalogues. A navigation entry
+ * may use any verified grant, including the brand catalog's brands.show.
  */
 const KNOWN_PERMISSION_KEYS: readonly string[] = [
   ...PERMISSION_KEYS,
@@ -50,6 +47,15 @@ const KNOWN_PERMISSION_KEYS: readonly string[] = [
 ];
 
 describe('NAV_ITEMS vendor information architecture', () => {
+  it('exposes the category catalog without granting access to brands', () => {
+    const entries = flatten(NAV_ITEMS);
+    expect(entries.find((item) => item.route === '/categories')).toMatchObject({
+      label: 'nav.categories',
+    });
+    expect(entries.find((item) => item.route === '/categories')?.permission).toBeUndefined();
+    expect(entries.find((item) => item.route === '/brands')?.permission).toBe('brands.show');
+  });
+
   it('gates every routed entry on a generated vendor permission key', () => {
     const routed = flatten(NAV_ITEMS).filter(
       (item) => item.route && !UNGATED_ROUTES.includes(item.route),

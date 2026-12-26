@@ -343,6 +343,27 @@ describe('DataTableComponent', () => {
       return event;
     }
 
+    it.each(['brand', 'category'] as const)('matches %s rows to their CUSTOM staff links', (type) => {
+      const session = signInWith([]);
+      const host = hostFixture.componentInstance;
+      host.hostColumns = host.hostColumns.map((column) => ({
+        ...column,
+        reference: () => ({ type, id: 1 }),
+      }));
+      hostFixture.changeDetectorRef.markForCheck();
+      hostFixture.detectChanges();
+      expect(table.columns()[0]?.reference?.(row())?.type).toBe(type);
+      if (type === 'brand') {
+        expect(table.rowCommands(row())).toBeNull();
+        expect(hostFixture.nativeElement.querySelector('a[href="/brands/1"]')).toBeNull();
+      } else {
+        expect(table.rowCommands(row())).toEqual(['/categories', 1]);
+        expect(hostFixture.nativeElement.querySelector('a[href="/categories/1"]')).not.toBeNull();
+      }
+      session.clear();
+      expect(table.rowCommands(row())).toBeNull();
+    });
+
     it('navigates in place on a plain click', () => {
       const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
       const open = vi.spyOn(window, 'open').mockReturnValue(null);

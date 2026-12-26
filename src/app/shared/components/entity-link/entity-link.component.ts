@@ -1,10 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SessionStore } from '@core/auth/session.store';
-import { PermissionService } from '@core/authorization/permission.service';
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
-import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
+import { EntityType, injectEntityCommands } from '@shared/utils/entity-destinations';
 
 /** Tagus table/detail text link, preserving content when the target is unavailable. */
 @Component({
@@ -44,8 +42,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
   `,
 })
 export class EntityLinkComponent {
-  private readonly permissions = inject(PermissionService);
-  private readonly session = inject(SessionStore);
+  private readonly entityCommands = injectEntityCommands();
   readonly type = input.required<EntityType>();
   readonly id = input<number | null | undefined>(null);
   /**
@@ -55,12 +52,5 @@ export class EntityLinkComponent {
    * fallback — callers pass `?? null`.
    */
   readonly name = input<string | null | undefined>(undefined);
-  readonly commands = computed(() =>
-    this.permissions.has(
-      this.session.vendorAdmin()?.role,
-      ENTITY_DESTINATIONS[this.type()].permission,
-    )
-      ? entityCommands(this.type(), this.id())
-      : null,
-  );
+  readonly commands = computed(() => this.entityCommands(this.type(), this.id()));
 }

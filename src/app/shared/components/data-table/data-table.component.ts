@@ -1,9 +1,5 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import {
-  EntityReference,
-  ENTITY_DESTINATIONS,
-  entityCommands,
-} from '@shared/utils/entity-destinations';
+import { EntityReference, injectEntityCommands } from '@shared/utils/entity-destinations';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -27,8 +23,6 @@ import { Router } from '@angular/router';
 
 import { ScrollCueDirective } from './scroll-cue.directive';
 
-import { SessionStore } from '@core/auth/session.store';
-import { PermissionService } from '@core/authorization/permission.service';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.directive';
@@ -351,8 +345,7 @@ export class DataTableActionsDirective {}
 })
 export class DataTableComponent<T extends object> {
   private readonly router = inject(Router);
-  private readonly permissions = inject(PermissionService);
-  private readonly session = inject(SessionStore);
+  private readonly entityCommands = injectEntityCommands();
 
   readonly showPaginator = input(true);
   readonly columns = input.required<readonly DataTableColumn<T>[]>();
@@ -456,14 +449,7 @@ export class DataTableComponent<T extends object> {
     const reference = this.columns()
       .find((column) => column.rowLink)
       ?.reference?.(row);
-    if (!reference) {
-      return null;
-    }
-
-    const { permission } = ENTITY_DESTINATIONS[reference.type];
-    return this.permissions.has(this.session.vendorAdmin()?.role, permission)
-      ? entityCommands(reference.type, reference.id)
-      : null;
+    return reference ? this.entityCommands(reference.type, reference.id) : null;
   }
 
   onRowActivate(event: Event, row: T): void {

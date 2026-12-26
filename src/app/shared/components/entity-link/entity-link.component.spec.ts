@@ -5,6 +5,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { EntityLinkComponent } from './entity-link.component';
 import { EntityType, entityCommands, auditEntityType } from '@shared/utils/entity-destinations';
+import { signInWith, vendorAdminWithPermissions } from '../../../../testing/session.stub';
 
 @Component({
   imports: [EntityLinkComponent],
@@ -15,6 +16,38 @@ class Host {
   id: number | null = 42;
   name: string | null | undefined;
 }
+
+describe('Vendor catalog links', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [Host], providers: [provideRouter([])] });
+  });
+
+  it('links categories for CUSTOM staff and drops the link when the session ends', () => {
+    const session = signInWith([]);
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.type = 'category';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/categories/42');
+
+    session.clear();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Acme');
+  });
+
+  it('keeps brand names unlinked until the role grants brands.show', () => {
+    const session = signInWith([]);
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.type = 'brand';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a')).toBeNull();
+
+    const admin = vendorAdminWithPermissions([]);
+    session.setVendorAdmin({ ...admin, role: { ...admin.role!, permissions: ['brands.show'] } });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/brands/42');
+  });
+});
 
 describe('EntityLinkComponent', () => {
   let allowed: boolean;

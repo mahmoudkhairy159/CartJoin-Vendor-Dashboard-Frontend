@@ -1,31 +1,17 @@
+import { inject } from '@angular/core';
+import { SessionStore } from '@core/auth/session.store';
 import { VendorPermissionKey } from '@core/authorization/permission-keys';
+import { PermissionService } from '@core/authorization/permission.service';
 
 /**
- * Only implemented, independently guarded detail destinations.
- *
- * This map grows one entry per feature as the phases land. Each `permission` is
- * checked against the generated {@link VendorPermissionKey} union by the `satisfies`
- * clause below, so a typo or a key the vendor guard does not own fails to
- * compile. When a feature ships its own `<feature>.permissions.ts`, replace the
- * literal here with that constant.
- *
- * Every entry below is backed by a route that exists in this app's route tree
- * and a key that exists on the vendor guard — both verified before the entry
- * was added. Admin-side kinds the vendor guard cannot reach (brand, category,
- * user, tenant, payment…) are deliberately absent: a vendor sees a
- * narrower slice of the marketplace, and `app-entity-link` degrades to plain
- * text rather than offering a link that would 403 or 404.
- *
- * Deliberately NOT registered:
- * - `tax` (`/taxes/:id`) and `notification` (`/notifications/inbox/:id`) — both
- *   are real routes, but neither has a permission key on this guard
- *   (`Modules/Tax` ships no `config/vendor_acl.php`; notifications are
- *   actor-scoped), and `permission` is required by the `satisfies` clause.
+ * Mirror the vendor detail routes. An explicit null means the authenticated
+ * vendor can open the detail without a separate role grant. CategoryController
+ * restricts this read to active categories in the selected workspace.
  */
 export const ENTITY_DESTINATIONS = {
   product: { path: ['/products'], permission: 'vendor.products.show' },
   brand: { path: ['/brands'], permission: 'brands.show' },
-  category: { path: ['/categories'], permission: 'categories.show' },
+  category: { path: ['/categories'], permission: null },
   order: { path: ['/orders'], permission: 'orders.show' },
   invoice: { path: ['/invoices'], permission: 'invoices.show' },
   shipment: { path: ['/shipping'], permission: 'vendor.shipments.show' },
@@ -38,13 +24,28 @@ export const ENTITY_DESTINATIONS = {
   return: { path: ['/returns'], permission: 'returns.show' },
   review: { path: ['/reviews'], permission: 'reviews.show' },
   question: { path: ['/questions'], permission: 'reviews.show' },
-} as const satisfies Record<string, { path: readonly string[]; permission: VendorPermissionKey }>;
+} as const satisfies Record<string, { path: readonly string[]; permission: VendorPermissionKey | null }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;
 
 export interface EntityReference {
   type: EntityType;
   id: number | null | undefined;
+}
+
+/** Apply the same access check to cell links and whole-row navigation. */
+export function injectEntityCommands() {
+  const session = inject(SessionStore);
+  const permissions = inject(PermissionService);
+  return (type: EntityType, id: EntityReference['id']) => {
+    const actor = session.vendorAdmin();
+    const { permission } = ENTITY_DESTINATIONS[type];
+    if (!actor) return null;
+    if (permission === null ? !session.isAuthenticated() : !permissions.has(actor.role, permission)) {
+      return null;
+    }
+    return entityCommands(type, id);
+  };
 }
 
 export function entityCommands(
