@@ -328,12 +328,6 @@
         "empty": "The preview has nothing to show for this file",
         "title": "Dry-run preview"
       },
-      "template": {
-        "action": "Download template",
-        "downloading": "Preparing",
-        "hint": "New to this import? Start from the spreadsheet template",
-        "missing": "The import template isn’t available yet. Contact the marketplace to get it."
-      },
       "title": "Import staff"
     },
     "empty": {
