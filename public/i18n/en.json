@@ -1799,7 +1799,7 @@
     },
     "filters": {
       "status": "Status",
-      "searchHint": "Matches the return number only"
+      "searchHint": "Return or order number"
     },
     "statuses": {
       "1": "Pending",
@@ -2838,7 +2838,7 @@
     },
     "filters": {
       "status": "Status",
-      "searchHint": "Search invoices"
+      "searchHint": "Invoice or order number"
     },
     "series": {
       "standard": "Standard invoice",
@@ -2972,7 +2972,7 @@
         "answered": "Answer"
       },
       "filters": {
-        "searchHint": "Searches the question text",
+        "searchHint": "Question, product name, SKU or slug",
         "answered": "Answer",
         "answeredOnly": "Answered",
         "awaitingAnswerOnly": "Awaiting answer"

@@ -1799,7 +1799,7 @@
     },
     "filters": {
       "status": "الحالة",
-      "searchHint": "يطابق رقم المرتجع فقط"
+      "searchHint": "رقم المرتجع أو الطلب"
     },
     "statuses": {
       "1": "قيد الانتظار",
@@ -2838,7 +2838,7 @@
     },
     "filters": {
       "status": "الحالة",
-      "searchHint": "ابحث في الفواتير"
+      "searchHint": "رقم الفاتورة أو الطلب"
     },
     "series": {
       "standard": "فاتورة قياسية",
@@ -2972,7 +2972,7 @@
         "answered": "الإجابة"
       },
       "filters": {
-        "searchHint": "يبحث في نص السؤال",
+        "searchHint": "نص السؤال أو اسم المنتج أو رمزه أو معرّف الرابط",
         "answered": "الإجابة",
         "answeredOnly": "تمت الإجابة",
         "awaitingAnswerOnly": "بانتظار الإجابة"
