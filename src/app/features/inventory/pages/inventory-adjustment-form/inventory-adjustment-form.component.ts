@@ -125,7 +125,7 @@ export class InventoryAdjustmentFormComponent {
   /**
    * The `FormArray` is not reactive on its own — bumped on every add/remove so
    * the template (which reads `itemRows()`, never `items.controls` directly)
-   * re-renders under `OnPush`. Mirrors `working-hours-editor`'s pattern.
+   * re-renders under `OnPush`.
    */
   private readonly itemsRevision = signal(0);
 

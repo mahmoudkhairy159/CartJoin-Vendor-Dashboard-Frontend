@@ -43,8 +43,7 @@ let nextDateFieldErrorId = 0;
       useExisting: forwardRef(() => DateFieldComponent),
       multi: true,
     },
-    // See TimeFieldComponent: mat-form-field renders its subscript from the
-    // control's errorState, not from the presence of a <mat-error>.
+    // mat-form-field uses the control's errorState to show its subscript.
     {
       provide: ErrorStateMatcher,
       useExisting: forwardRef(() => DateFieldComponent),
@@ -105,7 +104,7 @@ let nextDateFieldErrorId = 0;
       </mat-form-field>
 
       <!--
-        Same reason as app-time-field: mat-form-field only shows a <mat-error>
+        mat-form-field only shows a <mat-error>
         when the *input* reports errorState, and MatInput.ngDoCheck() only
         recomputes that when the input owns an NgControl. The control lives on
         this wrapper (it is the CVA), so the inner input never has one.
