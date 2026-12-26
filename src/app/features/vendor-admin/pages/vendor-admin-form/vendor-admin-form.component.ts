@@ -27,7 +27,6 @@ import { Observable, catchError, of, tap } from 'rxjs';
 
 import { apiErrorMessage } from '@core/api/api-error-message';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
-import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { LatLng } from '@core/maps/geocoding.service';
@@ -134,7 +133,6 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
