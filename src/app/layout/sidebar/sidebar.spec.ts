@@ -61,6 +61,10 @@ describe('SidebarComponent', () => {
         provideRouter([
           { path: 'dashboard', component: SidebarRouteStubComponent },
           { path: 'orders', component: SidebarRouteStubComponent },
+          { path: 'orders/:id', component: SidebarRouteStubComponent },
+          { path: 'orders-archive', component: SidebarRouteStubComponent },
+          { path: 'inventory', component: SidebarRouteStubComponent },
+          { path: 'inventory/adjustments', component: SidebarRouteStubComponent },
           { path: 'settings', component: SidebarRouteStubComponent },
         ]),
         {
@@ -219,13 +223,44 @@ describe('SidebarComponent', () => {
       signInAsOwner();
 
       const text = render([
-        { label: 'Sectionless', icon: 'ri-home-line', route: '/dashboard', permission: DASHBOARD_SHOW },
-        { label: 'Grouped', icon: 'ri-home-line', route: '/orders', permission: ORDERS_SHOW, section: 'Main' },
+        {
+          label: 'Sectionless',
+          icon: 'ri-home-line',
+          route: '/dashboard',
+          permission: DASHBOARD_SHOW,
+        },
+        {
+          label: 'Grouped',
+          icon: 'ri-home-line',
+          route: '/orders',
+          permission: ORDERS_SHOW,
+          section: 'Main',
+        },
       ]);
 
       expect(text).toContain('Sectionless');
       expect(text).toContain('Grouped');
     });
+  });
+
+  it('selects only the most specific link for inventory, filters and detail pages', async () => {
+    signInAsOwner();
+    const fixture = mount(NAV_ITEMS);
+    const current = async (url: string): Promise<string[]> => {
+      await TestBed.inject(Router).navigateByUrl(url);
+      fixture.detectChanges();
+      const host: HTMLElement = fixture.nativeElement;
+      return Array.from(
+        host.querySelectorAll('a.active[aria-current="page"]'),
+        (link) => link.getAttribute('href') ?? '',
+      );
+    };
+    expect(await current('/inventory/adjustments?page=2#filters')).toEqual([
+      '/inventory/adjustments',
+    ]);
+    expect(await current('/inventory')).toEqual(['/inventory']);
+    expect(await current('/orders/42')).toEqual(['/orders']);
+    expect(await current('/orders-archive')).toEqual([]);
   });
 
   describe('collapsed rail', () => {
@@ -250,7 +285,7 @@ describe('SidebarComponent', () => {
         configurable: true,
         writable: true,
         value: (query: string) => ({
-          matches: query === '(max-width: 1199px)' ? matches : false,
+          matches: query === '(max-width: 1199.98px)' ? matches : false,
           media: query,
           addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) =>
             listeners.push(listener),
@@ -264,6 +299,27 @@ describe('SidebarComponent', () => {
 
     afterEach(() => {
       delete (window as { matchMedia?: unknown }).matchMedia;
+    });
+
+    it('keeps a collapsed desktop rail separate from an open drawer across resizes', () => {
+      stubMatchMedia(false);
+      signInAsOwner();
+      const fixture = mount(items);
+      const collapse = TestBed.inject(SidebarCollapseService);
+      const resize = (matches: boolean): void => {
+        listeners.forEach((listener) => listener({ matches }));
+        fixture.detectChanges();
+      };
+      collapse.toggle();
+      resize(true);
+      expect(fixture.nativeElement.hasAttribute('inert')).toBe(true);
+      collapse.toggle();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.hasAttribute('inert')).toBe(false);
+      resize(false);
+      expect(collapse.collapsed()).toBe(true);
+      resize(true);
+      expect(fixture.nativeElement.hasAttribute('inert')).toBe(true);
     });
 
     it('closes after navigating below 1200px', async () => {
@@ -299,15 +355,20 @@ describe('SidebarComponent', () => {
       const host: HTMLElement = fixture.nativeElement;
 
       expect(host.hasAttribute('inert')).toBe(true);
-      expect(host.querySelector('.sidebar-scrim')).toBeNull();
+      expect(host.querySelector('.sidebar-scrim.visible')).toBeNull();
 
       collapse.toggle();
       fixture.detectChanges();
 
       expect(host.hasAttribute('inert')).toBe(false);
-      expect(host.querySelector('.sidebar-scrim')).not.toBeNull();
+      expect(host.querySelector('.sidebar-scrim.visible')).not.toBeNull();
+      const dialog = host.querySelector('[role="dialog"][aria-modal="true"]');
+      expect(dialog?.getAttribute('aria-label')).toBe('nav.primary');
+      expect(dialog?.querySelector('button[aria-label="actions.close"]')).toBe(
+        document.activeElement,
+      );
 
-      (host.querySelector('.sidebar-scrim') as HTMLElement).click();
+      (host.querySelector('.sidebar-scrim.visible') as HTMLElement).click();
       fixture.detectChanges();
 
       expect(collapse.collapsed()).toBe(false);

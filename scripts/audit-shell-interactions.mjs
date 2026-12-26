@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const baseURL = process.env.DASHBOARD_E2E_URL ?? 'http://localhost:4213';
 const output = 'qa-artifacts/shell-matrix';
 mkdirSync(output, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
 const results = [];
 for (const [width, height] of [[390, 844], [820, 1024], [1440, 900]]) {
   for (const language of ['en', 'ar']) {
@@ -31,10 +31,11 @@ for (const [width, height] of [[390, 844], [820, 1024], [1440, 900]]) {
       const page = await context.newPage();
       try {
         await page.goto(baseURL + '/products');
-        const nav = page.locator('nav.sidebar-area');
+        const nav = page.locator('#app-sidebar-panel');
+        const toggle = page.locator('#header-sidebar-toggle');
         const mobile = width < 1200;
         if (mobile) {
-          await page.locator('header button[aria-label]').first().click();
+          await toggle.click();
           await nav.waitFor({ state: 'visible' });
         }
         await nav.locator('a.active[aria-current="page"]').first().waitFor();
@@ -46,7 +47,7 @@ for (const [width, height] of [[390, 844], [820, 1024], [1440, 900]]) {
         const focusVisible = await firstLink.evaluate((element) =>
           document.activeElement === element && getComputedStyle(element).outlineStyle !== 'none');
         if (mobile) {
-          await page.locator('.sidebar-scrim').click({ position: { x: language === 'ar' ? 20 : 300, y: 100 } });
+          await page.locator('.sidebar-scrim').click({ position: { x: language === 'ar' ? 20 : width - 20, y: 100 } });
           await page.locator('.sidebar-scrim').waitFor({ state: 'hidden' });
         }
         const workspaceBefore = await page.getByTestId('header-store-name').innerText();
@@ -55,9 +56,9 @@ for (const [width, height] of [[390, 844], [820, 1024], [1440, 900]]) {
         await page.getByTestId('header-store-name').getByText('Audit workspace two').waitFor();
         let collapsed = null;
         if (!mobile) {
-          await page.locator('header button.burger-menu').click();
+          await toggle.click();
           await page.waitForFunction(() => {
-            const sidebar = document.querySelector('nav.sidebar-area');
+            const sidebar = document.querySelector('#app-sidebar-panel');
             return sidebar?.classList.contains('active') && sidebar.getBoundingClientRect().width <= 80;
           });
           collapsed = await nav.evaluate((element) =>
@@ -78,3 +79,4 @@ for (const [width, height] of [[390, 844], [820, 1024], [1440, 900]]) {
 }
 writeFileSync(join(output, process.env.AUDIT_MODE ? `results-${process.env.AUDIT_MODE}.json` : 'results.json'), JSON.stringify(results, null, 2));
 await browser.close();
+if (!results.length || results.some((result) => !result.ok)) process.exitCode = 1;

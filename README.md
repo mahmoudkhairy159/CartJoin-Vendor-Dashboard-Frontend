@@ -60,6 +60,18 @@ On Products, **Saved views** keeps a named preset of your search text, filters, 
 - **Commission-aware** — settlement screens show the commission rules that produced each line, not just totals
 - **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves brand and category names through `@cartjoin/dashboard-core/entity-filter-labels` using the workspace's existing dropdown sources. An unresolved chip shows its current ID. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) check that clearing a filter or leaving the page cancels outstanding label requests.
 
+### Sidebar and mobile navigation
+
+On desktop, use the header button to collapse the sidebar. Hover over the rail or focus a link to read its labels. Below 1200px, the same button opens a drawer. Switching layouts keeps the desktop rail preference and starts the drawer closed.
+
+Escape, **Close** and a tap outside the drawer return focus to the header button. Opening a different page moves focus to its main content. The dashboard behind the drawer stays still while you scroll the navigation.
+
+The sidebar marks the most specific link your role can access. Filters and detail pages keep their parent list highlighted. On `/inventory/adjustments?page=2`, only the adjustments link is current.
+
+The [Tagus sidebar](src/app/layout/sidebar/sidebar.component.ts) and header use the same [layout state](src/app/layout/sidebar/sidebar-collapse.service.ts). Bind `[attr.inert]="collapse.drawerOpen() ? '' : null"` to background controls outside the main column. The [sidebar styles](src/styles/_sidebar.scss) mirror the entrance in Arabic and skip it with reduced motion. The [sidebar tests](src/app/layout/sidebar/sidebar.spec.ts) cover navigation, dismissal and switching between layouts.
+
+With the dashboard running locally, set `DASHBOARD_E2E_URL` to its origin and run `node scripts/audit-shell-interactions.mjs`. The script uses API fixtures to check navigation, keyboard focus and workspace switching at three widths in both languages and themes. A failed or empty run exits with a nonzero status. Set `PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome.
+
 ## Run locally
 
 Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend) first. Use Node.js 24.15+ (24.x) and Bun 1.3+ with the checked-in lockfile.

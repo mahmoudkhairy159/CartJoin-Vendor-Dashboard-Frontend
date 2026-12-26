@@ -30,12 +30,13 @@ const ACCESS_REFRESH_INTERVAL_MS = 30_000;
     TranslatePipe,
   ],
   template: `
-    <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
+    <a class="skip-link" href="#app-main-content" [attr.inert]="collapse.drawerOpen() ? '' : null">{{ 'actions.skipToContent' | translate }}</a>
     <div>
       <app-sidebar />
       <div
         class="main-content d-flex flex-column"
         [class.active]="collapse.collapsed()"
+        [attr.inert]="collapse.drawerOpen() ? '' : null"
       >
         <app-header />
         <main
@@ -79,7 +80,7 @@ const ACCESS_REFRESH_INTERVAL_MS = 30_000;
      * beside a fixed sidebar; the burger collapse (".active") changes its
      * inline padding only. The sidebar widths (284 / 264 / 324, rail 84) and
      * the 1200px off-canvas switch mirror _sidebar.scss and
-     * sidebar.component.ts — the one sanctioned legacy breakpoint.
+     * sidebar-collapse.service.ts — the one sanctioned legacy breakpoint.
      */
     .skip-link {
       position: fixed;

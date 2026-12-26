@@ -1,26 +1,27 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import {
-  IsActiveMatchOptions,
-  NavigationEnd,
-  Router,
-  RouterLink,
-  RouterLinkActive,
-} from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { MAIN_CONTENT_ID } from '@core/a11y/route-focus.service';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { NavItem } from '@core/models/nav-item.model';
@@ -50,338 +51,186 @@ interface NavSection {
 }
 
 /**
- * Tagus's sidebar (`common/sidebar/sidebar.component.html`) re-implemented
- * data-driven over `NavItem[]` with permission filtering (plan §8.3), instead
- * of the template's ~900 lines of hand-written nav markup. The DOM keeps
- * Tagus's structure — `.sidebar-area`, `.logo`, `.burger-menu`,
- * `.sidebar-menu` > `mat-accordion` with `.sub-title` section headings,
- * expansion panels for parents, `sidebar-menu-link` for leaf routes — so the
- * ported `_sidebar.scss` styles it as-is. Icons are Remix Icon classes; Tagus
- * mixes `flaticon-*` and `ri-*`, and the plan ships Remix Icon only.
+ * Tagus navigation with permission-filtered sections and recursive Material
+ * expansion panels. The same tree serves the desktop rail and the drawer.
  */
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    CdkTrapFocus,
     NgTemplateOutlet,
     RouterLink,
-    RouterLinkActive,
     TranslatePipe,
     MatExpansionModule,
     MatTooltipModule,
   ],
   host: {
-    // Off-canvas on a phone means off-limits to the tab order and the
-    // accessibility tree too; on desktop the rail stays reachable.
-    '[attr.inert]': "offCanvas() ? '' : null",
-    '(document:keydown.escape)': 'closeDrawer()',
+    '[attr.inert]': "collapse.drawerViewport() && !collapse.drawerOpen() ? '' : null",
+    '(document:keydown.escape)': 'closeDrawer($event)',
   },
   template: `
-    <!-- A nav element, not aside+role: aside is a complementary landmark and
-         axe aria-allowed-role rejects the role override on it; nav carries the
-         navigation landmark natively. -->
-    <nav
-      class="sidebar-area bg-white box-shadow"
+    <div
+      class="sidebar-scrim"
+      [class.visible]="collapse.drawerOpen()"
+      aria-hidden="true"
+      (click)="closeDrawer()"
+    ></div>
+
+    <div
+      id="app-sidebar-panel"
+      class="sidebar-area"
+      tabindex="-1"
+      [cdkTrapFocus]="collapse.drawerOpen()"
       [class.active]="collapse.collapsed()"
-      [attr.aria-label]="'nav.primary' | translate"
+      [attr.role]="collapse.drawerOpen() ? 'dialog' : null"
+      [attr.aria-modal]="collapse.drawerOpen() ? 'true' : null"
+      [attr.aria-label]="collapse.drawerOpen() ? ('nav.primary' | translate) : null"
     >
-      <div class="logo bg-white">
-        <a routerLink="/dashboard" class="logo-link d-flex align-items-center">
+      <div class="logo">
+        <a routerLink="/dashboard" class="logo-link" [attr.aria-label]="'nav.brand' | translate">
           <i class="logo-mark ri-shopping-cart-2-line" aria-hidden="true"></i>
           <span class="logo-text">{{ 'nav.brand' | translate }}</span>
         </a>
+        <button
+          type="button"
+          #drawerToggle
+          class="sidebar-close"
+          [hidden]="!collapse.collapsed()"
+          [attr.aria-label]="
+            (collapse.drawerOpen() ? 'actions.close' : 'nav.toggleSidebar') | translate
+          "
+          (click)="closeSidebar()"
+        >
+          <i class="ri-close-line" aria-hidden="true"></i>
+        </button>
       </div>
-      <button
-        type="button"
-        class="burger-menu"
-        [class.active]="collapse.collapsed()"
-        [attr.aria-pressed]="collapse.collapsed()"
-        [attr.aria-label]="'nav.toggleSidebar' | translate"
-        (click)="collapse.toggle()"
-      >
-        <span class="top-bar"></span>
-        <span class="middle-bar"></span>
-        <span class="bottom-bar"></span>
-      </button>
-      <div class="sidebar-scroll-area">
-        <div class="sidebar-inner">
-          <div class="sidebar-menu">
-            <!--
-              Multi-accordion on purpose. A three-level tree collapses its own
-              ancestors if one accordion owns every panel: opening
-              "Settlements &amp; payouts" would close "Earnings", the branch it
-              lives inside. Each level nests its own mat-accordion, and the
-              root allows several sections open at once so a vendor can keep
-              Catalogue and Finance both to hand.
-            -->
-            <mat-accordion [displayMode]="'flat'" [multi]="true">
-              @for (group of navSections(); track group.section) {
-                @if (group.section) {
-                  <span class="sub-title gray-color">{{ group.section | translate }}</span>
-                }
-                @for (item of group.items; track item.id) {
-                  <ng-container
-                    *ngTemplateOutlet="branch; context: { $implicit: item, depth: 0 }"
-                  />
-                }
-              }
-            </mat-accordion>
-          </div>
 
-          <!--
-            One template, every depth. Depth 0 is a rail entry (icon + label,
-            Tagus sidebar-menu-link / top-level panel); deeper nodes are
-            sidemenu-item rows inside their parent's sidebar-sub-menu, which
-            _sidebar.scss already indents and dots.
-          -->
-          <ng-template #branch let-item let-depth="depth">
-            @if (item.route) {
-              @if (depth === 0) {
-                <a
-                  class="sidebar-menu-link"
-                  [routerLink]="item.route"
-                  routerLinkActive="active"
-                  [routerLinkActiveOptions]="activeMatch"
-                  #leafActive="routerLinkActive"
-                  [attr.aria-current]="leafActive.isActive ? 'page' : null"
-                  [attr.aria-label]="item.label | translate"
-                  [attr.title]="item.label | translate"
-                  [matTooltip]="item.label | translate"
-                  [matTooltipDisabled]="!collapse.collapsed()"
-                  matTooltipPosition="after"
-                >
-                  <i [class]="item.icon" aria-hidden="true"></i>
-                  <span class="title">{{ item.label | translate }}</span>
-                </a>
-              } @else {
-                <li class="sidemenu-item">
-                  <a
-                    class="sidemenu-link"
-                    [routerLink]="item.route"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="activeMatch"
-                    #childActive="routerLinkActive"
-                    [attr.aria-current]="childActive.isActive ? 'page' : null"
-                    [attr.aria-label]="item.label | translate"
-                    [attr.title]="item.label | translate"
-                  >
-                    <span class="title">{{ item.label | translate }}</span>
-                  </a>
-                </li>
-              }
-            } @else {
-              <ng-container
-                *ngTemplateOutlet="
-                  depth === 0 ? rootGroup : nestedGroup;
-                  context: { $implicit: item, depth: depth }
-                "
-              />
+      <nav class="sidebar-menu sidebar-scroll-area" [attr.aria-label]="'nav.primary' | translate">
+        <!--
+          Multi-accordion on purpose. A three-level tree collapses its own
+          ancestors if one accordion owns every panel: opening
+          "Settlements &amp; payouts" would close "Earnings", the branch it
+          lives inside. Each level nests its own mat-accordion, and the
+          root allows several sections open at once so a vendor can keep
+          Catalogue and Finance both to hand.
+        -->
+        <mat-accordion [displayMode]="'flat'" [multi]="true">
+          @for (group of navSections(); track group.section) {
+            @if (group.section) {
+              <h2 class="sub-title">{{ group.section | translate }}</h2>
             }
-          </ng-template>
+            @for (item of group.items; track item.id) {
+              <ng-container *ngTemplateOutlet="branch; context: { $implicit: item, depth: 0 }" />
+            }
+          }
+        </mat-accordion>
 
-          <ng-template #rootGroup let-item let-depth="depth">
-            <mat-expansion-panel
-              [class.has-active-descendant]="isOnActivePath(item)"
-              [expanded]="isOpen(item)"
-              (opened)="setOpen(item, true)"
-              (closed)="setOpen(item, false)"
-            >
-              <mat-expansion-panel-header
+        <!-- Root entries show icons. Nested rows share the same recursive template. -->
+        <ng-template #branch let-item let-depth="depth">
+          @if (item.route) {
+            @if (depth === 0) {
+              <a
+                class="sidebar-menu-link"
+                [routerLink]="item.route"
+                [class.active]="isOnActivePath(item)"
+                [attr.aria-current]="isOnActivePath(item) ? 'page' : null"
                 [attr.aria-label]="item.label | translate"
                 [attr.title]="item.label | translate"
                 [matTooltip]="item.label | translate"
-                [matTooltipDisabled]="!collapse.collapsed()"
+                [matTooltipDisabled]="!collapse.collapsed() || collapse.drawerOpen()"
                 matTooltipPosition="after"
               >
-                <mat-panel-title>
-                  <i [class]="item.icon" aria-hidden="true"></i>
-                  <span class="title">{{ item.label | translate }}</span>
-                </mat-panel-title>
-              </mat-expansion-panel-header>
-              <ul class="sidebar-sub-menu">
-                @for (child of item.children; track child.id) {
-                  <ng-container
-                    *ngTemplateOutlet="branch; context: { $implicit: child, depth: depth + 1 }"
-                  />
-                }
-              </ul>
-            </mat-expansion-panel>
-          </ng-template>
-
-          <ng-template #nestedGroup let-item let-depth="depth">
-            <li class="sidemenu-item sidemenu-item--group">
-              <mat-accordion [displayMode]="'flat'" [multi]="true">
-                <mat-expansion-panel
-                  [class.has-active-descendant]="isOnActivePath(item)"
-                  [expanded]="isOpen(item)"
-                  (opened)="setOpen(item, true)"
-                  (closed)="setOpen(item, false)"
+                <i [class]="item.icon" aria-hidden="true"></i>
+                <span class="title">{{ item.label | translate }}</span>
+              </a>
+            } @else {
+              <li class="sidemenu-item">
+                <a
+                  class="sidemenu-link"
+                  [routerLink]="item.route"
+                  [class.active]="isOnActivePath(item)"
+                  [attr.aria-current]="isOnActivePath(item) ? 'page' : null"
+                  [attr.aria-label]="item.label | translate"
+                  [attr.title]="item.label | translate"
                 >
-                  <mat-expansion-panel-header
-                    [attr.aria-label]="item.label | translate"
-                    [attr.title]="item.label | translate"
-                  >
-                    <mat-panel-title>
-                      <span class="title">{{ item.label | translate }}</span>
-                    </mat-panel-title>
-                  </mat-expansion-panel-header>
-                  <ul class="sidebar-sub-menu">
-                    @for (child of item.children; track child.id) {
-                      <ng-container
-                        *ngTemplateOutlet="branch; context: { $implicit: child, depth: depth + 1 }"
-                      />
-                    }
-                  </ul>
-                </mat-expansion-panel>
-              </mat-accordion>
-            </li>
-          </ng-template>
-        </div>
-      </div>
-    </nav>
-    @if (drawerOpen()) {
-      <div class="sidebar-scrim" aria-hidden="true" (click)="collapse.close()"></div>
-    }
-  `,
-  styles: `
-    /* ngx-scrollbar replacement: plain scrolling area over the fixed logo. */
-    .sidebar-scroll-area {
-      height: 100vh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
+                  <span class="title">{{ item.label | translate }}</span>
+                </a>
+              </li>
+            }
+          } @else {
+            <ng-container
+              *ngTemplateOutlet="
+                depth === 0 ? rootGroup : nestedGroup;
+                context: { $implicit: item, depth: depth }
+              "
+            />
+          }
+        </ng-template>
 
-    .logo-link {
-      gap: 10px;
-      min-width: 0;
-    }
+        <ng-template #rootGroup let-item let-depth="depth">
+          <mat-expansion-panel
+            [class.has-active-descendant]="isOnActivePath(item)"
+            [expanded]="isOpen(item)"
+            (opened)="setOpen(item, true)"
+            (closed)="setOpen(item, false)"
+          >
+            <mat-expansion-panel-header
+              [attr.aria-label]="item.label | translate"
+              [attr.title]="item.label | translate"
+              [matTooltip]="item.label | translate"
+              [matTooltipDisabled]="!collapse.collapsed() || collapse.drawerOpen()"
+              matTooltipPosition="after"
+            >
+              <mat-panel-title>
+                <i [class]="item.icon" aria-hidden="true"></i>
+                <span class="title">{{ item.label | translate }}</span>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <ul class="sidebar-sub-menu">
+              @for (child of item.children; track child.id) {
+                <ng-container
+                  *ngTemplateOutlet="branch; context: { $implicit: child, depth: depth + 1 }"
+                />
+              }
+            </ul>
+          </mat-expansion-panel>
+        </ng-template>
 
-    .logo-mark {
-      flex: 0 0 auto;
-      margin: 0 !important;
-    }
-
-    /*
-     * Keep the wordmark on one line like English "CartJoin Admin". Arabic
-     * glyphs are wider at 24px, so slightly tighten size/leading in RTL and
-     * align to the writing-mode start edge (right in Arabic).
-     */
-    .logo-text {
-      flex: 1 1 auto;
-      min-width: 0;
-      margin: 0 !important;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-align: start;
-      line-height: 1.25;
-    }
-
-    :host-context([dir='rtl']) .logo-text {
-      font-size: var(--cj-text-xl);
-      letter-spacing: 0;
-    }
-
-    .burger-menu {
-      padding: 0;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
-
-    /*
-     * ------------------------------------------------------------------
-     * Third level
-     * ------------------------------------------------------------------
-     * _sidebar.scss already styles a panel nested inside a panel body (dot
-     * marker, 37px indent, hover fill) because Tagus's own template nests one.
-     * What it does not cover is a panel nested inside a .sidemenu-item list
-     * row, which is how the recursive template keeps every sub-level in the
-     * same <ul> as its leaf siblings. These rules only strip the list
-     * chrome so the nested panel sits flush; the look itself stays Tagus's.
-     */
-    .sidemenu-item--group {
-      display: block;
-    }
-
-    .sidemenu-item--group .mat-accordion,
-    .sidemenu-item--group mat-expansion-panel {
-      display: block;
-      margin: 0;
-      background: transparent;
-    }
-
-    /*
-     * A collapsed 60px rail is icons only, so its sub-menus are noise; they
-     * are hidden until the rail widens on hover or keyboard focus.
-     *
-     * The media query is load-bearing. Below 1200px, .sidebar-area.active
-     * is NOT the collapsed rail — _sidebar.scss re-purposes the same class
-     * as the OPEN mobile drawer (left 0, width 260px). Without the query
-     * this rule would blank every nested item in the drawer on a phone, where
-     * neither :hover nor :focus-within can rescue it.
-     */
-    @media (min-width: 1200px) {
-      .sidebar-area.active:not(:hover):not(:focus-within) .sidebar-sub-menu {
-        visibility: hidden;
-      }
-    }
-
-    /*
-     * Mobile drawer backdrop: sits just under the sidebar (z-index 222 in
-     * _sidebar.scss) and above the content column. Only rendered while the
-     * drawer is open below 1200px, so no desktop rule is needed. The global
-     * reduced-motion rule in _motion.scss zeroes the fade.
-     */
-    @keyframes app-scrim-fade {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    .sidebar-scrim {
-      position: fixed;
-      inset: 0;
-      z-index: 221;
-      background-color: var(--appScrimColor);
-      animation: app-scrim-fade var(--app-motion-duration) var(--app-motion-ease);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .sidebar-scrim {
-        animation: none;
-      }
-    }
+        <ng-template #nestedGroup let-item let-depth="depth">
+          <li class="sidemenu-item">
+            <mat-accordion [displayMode]="'flat'" [multi]="true">
+              <mat-expansion-panel
+                [class.has-active-descendant]="isOnActivePath(item)"
+                [expanded]="isOpen(item)"
+                (opened)="setOpen(item, true)"
+                (closed)="setOpen(item, false)"
+              >
+                <mat-expansion-panel-header
+                  [attr.aria-label]="item.label | translate"
+                  [attr.title]="item.label | translate"
+                >
+                  <mat-panel-title>
+                    <span class="title">{{ item.label | translate }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ul class="sidebar-sub-menu">
+                  @for (child of item.children; track child.id) {
+                    <ng-container
+                      *ngTemplateOutlet="branch; context: { $implicit: child, depth: depth + 1 }"
+                    />
+                  }
+                </ul>
+              </mat-expansion-panel>
+            </mat-accordion>
+          </li>
+        </ng-template>
+      </nav>
+    </div>
   `,
 })
 export class SidebarComponent {
-  /**
-   * How a leaf decides it is the page on screen.
-   *
-   * This must agree with {@link isRouteActive}, which drives the ancestor
-   * expansion and the branch tint. It previously did not: `{ exact: true }`
-   * expands to `queryParams: 'exact'` and `paths: 'exact'`, so **Orders**
-   * stopped being marked the moment a vendor filtered or paginated the list
-   * (`/orders?status=2&page=3`) or opened one (`/orders/123`) — the group
-   * stayed tinted while the leaf inside it lost both its `.active` class and
-   * its `aria-current="page"`, which is the rail's only programmatic "you are
-   * here".
-   *
-   * `subset` on paths matches on segment boundaries, so `/products` claims
-   * `/products/42` but never `/products-archive`; the query string and
-   * fragment are state within a page, not a different page.
-   */
-  protected readonly activeMatch: IsActiveMatchOptions = {
-    paths: 'subset',
-    queryParams: 'ignored',
-    fragment: 'ignored',
-    matrixParams: 'ignored',
-  };
-
   readonly items = input<readonly NavItem[]>(NAV_ITEMS);
   readonly collapse = inject(SidebarCollapseService);
 
@@ -390,6 +239,8 @@ export class SidebarComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly drawerToggle = viewChild<ElementRef<HTMLButtonElement>>('drawerToggle');
 
   /**
    * The current URL, as a signal. `Router.url` is a plain property, so reading
@@ -398,51 +249,33 @@ export class SidebarComponent {
    */
   private readonly activeUrl = signal(this.router.url);
 
-  /**
-   * Tagus takes the sidebar off-canvas below 1200px (`_sidebar.scss`), where
-   * `.sidebar-area.active` becomes the open drawer. Feature-detected because
-   * jsdom ships no `matchMedia`.
-   */
-  private readonly mobileQuery = this.matchMobile();
-  private readonly isMobile = signal(this.mobileQuery?.matches ?? false);
-
-  /** The drawer is open on a phone: show the scrim, close on Escape and on navigation. */
-  readonly drawerOpen = computed(() => this.isMobile() && this.collapse.collapsed());
-
-  /** The drawer is tucked away on a phone: inert. Always `false` on desktop. */
-  readonly offCanvas = computed(() => this.isMobile() && !this.collapse.collapsed());
-
   readonly visibleItems = computed<readonly NavNode[]>(() =>
     this.items().flatMap((item) => this.filterItem(item, '')),
   );
 
-  /**
-   * Every id on the path from a section root down to the link matching the
-   * current URL. Drives both the "start expanded" set and the parent
-   * highlight, so a vendor deep-linked to `/reports/profit` sees
-   * `Reports ▸ Sales` already open with `Profit` marked.
-   *
-   * Recomputed from `activeUrl`, which the router keeps current — not read off
-   * `router.url` at call time, so the template re-evaluates on navigation.
-   */
+  /** Use the most specific permitted route for the current link and all of its ancestors. */
   private readonly activePath = computed<ReadonlySet<string>>(() => {
-    const url = this.activeUrl();
-    const path = new Set<string>();
+    const path = (this.activeUrl().split(/[?#]/, 1)[0] ?? '').replace(/;[^/]*/g, '');
+    let longest = 0;
+    let active: string[] = [];
 
     const walk = (nodes: readonly NavNode[], ancestors: readonly string[]): void => {
       for (const node of nodes) {
-        if (node.route !== undefined && isRouteActive(url, node.route)) {
-          ancestors.forEach((id) => path.add(id));
-          path.add(node.id);
-        }
         if (node.children?.length) {
           walk(node.children, [...ancestors, node.id]);
+          continue;
+        }
+
+        const route = node.route;
+        if (route && route.length > longest && (path === route || path.startsWith(route + '/'))) {
+          longest = route.length;
+          active = [...ancestors, node.id];
         }
       }
     };
 
     walk(this.visibleItems(), []);
-    return path;
+    return new Set(active);
   });
 
   /**
@@ -489,31 +322,42 @@ export class SidebarComponent {
   });
 
   constructor() {
+    afterRenderEffect(() => {
+      if (this.collapse.drawerOpen()) {
+        this.drawerToggle()?.nativeElement.focus({ preventScroll: true });
+      }
+    });
+
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         // The expansion set follows this through `activePath` — see
         // `expandedSignal`. Nothing is copied imperatively here.
         this.activeUrl.set(event.urlAfterRedirects);
-        // A tap on a drawer link should reveal the page it navigated to.
-        if (this.mobileQuery?.matches) {
+        if (this.collapse.drawerOpen()) {
+          // The route focus service runs while the main content is still inert.
           this.collapse.close();
+          this.focusAfterRender(MAIN_CONTENT_ID);
         }
       }
     });
-
-    if (this.mobileQuery) {
-      const query = this.mobileQuery;
-      const onChange = (event: MediaQueryListEvent) => this.isMobile.set(event.matches);
-      query.addEventListener('change', onChange);
-      this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
-    }
   }
 
-  /** Escape closes the mobile drawer; on desktop the key is left alone. */
-  closeDrawer(): void {
-    if (this.drawerOpen()) {
-      this.collapse.close();
-    }
+  closeDrawer(event?: Event): void {
+    if (!this.collapse.drawerOpen()) return;
+
+    event?.preventDefault();
+    this.closeSidebar();
+  }
+
+  closeSidebar(): void {
+    this.collapse.close();
+    this.focusAfterRender('header-sidebar-toggle');
+  }
+
+  private focusAfterRender(id: string): void {
+    afterNextRender(() => this.document.getElementById(id)?.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
   }
 
   isOpen(item: NavNode): boolean {
@@ -532,19 +376,8 @@ export class SidebarComponent {
     });
   }
 
-  /**
-   * This group holds the current page somewhere below it. Tagus only tints a
-   * parent whose *direct* child is active (a `:has()` rule in `_sidebar.scss`);
-   * a three-level tree needs the grandparent tinted too, which is what the
-   * `.has-active-descendant` class this feeds is for.
-   */
   isOnActivePath(item: NavNode): boolean {
     return this.activePath().has(item.id);
-  }
-
-  private matchMobile(): MediaQueryList | null {
-    const view = this.document.defaultView;
-    return typeof view?.matchMedia === 'function' ? view.matchMedia('(max-width: 1199px)') : null;
   }
 
   /**
@@ -568,17 +401,4 @@ export class SidebarComponent {
     const { children: _ignored, ...leaf } = item;
     return this.permissions.hasAny(role, item.permission) ? [{ ...leaf, id }] : [];
   }
-}
-
-/**
- * Whether `route` is the page currently on screen.
- *
- * Prefix-matched on a segment boundary, not `startsWith`: `/reports` must not
- * claim `/reports-archive`, and `/products` must still light up on
- * `/products/42`. The query string and fragment are dropped first — a list
- * carrying `?status=5` is still that list.
- */
-function isRouteActive(url: string, route: string): boolean {
-  const path = url.split(/[?#]/, 1)[0] ?? '';
-  return path === route || path.startsWith(`${route}/`);
 }
