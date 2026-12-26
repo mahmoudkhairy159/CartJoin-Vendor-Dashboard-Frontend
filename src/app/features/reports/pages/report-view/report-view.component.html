@@ -4,7 +4,11 @@
   </mat-card-header>
 
   <mat-card-content class="app-aligned-form">
-    <a *appHasPermission="permissions.export" routerLink="/reports/export-history" class="btn btn-outline-primary mb-3">
+    <a
+      *appHasPermission="permissions.export"
+      routerLink="/reports/export-history"
+      class="btn btn-outline-primary mb-3"
+    >
       {{ 'reportExportOperations.title' | translate }}
     </a>
     <div class="reports__filters">
@@ -144,7 +148,12 @@
       <app-empty-state
         icon="ri-bar-chart-box-line"
         [title]="'reports.unavailable.title' | translate"
-        [description]="(unavailableReason() === 'refresh_queued' ? 'reports.snapshotRefreshQueued' : 'reports.unavailable.description') | translate"
+        [description]="
+          (unavailableReason() === 'refresh_queued'
+            ? 'reports.snapshotRefreshQueued'
+            : 'reports.unavailable.description'
+          ) | translate
+        "
         [actionLabel]="'actions.retry' | translate"
         (action)="reload()"
       />
@@ -167,7 +176,9 @@
         @if (record()?.generated_at; as timestamp) {
           <p class="muted-color mb-15">
             {{ 'reports.snapshotGeneratedAt' | translate }}
-            <time [attr.datetime]="timestamp"><bdi dir="ltr">{{ timestamp }}</bdi></time>
+            <time [attr.datetime]="timestamp"
+              ><bdi dir="ltr">{{ timestamp }}</bdi></time
+            >
           </p>
         }
       }
@@ -186,7 +197,7 @@
       <!--
         Arrays of records, column set unioned across rows, through
         `app-data-table` — which owns the contained horizontal scroll at every
-        width and the mobile card stack. A generator's table is wide and its
+        width. A generator's table is wide and its
         columns are not known in advance, so `compact` keeps the cells dense.
       -->
       @for (table of tableViews(); track table.key) {
@@ -199,7 +210,28 @@
               [columns]="table.columns"
               [compact]="true"
               [tableLabel]="table.label"
-            />
+            >
+              @if (table.key === 'by_currency') {
+                @for (key of revenueDetails; track key) {
+                  <ng-template [appDataTableCell]="key" let-row>
+                    @for (line of row[key]; track line.key) {
+                      <span class="d-block">
+                        <bdi>{{ line.label ? (line.label | translate) : line.fallback }}</bdi
+                        >&nbsp;
+                        <bdi dir="ltr">{{ line.amount }}</bdi>
+                      </span>
+                    } @empty {
+                      <span>—</span>
+                    }
+                  </ng-template>
+                }
+                @for (key of signedRevenue; track key) {
+                  <ng-template [appDataTableCell]="key" let-row>
+                    <bdi dir="ltr">{{ row[key] ?? '—' }}</bdi>
+                  </ng-template>
+                }
+              }
+            </app-data-table>
           } @else {
             <p class="muted-color mb-0">{{ 'reports.emptySection' | translate }}</p>
           }

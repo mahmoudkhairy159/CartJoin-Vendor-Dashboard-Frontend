@@ -44,6 +44,7 @@ import {
   DataTableColumn,
   DataTableComponent,
 } from '@shared/components/data-table/data-table.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -52,6 +53,7 @@ import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { PageStatus } from '@shared/utils/page-status';
+import { revenueSnapshot } from '../../revenue-snapshot';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import { ReportsApiService } from '../../services/reports-api.service';
 
@@ -120,6 +122,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
     ActionButtonComponent,
     AlertComponent,
     DataTableComponent,
+    DataTableCellDirective,
     DateFieldComponent,
     DateRangeComponent,
     EmptyStateComponent,
@@ -132,6 +135,9 @@ const REQUEST_TIMEOUT_MS = 15_000;
   styleUrl: './report-view.component.scss',
 })
 export class ReportViewComponent {
+  readonly signedRevenue = ['net_revenue', 'net_external'] as const;
+  readonly revenueDetails = ['gross_by_provider', 'refunded_by_rail'] as const;
+
   private readonly api = inject(ReportsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -178,7 +184,10 @@ export class ReportViewComponent {
   readonly available = computed(() => this.record()?.available === true);
   readonly unavailableReason = computed(() => this.record()?.reason ?? null);
 
-  private readonly split = computed(() => splitReportData(this.record()?.data));
+  private readonly split = computed(() => {
+    const data = this.record()?.data;
+    return splitReportData(this.type() === 'revenue' && data ? revenueSnapshot(data) : data);
+  });
   readonly metrics = computed(() => this.split().metrics);
   readonly tables = computed(() => this.split().tables);
   readonly rest = computed(() => this.split().rest);

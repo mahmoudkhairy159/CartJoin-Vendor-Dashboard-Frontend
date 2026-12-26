@@ -3126,6 +3126,10 @@
       "coupons": "Coupons",
       "credit_note_count": "Credit notes",
       "credit_note_total": "Credit note total",
+      "by_currency": "Revenue by currency",
+      "gross_by_provider": "Gross payments by provider",
+      "refunded_by_rail": "Refunds by method",
+      "net_external": "Net external payments",
       "currency_code": "Currency",
       "currency_id": "Currency ID",
       "currency_rows": "Financial figures by currency",
@@ -3200,6 +3204,11 @@
     },
     "snapshotGeneratedAt": "Snapshot generated at",
     "snapshotRefreshQueued": "The report is being prepared for these dates. Refresh to check for the result.",
+    "refundMethods": {
+      "external": "External payment",
+      "wallet": "Wallet",
+      "giftCard": "Gift card"
+    },
     "profitBasis": "Sales, fee recognition, closed statement movement and recorded transfers use separate dates. Statement movement excludes carried balances. Product and operating costs are outside this report. Positive manual adjustments credit the vendor."
   },
   "taxes": {
