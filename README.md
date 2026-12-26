@@ -40,6 +40,7 @@ On Products, **Saved views** keeps a named preset of your search text, filters, 
 - **Dual-scoped API** — every request is validated against both `vendor_id` and `tenant_id` server-side; the client sends the active workspace in `X-Tenant-ID`
 - **Buyer-redacted invoices** — vendor invoices carry line economics only, no buyer identity; the UI reflects that contract instead of guessing
 - **Commission-aware** — settlement screens show the commission rules that produced each line, not just totals
+- **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves brand and category names through `@cartjoin/dashboard-core/entity-filter-labels` using the workspace's existing dropdown sources. An unresolved chip shows its current ID. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) check that clearing a filter or leaving the page cancels outstanding label requests.
 
 ## Run locally
 
@@ -59,6 +60,14 @@ Run these checks in a separate terminal.
 ```sh
 bun run test --watch=false
 ```
+
+## Generated files
+
+[CI](.github/workflows/ci.yml) runs `bun run gen:types:check` and `bun run gen:icons:check`. Both commands leave the working tree unchanged.
+
+The type generator reads `../CartJoin-Backend` by default. Use `--backend <path>` or `BACKEND_REPO_PATH` to select another checkout, including the revision pinned in CI. Run `bun run gen:types` to refresh enums already used by this dashboard. The generator checks the hand-maintained `src/app/core/authorization/permission-keys.ts` against each module’s `config/vendor_acl.php` and leaves the file intact.
+
+After changing icon references in the app or updating dashboard-core, run `bun run gen:icons` and review `src/styles/_remixicon-subset.scss`.
 
 ## The platform
 

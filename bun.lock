@@ -15,7 +15,7 @@
         "@angular/material": "^22.1.2",
         "@angular/platform-browser": "^22.1.0",
         "@angular/router": "^22.1.0",
-        "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.8.4.tgz",
+        "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.9.1.tgz",
         "@fontsource/ibm-plex-mono": "^5.2.5",
         "@fontsource/ibm-plex-sans": "^5.3.0",
         "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
@@ -25,6 +25,7 @@
         "date-fns": "^4.4.0",
         "ng-apexcharts": "^3.0.0",
         "ngx-quill": "^31.0.1",
+        "quill": "^2.0.3",
         "remixicon": "^4.9.1",
         "rxjs": "~7.8.0",
         "sass": "^1.102.0",
@@ -147,7 +148,7 @@
 
     "@cacheable/utils": ["@cacheable/utils@2.5.0", "", { "dependencies": { "hashery": "^1.5.1", "keyv": "^5.6.0" } }, "sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA=="],
 
-    "@cartjoin/dashboard-core": ["@cartjoin/dashboard-core@vendor/cartjoin-dashboard-core-1.8.4.tgz", { "peerDependencies": { "@angular/common": "^22.0.0", "@angular/core": "^22.0.0", "@angular/forms": "^22.0.0", "@angular/router": "^22.0.0", "rxjs": "^7.8.0" } }, "sha512-+7FoDorCMym6Tw2VQDS/SWRvcpHOXJn/+BaxdNxcdmFEP5WM23ygYnpLU0nBaJqWSMmtx/THko/AqTMOiJUizg=="],
+    "@cartjoin/dashboard-core": ["@cartjoin/dashboard-core@vendor/cartjoin-dashboard-core-1.9.1.tgz", { "peerDependencies": { "@angular/common": "^22.0.0", "@angular/core": "^22.0.0", "@angular/forms": "^22.0.0", "@angular/router": "^22.0.0", "rxjs": "^7.8.0" } }, "sha512-8/hLgn8NCDm6iCldH8s+X6xxqbaJaZshfbHVbCunL8B9N1lWwhEj2lEzxGR7dcAsvn7HzSVr8QzVLLQ1IyW4mA=="],
 
     "@csstools/color-helpers": ["@csstools/color-helpers@6.1.1", "", {}, "sha512-gLNsunvwf3mCi5u5o46/Z/JcJMnhbHSaZ69rkgPzNM3J4s8hWwpPUQB6/tt0EDFyCiWzxANlx+2LJwpYj4zS1w=="],
 
