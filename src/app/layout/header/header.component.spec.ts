@@ -81,11 +81,10 @@ describe('HeaderComponent', () => {
       render();
 
       const shortcuts = fixture.componentInstance.appShortcuts();
-      // A CUSTOM role with an empty permission list loses every keyed page;
-      // only the deliberately ungated surfaces survive — their nav entries
-      // carry no `permission`, and the API serves them to any signed-in
-      // vendor (same rationale as nav.config.spec.ts's UNGATED_ROUTES).
-      expect(shortcuts.map((item) => item.route).sort()).toEqual([
+      const routes = shortcuts.map((item) => item.route);
+      expect(routes).not.toContain('/brands');
+      expect(routes.sort()).toEqual([
+        '/categories',
         '/notifications/inbox',
         '/notifications/preferences',
         '/taxes',
