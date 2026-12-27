@@ -351,6 +351,19 @@
     }
   }
 }
+// Reserve a separate touch target for search beside the short language label.
+@media (max-width: 359.98px) {
+  .header-area .header-toolbar .lang-toggle {
+    min-inline-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget);
+    padding-inline: 0;
+    gap: var(--appSpace1);
+
+    &::before {
+      inset: 0;
+    }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .header-area button,
   .header-area .input-search {

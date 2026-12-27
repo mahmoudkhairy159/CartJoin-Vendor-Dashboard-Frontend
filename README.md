@@ -72,6 +72,8 @@ On staff and vendor address forms, changing the country clears both the state an
 
 ### Sidebar and mobile navigation
 
+At 320px, search and the language switcher should each have a separate touch target. Check both English and Arabic when changing the header. Focusing search expands the field across the toolbar.
+
 On desktop, use the header button to collapse the sidebar. Hover over the rail or focus a link to read its labels. Below 1200px, the same button opens a drawer. Switching layouts keeps the desktop rail preference and starts the drawer closed.
 
 Escape, **Close** and a tap outside the drawer return focus to the header button. Opening a different page moves focus to its main content. The dashboard behind the drawer stays still while you scroll the navigation.
