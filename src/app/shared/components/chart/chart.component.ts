@@ -1,6 +1,7 @@
+import { ChartRendererComponent } from './chart-renderer.component';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import {
+import type {
   ApexAxisChartSeries,
   ApexFill,
   ApexNonAxisChartSeries,
@@ -8,8 +9,7 @@ import {
   ApexStroke,
   ApexTooltip,
   ApexYAxis,
-  NgApexchartsModule,
-} from 'ng-apexcharts';
+} from 'apexcharts';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { ThemeService } from '@core/preferences/theme.service';
@@ -69,26 +69,8 @@ type LabelStyle = {
   selector: 'app-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [NgApexchartsModule],
-  template: `
-    <apx-chart
-      [series]="options().series"
-      [chart]="options().chart"
-      [theme]="options().theme"
-      [colors]="options().colors"
-      [labels]="options().labels"
-      [stroke]="options().stroke"
-      [fill]="options().fill"
-      [markers]="options().markers"
-      [dataLabels]="options().dataLabels"
-      [plotOptions]="options().plotOptions"
-      [grid]="options().grid"
-      [xaxis]="options().xaxis"
-      [yaxis]="options().yaxis"
-      [legend]="options().legend"
-      [tooltip]="options().tooltip"
-    />
-  `,
+  imports: [ChartRendererComponent],
+  template: '<app-chart-renderer [options]="options()" />',
   styles: `
     :host {
       display: block;
@@ -138,11 +120,16 @@ export class ChartComponent {
     const rtl = this.i18n.direction() === 'rtl';
     const palette = chartColors();
     // Leave room for complete localized dates at both ends of the SVG plot.
-    const labelPadding = typeof getComputedStyle === 'function'
-      ? Number.parseInt(getComputedStyle(this.document.body).getPropertyValue('--appSpace8'), 10) || 0
-      : 0;
+    const labelPadding =
+      typeof getComputedStyle === 'function'
+        ? Number.parseInt(
+            getComputedStyle(this.document.body).getPropertyValue('--appSpace8'),
+            10,
+          ) || 0
+        : 0;
     const type = this.type();
     const axisChart = type !== 'donut';
+    const tickAmount = this.tickAmount();
     const series = this.series();
     const legend = this.legend();
     const animate = false; // The route supplies the single entrance; chart updates stay still.
@@ -203,12 +190,25 @@ export class ChartComponent {
         },
       },
       grid: axisChart
-        ? { show: true, strokeDashArray: 4, borderColor: palette.grid,
-            padding: { left: labelPadding, right: labelPadding } }
+        ? {
+            show: true,
+            strokeDashArray: 4,
+            borderColor: palette.grid,
+            padding: { left: labelPadding, right: labelPadding },
+          }
         : { show: false },
+      // ApexCharts skips overlap detection for explicit tick counts. Thin the
+      // mobile labels only, keeping all buckets available to the tooltip.
+      responsive:
+        axisChart && !this.horizontal() && tickAmount !== undefined && tickAmount > 1
+          ? [
+              { breakpoint: 768, options: { xaxis: { tickAmount: 2 } } },
+              { breakpoint: 390, options: { xaxis: { tickAmount: 1 } } },
+            ]
+          : [],
       xaxis: {
         categories: [...this.categories()],
-        tickAmount: this.tickAmount(),
+        tickAmount,
         labels: { style: labelStyle, rotate: 0, hideOverlappingLabels: true },
         axisBorder: { show: false },
         axisTicks: { show: false },

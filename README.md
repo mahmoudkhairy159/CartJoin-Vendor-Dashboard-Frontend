@@ -123,7 +123,11 @@ The type generator reads `../CartJoin-Backend` by default. Use `--backend <path>
 
 To adopt an enum, add its source to the manifest and run `bun run gen:types`. The same command restores missing output. To retire a contract, verify its consumers and remove both its manifest entry and generated file in the same change. Run `bun run gen:types:check` and `bun test scripts/generate-backend-types.test.mjs` before committing.
 
-After changing icon references in the app or updating dashboard-core, run `bun run gen:icons` and review `src/styles/_remixicon-subset.scss`.
+After changing icon references or updating dashboard-core, run `bun run gen:icons` with `uv` installed. Commit both `src/styles/_remixicon-subset.scss` and `src/styles/remixicon-subset.woff2`. The generator includes icons used by RTL styles. CI checks the source and output hashes without running Python.
+
+## Dashboard loading
+
+Startup loads the selected translation file. If Arabic is unavailable at startup, the app tries English and keeps the saved preference for the next visit. Keep the English and Arabic keys in sync. The browser selects WOFF2 fonts by Unicode range. Charts reserve their layout space and load the renderer when they enter the viewport. Test a cold login and a chart page in each language after changing these paths.
 
 ## The platform
 

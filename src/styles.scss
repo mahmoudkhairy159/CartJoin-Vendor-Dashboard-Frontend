@@ -4,6 +4,7 @@
 // components according to the Material 3 design spec.
 // Learn more about theming and how to use it for your application's
 // custom components at https://material.angular.dev/guide/theming
+@use './styles/fonts';
 @use '@angular/material' as mat;
 @use 'sass:meta';
 @use './styles/rtl';
@@ -37,7 +38,7 @@ html {
 :root {
     /* Noir & Ivory type: IBM Plex Sans (+ Plex Sans Arabic, same superfamily)
        for every UI word, IBM Plex Mono for IDs/SKUs/refs, Fraunces only for
-       the brand lockup. Self-hosted via `@fontsource/*` (angular.json). The
+       the brand lockup. Self-hosted via `@fontsource/*` (_fonts.scss). The
        stacks come from the `--cj-font-*` tokens, which `cj-arabic` re-points
        under `html[lang='ar']`. Titles, buttons and user names never use the
        display face. */

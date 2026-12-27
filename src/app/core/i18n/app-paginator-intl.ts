@@ -12,7 +12,7 @@ import { formatCount } from '@shared/utils/format-count';
  * "of" is a strong LTR word inside an RTL run. Translating the joiner to the
  * strong-RTL "من" makes the UBA order the numbers correctly.
  *
- * Provided at the root so every `mat-paginator` shares one instance.
+ * Provided at the paginator so dialogs and lazy routes share the same translations.
  */
 @Injectable()
 export class AppPaginatorIntl extends MatPaginatorIntl implements OnDestroy {

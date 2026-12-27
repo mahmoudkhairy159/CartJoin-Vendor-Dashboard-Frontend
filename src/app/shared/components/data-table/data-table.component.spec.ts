@@ -8,6 +8,7 @@ import { provideRouter, Router } from '@angular/router';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { signInWith } from '../../../../testing/session.stub';
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { DataTableCellDirective } from './data-table-cell.directive';
 import {
   DataTableActionsDirective,
@@ -29,7 +30,7 @@ describe('DataTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DataTableComponent, DataTableHostComponent],
-      providers: [provideNoopAnimations()],
+      providers: [provideNoopAnimations(), provideTranslateStub()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DataTableComponent<Row>);
@@ -272,7 +273,7 @@ describe('DataTableComponent', () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [ReferencedCellHostComponent],
-        providers: [provideNoopAnimations(), provideRouter([])],
+        providers: [provideNoopAnimations(), provideRouter([]), provideTranslateStub()],
       }).compileComponents();
       signInWith(['vendor.products.show']);
     });
@@ -322,7 +323,7 @@ describe('DataTableComponent', () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [ReferencedCellHostComponent],
-        providers: [provideNoopAnimations(), provideRouter([])],
+        providers: [provideNoopAnimations(), provideRouter([]), provideTranslateStub()],
       }).compileComponents();
       signInWith(['vendor.products.show']);
 
@@ -343,26 +344,29 @@ describe('DataTableComponent', () => {
       return event;
     }
 
-    it.each(['brand', 'category'] as const)('matches %s rows to their CUSTOM staff links', (type) => {
-      const session = signInWith([]);
-      const host = hostFixture.componentInstance;
-      host.hostColumns = host.hostColumns.map((column) => ({
-        ...column,
-        reference: () => ({ type, id: 1 }),
-      }));
-      hostFixture.changeDetectorRef.markForCheck();
-      hostFixture.detectChanges();
-      expect(table.columns()[0]?.reference?.(row())?.type).toBe(type);
-      if (type === 'brand') {
+    it.each(['brand', 'category'] as const)(
+      'matches %s rows to their CUSTOM staff links',
+      (type) => {
+        const session = signInWith([]);
+        const host = hostFixture.componentInstance;
+        host.hostColumns = host.hostColumns.map((column) => ({
+          ...column,
+          reference: () => ({ type, id: 1 }),
+        }));
+        hostFixture.changeDetectorRef.markForCheck();
+        hostFixture.detectChanges();
+        expect(table.columns()[0]?.reference?.(row())?.type).toBe(type);
+        if (type === 'brand') {
+          expect(table.rowCommands(row())).toBeNull();
+          expect(hostFixture.nativeElement.querySelector('a[href="/brands/1"]')).toBeNull();
+        } else {
+          expect(table.rowCommands(row())).toEqual(['/categories', 1]);
+          expect(hostFixture.nativeElement.querySelector('a[href="/categories/1"]')).not.toBeNull();
+        }
+        session.clear();
         expect(table.rowCommands(row())).toBeNull();
-        expect(hostFixture.nativeElement.querySelector('a[href="/brands/1"]')).toBeNull();
-      } else {
-        expect(table.rowCommands(row())).toEqual(['/categories', 1]);
-        expect(hostFixture.nativeElement.querySelector('a[href="/categories/1"]')).not.toBeNull();
-      }
-      session.clear();
-      expect(table.rowCommands(row())).toBeNull();
-    });
+      },
+    );
 
     it('navigates in place on a plain click', () => {
       const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
