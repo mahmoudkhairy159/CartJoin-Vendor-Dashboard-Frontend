@@ -66,7 +66,7 @@ The [vendor review model](src/app/features/reviews/models/review.model.ts) exclu
 
 ### Search and address fields
 
-The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type, then waits 300 ms before searching. Looking up a saved name cannot replace an active search. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover delayed responses, including sources without a detail endpoint. While the list is open or loading, Enter selects the highlighted option if one is available. It cannot submit the surrounding form.
+The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears the previous selection and its options as soon as you type, then waits 300 ms before searching. Looking up a saved name cannot replace an active search. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover delayed responses, including sources without a detail endpoint. While the list is open or loading, Enter selects the highlighted option if one is available. It cannot submit the surrounding form.
 
 On staff and vendor address forms, changing the country clears both the state and city, including saved values and unfinished searches. The [location fields](src/app/features/geo/components/geo-cascade/geo-cascade.component.ts) wait for a parent before loading active regions and resolve saved values by ID. The [address tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) check disabled controls and dependent requests.
 

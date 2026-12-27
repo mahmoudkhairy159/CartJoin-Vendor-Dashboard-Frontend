@@ -11,5 +11,6 @@ Read `README.md` and `CODING-STANDARDS.md` for the dashboard conventions.
   workspace selection.
 - Reuse the Tagus port, shared Angular components and feature API services.
   Keep English and Arabic translations, RTL and dark mode in sync.
-- Use `bun run gen:types` for generated enums and permission keys. Check
-  `package.json` for the lint, test and Playwright commands.
+- Use `bun run gen:types` for the enums listed in `scripts/vendor-enums.json`.
+  It checks the hand-maintained permission catalogue against `vendor_acl.php`
+  without overwriting it. Check `package.json` for lint, test and Playwright commands.
